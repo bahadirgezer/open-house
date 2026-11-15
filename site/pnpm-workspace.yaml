@@ -1,0 +1,6 @@
+# Supply-chain posture: nothing published in the last 7 days gets in.
+minimumReleaseAge: 10080   # 7 days, in minutes
+allowBuilds:
+  esbuild: true
+  # workerd only unpacks its prebuilt binary; wrangler runs without the script.
+  workerd: false

@@ -1,0 +1,16 @@
+{
+  "name": "house",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "test": "node --import ./worker/lib/text-modules.mjs --test \"worker/**/*.test.ts\"",
+    "typecheck": "wrangler types && tsc -p tsconfig.json",
+    "db:migrate": "wrangler d1 migrations apply house --local",
+    "ship": "corepack pnpm test && corepack pnpm typecheck && wrangler d1 migrations apply house --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "^7",
+    "wrangler": "^4"
+  }
+}
