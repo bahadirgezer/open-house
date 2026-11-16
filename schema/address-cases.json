@@ -1,0 +1,1996 @@
+{
+ "about": "The Python and site tests must split each address the same way and give it the same key. Streets, numbers and certificates are made up. The run parses stored parts again, so parsing twice must give the same parts, even for the awkward inputs in `stable`. Fold full-width characters and keep the sign of a basement box. Only a dot separates floor from flat in a box of two short numbers. The register writes 03.02 as 0302. Keep joined house numbers separate from boxes. A number or box that cannot be parsed gives no key. A zero or dash may stand for an empty field. `certificates` tests Flemish EPC numbers for individual dwellings. Accept a date, ten digits, RES and a number, allowing one extra or missing digit. Exclude placeholders and certificates for common parts (GD). Health and the run flag addresses that still look unsplit as listed in `misread`.",
+ "version": 4,
+ "cases": [
+  {
+   "why": "one site writes it properly",
+   "postcode": "2800",
+   "street": "Modelstraat",
+   "number": "84",
+   "box": "0306",
+   "parts": [
+    "Modelstraat",
+    "84",
+    "0306"
+   ],
+   "key": "2800|modelstraat|84|306"
+  },
+  {
+   "why": "two others put the house number in the street and the box in the number",
+   "postcode": "2800",
+   "street": "Modelstraat 84",
+   "number": "0306",
+   "box": null,
+   "parts": [
+    "Modelstraat",
+    "84",
+    "0306"
+   ],
+   "key": "2800|modelstraat|84|306"
+  },
+  {
+   "why": "a box with a dot",
+   "postcode": "2800",
+   "street": "Modelvest 57",
+   "number": "02.04",
+   "box": null,
+   "parts": [
+    "Modelvest",
+    "57",
+    "02.04"
+   ],
+   "key": "2800|modelvest|57|204"
+  },
+  {
+   "why": "the same, written properly",
+   "postcode": "2800",
+   "street": "Modelvest",
+   "number": "57",
+   "box": "02.04",
+   "parts": [
+    "Modelvest",
+    "57",
+    "02.04"
+   ],
+   "key": "2800|modelvest|57|204"
+  },
+  {
+   "why": "a house: no box",
+   "postcode": "2800",
+   "street": "Proefstraat",
+   "number": "36",
+   "box": null,
+   "parts": [
+    "Proefstraat",
+    "36",
+    null
+   ],
+   "key": "2800|proefstraat|36|"
+  },
+  {
+   "why": "a house, with everything in the street",
+   "postcode": "2800",
+   "street": "Proefstraat 36",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Proefstraat",
+    "36",
+    null
+   ],
+   "key": "2800|proefstraat|36|"
+  },
+  {
+   "why": "box written into the number, Dutch",
+   "postcode": "2801",
+   "street": "Voorbeeldsesteenweg",
+   "number": "317 bus 0202",
+   "box": null,
+   "parts": [
+    "Voorbeeldsesteenweg",
+    "317",
+    "0202"
+   ],
+   "key": "2801|voorbeeldsesteenweg|317|202"
+  },
+  {
+   "why": "box written into the number, French",
+   "postcode": "1000",
+   "street": "Rue de la Page",
+   "number": "18 bte 7",
+   "box": null,
+   "parts": [
+    "Rue de la Page",
+    "18",
+    "7"
+   ],
+   "key": "1000|rue de la page|18|7"
+  },
+  {
+   "why": "box after a slash",
+   "postcode": "2800",
+   "street": "Schetsstraat",
+   "number": "160/0202",
+   "box": null,
+   "parts": [
+    "Schetsstraat",
+    "160",
+    "0202"
+   ],
+   "key": "2800|schetsstraat|160|202"
+  },
+  {
+   "why": "a letter belongs to the house number",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14A",
+   "box": null,
+   "parts": [
+    "Kladstraat",
+    "14A",
+    null
+   ],
+   "key": "2800|kladstraat|14a|"
+  },
+  {
+   "why": "a letter after a space, lower case",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14 a",
+   "box": null,
+   "parts": [
+    "Kladstraat",
+    "14A",
+    null
+   ],
+   "key": "2800|kladstraat|14a|"
+  },
+  {
+   "why": "the word bus in the box field",
+   "postcode": "2800",
+   "street": "Modelstraat",
+   "number": "84",
+   "box": "bus 0306",
+   "parts": [
+    "Modelstraat",
+    "84",
+    "0306"
+   ],
+   "key": "2800|modelstraat|84|306"
+  },
+  {
+   "why": "a street that ends in a number of its own keeps it when a house number is given and is not a box",
+   "postcode": "1000",
+   "street": "Rue du 11 Novembre",
+   "number": "8",
+   "box": null,
+   "parts": [
+    "Rue du 11 Novembre",
+    "8",
+    null
+   ],
+   "key": "1000|rue du 11 novembre|8|"
+  },
+  {
+   "why": "accents, case and punctuation do not make a different street",
+   "postcode": "1050",
+   "street": "Chaussée d'Exemple",
+   "number": "200",
+   "box": "5",
+   "parts": [
+    "Chaussée d'Exemple",
+    "200",
+    "5"
+   ],
+   "key": "1050|chaussee d exemple|200|5"
+  },
+  {
+   "why": "the same street, unaccented and shouted",
+   "postcode": "1050",
+   "street": "CHAUSSEE D EXEMPLE",
+   "number": "200",
+   "box": "bte 5",
+   "parts": [
+    "CHAUSSEE D EXEMPLE",
+    "200",
+    "5"
+   ],
+   "key": "1050|chaussee d exemple|200|5"
+  },
+  {
+   "why": "a range of numbers is one address",
+   "postcode": "2800",
+   "street": "Modellenstraat",
+   "number": "53-55",
+   "box": null,
+   "parts": [
+    "Modellenstraat",
+    "53-55",
+    null
+   ],
+   "key": "2800|modellenstraat|53-55|"
+  },
+  {
+   "why": "no street: no key, never a guess",
+   "postcode": "2800",
+   "street": null,
+   "number": null,
+   "box": null,
+   "parts": [
+    null,
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "a street and no number: no key",
+   "postcode": "2800",
+   "street": "Modelstraat",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Modelstraat",
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "no postcode: no key",
+   "postcode": null,
+   "street": "Modelstraat",
+   "number": "84",
+   "box": null,
+   "parts": [
+    "Modelstraat",
+    "84",
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "the register's own spelling of that box",
+   "postcode": "2800",
+   "street": "Modelvest",
+   "number": "57",
+   "box": "0204",
+   "parts": [
+    "Modelvest",
+    "57",
+    "0204"
+   ],
+   "key": "2800|modelvest|57|204"
+  },
+  {
+   "why": "floor 1 flat 1 is 0101, never box 11",
+   "postcode": "2800",
+   "street": "Modelhof",
+   "number": "23",
+   "box": "1.1",
+   "parts": [
+    "Modelhof",
+    "23",
+    "1.1"
+   ],
+   "key": "2800|modelhof|23|101"
+  },
+  {
+   "why": "box 11 stays box 11",
+   "postcode": "2800",
+   "street": "Modelhof",
+   "number": "23",
+   "box": "11",
+   "parts": [
+    "Modelhof",
+    "23",
+    "11"
+   ],
+   "key": "2800|modelhof|23|11"
+  },
+  {
+   "why": "three digits or four: the same box",
+   "postcode": "2801",
+   "street": "Burgem. Theofielus De Modellaan",
+   "number": "74",
+   "box": "302",
+   "parts": [
+    "Burgem. Theofielus De Modellaan",
+    "74",
+    "302"
+   ],
+   "key": "2801|burgem theofielus de modellaan|74|302"
+  },
+  {
+   "why": "the same, with its zero",
+   "postcode": "2801",
+   "street": "Burgem. Theofielus De Modellaan",
+   "number": "74",
+   "box": "0302",
+   "parts": [
+    "Burgem. Theofielus De Modellaan",
+    "74",
+    "0302"
+   ],
+   "key": "2801|burgem theofielus de modellaan|74|302"
+  },
+  {
+   "why": "a lettered box",
+   "postcode": "1000",
+   "street": "Tekststraat",
+   "number": "18",
+   "box": "bus B",
+   "parts": [
+    "Tekststraat",
+    "18",
+    "B"
+   ],
+   "key": "1000|tekststraat|18|b"
+  },
+  {
+   "why": "the number repeated in the street",
+   "postcode": "2800",
+   "street": "Proefstraat 36",
+   "number": "36",
+   "box": null,
+   "parts": [
+    "Proefstraat",
+    "36",
+    null
+   ],
+   "key": "2800|proefstraat|36|"
+  },
+  {
+   "why": "everything in the street",
+   "postcode": "2800",
+   "street": "Modelstraat 84 bus 0306",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Modelstraat",
+    "84",
+    "0306"
+   ],
+   "key": "2800|modelstraat|84|306"
+  },
+  {
+   "why": "spaces and stray punctuation",
+   "postcode": " 2800 ",
+   "street": "  Modelstraat  ",
+   "number": " 84 ",
+   "box": " 0306 ",
+   "parts": [
+    "Modelstraat",
+    "84",
+    "0306"
+   ],
+   "key": "2800|modelstraat|84|306"
+  },
+  {
+   "why": "the word for a box said twice",
+   "postcode": "2800",
+   "street": "Modelstraat",
+   "number": "84",
+   "box": "bus bus 0306",
+   "parts": [
+    "Modelstraat",
+    "84",
+    "0306"
+   ],
+   "key": "2800|modelstraat|84|306"
+  },
+  {
+   "why": "a basement box is not the first floor",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "-1",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "-1"
+   ],
+   "key": "2800|kladstraat|14|-1"
+  },
+  {
+   "why": "box 1 beside it",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "1",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "1"
+   ],
+   "key": "2800|kladstraat|14|1"
+  },
+  {
+   "why": "basement, flat 1",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "-1.01",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "-1.01"
+   ],
+   "key": "2800|kladstraat|14|-101"
+  },
+  {
+   "why": "floor 1 flat 0 is not a thing: 1.0 stays 1.0",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "1.0",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "1.0"
+   ],
+   "key": "2800|kladstraat|14|1.0"
+  },
+  {
+   "why": "and is not box 100",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "100",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "100"
+   ],
+   "key": "2800|kladstraat|14|100"
+  },
+  {
+   "why": "only a dot is floor.flat: a slash is kept as a slash",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "1/1",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "1/1"
+   ],
+   "key": "2800|kladstraat|14|1/1"
+  },
+  {
+   "why": "and a hyphen as a hyphen",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "1-1",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "1-1"
+   ],
+   "key": "2800|kladstraat|14|1-1"
+  },
+  {
+   "why": "a box of a letter and a number",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "A01",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "A01"
+   ],
+   "key": "2800|kladstraat|14|a1"
+  },
+  {
+   "why": "two numbers joined by a plus are two numbers",
+   "postcode": "2800",
+   "street": "Modelsesteenweg",
+   "number": "14+16",
+   "box": null,
+   "parts": [
+    "Modelsesteenweg",
+    "14+16",
+    null
+   ],
+   "key": "2800|modelsesteenweg|14-16|"
+  },
+  {
+   "why": "or by a comma",
+   "postcode": "2800",
+   "street": "Modelsesteenweg",
+   "number": "14,16",
+   "box": null,
+   "parts": [
+    "Modelsesteenweg",
+    "14,16",
+    null
+   ],
+   "key": "2800|modelsesteenweg|14-16|"
+  },
+  {
+   "why": "and are not house 1214",
+   "postcode": "2800",
+   "street": "Modelsesteenweg",
+   "number": "1416",
+   "box": null,
+   "parts": [
+    "Modelsesteenweg",
+    "1416",
+    null
+   ],
+   "key": "2800|modelsesteenweg|1416|"
+  },
+  {
+   "why": "full-width digits are digits",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "１４",
+   "box": "０５",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "05"
+   ],
+   "key": "2800|kladstraat|14|5"
+  },
+  {
+   "why": "a box nothing can be made of: no key, never the building's key",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "14",
+   "box": "ı",
+   "parts": [
+    "Kladstraat",
+    "14",
+    "ı"
+   ],
+   "key": null
+  },
+  {
+   "why": "no number (z/n, zonder nummer): no key",
+   "postcode": "2800",
+   "street": "Kladstraat",
+   "number": "z/n",
+   "box": null,
+   "parts": [
+    "Kladstraat",
+    "Z/N",
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "the street field ends in a box marker, so the number field holds the box and the house number comes before the marker",
+   "postcode": "2800",
+   "street": "Nerfstraat 7 bus",
+   "number": "202",
+   "box": null,
+   "parts": [
+    "Nerfstraat",
+    "7",
+    "202"
+   ],
+   "key": "2800|nerfstraat|7|202"
+  },
+  {
+   "why": "the same flat as another site writes it",
+   "postcode": "2800",
+   "street": "Nerfstraat",
+   "number": "7",
+   "box": "bus 202",
+   "parts": [
+    "Nerfstraat",
+    "7",
+    "202"
+   ],
+   "key": "2800|nerfstraat|7|202"
+  },
+  {
+   "why": "the same, all of it in the street",
+   "postcode": "2800",
+   "street": "Nerfstraat 7 bus 202",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Nerfstraat",
+    "7",
+    "202"
+   ],
+   "key": "2800|nerfstraat|7|202"
+  },
+  {
+   "why": "a box word with no box after it says nothing",
+   "postcode": "2800",
+   "street": "Nerfstraat 7 bus",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Nerfstraat",
+    "7",
+    null
+   ],
+   "key": "2800|nerfstraat|7|"
+  },
+  {
+   "why": "a dash before the box word",
+   "postcode": "1180",
+   "street": "Chaussée de Saint-Modèle 253 - bte 24",
+   "number": "",
+   "box": null,
+   "parts": [
+    "Chaussée de Saint-Modèle",
+    "253",
+    "24"
+   ],
+   "key": "1180|chaussee de saint modele|253|24"
+  },
+  {
+   "why": "the same as it was stored before",
+   "postcode": "1180",
+   "street": "Chaussée de Saint-Modèle 253 - bte",
+   "number": "24",
+   "box": null,
+   "parts": [
+    "Chaussée de Saint-Modèle",
+    "253",
+    "24"
+   ],
+   "key": "1180|chaussee de saint modele|253|24"
+  },
+  {
+   "why": "the number said again after a slash and the box word",
+   "postcode": "2800",
+   "street": "Marten Voorbeeldstraat 30/bus 30",
+   "number": "302",
+   "box": null,
+   "parts": [
+    "Marten Voorbeeldstraat",
+    "30",
+    "302"
+   ],
+   "key": "2800|marten voorbeeldstraat|30|302"
+  },
+  {
+   "why": "number and box, then both again",
+   "postcode": "2800",
+   "street": "Drukkersstraat 35/001 35",
+   "number": "001",
+   "box": null,
+   "parts": [
+    "Drukkersstraat",
+    "35",
+    "001"
+   ],
+   "key": "2800|drukkersstraat|35|1"
+  },
+  {
+   "why": "the same, the box without its zero the second time",
+   "postcode": "1000",
+   "street": "Rue de la Maquette 80/03 80",
+   "number": "3",
+   "box": null,
+   "parts": [
+    "Rue de la Maquette",
+    "80",
+    "03"
+   ],
+   "key": "1000|rue de la maquette|80|3"
+  },
+  {
+   "why": "a slash, the box word and the box, with the number said again",
+   "postcode": "1090",
+   "street": "Clos 't Veld ter Model 3/bus 004",
+   "number": "3",
+   "box": null,
+   "parts": [
+    "Clos 't Veld ter Model",
+    "3",
+    "004"
+   ],
+   "key": "1090|clos t veld ter model|3|4"
+  },
+  {
+   "why": "a box of a letter and a number in the street",
+   "postcode": "1200",
+   "street": "Avenue de Fable 46 b15",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Avenue de Fable",
+    "46",
+    "b15"
+   ],
+   "key": "1200|avenue de fable|46|b15"
+  },
+  {
+   "why": "with a dot",
+   "postcode": "1180",
+   "street": "Rue Anatole Modèle 215 A1.1",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue Anatole Modèle",
+    "215",
+    "A1.1"
+   ],
+   "key": "1180|rue anatole modele|215|a1.1"
+  },
+  {
+   "why": "a letter, a dot, a number",
+   "postcode": "2801",
+   "street": "Voorbeeldsesteenweg 270 A.8",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Voorbeeldsesteenweg",
+    "270",
+    "A.8"
+   ],
+   "key": "2801|voorbeeldsesteenweg|270|a.8"
+  },
+  {
+   "why": "block, floor and room",
+   "postcode": "2800",
+   "street": "Model Plein 38 V4-U15-K7",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Model Plein",
+    "38",
+    "V4-U15-K7"
+   ],
+   "key": "2800|model plein|38|v4-u15-k7"
+  },
+  {
+   "why": "after a range of numbers",
+   "postcode": "1160",
+   "street": "Avenue Exemple-Modèle 23-25 F3.03",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Avenue Exemple-Modèle",
+    "23-25",
+    "F3.03"
+   ],
+   "key": "1160|avenue exemple modele|23-25|f3.3"
+  },
+  {
+   "why": "three numbers",
+   "postcode": "1200",
+   "street": "Allée Jean B. C. Modèle 2-4-6 F133",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Allée Jean B. C. Modèle",
+    "2-4-6",
+    "F133"
+   ],
+   "key": "1200|allee jean b c modele|2-4-6|f133"
+  },
+  {
+   "why": "a lettered box in the number",
+   "postcode": "1200",
+   "street": "Avenue de Fable",
+   "number": "46 b15",
+   "box": null,
+   "parts": [
+    "Avenue de Fable",
+    "46",
+    "b15"
+   ],
+   "key": "1200|avenue de fable|46|b15"
+  },
+  {
+   "why": "a lettered box and no house number: no key",
+   "postcode": "1190",
+   "street": "Rue des Brouillons A722",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue des Brouillons",
+    null,
+    "A722"
+   ],
+   "key": null
+  },
+  {
+   "why": "a dash for a number nobody gave",
+   "postcode": "1190",
+   "street": "Rue des Brouillons",
+   "number": "-",
+   "box": "A722",
+   "parts": [
+    "Rue des Brouillons",
+    null,
+    "A722"
+   ],
+   "key": null
+  },
+  {
+   "why": "a letter of the house number, then the box",
+   "postcode": "2800",
+   "street": "Inktstraat 3 A 0503",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Inktstraat",
+    "3A",
+    "0503"
+   ],
+   "key": "2800|inktstraat|3a|503"
+  },
+  {
+   "why": "app is a word for a box",
+   "postcode": "2812",
+   "street": "Modelring 111-115 APP",
+   "number": "03",
+   "box": null,
+   "parts": [
+    "Modelring",
+    "111-115",
+    "03"
+   ],
+   "key": "2812|modelring|111-115|3"
+  },
+  {
+   "why": "and in the box field",
+   "postcode": "2812",
+   "street": "Modelring",
+   "number": "111-115",
+   "box": "app. 03",
+   "parts": [
+    "Modelring",
+    "111-115",
+    "03"
+   ],
+   "key": "2812|modelring|111-115|3"
+  },
+  {
+   "why": "a postcode and a town after the number",
+   "postcode": "2800",
+   "street": "Rue Modèle Exemple 48 2800 Mechelen",
+   "number": "48",
+   "box": null,
+   "parts": [
+    "Rue Modèle Exemple",
+    "48",
+    null
+   ],
+   "key": "2800|rue modele exemple|48|"
+  },
+  {
+   "why": "the number before a French street",
+   "postcode": "1150",
+   "street": "32-34 Avenue Modeste Exemple",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Avenue Modeste Exemple",
+    "32-34",
+    null
+   ],
+   "key": "1150|avenue modeste exemple|32-34|"
+  },
+  {
+   "why": "a Dutch street that begins with a number is named that way",
+   "postcode": "2000",
+   "street": "1 Julistraat",
+   "number": null,
+   "box": null,
+   "parts": [
+    "1 Julistraat",
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "a floor after the number",
+   "postcode": "1050",
+   "street": "Avenue Exemple",
+   "number": "433 - 6ème",
+   "box": null,
+   "parts": [
+    "Avenue Exemple",
+    "433",
+    "6ème"
+   ],
+   "key": "1050|avenue exemple|433|6me"
+  },
+  {
+   "why": "a house in the street and two numbers with a slash beside it: they are the box",
+   "postcode": "1060",
+   "street": "Rue de Fiction 3",
+   "number": "4/6",
+   "box": null,
+   "parts": [
+    "Rue de Fiction",
+    "3",
+    "4/6"
+   ],
+   "key": "1060|rue de fiction|3|4/6"
+  },
+  {
+   "why": "two house numbers with a slash, both odd or both even, are a range and no box: three flats were in one home",
+   "postcode": "1000",
+   "street": "Rue Modèle",
+   "number": "126/128",
+   "box": null,
+   "parts": [
+    "Rue Modèle",
+    "126-128",
+    null
+   ],
+   "key": "1000|rue modele|126-128|"
+  },
+  {
+   "why": "one of them in the number too: that one, which the register knows",
+   "postcode": "1000",
+   "street": "Rue Courbe 218/224",
+   "number": "218",
+   "box": null,
+   "parts": [
+    "Rue Courbe",
+    "218",
+    null
+   ],
+   "key": "1000|rue courbe|218|"
+  },
+  {
+   "why": "a range in the street and one of its numbers as the number",
+   "postcode": "1160",
+   "street": "Avenue Exemple-Modèle 23-25",
+   "number": "23",
+   "box": null,
+   "parts": [
+    "Avenue Exemple-Modèle",
+    "23",
+    null
+   ],
+   "key": "1160|avenue exemple modele|23|"
+  },
+  {
+   "why": "a slash and a smaller number is a box",
+   "postcode": "2800",
+   "street": "Schetsstraat",
+   "number": "160/14",
+   "box": null,
+   "parts": [
+    "Schetsstraat",
+    "160",
+    "14"
+   ],
+   "key": "2800|schetsstraat|160|14"
+  },
+  {
+   "why": "so is one with a zero before it",
+   "postcode": "2800",
+   "street": "Schetsstraat",
+   "number": "4/06",
+   "box": null,
+   "parts": [
+    "Schetsstraat",
+    "4",
+    "06"
+   ],
+   "key": "2800|schetsstraat|4|6"
+  },
+  {
+   "why": "box 0 is a form's empty field, no box: two flats were in one home",
+   "postcode": "1050",
+   "street": "Boulevard de la Fable",
+   "number": "36",
+   "box": "0",
+   "parts": [
+    "Boulevard de la Fable",
+    "36",
+    null
+   ],
+   "key": "1050|boulevard de la fable|36|"
+  },
+  {
+   "why": "house number 0 is no number: no key",
+   "postcode": "1000",
+   "street": "Boulevard Modèle",
+   "number": "0",
+   "box": null,
+   "parts": [
+    "Boulevard Modèle",
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "a ground floor flat 001 is a box",
+   "postcode": "2800",
+   "street": "Drukkersstraat",
+   "number": "35",
+   "box": "001",
+   "parts": [
+    "Drukkersstraat",
+    "35",
+    "001"
+   ],
+   "key": "2800|drukkersstraat|35|1"
+  },
+  {
+   "why": "number and box in each other's fields: a house number never starts with a zero",
+   "postcode": "1200",
+   "street": "Square Fable",
+   "number": "04/309",
+   "box": "29",
+   "parts": [
+    "Square Fable",
+    "29",
+    "04/309"
+   ],
+   "key": "1200|square fable|29|4/309"
+  },
+  {
+   "why": "nor with a letter",
+   "postcode": "1200",
+   "street": "Clos Maquette-aux-Pages",
+   "number": "B3.16402",
+   "box": "119",
+   "parts": [
+    "Clos Maquette-aux-Pages",
+    "119",
+    "B3.16402"
+   ],
+   "key": "1200|clos maquette aux pages|119|b3.16402"
+  },
+  {
+   "why": "a number that holds its box, and another box beside it: both are kept, and it is no one's guess",
+   "postcode": "1200",
+   "street": "Schetsstraat",
+   "number": "160/0202",
+   "box": "5",
+   "parts": [
+    "Schetsstraat",
+    "160/0202",
+    "5"
+   ],
+   "key": "1200|schetsstraat|160-0202|5"
+  },
+  {
+   "why": "a box that is the house number again is a box",
+   "postcode": "1180",
+   "street": "Rue de Brouillon 4 bte 4",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue de Brouillon",
+    "4",
+    "4"
+   ],
+   "key": "1180|rue de brouillon|4|4"
+  },
+  {
+   "why": "after a slash",
+   "postcode": "1180",
+   "street": "Rue de Brouillon",
+   "number": "4/4",
+   "box": null,
+   "parts": [
+    "Rue de Brouillon",
+    "4",
+    "4"
+   ],
+   "key": "1180|rue de brouillon|4|4"
+  },
+  {
+   "why": "the box word left in the street, and a box that is the house number",
+   "postcode": "2800",
+   "street": "Nerfstraat 7 bus",
+   "number": "7",
+   "box": null,
+   "parts": [
+    "Nerfstraat",
+    "7",
+    "7"
+   ],
+   "key": "2800|nerfstraat|7|7"
+  },
+  {
+   "why": "nr before the number",
+   "postcode": "2800",
+   "street": "Modelstraat",
+   "number": "nr. 14",
+   "box": "5",
+   "parts": [
+    "Modelstraat",
+    "14",
+    "5"
+   ],
+   "key": "2800|modelstraat|14|5"
+  },
+  {
+   "why": "and in the street",
+   "postcode": "2800",
+   "street": "Modelstraat nr. 14",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Modelstraat",
+    "14",
+    null
+   ],
+   "key": "2800|modelstraat|14|"
+  },
+  {
+   "why": "n° in French",
+   "postcode": "1000",
+   "street": "Rue Courbe",
+   "number": "n° 14",
+   "box": null,
+   "parts": [
+    "Rue Courbe",
+    "14",
+    null
+   ],
+   "key": "1000|rue courbe|14|"
+  },
+  {
+   "why": "a zero before the house number",
+   "postcode": "1000",
+   "street": "Rue Courbe",
+   "number": "014",
+   "box": "5",
+   "parts": [
+    "Rue Courbe",
+    "14",
+    "5"
+   ],
+   "key": "1000|rue courbe|14|5"
+  },
+  {
+   "why": "a letter after a dash is a box, never dropped",
+   "postcode": "2800",
+   "street": "Straat 12-B",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Straat",
+    "12",
+    "B"
+   ],
+   "key": "2800|straat|12|b"
+  },
+  {
+   "why": "two letters are no letter and a box word: left as it is, and said",
+   "postcode": "2800",
+   "street": "Straat 12AB",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Straat 12AB",
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "the number first, a box last",
+   "postcode": "1050",
+   "street": "14 Avenue Exemple bte 5",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Avenue Exemple",
+    "14",
+    "5"
+   ],
+   "key": "1050|avenue exemple|14|5"
+  },
+  {
+   "why": "the same as a reader splits it",
+   "postcode": "1050",
+   "street": "14 Avenue Exemple bte",
+   "number": "5",
+   "box": null,
+   "parts": [
+    "Avenue Exemple",
+    "14",
+    "5"
+   ],
+   "key": "1050|avenue exemple|14|5"
+  },
+  {
+   "why": "the number first, a postcode and a town last",
+   "postcode": "2801",
+   "street": "14 Avenue Exemple 2801 Heffen",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Avenue Exemple",
+    "14",
+    null
+   ],
+   "key": "2801|avenue exemple|14|"
+  },
+  {
+   "why": "a town after a range",
+   "postcode": "2800",
+   "street": "Rue X 54-56 2800 Mechelen",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue X",
+    "54-56",
+    null
+   ],
+   "key": "2800|rue x|54-56|"
+  },
+  {
+   "why": "a box word grown onto its box",
+   "postcode": "1200",
+   "street": "Rue Isidore De Modèle",
+   "number": "4",
+   "box": "Bte1",
+   "parts": [
+    "Rue Isidore De Modèle",
+    "4",
+    "1"
+   ],
+   "key": "1200|rue isidore de modele|4|1"
+  },
+  {
+   "why": "a capital B before a box of four digits is the house's letter",
+   "postcode": "2800",
+   "street": "Inktstraat 3 B 0502",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Inktstraat",
+    "3B",
+    "0502"
+   ],
+   "key": "2800|inktstraat|3b|502"
+  },
+  {
+   "why": "a small b is a box",
+   "postcode": "2800",
+   "street": "Inktstraat 14 b 7",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Inktstraat",
+    "14",
+    "7"
+   ],
+   "key": "2800|inktstraat|14|7"
+  },
+  {
+   "why": "the year of a dated street is no house number",
+   "postcode": "1000",
+   "street": "Rue du 8 Mai 1945",
+   "number": "12",
+   "box": null,
+   "parts": [
+    "Rue du 8 Mai 1945",
+    "12",
+    null
+   ],
+   "key": "1000|rue du 8 mai 1945|12|"
+  },
+  {
+   "why": "everything in a dated street",
+   "postcode": "1000",
+   "street": "Rue du 8 Mai 1945 12 bte 3",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue du 8 Mai 1945",
+    "12",
+    "3"
+   ],
+   "key": "1000|rue du 8 mai 1945|12|3"
+  },
+  {
+   "why": "a dated street with no number: no key",
+   "postcode": "1000",
+   "street": "Rue du 8 Mai 1945",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue du 8 Mai 1945",
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "two house numbers and a box",
+   "postcode": "1000",
+   "street": "Rue Courbe",
+   "number": "14/16 bte 5",
+   "box": null,
+   "parts": [
+    "Rue Courbe",
+    "14-16",
+    "5"
+   ],
+   "key": "1000|rue courbe|14-16|5"
+  },
+  {
+   "why": "one number of a building with several, and a box: that entrance, box 1",
+   "postcode": "2800",
+   "street": "Bladstraat 16-18",
+   "number": "16",
+   "box": "1",
+   "parts": [
+    "Bladstraat",
+    "16",
+    "1"
+   ],
+   "key": "2800|bladstraat|16|1"
+  },
+  {
+   "why": "and the other",
+   "postcode": "2800",
+   "street": "Bladstraat 16-18",
+   "number": "18",
+   "box": "1",
+   "parts": [
+    "Bladstraat",
+    "18",
+    "1"
+   ],
+   "key": "2800|bladstraat|18|1"
+  },
+  {
+   "why": "a box of zeros and the house number is a box",
+   "postcode": "2800",
+   "street": "Herman Voorbeeldlaan 3",
+   "number": "001",
+   "box": null,
+   "parts": [
+    "Herman Voorbeeldlaan",
+    "3",
+    "001"
+   ],
+   "key": "2800|herman voorbeeldlaan|3|1"
+  },
+  {
+   "why": "a month is a whole word: an avenue of the future has a number",
+   "postcode": "1000",
+   "street": "Rue de l'Avenir 1840",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue de l'Avenir",
+    "1840",
+    null
+   ],
+   "key": "1000|rue de l avenir|1840|"
+  },
+  {
+   "why": "and app is no April",
+   "postcode": "1000",
+   "street": "Rue Courte 14 app 1802",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue Courte",
+    "14",
+    "1802"
+   ],
+   "key": "1000|rue courte|14|1802"
+  },
+  {
+   "why": "a dated street whose year a reader took for the number",
+   "postcode": "1000",
+   "street": "Rue du 8 Mai",
+   "number": "1945",
+   "box": null,
+   "parts": [
+    "Rue du 8 Mai 1945",
+    null,
+    null
+   ],
+   "key": null
+  },
+  {
+   "why": "nr. left at the end of the street",
+   "postcode": "2800",
+   "street": "Modelstraat nr.",
+   "number": "14",
+   "box": null,
+   "parts": [
+    "Modelstraat",
+    "14",
+    null
+   ],
+   "key": "2800|modelstraat|14|"
+  },
+  {
+   "why": "a street named after a number",
+   "postcode": "1000",
+   "street": "Rue du Numéro",
+   "number": "7",
+   "box": null,
+   "parts": [
+    "Rue du Numéro",
+    "7",
+    null
+   ],
+   "key": "1000|rue du numero|7|"
+  },
+  {
+   "why": "a street named after a bus, the number first",
+   "postcode": "1000",
+   "street": "14 Rue du Bus",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Rue du Bus",
+    "14",
+    null
+   ],
+   "key": "1000|rue du bus|14|"
+  },
+  {
+   "why": "the box word left in the street and number and box both beside it",
+   "postcode": "2800",
+   "street": "Nerfstraat 7 bus",
+   "number": "7/202",
+   "box": null,
+   "parts": [
+    "Nerfstraat",
+    "7",
+    "202"
+   ],
+   "key": "2800|nerfstraat|7|202"
+  },
+  {
+   "why": "a letter grown onto the number, then a box",
+   "postcode": "2800",
+   "street": "Straat 12B 3",
+   "number": null,
+   "box": null,
+   "parts": [
+    "Straat",
+    "12B",
+    "3"
+   ],
+   "key": "2800|straat|12b|3"
+  },
+  {
+   "why": "the same as a reader splits it",
+   "postcode": "2800",
+   "street": "Straat 12B",
+   "number": "3",
+   "box": null,
+   "parts": [
+    "Straat",
+    "12B",
+    "3"
+   ],
+   "key": "2800|straat|12b|3"
+  },
+  {
+   "why": "two house numbers split at their dash",
+   "postcode": "1050",
+   "street": "Avenue Exemple 14 -",
+   "number": "16",
+   "box": null,
+   "parts": [
+    "Avenue Exemple",
+    "14-16",
+    null
+   ],
+   "key": "1050|avenue exemple|14-16|"
+  },
+  {
+   "why": "the number twice from a reader that takes the last word: no box is made up",
+   "postcode": "1180",
+   "street": "Rue de Brouillon 4",
+   "number": "4",
+   "box": null,
+   "parts": [
+    "Rue de Brouillon",
+    "4",
+    null
+   ],
+   "key": "1180|rue de brouillon|4|"
+  }
+ ],
+ "stable": [
+  [
+   "Straat",
+   "9 bus bus 0405",
+   null
+  ],
+  [
+   "Straat 9 bus bus 0405",
+   null,
+   null
+  ],
+  [
+   "Straat",
+   "9",
+   "bus bte 3"
+  ],
+  [
+   "Straat 12 a",
+   null,
+   "b"
+  ],
+  [
+   "Laan 1945",
+   "8",
+   null
+  ],
+  [
+   "Straat 9",
+   "bus",
+   null
+  ],
+  [
+   "Straat",
+   "9/bus 2",
+   null
+  ],
+  [
+   "Straat 9 - 11",
+   "b 2",
+   null
+  ],
+  [
+   "Rue du 11 Novembre 8",
+   "bte bte",
+   null
+  ],
+  [
+   "Kladstraat 14 bus 5",
+   "16",
+   null
+  ],
+  [
+   "Straat",
+   "12+14",
+   "-1.01"
+  ],
+  [
+   "Straat",
+   "12",
+   "1/1"
+  ],
+  [
+   "Straat 12",
+   "-1",
+   null
+  ],
+  [
+   "Straat",
+   "１２",
+   "A 01"
+  ],
+  [
+   "Straat",
+   "12bis",
+   "app. 3"
+  ],
+  [
+   "Straat 9 bus",
+   "bus",
+   null
+  ],
+  [
+   "Straat 9 bus",
+   "12",
+   "3"
+  ],
+  [
+   "Straat 12/bus 12",
+   "bus 3",
+   null
+  ],
+  [
+   "Straat 25/001 25",
+   "002",
+   null
+  ],
+  [
+   "Straat 5 A3",
+   "5",
+   null
+  ],
+  [
+   "Straat 5 A3",
+   "7",
+   null
+  ],
+  [
+   "Straat 5 A3",
+   "7",
+   "2"
+  ],
+  [
+   "Rue de Fiction 3",
+   "4",
+   "6"
+  ],
+  [
+   "22 Avenue X 3 A4",
+   null,
+   null
+  ],
+  [
+   "Avenue X 12/14",
+   "2",
+   null
+  ],
+  [
+   "Avenue X",
+   "12/14",
+   "3"
+  ],
+  [
+   "Avenue X 12-14-16 bus",
+   null,
+   "0"
+  ],
+  [
+   "Avenue X",
+   "-",
+   "-"
+  ],
+  [
+   "Avenue X -",
+   "0",
+   "0"
+  ],
+  [
+   "Place du 8 Mai 1945 12",
+   "3",
+   null
+  ],
+  [
+   "Straat 9 - bte - 3",
+   null,
+   null
+  ],
+  [
+   "Straat 9 app",
+   "app",
+   null
+  ],
+  [
+   "22 Rue",
+   "3",
+   null
+  ],
+  [
+   "Straat 1 A 04 05",
+   null,
+   null
+  ],
+  [
+   "Straat 9 2800 Mechelen 3",
+   null,
+   null
+  ],
+  [
+   "Straat",
+   "9 b 5 A3",
+   null
+  ],
+  [
+   "A5",
+   "A5",
+   "A5"
+  ],
+  [
+   "9",
+   "9",
+   "9"
+  ],
+  [
+   "9 bus",
+   "9",
+   "bus"
+  ],
+  [
+   "Rue A5 A6",
+   null,
+   null
+  ],
+  [
+   "Rue du 8 Mai 1945 12",
+   "14",
+   "3"
+  ],
+  [
+   "nr nr 12",
+   "0012",
+   "n° 3"
+  ],
+  [
+   "12-B",
+   "12-B",
+   "B"
+  ],
+  [
+   "14 Avenue Exemple bte bte",
+   "5",
+   null
+  ],
+  [
+   "Straat 12/14 bus 3 14",
+   "2",
+   null
+  ],
+  [
+   "Straat 1 B 0601",
+   "0601",
+   null
+  ],
+  [
+   "Rue X nr",
+   "12",
+   null
+  ],
+  [
+   "a 1 - 1 - 1 - 1 - 1",
+   null,
+   null
+  ],
+  [
+   "Avenue Exemple 14 -",
+   "16 -",
+   null
+  ],
+  [
+   "Rue du 8 Mai",
+   "1945",
+   null
+  ],
+  [
+   "14 Rue du Bus",
+   "bus",
+   null
+  ],
+  [
+   "nr. 12",
+   null,
+   null
+  ],
+  [
+   "Rue nr.",
+   "012",
+   "b"
+  ],
+  [
+   "Straat 12 B 05",
+   "12",
+   null
+  ]
+ ],
+ "certificates": [
+  {
+   "ref": "20210914-0007654321-RES-1",
+   "is": "202109140007654321RES1"
+  },
+  {
+   "ref": "20260805-0004172938-RES2",
+   "is": "202608050004172938RES2"
+  },
+  {
+   "ref": "20230317 0002618357 res-1",
+   "is": "202303170002618357RES1"
+  },
+  {
+   "ref": "In aanvraag",
+   "is": null
+  },
+  {
+   "ref": "Niet beschikbaar",
+   "is": null
+  },
+  {
+   "ref": "",
+   "is": null
+  },
+  {
+   "ref": null,
+   "is": null
+  },
+  {
+   "ref": "n/a",
+   "is": null
+  },
+  {
+   "ref": "12/03/2024",
+   "is": null
+  },
+  {
+   "ref": "4.816.253",
+   "is": null
+  },
+  {
+   "ref": "20230101-0001234567-GD-1",
+   "is": null
+  },
+  {
+   "ref": "20230101-0001234567-NR-1",
+   "is": null
+  },
+  {
+   "ref": "202107235-0003629148-RES-1",
+   "is": "2021072350003629148RES1"
+  },
+  {
+   "ref": "20200930004251837-RES-3",
+   "is": "20200930004251837RES3"
+  },
+  {
+   "ref": "4771356-RES-1",
+   "is": null
+  },
+  {
+   "ref": "20261214-0000663875-01-0",
+   "is": null
+  }
+ ],
+ "misread": [
+  {
+   "street": "Nerfstraat 7 bus",
+   "number": "202",
+   "is": true
+  },
+  {
+   "street": "Chaussée de Saint-Modèle 253 - bte",
+   "number": "24",
+   "is": true
+  },
+  {
+   "street": "Rue Anatole Modèle 215 A1.1",
+   "number": null,
+   "is": true
+  },
+  {
+   "street": "Rue de Fiction 3",
+   "number": "4",
+   "is": true
+  },
+  {
+   "street": "Modelring 111-115 APP",
+   "number": "03",
+   "is": true
+  },
+  {
+   "street": "Rue Courbe",
+   "number": "5/B",
+   "is": true
+  },
+  {
+   "street": "Rue du 11 Novembre",
+   "number": "8",
+   "is": false
+  },
+  {
+   "street": "Place du 8 Mai 1945",
+   "number": "3",
+   "is": false
+  },
+  {
+   "street": "Avenue des 6 Cahiers",
+   "number": "14A",
+   "is": false
+  },
+  {
+   "street": "1 Julistraat",
+   "number": "6",
+   "is": false
+  },
+  {
+   "street": "Nerfstraat",
+   "number": "7",
+   "is": false
+  },
+  {
+   "street": "Rue de la Page",
+   "number": "23-25",
+   "is": false
+  },
+  {
+   "street": "Modelsesteenweg",
+   "number": "14+16",
+   "is": false
+  },
+  {
+   "street": "Plein",
+   "number": "14bis",
+   "is": false
+  },
+  {
+   "street": "Proefstraat",
+   "number": null,
+   "is": false
+  },
+  {
+   "street": null,
+   "number": null,
+   "is": false
+  },
+  {
+   "street": "Avenue Exemple",
+   "number": "433-6ÈME",
+   "is": true
+  },
+  {
+   "street": "Nerfstraat 7 kamer",
+   "number": "3",
+   "is": true
+  },
+  {
+   "street": "Straat 12 studio",
+   "number": "3",
+   "is": true
+  },
+  {
+   "street": "Straat 9 blok B",
+   "number": "3",
+   "is": true
+  },
+  {
+   "street": "Straat 9 gelijkvloers",
+   "number": null,
+   "is": true
+  },
+  {
+   "street": "Straat 12AB",
+   "number": null,
+   "is": true
+  },
+  {
+   "street": "Straat",
+   "number": "12-3",
+   "is": true
+  },
+  {
+   "street": "Rue Philibert 1er",
+   "number": "300",
+   "is": false
+  },
+  {
+   "street": "Rue du 8 Mai 1945",
+   "number": "12",
+   "is": false
+  },
+  {
+   "street": "Boulevard du 8e de Page",
+   "number": "6",
+   "is": false
+  },
+  {
+   "street": "Rue des 5 Pages",
+   "number": "4",
+   "is": false
+  },
+  {
+   "street": "Plein",
+   "number": "38-38A",
+   "is": false
+  },
+  {
+   "street": "Rue X 12 1er",
+   "number": null,
+   "is": true
+  },
+  {
+   "street": "Rue X 12 2e",
+   "number": "3",
+   "is": true
+  },
+  {
+   "street": "Rue de l'Avenir",
+   "number": "1840",
+   "is": false
+  }
+ ]
+}
