@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://house.example/schema/verdict-1.json",
+  "title": "A judge's verdict on one home",
+  "description": "What a judge writes, one JSON object per home and stage (screen, assess or final). Checked by `python -m house verdict` before it is sent, and by the site again. Rules this file cannot say, checked beside it in house/schema.py: `why` and `standout` are one line; `standout` names none of the home's bedrooms, m², energy label, kWh, distance or price; in `fit`, `basis` is null exactly when `score` is; in `facts`, `parking_price` goes only with \"extra\" and `let_until` only with \"let\", as YYYY-MM; assess and final carry `fit`, `standout` and `facts`, a screen does not; a screen is always `no` and names `rule` and `evidence`, which assess and final leave out; a final never ranks the home above the assessor's tier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tier", "score", "why", "tradeoffs", "unknowns", "red_flags", "energy"],
+  "properties": {
+    "tier": {
+      "description": "opportunity: worth telling them today. maybe: could be, and an answer from the agent or from them would decide it. no: a known fact breaks one of the hunt's written lines.",
+      "enum": ["opportunity", "maybe", "no"]
+    },
+    "score": {
+      "description": "A whole number 0 to 100, for ordering homes within a tier.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "why": {
+      "description": "One line a busy person reads on a phone: the reason the home lands in its tier. No superlatives, no estate-agent language.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "tradeoffs": {
+      "description": "What is given up for what, in the hunt's preferences' terms. Labels, not sentences.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {"$ref": "#/$defs/tag"}
+    },
+    "unknowns": {
+      "description": "Facts the ad leaves out that would change the verdict, each a question for the estate agent.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {"$ref": "#/$defs/tag"}
+    },
+    "red_flags": {
+      "description": "Problems seen in the text or the photos. Labels, not sentences.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {"$ref": "#/$defs/tag"}
+    },
+    "energy": {
+      "description": "The energy label read on its region's scale, with the renovation obligation and a rough cost range when it applies. null when the ad gives nothing to read.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "fit": {
+      "description": "How the home fits the hunt's taste on seven dimensions, all seven, no other. Assess and final only.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["location", "space", "light", "energy", "condition", "outdoor", "price"],
+      "properties": {
+        "location": {"$ref": "#/$defs/dimension"},
+        "space": {"$ref": "#/$defs/dimension"},
+        "light": {"$ref": "#/$defs/dimension"},
+        "energy": {"$ref": "#/$defs/dimension"},
+        "condition": {"$ref": "#/$defs/dimension"},
+        "outdoor": {"$ref": "#/$defs/dimension"},
+        "price": {"$ref": "#/$defs/dimension"}
+      }
+    },
+    "standout": {
+      "description": "Assess and final only. One phrase on one line: what sets this home apart from homes like it nearby (\"Deep garden, 300 m² plot\", \"Top floor, terrace over the park\"). Never its bedrooms, m², energy label, kWh, a distance or the price: the row on the hunt's list already shows those.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "facts": {
+      "description": "Assess and final only. What the ad says of parking and of a tenant. \"unknown\" and null: the ad does not say; never a guess.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parking", "parking_price", "tenancy", "let_until"],
+      "properties": {
+        "parking": {
+          "description": "included: a garage or parking place comes with the home, even when another is offered on top. extra: one is offered on top of the price. none: the ad says there is none. unknown: it does not say.",
+          "enum": ["included", "extra", "none", "unknown"]
+        },
+        "parking_price": {
+          "description": "The euros the ad asks for that place: only with \"extra\", and only when the ad names a price; else null.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "tenancy": {
+          "description": "free: no tenant stays after the sale. let: it is sold with a tenant in it. unknown: the ad does not say.",
+          "enum": ["free", "let", "unknown"]
+        },
+        "let_until": {
+          "description": "The month the lease ends, as YYYY-MM (\"2027-06\"): only with \"let\", and only when the ad names an end; else null.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "rule": {
+      "description": "Screen only: the written line of the hunt's preferences the home breaks, quoted.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "evidence": {
+      "description": "Screen only: the known value that breaks it, with where it was read.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "$defs": {
+    "tag": {
+      "description": "A short label the site draws as a tag.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "dimension": {
+      "description": "One dimension of fit. score: 0 (against the hunt's taste) to 4 (exactly what they want), or null when the ad does not say. basis: what the score rests on, null exactly when score is. note: a label, or null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "basis", "note"],
+      "properties": {
+        "score": {"type": ["integer", "null"], "minimum": 0, "maximum": 4},
+        "basis": {"enum": ["facts", "text", "photos", null]},
+        "note": {"type": ["string", "null"], "minLength": 1, "maxLength": 80}
+      }
+    }
+  }
+}
