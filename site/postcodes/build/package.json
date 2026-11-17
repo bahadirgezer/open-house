@@ -1,0 +1,8 @@
+{
+  "name": "postcode-map-tools",
+  "private": true,
+  "description": "Rebuilds ../belgium-postcodes.topo.json from OpenStreetMap. See ../SOURCE.md.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "mapshaper": "0.7.101" }
+}
