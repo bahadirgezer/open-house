@@ -1,0 +1,21 @@
+{
+ "about": "When an ad is gone. `after`: the runs in a row it was absent from its source's results, each a run in which that source ended OK and its search read the ad's part of the search (its postcode and type) to the end by the site's own count. Then its own page decides, and `because` is what the page may say: the ad is not there any more (missing: HTTP 404 or 410, an offline page, a redirect to a search), or the site says it is sold or under option. One run is enough, as the page is the proof: of the pages read for an ad that a run had missed, all but a few in a thousand said gone. `after_option` is the count for an ad whose page says under option: it is there still, so until then it is an ad under option, off the lists all the same. An ad of a source that no run can count (`uncounted` in sources.json) goes when every other ad of its home has (`others`), unless a mail or a search showed it since; its count is then the fewest runs any of those others was absent. The run counts by house/gone.py, which reads this file. The site keeps the same number (GONE_AFTER, site/worker/store.ts) and refuses an ad marked gone sooner, in the ingest and by a trigger. Each case is a count and a reason as the run may send them, of an ad whose source is counted where it does not say `uncounted`, and whether the site stores it. Read by the program's tests and the site's.",
+ "after": 1,
+ "after_option": 3,
+ "because": ["missing", "sold", "under_option", "others"],
+ "cases": [
+  {"missed_runs": 0, "gone": null, "stored": true},
+  {"missed_runs": 1, "gone": null, "stored": true},
+  {"missed_runs": 7, "gone": null, "stored": true},
+  {"missed_runs": 0, "gone": "missing", "stored": false},
+  {"missed_runs": 0, "gone": "sold", "stored": false},
+  {"missed_runs": 1, "gone": "missing", "stored": true},
+  {"missed_runs": 1, "gone": "sold", "stored": true},
+  {"missed_runs": 2, "gone": "under_option", "stored": false},
+  {"missed_runs": 3, "gone": "under_option", "stored": true},
+  {"missed_runs": 1, "gone": "withdrawn", "stored": false},
+  {"missed_runs": 1, "gone": "others", "uncounted": true, "stored": true},
+  {"missed_runs": 0, "gone": "others", "uncounted": true, "stored": false},
+  {"missed_runs": 1, "gone": "others", "uncounted": false, "stored": false}
+ ]
+}
