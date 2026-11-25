@@ -1,0 +1,369 @@
+{
+ "about": "What a phrase names of what a row on the list shows already: the bedrooms and the living m², by the judges' rule for a standout (house/schema.py _standout). The site leaves a fit note that names either out of the line under a row, as the judges may not write it in a standout (site/worker/lib/standout.ts). Read by the Python tests and the site's tests alike, so the two can never disagree. First the cases of tests/test_schema.py, then made-up fit notes in the shapes that judges write. Last, a few on what counts as a word, where Python reads letters and digits beyond ASCII and JavaScript's \\b and \\w do not.",
+ "cases": [
+  {
+   "text": "Deep garden, 300 m² plot",
+   "names": []
+  },
+  {
+   "text": "Top floor, terrace over the park",
+   "names": []
+  },
+  {
+   "text": "Corner house, three façades",
+   "names": []
+  },
+  {
+   "text": "Art deco façade, original mosaics",
+   "names": []
+  },
+  {
+   "text": "Glass across the whole back",
+   "names": []
+  },
+  {
+   "text": "Own 20 m² garage",
+   "names": []
+  },
+  {
+   "text": "Duplex with 30 m² roof terrace",
+   "names": []
+  },
+  {
+   "text": "Detached on a 300 m² plot",
+   "names": []
+  },
+  {
+   "text": "Plot of 1.000 m²",
+   "names": []
+  },
+  {
+   "text": "Two balconies, 6 m² and 3 m²",
+   "names": []
+  },
+  {
+   "text": "Cellar of 30 m²",
+   "names": []
+  },
+  {
+   "text": "40 m² living room",
+   "names": []
+  },
+  {
+   "text": "Garden: 300 m²",
+   "names": []
+  },
+  {
+   "text": "South garden, 40 m deep",
+   "names": []
+  },
+  {
+   "text": "Garden 40 m deep to the south",
+   "names": []
+  },
+  {
+   "text": "Bright, 4 m high ceilings",
+   "names": []
+  },
+  {
+   "text": "Lift, 5th floor, open view",
+   "names": []
+  },
+  {
+   "text": "Roof garden off one bedroom",
+   "names": []
+  },
+  {
+   "text": "Bedroom with its own terrace",
+   "names": []
+  },
+  {
+   "text": "Garage and cellar in the price",
+   "names": []
+  },
+  {
+   "text": "Renovated 2022, new roof",
+   "names": []
+  },
+  {
+   "text": "3-bed, south garden",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "Three large bedrooms",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "House with 2 bedrooms",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "149 m², south garden",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "Spacious 149 m² loft",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "149 m² with a 40 m² terrace",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "Detached, on 300 m²",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "Total 200 m² incl. 50 m² cellar",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "EPC A, heat pump",
+   "names": []
+  },
+  {
+   "text": "PEB F, needs a renovation",
+   "names": []
+  },
+  {
+   "text": "A-label after works",
+   "names": []
+  },
+  {
+   "text": "Only 95 kWh/m²",
+   "names": []
+  },
+  {
+   "text": "168 kWh per m², heat pump",
+   "names": []
+  },
+  {
+   "text": "600 m from the station",
+   "names": []
+  },
+  {
+   "text": "1.7 km to the centre",
+   "names": []
+  },
+  {
+   "text": "5 min walk to the park",
+   "names": []
+  },
+  {
+   "text": "€295k, south garden",
+   "names": []
+  },
+  {
+   "text": "Under 300k",
+   "names": []
+  },
+  {
+   "text": "Lowest €/m² in 2800",
+   "names": []
+  },
+  {
+   "text": "3,366/m² for a garden",
+   "names": []
+  },
+  {
+   "text": "Only 295.000 EUR",
+   "names": []
+  },
+  {
+   "text": "2-bed, 85 m², EPC B, €250k",
+   "names": [
+    "the bedrooms",
+    "the m²"
+   ]
+  },
+  {
+   "text": "2 km out, 120 kWh",
+   "names": []
+  },
+  {
+   "text": "4 bedrooms, 137 m²",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "3 bedrooms, 93 m², long corridor",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "3 bedrooms (14 and 11 m²), 118 m²",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "3 beds 12 and 9 m², 27 m² living on the plan",
+   "names": [
+    "the bedrooms",
+    "the m²"
+   ]
+  },
+  {
+   "text": "131 m² maisonette, 3 bedrooms of 12.5 and 7.5 m²",
+   "names": [
+    "the bedrooms",
+    "the m²"
+   ]
+  },
+  {
+   "text": "4 bedrooms, 38 m² living room, 176 m² total",
+   "names": [
+    "the bedrooms",
+    "the m²"
+   ]
+  },
+  {
+   "text": "studio, 33 m², bedrooms not mentioned",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "28 m² studio, bed on a platform, no bedroom",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "studio, 37 m² (24 m² living), no bedroom",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "3 bedrooms stated, m² missing, rooms look tight",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "6 bedrooms, 214 m², 65 m² plot",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "4 bedrooms, 130 to 149 m², sloping ceilings",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "west balcony about 6 m²",
+   "names": []
+  },
+  {
+   "text": "22 m² yard, no balcony or garage shown",
+   "names": []
+  },
+  {
+   "text": "15 m² north-west terrace, communal courtyard",
+   "names": []
+  },
+  {
+   "text": "9.5 m² balcony on the street; small patio",
+   "names": []
+  },
+  {
+   "text": "patio off hall and one bedroom, attic",
+   "names": [
+    "the bedrooms"
+   ]
+  },
+  {
+   "text": "quiet, doors from hallway and bedrooms",
+   "names": []
+  },
+  {
+   "text": "radiators in each room, wide outlook, top floor",
+   "names": []
+  },
+  {
+   "text": "stone floors, older kitchen and shower room",
+   "names": []
+  },
+  {
+   "text": "3 en-suite bedrooms, 125 m², 41 m² living room",
+   "names": []
+  },
+  {
+   "text": "studio, no bedroom, 39 m² plus 7 m² balcony",
+   "names": []
+  },
+  {
+   "text": "2 slaapkamers, 90 m²",
+   "names": [
+    "the bedrooms",
+    "the m²"
+   ]
+  },
+  {
+   "text": "3 chambres, 120 sqm",
+   "names": [
+    "the bedrooms",
+    "the m²"
+   ]
+  },
+  {
+   "text": "about 85 square metres over two floors",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "Garden of 300 m2",
+   "names": []
+  },
+  {
+   "text": "é2 bedrooms",
+   "names": []
+  },
+  {
+   "text": "2 bedroomsé",
+   "names": []
+  },
+  {
+   "text": "85 ém²",
+   "names": []
+  },
+  {
+   "text": "85 m²é",
+   "names": []
+  },
+  {
+   "text": "Ⅱ m²",
+   "names": [
+    "the m²"
+   ]
+  },
+  {
+   "text": "۲ bedrooms",
+   "names": [
+    "the bedrooms"
+   ]
+  }
+ ]
+}
