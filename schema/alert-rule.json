@@ -1,0 +1,14 @@
+{
+ "about": "What reaches a phone: a final opportunity that scores its hunt's floor or more, unless another judge's final call put it under that floor on the very same input: a second draw at the floor is no news (site/worker/store.ts opportunitiesToPush). Nor is a home whose last final call was up to 3 points under the floor, until it scores 2 over it, or as high as the hunt's best home, or its price or status changes. The eval, which reads each verdict alone, counts both as alerted. `floor` is the one every hunt starts at: 77, near the top of the judges' scale, so that a phone rings a few times a week and not a few times a day. From then on each hunt has its own (hunts.alert_floor), which the site moves to stay at the share of the hunt's homes that its owner chose (site/worker/push-line.ts) and sends the run (numbers.alert_floor). The run reads this one for a hunt the site sends none for (house/hunts.py ALERT_FLOOR), and house eval measures by the floor its hunt had when its cases were read, kept with the eval (house/evals.py), so that answers agree with the judges by the line of what is pushed in both. The site's ALERT_FLOOR (site/worker/store.ts) is this number. Each case is a verdict's tier and its score as `from_floor`, the score less the floor, and whether it is alerted, at any floor. Read by the Python tests and the site's tests alike, so the two can never disagree. Moving the floor every hunt starts at is this number, ALERT_FLOOR and the default of hunts.alert_floor (a migration of its own) together.",
+ "floor": 77,
+ "cases": [
+  {"tier": "opportunity", "from_floor": 0, "alerted": true},
+  {"tier": "opportunity", "from_floor": 1, "alerted": true},
+  {"tier": "opportunity", "from_floor": 5, "alerted": true},
+  {"tier": "opportunity", "from_floor": -1, "alerted": false},
+  {"tier": "opportunity", "from_floor": -2, "alerted": false},
+  {"tier": "maybe", "from_floor": 0, "alerted": false},
+  {"tier": "maybe", "from_floor": -3, "alerted": false},
+  {"tier": "no", "from_floor": 0, "alerted": false}
+ ]
+}
