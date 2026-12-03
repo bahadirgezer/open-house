@@ -1,0 +1,24 @@
+{
+  "note": "The site and Python tests use the same cases for names. Use only characters in Unicode 14 so Python 3.11 can classify them. `most` is the limit for a person's name (PERSON_NAME). A hunt's name can have up to 9 characters.",
+  "most": 30,
+  "good": ["Işıl", "Mom & Dad", "Tom & Eva", "Lena", "O’Brien", "Anne-Marie", "Zoë", "Dad 2"],
+  "bad": [
+    {"name": "", "refused": "Give it a name."},
+    {"name": "   ", "refused": "Give it a name."},
+    {"name": "a\nb", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "a\tb", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "a b", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "﻿Mom", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "a\u001cb", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "Mom $(id)", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "`x`", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "\"x\"", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "a\\b", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "x‮y", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "x​y", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "<b>", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "a;b", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "a|b", "refused": "Only letters, digits, spaces and & ' . , - may be in a name."},
+    {"name": "Abcdefghijabcdefghijabcdefghijk", "refused": "At most 30 characters."}
+  ]
+}
