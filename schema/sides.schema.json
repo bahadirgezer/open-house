@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://house.example/schema/sides-3.json",
+  "title": "Which rooms are on which side of one home's building",
+  "description": "What the orienter writes for one home, by the ids of the rooms of its reading. Checked by house/sun/orient.py before it is sent. Rules this file cannot say, checked there: every room that is asked a side is in `rooms` or in `open`, once; one in `rooms` has at least one side; a side is one of the building's letters; a quote stands in the ad word for word; photo numbers are the reading's; what rests on photos names them, and those its sentence names are among them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seen", "rooms", "open", "floor"],
+  "properties": {
+    "seen": {
+      "description": "One line for each photo that tells something of a side.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["photo", "room", "outside", "sides"],
+        "properties": {
+          "photo": {"$ref": "#/$defs/photo"},
+          "room": {"description": "The id of the room whose window it is; null for a plan or a picture of the building.", "type": ["string", "null"], "maxLength": 60},
+          "outside": {"type": "string", "minLength": 1, "maxLength": 600},
+          "sides": {"$ref": "#/$defs/sides"}
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["room", "sides", "sure", "how", "named", "photos", "quote", "why"],
+        "properties": {
+          "room": {"$ref": "#/$defs/room"},
+          "sides": {"$ref": "#/$defs/sides"},
+          "sure": {"description": "How many times in a hundred this answer would be right.", "type": "integer", "minimum": 0, "maximum": 100},
+          "how": {"enum": ["view", "plan", "outside", "words"]},
+          "named": {"description": "The street, landmark or building with a name that proves the side; null when none does.", "type": ["string", "null"], "minLength": 3, "maxLength": 160},
+          "photos": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/photo"}},
+          "quote": {"description": "The ad's own words, copied exactly, when they count.", "type": ["string", "null"], "minLength": 3, "maxLength": 300},
+          "why": {"description": "One plain sentence for people who do not know the letters.", "type": "string", "minLength": 1, "maxLength": 400}
+        }
+      }
+    },
+    "open": {
+      "description": "The rooms whose side could not be told, each with what was missing.",
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["room", "missing"],
+        "properties": {"room": {"$ref": "#/$defs/room"}, "missing": {"type": "string", "minLength": 1, "maxLength": 400}}
+      }
+    },
+    "floor": {
+      "description": "The floor the home's living room is on, 0 for the ground floor; null when neither the ad nor the photos show it.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["value", "from", "quote"],
+      "properties": {
+        "value": {"type": ["integer", "null"], "minimum": 0, "maximum": 60},
+        "from": {"enum": ["ad", "photos", "plan", null]},
+        "quote": {"type": ["string", "null"], "maxLength": 300}
+      }
+    }
+  },
+  "$defs": {
+    "room": {"description": "The id of a room in record.json.", "type": "string", "minLength": 1, "maxLength": 12},
+    "photo": {"description": "A photo by its number in the reading.", "type": "integer", "minimum": 1, "maximum": 60},
+    "sides": {"description": "The building's sides, by letter.", "type": "array", "maxItems": 8, "items": {"type": "string", "minLength": 1, "maxLength": 1}}
+  }
+}
