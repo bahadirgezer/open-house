@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://house.example/schema/reading-1.json",
+  "title": "The rooms of one home, as its agents write them",
+  "description": "What the room-reader writes for one home, before code gives the rooms their ids and the photos their prints and addresses; and, in $defs, what the room-checker (`check`) and the room-examiner (`examined`) write. Checked by house/reading.py, which first cuts what is too long and leaves out what is out of range. Rules this file cannot say, checked there: every photo has one line; a photo whose `in` is null is in exactly one room, and any other in none; a photo of another home is `elsewhere`; no two rooms have one name; a room has photos when, and only when, it is `from` photos; no year in `seen`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shows", "photos", "rooms", "flags", "missing", "unsure"],
+  "properties": {
+    "shows": {
+      "description": "Whether the photos are of one home, of several in one ad, or none is a real photo of the inside.",
+      "enum": ["one home", "several homes", "drawings only"]
+    },
+    "photos": {
+      "description": "One line for every photo, in the order of the numbers.",
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["n", "in", "real", "of", "window", "sees", "shows"],
+        "properties": {
+          "n": {"$ref": "#/$defs/photo"},
+          "in": {
+            "description": "null: it shows a room of this home, which names it in its `photos`. Else what it shows that is no room.",
+            "enum": ["front", "back", "common", "plan", "view", "area", "drawing", "card", "elsewhere", "unclear", null]
+          },
+          "real": {"description": "furnished: a computer changed what is in the room. drawn: the whole picture is made by computer.", "enum": ["photo", "furnished", "drawn"]},
+          "of": {"enum": ["this", "another", "unknown"]},
+          "window": {"description": "A window, a glazed door to the outside, a terrace or a garden is in the photo.", "type": "boolean"},
+          "sees": {"description": "What is outside; null when nothing can be made out.", "type": ["string", "null"], "minLength": 1, "maxLength": 160},
+          "shows": {
+            "description": "For a photo of no room, what it shows; of front, back, view and area also the street and what stands opposite.",
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["is", "name", "floor", "m2", "from", "photos", "seen", "says", "light", "why"],
+        "properties": {
+          "is": {"description": "What it is used as, one or more.", "type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/kind"}},
+          "name": {"type": "string", "minLength": 1, "maxLength": 60},
+          "floor": {"description": "The building's floor, 0 the ground.", "type": ["integer", "null"], "minimum": -3, "maximum": 60},
+          "m2": {"type": ["number", "null"], "minimum": 1, "maximum": 2000},
+          "from": {"enum": ["photos", "plan", "words"]},
+          "photos": {"$ref": "#/$defs/photos"},
+          "seen": {"description": "What a buyer sees of its age and finish. No year.", "type": ["string", "null"], "minLength": 1, "maxLength": 160},
+          "says": {"description": "What only the ad claims of it.", "type": ["string", "null"], "minLength": 1, "maxLength": 160},
+          "light": {"type": ["string", "null"], "minLength": 1, "maxLength": 160},
+          "why": {"type": ["string", "null"], "minLength": 1, "maxLength": 300}
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["photo", "what"],
+        "properties": {"photo": {"$ref": "#/$defs/photo"}, "what": {"type": "string", "minLength": 1, "maxLength": 160}}
+      }
+    },
+    "missing": {"type": "array", "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+    "unsure": {
+      "description": "What could not be settled, with the photos it is about.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["photos", "what"],
+        "properties": {"photos": {"$ref": "#/$defs/photos"}, "what": {"type": "string", "minLength": 1, "maxLength": 200}}
+      }
+    }
+  },
+  "$defs": {
+    "photo": {"type": "integer", "minimum": 1, "maximum": 60},
+    "photos": {"type": "array", "maxItems": 60, "items": {"$ref": "#/$defs/photo"}},
+    "kind": {
+      "enum": ["living", "dining", "kitchen", "bedroom", "bathroom", "toilet", "office", "hall", "stairs", "storage", "laundry", "terrace", "balcony", "garden", "court", "garage", "cellar", "attic", "other"]
+    },
+    "check": {
+      "description": "The second, quick look: the same photos sorted into rooms, by one who was told nothing of the first.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rooms", "none", "another", "computer", "plan_bedrooms"],
+      "properties": {
+        "rooms": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["is", "photos"],
+            "properties": {"is": {"enum": ["living", "kitchen", "bedroom", "bathroom", "outdoors", "other"]}, "photos": {"$ref": "#/$defs/photos"}}
+          }
+        },
+        "none": {"$ref": "#/$defs/photos"},
+        "another": {"$ref": "#/$defs/photos"},
+        "computer": {"$ref": "#/$defs/photos"},
+        "plan_bedrooms": {"type": ["integer", "null"], "minimum": 0, "maximum": 20}
+      }
+    },
+    "examined": {
+      "description": "What the examiner settled of the points it was asked: where their photos belong, and the rooms that are new, change or are not there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points", "photos", "rooms"],
+      "properties": {
+        "points": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["point", "settled", "sure", "why"],
+            "properties": {
+              "point": {"type": "integer", "minimum": 1, "maximum": 20},
+              "settled": {"type": "boolean"},
+              "sure": {"type": "integer", "minimum": 0, "maximum": 100},
+              "why": {"type": "string", "minLength": 1, "maxLength": 200}
+            }
+          }
+        },
+        "photos": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n", "to", "real", "of"],
+            "properties": {
+              "n": {"$ref": "#/$defs/photo"},
+              "to": {"description": "A room's name, or one of: front, back, common, plan, view, area, drawing, card, elsewhere, unclear.", "type": "string", "minLength": 1, "maxLength": 60},
+              "real": {"enum": ["photo", "furnished", "drawn"]},
+              "of": {"enum": ["this", "another", "unknown"]}
+            }
+          }
+        },
+        "rooms": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "is", "from", "gone"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1, "maxLength": 60},
+              "is": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/kind"}},
+              "from": {"enum": ["photos", "plan", "words"]},
+              "gone": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
