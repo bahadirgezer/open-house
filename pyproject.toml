@@ -1,0 +1,20 @@
+[project]
+name = "house-hunt"
+version = "0.1.0"
+description = "Watcher for homes to buy in Flanders and Brussels"
+requires-python = ">=3.11"
+# Pillow reads a photo's picture for its print (house/photos.py): the prints tell an ad's photos in
+# another ad. Held to one major version, as a print depends on how the picture is scaled.
+dependencies = ["httpx>=0.28,<0.29", "pillow>=12.3,<13"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+# Release-age cut-off, nothing published in the last month gets in.
+exclude-newer = "2026-10-15T00:00:00Z"
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
