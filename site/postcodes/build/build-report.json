@@ -1,0 +1,959 @@
+{
+ "osm_base": "2026-11-17T11:11:05Z",
+ "corrections": [
+  {
+   "rel": 16537783,
+   "from": "7024",
+   "to": "7032",
+   "because": "7032 / 7032 Spiennes"
+  }
+ ],
+ "merged": [],
+ "problems": [],
+ "unnamed": [],
+ "no_municipality": [],
+ "naming": {
+  "word and place": 968,
+  "word only": 47,
+  "municipality, its parts inside": 4,
+  "biggest place inside": 125
+ },
+ "unsure": [
+  {
+   "pc": "9042",
+   "how": "word only",
+   "name": "Gent"
+  },
+  {
+   "pc": "2030",
+   "how": "municipality, its parts inside",
+   "name": "Antwerpen",
+   "o": [
+    "Luchtbal",
+    "Haven"
+   ]
+  },
+  {
+   "pc": "2020",
+   "how": "municipality, its parts inside",
+   "name": "Antwerpen",
+   "o": [
+    "Kiel",
+    "Tentoonstellingswijk",
+    "Middelheim",
+    "Petroleum-Zuid"
+   ]
+  },
+  {
+   "pc": "2060",
+   "how": "municipality, its parts inside",
+   "name": "Antwerpen",
+   "o": [
+    "Dam",
+    "Amandus-Atheneum",
+    "Stuivenberg"
+   ]
+  },
+  {
+   "pc": "2018",
+   "how": "municipality, its parts inside",
+   "name": "Antwerpen",
+   "o": [
+    "Brederode",
+    "Harmonie",
+    "Markgrave",
+    "Haringrode",
+    "Klein-Antwerpen",
+    "Zurenborg",
+    "Centraal Station"
+   ]
+  },
+  {
+   "pc": "8647",
+   "how": "word only",
+   "name": "Lo-Reninge"
+  },
+  {
+   "pc": "8640",
+   "how": "word only",
+   "name": "Vleteren"
+  },
+  {
+   "pc": "8920",
+   "how": "word only",
+   "name": "Langemark-Poelkapelle"
+  },
+  {
+   "pc": "9790",
+   "how": "word only",
+   "name": "Wortegem-Petegem"
+  },
+  {
+   "pc": "9690",
+   "how": "word only",
+   "name": "Kluisbergen"
+  },
+  {
+   "pc": "9660",
+   "how": "word only",
+   "name": "Brakel"
+  },
+  {
+   "pc": "9506",
+   "how": "word only",
+   "name": "Geraardsbergen"
+  },
+  {
+   "pc": "9630",
+   "how": "word only",
+   "name": "Zwalm"
+  },
+  {
+   "pc": "9636",
+   "how": "word only",
+   "name": "Nederzwalm-Hermelgem"
+  },
+  {
+   "pc": "9667",
+   "how": "word only",
+   "name": "Horebeke"
+  },
+  {
+   "pc": "9772",
+   "how": "word only",
+   "name": "Wannegem-Lede"
+  },
+  {
+   "pc": "1970",
+   "how": "word only",
+   "name": "Wezembeek-Oppem"
+  },
+  {
+   "pc": "3384",
+   "how": "word only",
+   "name": "Attenrode-Wever"
+  },
+  {
+   "pc": "3472",
+   "how": "word only",
+   "name": "Kersbeek-Miskom"
+  },
+  {
+   "pc": "6724",
+   "how": "biggest place inside",
+   "name": "Houdemont"
+  },
+  {
+   "pc": "4990",
+   "how": "biggest place inside",
+   "name": "Lierneux"
+  },
+  {
+   "pc": "6700",
+   "how": "biggest place inside",
+   "name": "Arlon"
+  },
+  {
+   "pc": "6704",
+   "how": "biggest place inside",
+   "name": "Guirsch"
+  },
+  {
+   "pc": "6706",
+   "how": "biggest place inside",
+   "name": "Autelbas-Barnich"
+  },
+  {
+   "pc": "6721",
+   "how": "biggest place inside",
+   "name": "Anlier"
+  },
+  {
+   "pc": "6720",
+   "how": "biggest place inside",
+   "name": "Habay-la-Neuve"
+  },
+  {
+   "pc": "6723",
+   "how": "biggest place inside",
+   "name": "Habay-la-Vieille"
+  },
+  {
+   "pc": "6792",
+   "how": "biggest place inside",
+   "name": "Halanzy"
+  },
+  {
+   "pc": "6791",
+   "how": "biggest place inside",
+   "name": "Athus"
+  },
+  {
+   "pc": "6630",
+   "how": "biggest place inside",
+   "name": "Martelange"
+  },
+  {
+   "pc": "6840",
+   "how": "biggest place inside",
+   "name": "Neufchâteau"
+  },
+  {
+   "pc": "6717",
+   "how": "biggest place inside",
+   "name": "Attert"
+  },
+  {
+   "pc": "6750",
+   "how": "biggest place inside",
+   "name": "Musson"
+  },
+  {
+   "pc": "6747",
+   "how": "biggest place inside",
+   "name": "Saint-Léger"
+  },
+  {
+   "pc": "6780",
+   "how": "biggest place inside",
+   "name": "Messancy"
+  },
+  {
+   "pc": "6890",
+   "how": "biggest place inside",
+   "name": "Libin"
+  },
+  {
+   "pc": "4141",
+   "how": "biggest place inside",
+   "name": "Louveigné"
+  },
+  {
+   "pc": "4140",
+   "how": "biggest place inside",
+   "name": "Sprimont"
+  },
+  {
+   "pc": "4190",
+   "how": "biggest place inside",
+   "name": "Ferrières"
+  },
+  {
+   "pc": "4180",
+   "how": "biggest place inside",
+   "name": "Hamoir"
+  },
+  {
+   "pc": "4181",
+   "how": "biggest place inside",
+   "name": "Filot"
+  },
+  {
+   "pc": "6990",
+   "how": "biggest place inside",
+   "name": "Hotton"
+  },
+  {
+   "pc": "6997",
+   "how": "biggest place inside",
+   "name": "Érezée"
+  },
+  {
+   "pc": "6960",
+   "how": "biggest place inside",
+   "name": "Manhay"
+  },
+  {
+   "pc": "6637",
+   "how": "biggest place inside",
+   "name": "Fauvillers"
+  },
+  {
+   "pc": "6987",
+   "how": "biggest place inside",
+   "name": "Rendeux"
+  },
+  {
+   "pc": "6860",
+   "how": "biggest place inside",
+   "name": "Léglise"
+  },
+  {
+   "pc": "6640",
+   "how": "biggest place inside",
+   "name": "Morhet"
+  },
+  {
+   "pc": "6600",
+   "how": "biggest place inside",
+   "name": "Bastogne"
+  },
+  {
+   "pc": "6687",
+   "how": "biggest place inside",
+   "name": "Bertogne"
+  },
+  {
+   "pc": "7711",
+   "how": "word only",
+   "name": "Dottenies"
+  },
+  {
+   "pc": "4130",
+   "how": "biggest place inside",
+   "name": "Esneux"
+  },
+  {
+   "pc": "4650",
+   "how": "biggest place inside",
+   "name": "Herve"
+  },
+  {
+   "pc": "4890",
+   "how": "word only",
+   "name": "Thimister-Clermont"
+  },
+  {
+   "pc": "6761",
+   "how": "biggest place inside",
+   "name": "Latour"
+  },
+  {
+   "pc": "6767",
+   "how": "biggest place inside",
+   "name": "Rouvroy"
+  },
+  {
+   "pc": "6743",
+   "how": "biggest place inside",
+   "name": "Buzenol"
+  },
+  {
+   "pc": "6762",
+   "how": "biggest place inside",
+   "name": "Saint-Mard"
+  },
+  {
+   "pc": "6760",
+   "how": "biggest place inside",
+   "name": "Virton"
+  },
+  {
+   "pc": "6769",
+   "how": "biggest place inside",
+   "name": "Meix-devant-Virton"
+  },
+  {
+   "pc": "6730",
+   "how": "biggest place inside",
+   "name": "Tintigny"
+  },
+  {
+   "pc": "6782",
+   "how": "biggest place inside",
+   "name": "Habergy"
+  },
+  {
+   "pc": "6790",
+   "how": "biggest place inside",
+   "name": "Aubange"
+  },
+  {
+   "pc": "6781",
+   "how": "biggest place inside",
+   "name": "Sélange"
+  },
+  {
+   "pc": "6741",
+   "how": "biggest place inside",
+   "name": "Vance"
+  },
+  {
+   "pc": "6813",
+   "how": "biggest place inside",
+   "name": "Frenois"
+  },
+  {
+   "pc": "6740",
+   "how": "biggest place inside",
+   "name": "Étalle"
+  },
+  {
+   "pc": "6742",
+   "how": "biggest place inside",
+   "name": "Chantemelle"
+  },
+  {
+   "pc": "6812",
+   "how": "biggest place inside",
+   "name": "Suxy"
+  },
+  {
+   "pc": "6811",
+   "how": "biggest place inside",
+   "name": "Les Bulles"
+  },
+  {
+   "pc": "6810",
+   "how": "biggest place inside",
+   "name": "Chiny"
+  },
+  {
+   "pc": "6823",
+   "how": "biggest place inside",
+   "name": "Villers-devant-Orval"
+  },
+  {
+   "pc": "6820",
+   "how": "biggest place inside",
+   "name": "Florenville"
+  },
+  {
+   "pc": "6887",
+   "how": "biggest place inside",
+   "name": "Herbeumont"
+  },
+  {
+   "pc": "6824",
+   "how": "biggest place inside",
+   "name": "Chassepierre"
+  },
+  {
+   "pc": "6821",
+   "how": "biggest place inside",
+   "name": "Lacuisine"
+  },
+  {
+   "pc": "6831",
+   "how": "biggest place inside",
+   "name": "Noirefontaine"
+  },
+  {
+   "pc": "6836",
+   "how": "biggest place inside",
+   "name": "Dohan"
+  },
+  {
+   "pc": "4590",
+   "how": "biggest place inside",
+   "name": "Ouffet"
+  },
+  {
+   "pc": "4560",
+   "how": "biggest place inside",
+   "name": "Clavier"
+  },
+  {
+   "pc": "6800",
+   "how": "biggest place inside",
+   "name": "Libramont-Chevigny"
+  },
+  {
+   "pc": "6830",
+   "how": "biggest place inside",
+   "name": "Bouillon"
+  },
+  {
+   "pc": "6832",
+   "how": "biggest place inside",
+   "name": "Sensenruth"
+  },
+  {
+   "pc": "6880",
+   "how": "biggest place inside",
+   "name": "Bertrix"
+  },
+  {
+   "pc": "6681",
+   "how": "biggest place inside",
+   "name": "Sainte-Ode"
+  },
+  {
+   "pc": "6680",
+   "how": "biggest place inside",
+   "name": "Gérimont"
+  },
+  {
+   "pc": "6661",
+   "how": "biggest place inside",
+   "name": "Chabrehez"
+  },
+  {
+   "pc": "6666",
+   "how": "biggest place inside",
+   "name": "Achouffe"
+  },
+  {
+   "pc": "6663",
+   "how": "biggest place inside",
+   "name": "Mabompré"
+  },
+  {
+   "pc": "6660",
+   "how": "biggest place inside",
+   "name": "Houffalize"
+  },
+  {
+   "pc": "6662",
+   "how": "biggest place inside",
+   "name": "Tavigny"
+  },
+  {
+   "pc": "6688",
+   "how": "biggest place inside",
+   "name": "Longchamps"
+  },
+  {
+   "pc": "6686",
+   "how": "biggest place inside",
+   "name": "Gives"
+  },
+  {
+   "pc": "6673",
+   "how": "biggest place inside",
+   "name": "Cherain"
+  },
+  {
+   "pc": "6674",
+   "how": "biggest place inside",
+   "name": "Lomré"
+  },
+  {
+   "pc": "6670",
+   "how": "biggest place inside",
+   "name": "Gouvy"
+  },
+  {
+   "pc": "6672",
+   "how": "biggest place inside",
+   "name": "Ourthe"
+  },
+  {
+   "pc": "6671",
+   "how": "biggest place inside",
+   "name": "Bovigny"
+  },
+  {
+   "pc": "6692",
+   "how": "biggest place inside",
+   "name": "Petit-Thier"
+  },
+  {
+   "pc": "6690",
+   "how": "biggest place inside",
+   "name": "Vielsalm"
+  },
+  {
+   "pc": "6698",
+   "how": "biggest place inside",
+   "name": "Grand-Halleux"
+  },
+  {
+   "pc": "6984",
+   "how": "biggest place inside",
+   "name": "Hives"
+  },
+  {
+   "pc": "6983",
+   "how": "biggest place inside",
+   "name": "Mousny"
+  },
+  {
+   "pc": "6986",
+   "how": "biggest place inside",
+   "name": "Halleux"
+  },
+  {
+   "pc": "6972",
+   "how": "biggest place inside",
+   "name": "Wyompont"
+  },
+  {
+   "pc": "6982",
+   "how": "biggest place inside",
+   "name": "Bérismenil"
+  },
+  {
+   "pc": "6980",
+   "how": "biggest place inside",
+   "name": "La Roche-en-Ardenne"
+  },
+  {
+   "pc": "6971",
+   "how": "biggest place inside",
+   "name": "Champlon"
+  },
+  {
+   "pc": "6970",
+   "how": "biggest place inside",
+   "name": "Tenneville"
+  },
+  {
+   "pc": "6870",
+   "how": "biggest place inside",
+   "name": "Saint-Hubert"
+  },
+  {
+   "pc": "6927",
+   "how": "biggest place inside",
+   "name": "Tellin"
+  },
+  {
+   "pc": "6852",
+   "how": "biggest place inside",
+   "name": "Opont"
+  },
+  {
+   "pc": "6856",
+   "how": "biggest place inside",
+   "name": "Fays-les-Veneurs"
+  },
+  {
+   "pc": "6850",
+   "how": "biggest place inside",
+   "name": "Paliseul"
+  },
+  {
+   "pc": "6851",
+   "how": "biggest place inside",
+   "name": "Nollevaux"
+  },
+  {
+   "pc": "6924",
+   "how": "biggest place inside",
+   "name": "Lomprez"
+  },
+  {
+   "pc": "6920",
+   "how": "biggest place inside",
+   "name": "Wellin"
+  },
+  {
+   "pc": "6922",
+   "how": "biggest place inside",
+   "name": "Halma"
+  },
+  {
+   "pc": "6921",
+   "how": "biggest place inside",
+   "name": "Chanly"
+  },
+  {
+   "pc": "6853",
+   "how": "biggest place inside",
+   "name": "Framont"
+  },
+  {
+   "pc": "6838",
+   "how": "biggest place inside",
+   "name": "Corbion"
+  },
+  {
+   "pc": "6834",
+   "how": "biggest place inside",
+   "name": "Bellevaux"
+  },
+  {
+   "pc": "6833",
+   "how": "biggest place inside",
+   "name": "Ucimont"
+  },
+  {
+   "pc": "6929",
+   "how": "biggest place inside",
+   "name": "Daverdisse"
+  },
+  {
+   "pc": "6940",
+   "how": "biggest place inside",
+   "name": "Durbuy"
+  },
+  {
+   "pc": "6941",
+   "how": "biggest place inside",
+   "name": "Tohogne"
+  },
+  {
+   "pc": "6951",
+   "how": "biggest place inside",
+   "name": "Bande"
+  },
+  {
+   "pc": "6952",
+   "how": "biggest place inside",
+   "name": "Grune"
+  },
+  {
+   "pc": "6900",
+   "how": "biggest place inside",
+   "name": "Marche-en-Famenne"
+  },
+  {
+   "pc": "6950",
+   "how": "biggest place inside",
+   "name": "Nassogne"
+  },
+  {
+   "pc": "6953",
+   "how": "biggest place inside",
+   "name": "Forrières"
+  },
+  {
+   "pc": "4608",
+   "how": "word only",
+   "name": "Dalhem"
+  },
+  {
+   "pc": "4672",
+   "how": "word only",
+   "name": "Blegny"
+  },
+  {
+   "pc": "4671",
+   "how": "word only",
+   "name": "Blegny"
+  },
+  {
+   "pc": "4624",
+   "how": "word only",
+   "name": "Fléron"
+  },
+  {
+   "pc": "4623",
+   "how": "word only",
+   "name": "Fléron"
+  },
+  {
+   "pc": "4621",
+   "how": "word only",
+   "name": "Fléron"
+  },
+  {
+   "pc": "4120",
+   "how": "word only",
+   "name": "Neupré"
+  },
+  {
+   "pc": "4342",
+   "how": "word only",
+   "name": "Awans"
+  },
+  {
+   "pc": "1804",
+   "how": "word only",
+   "name": "Cargovil"
+  },
+  {
+   "pc": "4101",
+   "how": "word only",
+   "name": "Seraing Jemeppe"
+  },
+  {
+   "pc": "4020",
+   "how": "word only",
+   "name": "Liège Jupille"
+  },
+  {
+   "pc": "4684",
+   "how": "word only",
+   "name": "Oupeye"
+  },
+  {
+   "pc": "4682",
+   "how": "word only",
+   "name": "Oupeye"
+  },
+  {
+   "pc": "4683",
+   "how": "word only",
+   "name": "Oupeye"
+  },
+  {
+   "pc": "1301",
+   "how": "word only",
+   "name": "Wavre"
+  },
+  {
+   "pc": "1110",
+   "how": "word only",
+   "name": "NATO"
+  },
+  {
+   "pc": "4983",
+   "how": "word only",
+   "name": "Bodeux"
+  },
+  {
+   "pc": "4170",
+   "how": "biggest place inside",
+   "name": "Comblain-au-Pont"
+  },
+  {
+   "pc": "4171",
+   "how": "biggest place inside",
+   "name": "Poulseur"
+  },
+  {
+   "pc": "4834",
+   "how": "biggest place inside",
+   "name": "Goé"
+  },
+  {
+   "pc": "4040",
+   "how": "biggest place inside",
+   "name": "Herstal"
+  },
+  {
+   "pc": "4041",
+   "how": "biggest place inside",
+   "name": "Vottem"
+  },
+  {
+   "pc": "7061",
+   "how": "biggest place inside",
+   "name": "Casteau"
+  },
+  {
+   "pc": "7060",
+   "how": "biggest place inside",
+   "name": "Soignies"
+  },
+  {
+   "pc": "7063",
+   "how": "biggest place inside",
+   "name": "Chaussée-Notre-Dame-Louvignies"
+  },
+  {
+   "pc": "7062",
+   "how": "biggest place inside",
+   "name": "Naast"
+  },
+  {
+   "pc": "5101",
+   "how": "word only",
+   "name": "Namur"
+  },
+  {
+   "pc": "5670",
+   "how": "word only",
+   "name": "Viroinval"
+  },
+  {
+   "pc": "5032",
+   "how": "word only",
+   "name": "Gembloux"
+  },
+  {
+   "pc": "5380",
+   "how": "word only",
+   "name": "Fernelmont"
+  },
+  {
+   "pc": "5080",
+   "how": "word only",
+   "name": "La Bruyère"
+  },
+  {
+   "pc": "5361",
+   "how": "word only",
+   "name": "Mohiville-Scy"
+  },
+  {
+   "pc": "5651",
+   "how": "word only",
+   "name": "Walcourt"
+  },
+  {
+   "pc": "5621",
+   "how": "word only",
+   "name": "Florennes"
+  },
+  {
+   "pc": "7970",
+   "how": "biggest place inside",
+   "name": "Belœil"
+  },
+  {
+   "pc": "7020",
+   "how": "biggest place inside",
+   "name": "Maisières"
+  },
+  {
+   "pc": "7011",
+   "how": "biggest place inside",
+   "name": "Ghlin"
+  },
+  {
+   "pc": "7021",
+   "how": "biggest place inside",
+   "name": "Havré"
+  },
+  {
+   "pc": "7034",
+   "how": "biggest place inside",
+   "name": "Obourg"
+  },
+  {
+   "pc": "4850",
+   "how": "word only",
+   "name": "Plombières"
+  },
+  {
+   "pc": "4851",
+   "how": "word only",
+   "name": "Plombières"
+  },
+  {
+   "pc": "1931",
+   "how": "word only",
+   "name": "Brucargo"
+  },
+  {
+   "pc": "1935",
+   "how": "word only",
+   "name": "Corporate Village"
+  },
+  {
+   "pc": "7130",
+   "how": "biggest place inside",
+   "name": "Binche"
+  },
+  {
+   "pc": "7603",
+   "how": "word only",
+   "name": "Bon-Secour"
+  }
+ ],
+ "size": {
+  "raw": 384137,
+  "gzip": 114210,
+  "brotli": 93506
+ },
+ "points": 17797,
+ "postcodes": 1144,
+ "union_km2": 30577,
+ "holes": [
+  {
+   "km2": 9.963,
+   "at": [
+    6.2621,
+    50.643
+   ]
+  },
+  {
+   "km2": 1.703,
+   "at": [
+    6.166,
+    50.6619
+   ]
+  },
+  {
+   "km2": 0.95,
+   "at": [
+    6.1923,
+    50.521
+   ]
+  }
+ ],
+ "islands": 2
+}
