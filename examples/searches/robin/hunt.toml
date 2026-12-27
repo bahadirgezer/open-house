@@ -1,0 +1,31 @@
+# MADE UP. Robin does not exist. The wishes are in wishes.md.
+id = "h_robin00000"
+name = "Robin"
+people = ["Robin"]
+
+[[place]]
+name = "Station"
+limit_km = 5.5
+points = [
+    ["Mechelen", 51.0176, 4.4828],
+    ["Brussels-North", 50.8604, 4.3617],
+]
+
+[[place]]
+name = "Centre"
+limit_km = 9.0
+points = [
+    ["Mechelen, Grote Markt", 51.0282, 4.4803],
+    ["Brussels, Grand-Place", 50.8467, 4.3524],
+]
+
+# Which homes are on the lists. Wider than the wishes, so that a visitor sees what the judges make of a home over the price too.
+[search]
+types = ["house", "apartment"]
+price_max = 450000
+
+[numbers]
+price_centre = 280000       # homes are judged from this price outwards ...
+price_per_km = 20000        # ... and a kilometre further from the first place counts as much as this
+alert_floor = 75            # an opportunity with this score or more goes to the phone
+push_share = 7              # with 500 homes and more, the site moves that line to keep the best so many of a hundred: 1, 3, 7, or 100 for all

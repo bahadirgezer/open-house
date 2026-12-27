@@ -1,0 +1,23 @@
+# MADE UP. Nele and Wout do not exist. Their wishes are in wishes.md, and what they said of two homes is in answers.toml.
+id = "h_nelewout00"
+name = "Nele&Wout"
+people = ["Nele", "Wout"]
+
+[[place]]
+name = "Centre"
+limit_km = 8.0
+points = [
+    ["Mechelen, Grote Markt", 51.0282, 4.4803],
+]
+
+# Which homes are on the lists. Flats too, though they want a house: their wishes leave a door open, and a visitor sees what the judges make of one.
+[search]
+types = ["house", "apartment"]
+price_max = 450000
+
+# What each number is, robin/hunt.toml says.
+[numbers]
+price_centre = 400000
+price_per_km = 10000
+alert_floor = 85
+push_share = 1

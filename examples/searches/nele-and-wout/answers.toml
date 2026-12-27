@@ -1,0 +1,19 @@
+# MADE UP. What Nele and Wout said of two homes after they had seen the first verdict. Written before any judge read their wishes.
+# The program gives a home's answers and notes to the judges of that home, with who said it, and has the home judged again (house/judge.py build_input).
+
+[[answer]]
+home = "09-house-with-garden"
+by = "Nele"
+thumb = 1                   # 1: worth a visit, -1: not for us
+because = "Worth going inside. The garden is small, but it is a garden."
+
+[[note]]
+home = "09-house-with-garden"
+by = "Wout"
+text = "I went past on a weekday evening. Children were playing in the street, and there were three free places to park near the door."
+
+[[answer]]
+home = "11-over-budget"
+by = "Wout"
+thumb = -1
+because = "However large the house is, there is no garden. We were wrong to leave that door open."
