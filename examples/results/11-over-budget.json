@@ -1,0 +1,596 @@
+{
+ "home": "p_0b3e86ea03e99bcb",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.6,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":2907},\"history\":[{\"at\":\"2026-12-07\",\"kind\":\"new\",\"listing\":\"site-a:2283888\",\"new\":\"439000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1931,\"condition\":null,\"epc_kwh\":231,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":151,\"number\":\"19\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":148,\"postcode\":\"2800\",\"price\":439000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Nieuwe Beemdstraat\",\"type\":\"house\"},\"id\":\"p_0b3e86ea03e99bcb\",\"listings\":[{\"description\":\"Gerenoveerd herenhuis van 151 m² uit 1931 met drie slaapkamers, koer en garage, in het centrum van Mechelen.\\n\\nGelijkvloers: inkom, leefruimte van 42 m² met hoge plafonds, keuken uit 2020 en koer van 22 m². Verdiepingen: drie slaapkamers van 18, 14 en 12 m², badkamer uit 2020 en bureau. De elektriciteit is vernieuwd in 2019 en gekeurd.\\n\\nEPC 231 kWh/m² (label C). De garage achteraan, met een eigen toegang via de zijstraat, is in de prijs inbegrepen. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2283888\",\"price\":439000,\"published\":\"2026-12-07\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: yellow brick terraced townhouse with a bay window, attached to neighbours, on a brick-paved street; the other side of the street is not in the photo\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room (dining), floor 0, 42 m², 1 photo. Seen: plank floor, ornate plaster ceilings, marble fireplace, stained-glass toplights. Light: one wide three-part window to the street at the front; the back half is farther from it. Looks on: houses across the street with bare trees. The ad says: high ceilings\",\"Kitchen, floor 0, 1 photo. Seen: dark flat units, pale worktop, built-in oven and hob, plank floor, plaster mouldings. Light: wide window and glazed door to the courtyard. Looks on: own walled courtyard with a fig tree and a dark door. The ad says: kitchen of 2020\",\"Courtyard, floor 0, 22 m², 1 photo. Seen: brick paving, white painted walls, dark door in the back wall. Looks on: white courtyard walls, gabled house and tiled roofs beyond\",\"Bedroom 1, with bay window, floor 1, 1 photo. Seen: plank floor, white walls, plaster ceiling, wooden bay window with stained glass. Light: three-sided bay window to the street, bright. Looks on: houses of 3 floors across the street, bare trees\",\"Bedroom 2, no photo, in the ad's words only. The ad says: one of three bedrooms of 18, 14 and 12 m2\",\"Bedroom 3, no photo, in the ad's words only. The ad says: one of three bedrooms of 18, 14 and 12 m2\",\"Bathroom, 1 photo. Seen: freestanding bath, glass shower, wood washbasin unit, hexagon floor tiles. The ad says: bathroom of 2020\",\"Study (office), no photo, in the ad's words only. The ad says: a study upstairs\",\"Entrance hall, floor 0, no photo, in the ad's words only. The ad says: an entrance hall on the ground floor\",\"Garage, floor 0, no photo, in the ad's words only. The ad says: garage at the rear with its own access from the side street, included in the price\"],\"shows\":\"one home\",\"unsure\":[\"The pictures look very smooth and uniform, with the same ceiling rosette even in the bathroom; they may be computer-made or retouched. No label says so.\",\"Which of the stated bedroom sizes belongs to the bay-window bedroom is not said.\"]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_0b3e86ea03e99bcb",
+  "read_at": 1798286435000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2283888": 6
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining"
+     ],
+     "name": "Living room",
+     "floor": 0,
+     "m2": 42,
+     "from": "photos",
+     "seen": "plank floor, ornate plaster ceilings, marble fireplace, stained-glass toplights",
+     "says": "high ceilings",
+     "light": "one wide three-part window to the street at the front; the back half is farther from it",
+     "why": "Two parts joined by a wide opening without a door; front window matches the ground floor in photo 1."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "kitchen"
+     ],
+     "name": "Kitchen",
+     "floor": 0,
+     "m2": null,
+     "from": "photos",
+     "seen": "dark flat units, pale worktop, built-in oven and hob, plank floor, plaster mouldings",
+     "says": "kitchen of 2020",
+     "light": "wide window and glazed door to the courtyard",
+     "why": "Window onto the courtyard; no photo shows it open to the living room."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "court"
+     ],
+     "name": "Courtyard",
+     "floor": 0,
+     "m2": 22,
+     "from": "photos",
+     "seen": "brick paving, white painted walls, dark door in the back wall",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1, with bay window",
+     "floor": 1,
+     "m2": null,
+     "from": "photos",
+     "seen": "plank floor, white walls, plaster ceiling, wooden bay window with stained glass",
+     "says": null,
+     "light": "three-sided bay window to the street, bright",
+     "why": null
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "one of three bedrooms of 18, 14 and 12 m2",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 3",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "one of three bedrooms of 18, 14 and 12 m2",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": null,
+     "m2": null,
+     "from": "photos",
+     "seen": "freestanding bath, glass shower, wood washbasin unit, hexagon floor tiles",
+     "says": "bathroom of 2020",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "office"
+     ],
+     "name": "Study",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a study upstairs",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "an entrance hall on the ground floor",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "garage"
+     ],
+     "name": "Garage",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "garage at the rear with its own access from the side street, included in the price",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "4d5e63676725f4ccff00ff1ee1ff24c7",
+     "url": "https://site-a.example/2283888/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "yellow brick terraced townhouse with a bay window, attached to neighbours, on a brick-paved street; the other side of the street is not in the photo",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "82460632126a4e4efe801c1820b5e7ff",
+     "url": "https://site-a.example/2283888/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "houses across the street with bare trees",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "d74b776e687c4607bffe02049c77e3c1",
+     "url": "https://site-a.example/2283888/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "own walled courtyard with a fig tree and a dark door",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "964c68686865071be6bc00009f70efdf",
+     "url": "https://site-a.example/2283888/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "houses of 3 floors across the street, bare trees",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "174d494949298f8f3c7ca05893d96767",
+     "url": "https://site-a.example/2283888/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r7",
+     "window": true,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "16a8c4c4d4d6a20f7e7a669e5ffb8184",
+     "url": "https://site-a.example/2283888/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "white courtyard walls, gabled house and tiled roofs beyond",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [],
+   "unsure": [
+    "The pictures look very smooth and uniform, with the same ceiling rosette even in the bathroom; they may be computer-made or retouched. No label says so.",
+    "Which of the stated bedroom sizes belongs to the bay-window bedroom is not said."
+   ],
+   "rang": [],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2
+      ]
+     },
+     {
+      "is": "kitchen",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_0b3e86ea03e99bcb",
+  "read_at": 1798286439000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286435000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {
+   "r1": [
+    "200s"
+   ],
+   "r2": [
+    "20"
+   ],
+   "r3": [
+    "20"
+   ],
+   "r4": [
+    "200s"
+   ]
+  },
+  "left": {
+   "r5": "unsure",
+   "r6": "unsure",
+   "r8": "unsure"
+  },
+  "notes": {
+   "r1": {
+    "sides": [
+     "200s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 95,
+    "how": "view",
+    "named": null,
+    "why": "The living room window in photo 2 looks across the street at houses with bare trees, and matches the ground-floor front window in photo 1. That is the street side, to the south.",
+    "photos": [
+     2,
+     1
+    ]
+   },
+   "r2": {
+    "sides": [
+     "20"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 92,
+    "how": "view",
+    "named": null,
+    "why": "The kitchen window and door in photo 3 open onto the walled courtyard of photo 6, away from the street, at the back of the house to the north.",
+    "photos": [
+     3,
+     6
+    ]
+   },
+   "r3": {
+    "sides": [
+     "20"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 90,
+    "how": "view",
+    "named": null,
+    "why": "The walled courtyard in photos 6 and 3 has no street, only walls and roofs beyond, so it lies behind the house, on the north side.",
+    "photos": [
+     6,
+     3
+    ]
+   },
+   "r4": {
+    "sides": [
+     "200s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 98,
+    "how": "outside",
+    "named": null,
+    "why": "The bay window in photo 4 is the one on the first floor of the street front in photo 1, looking over the street to the south.",
+    "photos": [
+     4,
+     1
+    ]
+   },
+   "r5": {
+    "sides": [
+     "20"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 55,
+    "how": "plan",
+    "named": null,
+    "why": "No photo shows this bedroom. The largest front room upstairs is the bay-window bedroom, so a second bedroom is guessed at the back, to the north.",
+    "photos": [
+     1,
+     4
+    ]
+   },
+   "r6": {
+    "sides": [
+     "200s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 50,
+    "how": "outside",
+    "named": null,
+    "why": "No photo shows this bedroom. Photo 1 shows a top floor with three windows on the street, so it may be there, to the south; the back is just as possible.",
+    "photos": [
+     1
+    ]
+   },
+   "r8": {
+    "sides": [
+     "200s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 45,
+    "how": "outside",
+    "named": null,
+    "why": "No photo shows the study. The narrow room above the front door, with its own street window in photo 1, could be it, to the south; this is only a guess.",
+    "photos": [
+     1
+    ]
+   }
+  },
+  "floor": 0,
+  "floor_from": "ad",
+  "looks": {
+   "20": "Gardens, then low roofs",
+   "110": "Gardens, then houses, 36 m",
+   "200s": "The street",
+   "290": "Gardens, then houses, 35 m"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 36,
+    "why": "€439,000 is €59,000 over your €380,000 maximum; garage, 3 bedrooms and station at 1.7 km do fit",
+    "tradeoffs": [
+     "garage and renovated rooms, but over the maximum",
+     "22 m² walled courtyard rather than a garden"
+    ],
+    "unknowns": [
+     "Would the seller accept an offer of €380,000?",
+     "Are the photos real, unedited pictures of this house?",
+     "Which way do the courtyard and living room face?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [
+     "Price €59,000 over the €380,000 maximum",
+     "Photos may be computer-made or retouched"
+    ],
+    "energy": "Flanders, 231 kWh/m² (C): no renovation obligation",
+    "standout": "Garage with its own side-street access",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station; brick-paved street in front"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "3 bedrooms and a study, 151 m²"
+     },
+     "light": {
+      "score": 2,
+      "basis": "photos",
+      "note": "wide windows front and back; sun direction not stated"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 231 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom 2020, electrics 2019"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "walled paved courtyard, 22 m²"
+     },
+     "price": {
+      "score": 0,
+      "basis": "facts",
+      "note": "€439,000, over the €380,000 maximum; 2,907 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 34,
+    "why": "€439,000 is €59,000 over your €380,000 maximum; garage, 3 bedrooms and station at 1.7 km do fit",
+    "tradeoffs": [
+     "garage and renovated rooms, but over the maximum",
+     "22 m² walled courtyard rather than a garden"
+    ],
+    "unknowns": [
+     "Would the seller accept an offer of €380,000?",
+     "Are the photos real, unedited pictures of this house?",
+     "Which way do the courtyard and living room face?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [
+     "Price €59,000 over the €380,000 maximum",
+     "Photos may be computer-made or retouched"
+    ],
+    "energy": "Flanders, 231 kWh/m² (C): no renovation obligation",
+    "standout": "Garage with its own side-street access",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station; brick-paved street in front"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "3 bedrooms and a study, 151 m²"
+     },
+     "light": {
+      "score": 2,
+      "basis": "photos",
+      "note": "wide windows front and back; sun direction not stated"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 231 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom 2020, electrics 2019"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "walled paved courtyard, 22 m²"
+     },
+     "price": {
+      "score": 0,
+      "basis": "facts",
+      "note": "€439,000, over the €380,000 maximum; 2,907 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286442000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00139711,
+   "seconds": 8.6
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.070534,
+   "seconds": 25.0
+  },
+  {
+   "who": "p_0b3e86ea03e99bcb",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.1048558,
+   "seconds": 22.1
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0738168,
+   "seconds": 15.3
+  }
+ ]
+}

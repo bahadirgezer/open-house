@@ -1,0 +1,603 @@
+{
+ "home": "p_438d5ebd29230a1e",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.6,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.8,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":4345},\"history\":[{\"at\":\"2026-10-06\",\"kind\":\"new\",\"listing\":\"site-b:1316552\",\"new\":\"372000\",\"old\":null},{\"at\":\"2026-11-20\",\"kind\":\"gone\",\"listing\":\"site-b:1316552\",\"new\":null,\"old\":null},{\"at\":\"2026-12-02\",\"kind\":\"new\",\"listing\":\"site-a:2281904\",\"new\":\"365000\",\"old\":null},{\"at\":\"2026-12-03\",\"kind\":\"new\",\"listing\":\"site-b:1340077\",\"new\":\"365000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"101\",\"build_year\":1994,\"condition\":null,\"epc_kwh\":212,\"epc_label\":{\"site-a\":\"A\",\"site-b\":\"C\"},\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":84,\"number\":\"22\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":365000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\",\"site-b\"],\"status\":\"for_sale\",\"street\":\"Spinnewielstraat\",\"type\":\"apartment\"},\"id\":\"p_438d5ebd29230a1e\",\"listings\":[{\"description\":\"Bright two-bedroom apartment of 84 m² with a sunny terrace, in a quiet street within walking distance of the station.\\n\\nOn the first floor of a small building from 1994 with a lift. Entrance hall, living room of 32 m² with an open kitchen from 2016, two bedrooms of 14 and 10 m², bathroom with a walk-in shower, separate toilet and storage room. The large windows bring in light from morning to evening. The living room opens onto the terrace of 8 m², a lovely place to sit after work.\\n\\nDouble glazing, central heating on gas. A garage box in the building completes this apartment.\\n\\nInterested? Contact us for a visit.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2281904\",\"price\":365000,\"published\":\"2026-12-02\",\"source\":\"site-a\",\"status\":\"for_sale\"},{\"description\":\"Lichtrijk appartement van 84 m² met twee slaapkamers en zonnig terras, in een rustige straat op wandelafstand van het station.\\n\\nHet appartement ligt op de eerste verdieping van een kleinschalig gebouw uit 1994 met lift. Inkomhal, leefruimte van 32 m² met open keuken (2016), twee slaapkamers van 14 en 10 m², badkamer met inloopdouche, apart toilet en berging. De grote ramen zorgen voor licht van 's morgens tot 's avonds. Aansluitend aan de leefruimte ligt het terras van 8 m².\\n\\nDubbele beglazing, centrale verwarming op aardgas. EPC 212 kWh/m² (label C). Mogelijkheid tot aankoop van een garagebox in het gebouw (€ 28.000). Het appartement is momenteel verhuurd. Sommige foto's zijn digitaal ingericht.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1340077\",\"price\":365000,\"published\":\"2026-12-03\",\"source\":\"site-b\",\"status\":\"for_sale\"},{\"description\":\"Lichtrijk appartement met twee slaapkamers en terras in een rustige straat nabij het station.\\n\\nEerste verdieping van een kleinschalig gebouw uit 1994 met lift. Inkomhal, leefruimte van 32 m² met open keuken (2016), twee slaapkamers van 14 en 10 m², badkamer met inloopdouche, apart toilet, berging en terras van 8 m². Bewoonbare oppervlakte 84 m².\\n\\nDubbele beglazing, centrale verwarming op aardgas. EPC 212 kWh/m² (label C). De garagebox in het gebouw (€ 28.000) dient verplicht mee aangekocht te worden. Het appartement is verhuurd. Het huurcontract loopt tot 31 augustus 2028.\",\"detail\":\"full\",\"gone\":true,\"key\":\"site-b:1316552\",\"price\":372000,\"published\":\"2026-10-06\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[\"large brown damp patch with peeling paint and plaster on the living room side wall by the window (Living room with open kitchen)\",\"long crack across the ceiling corner and down the wall beside the window (Living room with open kitchen)\"],\"missing\":[],\"outside\":[\"front: brick building of 4 levels with a first-floor balcony, on a narrow paved street; bicycles against the fronts, a bare tree, houses adjoining; other side not in…\"],\"photos\":\"10: 9 of its rooms, 1 of the front\",\"rooms\":[\"Living room with open kitchen (dining), floor 1, 32 m², 5 photos (2 of them furnished by computer). Seen: white kitchen units, dark worktop, built-in oven and hob, wood-look floor; damp, peeling wall by the window. Light: one very wide window and a glazed balcony door on one wall; good daylight, kitchen lies deep in the room. Looks on: brick apartment block of 4 floors across the street, past the balcony; brick apartment block of 4 floors opposite, a bare tree, past the balcony. The ad says: open kitchen from 2016\",\"Terrace, floor 1, 8 m², 1 photo. Seen: tiled balcony terrace with black metal railing, facing the block opposite. Looks on: brick apartment block of 4 floors across the street, a bare tree. The ad says: sunny\",\"Bedroom 1, floor 1, 14 m², 1 photo. Seen: white walls, wood-look floor, double-casement window, panel radiator. Light: one double window facing a close brick wall, moderate. Looks on: paved flat area closed by high brick walls close by, a neighbouring building behind\",\"Bedroom 2, floor 1, 10 m², 1 photo. Seen: white walls, wood-look floor, double-casement window, panel radiator. Light: one double window facing a close brick wall, moderate. Looks on: paved flat area closed by a high brick wall close by, a neighbouring building behind\",\"Bathroom, floor 1, 1 photo. Seen: walk-in shower with glass screen, white washbasin unit, pale grey tiles, radiator, window. Looks on: brick wall close by and a neighbouring window\",\"Entrance hall, floor 1, no photo, in the ad's words only. The ad says: entrance hall; seen only through the living room door in photo 3\",\"Separate toilet, floor 1, no photo, in the ad's words only. The ad says: separate toilet\",\"Storage room, floor 1, no photo, in the ad's words only. The ad says: storage room\",\"Garage box, no photo, in the ad's words only. The ad says: garage box in the building for €28,000; one ad text says it must be bought too\"],\"shows\":\"one home\",\"unsure\":[\"Photo 2 has a tall wardrobe where photo 4 shows damp; taken as digitally added, but it may be real and hiding the wall. Photo 5 shows the same wall clean.\",\"The ad says some photos are digitally furnished; whether the furniture in photos 3, 7 and 8 is real cannot be told.\",\"The ad texts disagree on the garage box: optional in one, compulsory in another, at €28,000 extra.\"]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_438d5ebd29230a1e",
+  "read_at": 1798286404000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2281904": 7,
+   "site-b:1340077": 10
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining",
+      "kitchen"
+     ],
+     "name": "Living room with open kitchen",
+     "floor": 1,
+     "m2": 32,
+     "from": "photos",
+     "seen": "white kitchen units, dark worktop, built-in oven and hob, wood-look floor; damp, peeling wall by the window",
+     "says": "open kitchen from 2016",
+     "light": "one very wide window and a glazed balcony door on one wall; good daylight, kitchen lies deep in the room",
+     "why": "Photos 2, 4, 5 share window, radiator and door; 3 looks back to the kitchen shown in 6."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "terrace"
+     ],
+     "name": "Terrace",
+     "floor": 1,
+     "m2": 8,
+     "from": "photos",
+     "seen": "tiled balcony terrace with black metal railing, facing the block opposite",
+     "says": "sunny",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 1,
+     "m2": 14,
+     "from": "photos",
+     "seen": "white walls, wood-look floor, double-casement window, panel radiator",
+     "says": null,
+     "light": "one double window facing a close brick wall, moderate",
+     "why": "Wider than Bedroom 2; radiator sits under the window's left and middle, not its right half."
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 1,
+     "m2": 10,
+     "from": "photos",
+     "seen": "white walls, wood-look floor, double-casement window, panel radiator",
+     "says": null,
+     "light": "one double window facing a close brick wall, moderate",
+     "why": "Narrow room; radiator under the right half of the window, unlike Bedroom 1."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 1,
+     "m2": null,
+     "from": "photos",
+     "seen": "walk-in shower with glass screen, white washbasin unit, pale grey tiles, radiator, window",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 1,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall; seen only through the living room door in photo 3",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "toilet"
+     ],
+     "name": "Separate toilet",
+     "floor": 1,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "separate toilet",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "storage"
+     ],
+     "name": "Storage room",
+     "floor": 1,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "storage room",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "garage"
+     ],
+     "name": "Garage box",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "garage box in the building for €28,000; one ad text says it must be bought too",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "c35149444c71e5dc9fc536ffe93d47ef",
+     "url": "https://site-b.example/1340077/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "brick building of 4 levels with a first-floor balcony, on a narrow paved street; bicycles against the fronts, a bare tree, houses adjoining; other side not in…",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "130f202121999b1f023e111ceef901c7",
+     "url": "https://site-b.example/1340077/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "brick apartment block of 4 floors across the street, past the balcony",
+     "shows": null,
+     "real": "furnished",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "163cb898bab7b716be7c401c7b7fa083",
+     "url": "https://site-b.example/1340077/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "130725717161cd8d233e1d18233f40c1",
+     "url": "https://site-b.example/1340077/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "brick apartment block of 4 floors opposite, a bare tree, past the balcony",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "174f71616087b1b1233e3d38c3c5f827",
+     "url": "https://site-b.example/1340077/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "brick apartment block of 4 floors opposite, a bare tree, past the balcony",
+     "shows": null,
+     "real": "furnished",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "f27c757c7c7330fc04003f2f7b8824ff",
+     "url": "https://site-b.example/1340077/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 7,
+     "print": "1fb3b3d3f4de6c397808603eefff1f58",
+     "url": "https://site-b.example/1340077/7.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "paved flat area closed by high brick walls close by, a neighbouring building behind",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 8,
+     "print": "174b4b7349cdcd8f2c00b87c7fd7f38b",
+     "url": "https://site-b.example/1340077/8.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "paved flat area closed by a high brick wall close by, a neighbouring building behind",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 9,
+     "print": "b9b23273b332c3891b80e0f9daf8610c",
+     "url": "https://site-b.example/1340077/9.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": true,
+     "sees": "brick wall close by and a neighbouring window",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 10,
+     "print": "0a811120111193a9ff8080ffcfc87f00",
+     "url": "https://site-b.example/1340077/10.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "brick apartment block of 4 floors across the street, a bare tree",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [
+    {
+     "photo": 4,
+     "what": "large brown damp patch with peeling paint and plaster on the living room side wall by the window"
+    },
+    {
+     "photo": 4,
+     "what": "long crack across the ceiling corner and down the wall beside the window"
+    }
+   ],
+   "missing": [],
+   "unsure": [
+    "Photo 2 has a tall wardrobe where photo 4 shows damp; taken as digitally added, but it may be real and hiding the wall. Photo 5 shows the same wall clean.",
+    "The ad says some photos are digitally furnished; whether the furniture in photos 3, 7 and 8 is real cannot be told.",
+    "The ad texts disagree on the garage box: optional in one, compulsory in another, at €28,000 extra."
+   ],
+   "rang": [],
+   "all": 10
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       7,
+       8
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       9
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       10
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [
+     5
+    ],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_438d5ebd29230a1e",
+  "read_at": 1798286412000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286404000,
+  "ads": 2,
+  "photos": 10,
+  "rooms": {
+   "r1": [
+    "40s"
+   ],
+   "r2": [
+    "40s"
+   ],
+   "r3": [
+    "220"
+   ],
+   "r4": [
+    "220"
+   ]
+  },
+  "left": {},
+  "notes": {
+   "r1": {
+    "sides": [
+     "40s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "Photo 4 looks past the balcony at a 4-floor brick block across the way, and photo 1 shows that first-floor balcony on the street front, to the north-east.",
+    "photos": [
+     4,
+     1
+    ]
+   },
+   "r2": {
+    "sides": [
+     "40s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 98,
+    "how": "outside",
+    "named": null,
+    "why": "Photo 1 shows the first-floor terrace on the street front, and photo 10 looks from it at the 4-floor block opposite: the north-east side.",
+    "photos": [
+     1,
+     10
+    ]
+   },
+   "r3": {
+    "sides": [
+     "220"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 92,
+    "how": "view",
+    "named": null,
+    "why": "Photo 7 shows a paved flat area shut in by high brick walls with a neighbour behind, not the street, so it is at the back, to the south-west.",
+    "photos": [
+     7
+    ]
+   },
+   "r4": {
+    "sides": [
+     "220"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 92,
+    "how": "view",
+    "named": null,
+    "why": "Photo 8 shows the same kind of paved area and high brick wall close by, not the street, so it is at the back, to the south-west.",
+    "photos": [
+     8
+    ]
+   }
+  },
+  "floor": 1,
+  "floor_from": "ad",
+  "looks": {
+   "40s": "The street",
+   "220": "Gardens, then houses, 8 m",
+   "310": "Gardens, then houses, 34 m"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 34,
+    "why": "Rented, lease to 31 Aug 2028 per the October ad: past the September 2027 move-in. Damp on a living room wall",
+    "tradeoffs": [
+     "Close to the station, but the lease runs past move-in",
+     "With the garage box €393,000, over the €380,000 limit",
+     "Without the garage: €365,000, station close by"
+    ],
+    "unknowns": [
+     "Can the lease be ended so you move in by Sept 2027?",
+     "Garage box: in the price, optional or compulsory?",
+     "Cause of the damp and crack, and who pays for repair?",
+     "Which way do the living room and terrace face?"
+    ],
+    "red_flags": [
+     "Damp patch, peeling plaster by living room window",
+     "Long crack in living room ceiling and wall",
+     "A wardrobe, maybe digital, covers the damp wall in a photo",
+     "Ads disagree on the garage price and the EPC letter"
+    ],
+    "energy": "Flanders, 212 kWh/m² (C): no renovation obligation. One ad gives label A, which the number does not support",
+    "standout": "Lift and terrace in a 1994 building",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 28000,
+     "tenancy": "let",
+     "let_until": "2028-08"
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "0.6 km to Mechelen station; narrow paved street"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "bedrooms of 14 and 10 m², 32 m² living room, storage"
+     },
+     "light": {
+      "score": 2,
+      "basis": "photos",
+      "note": "wide living window facing a block; bedrooms face close brick walls"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 212 kWh/m², double glazing, gas heating"
+     },
+     "condition": {
+      "score": 2,
+      "basis": "photos",
+      "note": "damp and crack in living room; kitchen from 2016 per ad"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "8 m² tiled terrace facing the block across the street"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "4,345 €/m²; garage box €28,000 on top per one ad"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 32,
+    "why": "Rented, lease to 31 Aug 2028 per the October ad: past the September 2027 move-in. Damp on a living room wall",
+    "tradeoffs": [
+     "Close to the station, but the lease runs past move-in",
+     "With the garage box €393,000, over the €380,000 limit",
+     "Without the garage: €365,000, station close by"
+    ],
+    "unknowns": [
+     "Can the lease be ended so you move in by Sept 2027?",
+     "Garage box: in the price, optional or compulsory?",
+     "Cause of the damp and crack, and who pays for repair?",
+     "Which way do the living room and terrace face?"
+    ],
+    "red_flags": [
+     "Damp patch, peeling plaster by living room window",
+     "Long crack in living room ceiling and wall",
+     "A wardrobe, maybe digital, covers the damp wall in a photo",
+     "Ads disagree on the garage price and the EPC letter"
+    ],
+    "energy": "Flanders, 212 kWh/m² (C): no renovation obligation. One ad gives label A, which the number does not support",
+    "standout": "Lift and terrace in a 1994 building",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 28000,
+     "tenancy": "let",
+     "let_until": "2028-08"
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "0.6 km to Mechelen station; narrow paved street"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "bedrooms of 14 and 10 m², 32 m² living room, storage"
+     },
+     "light": {
+      "score": 2,
+      "basis": "photos",
+      "note": "wide living window facing a block; bedrooms face close brick walls"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 212 kWh/m², double glazing, gas heating"
+     },
+     "condition": {
+      "score": 2,
+      "basis": "photos",
+      "note": "damp and crack in living room; kitchen from 2016 per ad"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "8 m² tiled terrace facing the block across the street"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "4,345 €/m²; garage box €28,000 on top per one ad"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286417000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00272041,
+   "seconds": 16.4
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.11512119999999998,
+   "seconds": 33.4
+  },
+  {
+   "who": "p_438d5ebd29230a1e",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0940503,
+   "seconds": 16.9
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.09512319999999999,
+   "seconds": 23.0
+  }
+ ]
+}

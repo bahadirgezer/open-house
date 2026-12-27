@@ -1,0 +1,217 @@
+{
+ "home": "p_cf37145d8f1726f2",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.7,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":4012},\"history\":[{\"at\":\"2026-12-01\",\"kind\":\"new\",\"listing\":\"site-b:1338245\",\"new\":\"329000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":2003,\"condition\":null,\"epc_kwh\":156,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":82,\"number\":\"8\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":329000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-b\"],\"status\":\"for_sale\",\"street\":\"Sint-Goriksvest\",\"type\":\"apartment\"},\"id\":\"p_cf37145d8f1726f2\",\"listings\":[{\"description\":\"Verzorgd appartement van 82 m² op de derde verdieping, vooraan in een gebouw uit 2003 op wandelafstand van de Grote Markt.\\n\\nInkom, leefruimte van 30 m² met open keuken, twee slaapkamers van 13 en 11 m², badkamer met ligbad, apart toilet en berging. Balkon van 5 m² aan de straatzijde. Lift, kelder en een plaats in de ondergrondse parking zijn inbegrepen. EPC 156 kWh/m².\\n\\nVrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1338245\",\"price\":329000,\"published\":\"2026-12-01\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: brick apartment block with balconies and a ramp to underground parking, behind low hedges and a pavement on a brick-paved street; the opposite side is not in…\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room and open kitchen, floor 3, 30 m², 2 photos. Seen: light wood-look units, built-in oven, hob and hood, wood-look floor, yellow walls. Light: wide window and glazed balcony doors across one wall, bright; balcony roof overhangs part. Looks on: across a street with parked cars, a row of brick houses and trees; open sky\",\"Front balcony, floor 3, 5 m², seen only in another room's photo. The ad says: balcony of 5 m² on the street side\",\"Bedroom 1, floor 3, 1 photo. Seen: wood-look floor, yellow walls, three-part window, panel radiator. Light: one wide three-part window, bright. Looks on: over a row of houses with pitched roofs, trees and a far tower; open sky. The ad says: bedrooms of 13 and 11 m²\",\"Bedroom 2, floor 3, 1 photo. Seen: wood-look floor, yellow walls, window with low glass strip, panel radiator. Light: one wide window with a lower glazed strip, bright. Looks on: a street with parked cars and a row of houses across it, trees, open sky. The ad says: bedrooms of 13 and 11 m²\",\"Bathroom, floor 3, 1 photo. Seen: white tiles with green band, bath with shower and curtain, washbasin on wood-look unit; plain, older\",\"Entrance hall, floor 3, no photo, in the ad's words only. The ad says: entrance hall\",\"Separate toilet, floor 3, no photo, in the ad's words only. The ad says: separate toilet\",\"Storage room, floor 3, no photo, in the ad's words only. The ad says: storage room\",\"Cellar, no photo, in the ad's words only. The ad says: cellar included\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: a place in the underground car park included\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "3b9570889cf4",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 85,
+    "why": "2-bed, 82 m², €329,000, 156 kWh/m², parking included, station 1.7 km; bathroom is older",
+    "tradeoffs": [
+     "older, plain bathroom for a home otherwise in order",
+     "1.7 km in a straight line to the station",
+     "price just under the €330,000 hoped for"
+    ],
+    "unknowns": [
+     "Bathroom: when was it last renewed?",
+     "Sint-Goriksvest: how much traffic and noise?",
+     "Monthly building charges and planned works?",
+     "Flood scores and zoning?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 156 kWh/m² (B): under the 180 hoped for, no renovation obligation",
+    "standout": "Lift, cellar and underground parking",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station, 0.7 km to Grote Markt"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "2 bedrooms of 13 and 11 m², 30 m² living room, storage"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide windows and balcony doors, open sky; balcony overhangs part"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "built 2003, no damage seen; bathroom plain and older"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the street side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€329,000, 4,012 €/m², parking included"
+     }
+    }
+   },
+   "raw": {
+    "tier": "opportunity",
+    "score": 83,
+    "why": "2-bed, 82 m², €329,000, 156 kWh/m², parking included, station 1.7 km; bathroom is older",
+    "tradeoffs": [
+     "older, plain bathroom for a home otherwise in order",
+     "1.7 km in a straight line to the station",
+     "price just under the €330,000 hoped for"
+    ],
+    "unknowns": [
+     "Bathroom: when was it last renewed?",
+     "Sint-Goriksvest: how much traffic and noise?",
+     "Monthly building charges and planned works?",
+     "Flood scores and zoning?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 156 kWh/m² (B): under the 180 hoped for, no renovation obligation",
+    "standout": "Lift, cellar and underground parking",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station, 0.7 km to Grote Markt"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "2 bedrooms of 13 and 11 m², 30 m² living room, storage"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide windows and balcony doors, open sky; balcony overhangs part"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "built 2003, no damage seen; bathroom plain and older"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the street side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€329,000, 4,012 €/m², parking included"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286455000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 83,
+    "why": "Confirmed: 2-bed, 82 m², €329,000, 156 kWh/m², station 1.7 km; photos show a sound home, kitchen and bathroom dated but usable",
+    "tradeoffs": [
+     "dated kitchen and bathroom for a home in order",
+     "1.7 km to the station, 0.7 km to the centre"
+    ],
+    "unknowns": [
+     "Kitchen and bathroom: original from 2003?",
+     "Sint-Goriksvest: how much traffic at peak hours?",
+     "Monthly building charges and planned works?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 156 kWh/m² (B): under the 180 hoped for, no renovation obligation",
+    "standout": "Third floor, open view over the rooftops",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station, 0.7 km to Grote Markt"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "82 m², bedrooms of 13 and 11 m², living room 30 m²"
+     },
+     "light": {
+      "score": 4,
+      "basis": "photos",
+      "note": "living room and both bedrooms have wide windows; open view"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "tidy, no damp seen; kitchen and bathroom plain and dated"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the street side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€1,000 under the limit, 4,012 €/m², parking included"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286459000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0705577,
+   "seconds": 15.9
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.23373059999999998,
+   "seconds": 24.4
+  }
+ ]
+}

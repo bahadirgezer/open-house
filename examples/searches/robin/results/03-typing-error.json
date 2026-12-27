@@ -1,0 +1,153 @@
+{
+ "home": "p_2920d942f54ad575",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.9,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.9,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":3341},\"history\":[{\"at\":\"2026-11-27\",\"kind\":\"new\",\"listing\":\"site-a:2279350\",\"new\":\"294000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"2\",\"build_year\":1972,\"condition\":null,\"epc_kwh\":45,\"epc_label\":\"E\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":88,\"number\":\"14\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":294000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Klokgieterslaan\",\"type\":\"apartment\"},\"id\":\"p_2920d942f54ad575\",\"listings\":[{\"description\":\"Op de eerste verdieping van een verzorgd gebouw uit 1972 vindt u dit appartement van 88 m² met twee slaapkamers.\\n\\nInkomhal met vestiaire, leefruimte van 31 m² met balkon aan de straatzijde, aparte keuken uit 2009, twee slaapkamers van 13 en 12 m², badkamer met douche en een ruime berging. Dubbele beglazing in de leefruimte, enkel glas in de slaapkamers. Centrale verwarming op aardgas (ketel van 2004). EPC: 450 kWh/m² per jaar.\\n\\nGaragebox nr. 4 in het gebouw is in de prijs inbegrepen. Vrij bij akte. Bel ons voor een bezoek.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2279350\",\"price\":294000,\"published\":\"2026-11-27\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: brick apartment block of 4 levels with long balconies, lawn in front, pavement and a paved street; trees beside it; the other side of the street is not shown\",\"common: paved drive beside the building with a row of brown garage doors, trees behind\"],\"photos\":\"6: 4 of its rooms, 1 of the front, 1 of the building's shared parts\",\"rooms\":[\"Living room, floor 1, 31 m², 1 photo. Seen: herringbone parquet, papered walls, wide window with balcony door, panel radiator. Light: wide window and glazed balcony door on one wall, bright. Looks on: past the balcony: a red-paved road or path, hedge, lawns and trees, houses far off. The ad says: double glazing\",\"Kitchen, floor 1, 1 photo. Seen: cream units, built-in oven, gas hob, extractor, laminate worktop, tiled floor. Light: one window, fairly bright. Looks on: trees and a hedge. The ad says: kitchen of 2009\",\"Street-side balcony, floor 1, seen only in another room's photo. Seen: metal railing, room for a small table and chairs. The ad says: on the street side\",\"Bedroom 1, floor 1, 1 photo. Seen: herringbone parquet, papered walls, brown wood-framed window, panel radiator. Light: one wide window, bright. Looks on: lawn, shrubs, hedge and trees, houses far off. The ad says: single glazing; bedrooms of 13 and 12 m²\",\"Bedroom 2, floor 1, no photo, in the ad's words only. The ad says: second bedroom, 13 or 12 m², single glazing\",\"Bathroom, floor 1, 1 photo. Seen: cream wall tiles with flower motifs, brown floor tiles, raised shower, pedestal basin, dated\",\"Entrance hall, floor 1, no photo, in the ad's words only. The ad says: entrance hall with cloakroom\",\"Storage room, floor 1, no photo, in the ad's words only. The ad says: spacious storage room\",\"Garage box no. 4, floor 0, no photo, in the ad's words only. The ad says: included in the price\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "3b9570889cf4",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 26,
+    "why": "EPC E, 450 kWh/m² in the ad text, over your limit of 400; 2-bed, 88 m², 0.9 km to Mechelen station",
+    "tradeoffs": [
+     "Room, station and garage box, but energy over 400",
+     "€294,000 is under budget, but works are due"
+    ],
+    "unknowns": [
+     "EPC certificate: 450 kWh/m², or 45 as one field says?",
+     "Building: planned works and shared costs?",
+     "How busy is the street on the balcony side?",
+     "Flood score and asbestos certificate?"
+    ],
+    "red_flags": [
+     "450 kWh/m²: over the limit of 400",
+     "Label E: must reach D within 6 years",
+     "Single glazing in the bedrooms",
+     "Boiler from 2004, bathroom dated"
+    ],
+    "energy": "Flanders, 450 kWh/m² (E) per the ad text; the 45 in the data does not match label E. Renovate to D within 6 years, roughly €20,000 to €45,000",
+    "standout": "Garage box in the building comes with it",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "0.9 km to Mechelen station and to Grote Markt, straight line"
+     },
+     "space": {
+      "score": 4,
+      "basis": "text",
+      "note": "2 bedrooms of 13 and 12 m², living room 31 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide windows in living room and bedroom, bright"
+     },
+     "energy": {
+      "score": 0,
+      "basis": "text",
+      "note": "E, 450 kWh/m²"
+     },
+     "condition": {
+      "score": 1,
+      "basis": "photos",
+      "note": "dated bathroom; single glazing and 2004 boiler per ad"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "balcony with room for a small table, over lawn and trees"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "3,341 €/m², with energy works still to pay"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 24,
+    "why": "EPC E, 450 kWh/m² in the ad text, over your limit of 400; 2-bed, 88 m², 0.9 km to Mechelen station",
+    "tradeoffs": [
+     "Room, station and garage box, but energy over 400",
+     "€294,000 is under budget, but works are due"
+    ],
+    "unknowns": [
+     "EPC certificate: 450 kWh/m², or 45 as one field says?",
+     "Building: planned works and shared costs?",
+     "How busy is the street on the balcony side?",
+     "Flood score and asbestos certificate?"
+    ],
+    "red_flags": [
+     "450 kWh/m²: over the limit of 400",
+     "Label E: must reach D within 6 years",
+     "Single glazing in the bedrooms",
+     "Boiler from 2004, bathroom dated"
+    ],
+    "energy": "Flanders, 450 kWh/m² (E) per the ad text; the 45 in the data does not match label E. Renovate to D within 6 years, roughly €20,000 to €45,000",
+    "standout": "Garage box in the building comes with it",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "0.9 km to Mechelen station and to Grote Markt, straight line"
+     },
+     "space": {
+      "score": 4,
+      "basis": "text",
+      "note": "2 bedrooms of 13 and 12 m², living room 31 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide windows in living room and bedroom, bright"
+     },
+     "energy": {
+      "score": 0,
+      "basis": "text",
+      "note": "E, 450 kWh/m²"
+     },
+     "condition": {
+      "score": 1,
+      "basis": "photos",
+      "note": "dated bathroom; single glazing and 2004 boiler per ad"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "balcony with room for a small table, over lawn and trees"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "3,341 €/m², with energy works still to pay"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286452000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0839504,
+   "seconds": 20.3
+  }
+ ]
+}

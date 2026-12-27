@@ -1,0 +1,145 @@
+{
+ "home": "p_719ef1a5cee5b924",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":null,\"name\":\"Centre\"}],\"price_per_m2\":3402},\"history\":[{\"at\":\"2026-10-14\",\"kind\":\"new\",\"listing\":\"site-b:1318046\",\"new\":\"279000\",\"old\":null},{\"at\":\"2026-10-20\",\"kind\":\"new\",\"listing\":\"site-a:2256871\",\"new\":\"279000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":1996,\"condition\":null,\"epc_kwh\":164,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":82,\"number\":null,\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":279000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\",\"site-b\"],\"status\":\"for_sale\",\"street\":null,\"type\":\"apartment\"},\"id\":\"p_719ef1a5cee5b924\",\"listings\":[{\"description\":\"Second-floor apartment in Mechelen, 82 m², built in 1996 and looked after ever since by the same owner.\\n\\nCooking, eating and sitting happen in one room of 34 m², around a kitchen that was put in new in 2019. Through the glass door you step out onto a lovely sunny terrace. The night side has one bedroom of 13 m² and one of 9 m², and between them a bathroom with a bath. The boiler and the washing machine stand in the storage room.\\n\\nEnergy use is low for its age: 164 kWh/m² a year, label B. Expect some €115 a month for the lift, the cleaning and the insurance of the building.\\n\\nYou do not pay extra for the car: one place under the building belongs to the sale, as does a cellar for the bikes.\\n\\nFree from the day of the deed. Street and number on request by telephone.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2256871\",\"price\":279000,\"published\":\"2026-10-20\",\"source\":\"site-a\",\"status\":\"for_sale\"},{\"description\":\"Appartement (82 m²) in Mechelen, instapklaar, tweede verdieping, bouwjaar 1996.\\n\\nIndeling: leefruimte met open keuken uit 2019 (samen 34 m²), badkamer met ligbad, slaapkamers van 13 en 9 m², berging. Zonnig terras, heerlijk om 's avonds buiten te eten.\\n\\nEPC 164 kWh/m² (label B). Syndickosten ongeveer € 115 per maand. Kelder en autostaanplaats inbegrepen. Vrij bij akte.\\n\\nWilt u weten waar het ligt? Straat en huisnummer krijgt u telefonisch.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1318046\",\"price\":279000,\"published\":\"2026-10-14\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"front\"],\"outside\":[],\"photos\":\"7: 7 of its rooms\",\"rooms\":[\"Living room and kitchen (dining), floor 2, 34 m², 2 photos. Seen: grey handleless kitchen with built-in oven, wood-look floor, white walls. Light: wide window and glazed terrace door on one wall, bright. Looks on: brick row houses with young trees across the street. The ad says: kitchen new in 2019\",\"Terrace (balcony), floor 2, 1 photo. Seen: narrow balcony with metal railing, yellow brick wall. Looks on: tree-lined street with brick row houses opposite. The ad says: a sunny terrace\",\"Bedroom 1, floor 2, 13 m², 1 photo. Seen: beige carpet, white walls, white fitted wardrobes, dark-framed window. Light: one medium window, fair. Looks on: brick row houses with young trees across the street\",\"Bedroom 2, floor 2, 9 m², 1 photo. Seen: beige carpet, white walls, dark-framed window, radiator. Light: one tall window, fair. Looks on: brick row houses along a tree-lined street\",\"Bathroom, floor 2, 1 photo. Seen: bath with shower and glass screen, wood-look vanity, white wall tiles, grey floor tiles\",\"Storage room (laundry), floor 2, no photo, in the ad's words only. The ad says: holds the boiler and the washing machine\",\"Parking space (garage), 1 photo. Seen: marked bay, painted walls, grey floor, concrete ceiling, strip lights. The ad says: one place under the building, included in the sale\",\"Bike cellar, no photo, in the ad's words only. The ad says: a cellar for bikes, included in the sale\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "maybe",
+    "score": 64,
+    "why": "Flat under €300,000 with 82 m²: fits your stopgap exception, not the house with garden; street unknown",
+    "tradeoffs": [
+     "a stopgap flat, not the house with a garden",
+     "narrow balcony instead of a garden",
+     "2 bedrooms, not the three wanted in a house"
+    ],
+    "unknowns": [
+     "Street and number: how far out, how busy the road?",
+     "Which way does the terrace face?",
+     "Flood scores and asbestos certificate?",
+     "Building reserve fund and planned works?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 164 kWh/m² (B): no renovation obligation",
+    "standout": "Parking bay and bike cellar included",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "space": {
+      "score": 2,
+      "basis": "facts",
+      "note": "82 m², 2 bedrooms of 13 and 9 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide living window and glazed terrace door"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 164 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "modern kitchen (2019 per ad), bathroom looks usable"
+     },
+     "outdoor": {
+      "score": 1,
+      "basis": "photos",
+      "note": "narrow balcony, no garden"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€279,000, 3,402 €/m², parking and cellar included"
+     }
+    }
+   },
+   "raw": {
+    "tier": "maybe",
+    "score": 62,
+    "why": "Flat under €300,000 with 82 m²: fits your stopgap exception, not the house with garden; street unknown",
+    "tradeoffs": [
+     "a stopgap flat, not the house with a garden",
+     "narrow balcony instead of a garden",
+     "2 bedrooms, not the three wanted in a house"
+    ],
+    "unknowns": [
+     "Street and number: how far out, how busy the road?",
+     "Which way does the terrace face?",
+     "Flood scores and asbestos certificate?",
+     "Building reserve fund and planned works?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 164 kWh/m² (B): no renovation obligation",
+    "standout": "Parking bay and bike cellar included",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "space": {
+      "score": 2,
+      "basis": "facts",
+      "note": "82 m², 2 bedrooms of 13 and 9 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide living window and glazed terrace door"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 164 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "modern kitchen (2019 per ad), bathroom looks usable"
+     },
+     "outdoor": {
+      "score": 1,
+      "basis": "photos",
+      "note": "narrow balcony, no garden"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€279,000, 3,402 €/m², parking and cellar included"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286489000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0724009,
+   "seconds": 14.0
+  }
+ ]
+}

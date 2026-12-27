@@ -1,0 +1,547 @@
+{
+ "home": "p_138799cecdc1f360",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":2.3,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":3.1,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":2883},\"history\":[{\"at\":\"2026-11-28\",\"kind\":\"new\",\"listing\":\"site-a:2280015\",\"new\":\"369000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1958,\"condition\":null,\"epc_kwh\":245,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":128,\"number\":\"12\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":118,\"postcode\":\"2812\",\"price\":369000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Schippersbeemd\",\"type\":\"house\"},\"id\":\"p_138799cecdc1f360\",\"listings\":[{\"description\":\"Rijwoning van 128 m² uit 1958 met drie slaapkamers en een tuin van 45 m², in 2017 grotendeels vernieuwd.\\n\\nGelijkvloers: inkom, leefruimte van 38 m² met open keuken uit 2017 en toilet. Eerste verdieping: twee slaapkamers van 14 en 12 m² en badkamer uit 2017. Tweede verdieping: slaapkamer van 16 m² onder het dak. Kelder.\\n\\nDak geïsoleerd in 2017, dubbele beglazing, centrale verwarming op aardgas. EPC 245 kWh/m² (label C). Er is geen garage of oprit; parkeren kan vrij in de straat. Vrij vanaf 1 juni 2027.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2280015\",\"price\":369000,\"published\":\"2026-11-28\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"bedroom\"],\"outside\":[\"front: brick terraced house with a roof window, on a street paved with clinkers with a narrow pavement; the other side of the street is not in the photo\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room and kitchen (dining), floor 0, 38 m², 2 photos. Seen: green flat-front units, wooden worktop, black hob, wood-look floor, white walls. Light: wide glazed sliding door to the garden and a kitchen window, bright. Looks on: walled garden, a row of brick houses beyond; garden and brick garden wall. The ad says: open kitchen from 2017\",\"Garden with terrace, floor 0, 45 m², 1 photo. Seen: lawn, grey paved terrace, planted borders, brick walls around. Looks on: walled garden, backs of a row of brick houses beyond. The ad says: garden of 45 m²\",\"Bedroom 1, floor 1, 1 photo. Seen: wood-look floor, white walls, white wardrobes, radiator under the window. Light: one wide three-part window, bright. Looks on: brick houses with red tiled roofs some way off\",\"Bedroom 2, floor 1, no photo, in the ad's words only. The ad says: second bedroom on the first floor; the two there are 14 and 12 m²\",\"Bedroom 3, under the roof, floor 2, 16 m², no photo, in the ad's words only. The ad says: bedroom of 16 m² under the roof\",\"Bathroom, floor 1, 1 photo. Seen: white metro tiles, walk-in shower with black fittings, wooden washbasin unit, grey floor tiles. The ad says: bathroom from 2017\",\"Toilet, floor 0, no photo, in the ad's words only. The ad says: toilet on the ground floor\",\"Entrance hall, floor 0, no photo, in the ad's words only. The ad says: entrance hall on the ground floor\",\"Cellar, no photo, in the ad's words only. The ad says: cellar\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_138799cecdc1f360",
+  "read_at": 1798286424000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2280015": 6
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining",
+      "kitchen"
+     ],
+     "name": "Living room and kitchen",
+     "floor": 0,
+     "m2": 38,
+     "from": "photos",
+     "seen": "green flat-front units, wooden worktop, black hob, wood-look floor, white walls",
+     "says": "open kitchen from 2017",
+     "light": "wide glazed sliding door to the garden and a kitchen window, bright",
+     "why": "Wide opening without a door; photo 3 shows the same dining table and garden door as photo 2."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "garden",
+      "terrace"
+     ],
+     "name": "Garden with terrace",
+     "floor": 0,
+     "m2": 45,
+     "from": "photos",
+     "seen": "lawn, grey paved terrace, planted borders, brick walls around",
+     "says": "garden of 45 m²",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 1,
+     "m2": null,
+     "from": "photos",
+     "seen": "wood-look floor, white walls, white wardrobes, radiator under the window",
+     "says": null,
+     "light": "one wide three-part window, bright",
+     "why": null
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 1,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "second bedroom on the first floor; the two there are 14 and 12 m²",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 3, under the roof",
+     "floor": 2,
+     "m2": 16,
+     "from": "words",
+     "seen": null,
+     "says": "bedroom of 16 m² under the roof",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 1,
+     "m2": null,
+     "from": "photos",
+     "seen": "white metro tiles, walk-in shower with black fittings, wooden washbasin unit, grey floor tiles",
+     "says": "bathroom from 2017",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "toilet"
+     ],
+     "name": "Toilet",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "toilet on the ground floor",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall on the ground floor",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "cellar"
+     ],
+     "name": "Cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "cellar",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "6c2d44148b9ab413ffe200ff0f00fd20",
+     "url": "https://site-a.example/2280015/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "brick terraced house with a roof window, on a street paved with clinkers with a narrow pavement; the other side of the street is not in the photo",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "168e8eaab68746e602f75c83f3a73f7d",
+     "url": "https://site-a.example/2280015/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "walled garden, a row of brick houses beyond",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "7ebabe2672ea3a3adc3080b03f7fcbe7",
+     "url": "https://site-a.example/2280015/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "garden and brick garden wall",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "378dddd5cdcbb7b46626b8ffe3fb9fdf",
+     "url": "https://site-a.example/2280015/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "brick houses with red tiled roofs some way off",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "de4a4acaca88a0890001feff9cfc7f40",
+     "url": "https://site-a.example/2280015/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r6",
+     "window": true,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "8d09c6c45c3f1b13ff7f7e9d01ff0000",
+     "url": "https://site-a.example/2280015/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "walled garden, backs of a row of brick houses beyond",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [
+    "bedroom"
+   ],
+   "unsure": [],
+   "rang": [],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2,
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_138799cecdc1f360",
+  "read_at": 1798286431000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286424000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {
+   "r1": [
+    "150",
+    "330s"
+   ],
+   "r2": [
+    "150"
+   ],
+   "r3": [
+    "330s"
+   ],
+   "r4": [
+    "150"
+   ]
+  },
+  "left": {
+   "r5": "unsure"
+  },
+  "notes": {
+   "r1": {
+    "sides": [
+     "150",
+     "330s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 90,
+    "how": "outside",
+    "named": null,
+    "why": "Photo 2 shows the sliding door to the back garden, to the south-east. The large ground-floor window beside the front door in photo 1 fits the same long room, on the street side.",
+    "photos": [
+     2,
+     1
+    ]
+   },
+   "r2": {
+    "sides": [
+     "150"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "Photos 6 and 2 show a walled garden with backs of houses beyond. The street is at the front, so the garden lies behind the house, to the south-east.",
+    "photos": [
+     6,
+     2
+    ]
+   },
+   "r3": {
+    "sides": [
+     "330s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 82,
+    "how": "outside",
+    "named": null,
+    "why": "The wide three-part window in photo 4 matches the first-floor window on the front of the house in photo 1, on the street side, to the north-west.",
+    "photos": [
+     4,
+     1
+    ]
+   },
+   "r4": {
+    "sides": [
+     "150"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 80,
+    "how": "outside",
+    "named": null,
+    "why": "No photo shows this bedroom. The front has only one first-floor window (photo 1), which matches the other bedroom, so this one should be at the back, to the south-east.",
+    "photos": [
+     1,
+     4
+    ]
+   },
+   "r5": {
+    "sides": [
+     "330s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 65,
+    "how": "outside",
+    "named": null,
+    "why": "No photo shows the attic bedroom. Photo 1 shows a roof window on the street side, to the north-west; whether there is also one at the back is not shown.",
+    "photos": [
+     1
+    ]
+   }
+  },
+  "floor": 0,
+  "floor_from": "ad",
+  "looks": {
+   "60": "Gardens, then houses, 8 m",
+   "150": "Gardens, then houses, 16 m",
+   "240": "Gardens, then houses, 7 m",
+   "330s": "The street"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 39,
+    "why": "No garage or driveway and the station is 2.3 km off, past your 2 km for good; else 3 bedrooms within budget",
+    "tradeoffs": [
+     "Street parking only, station not close",
+     "Light and 2017 updates, but no place for the car"
+    ],
+    "unknowns": [
+     "Garage or parking space to rent or buy nearby?",
+     "Which way do the garden and living room face?",
+     "Bedrooms 2 and 3 not shown: state and daylight?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [
+     "No garage or driveway; street parking only"
+    ],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation",
+    "standout": "Wide sliding door to a walled garden",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "facts",
+      "note": "2.3 km to Mechelen station; clinker street with narrow pavement"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "3 bedrooms, 128 m², living room 38 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazed door and kitchen window; orientation unknown"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "modern kitchen and bathroom; ad dates both to 2017"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "walled garden with lawn and terrace, 45 m²"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€369,000, 2,883 €/m², no parking place included"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 37,
+    "why": "No garage or driveway and the station is 2.3 km off, past your 2 km for good; else 3 bedrooms within budget",
+    "tradeoffs": [
+     "Street parking only, station not close",
+     "Light and 2017 updates, but no place for the car"
+    ],
+    "unknowns": [
+     "Garage or parking space to rent or buy nearby?",
+     "Which way do the garden and living room face?",
+     "Bedrooms 2 and 3 not shown: state and daylight?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [
+     "No garage or driveway; street parking only"
+    ],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation",
+    "standout": "Wide sliding door to a walled garden",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "facts",
+      "note": "2.3 km to Mechelen station; clinker street with narrow pavement"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "3 bedrooms, 128 m², living room 38 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazed door and kitchen window; orientation unknown"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "modern kitchen and bathroom; ad dates both to 2017"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "walled garden with lawn and terrace, 45 m²"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€369,000, 2,883 €/m², no parking place included"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286434000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00125609,
+   "seconds": 8.5
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0436198,
+   "seconds": 16.0
+  },
+  {
+   "who": "p_138799cecdc1f360",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.11287130000000001,
+   "seconds": 27.7
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0781004,
+   "seconds": 17.7
+  }
+ ]
+}

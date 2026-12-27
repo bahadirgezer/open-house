@@ -1,0 +1,155 @@
+{
+ "home": "p_438d5ebd29230a1e",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.8,\"name\":\"Centre\"}],\"price_per_m2\":4345},\"history\":[{\"at\":\"2026-10-06\",\"kind\":\"new\",\"listing\":\"site-b:1316552\",\"new\":\"372000\",\"old\":null},{\"at\":\"2026-11-20\",\"kind\":\"gone\",\"listing\":\"site-b:1316552\",\"new\":null,\"old\":null},{\"at\":\"2026-12-02\",\"kind\":\"new\",\"listing\":\"site-a:2281904\",\"new\":\"365000\",\"old\":null},{\"at\":\"2026-12-03\",\"kind\":\"new\",\"listing\":\"site-b:1340077\",\"new\":\"365000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"101\",\"build_year\":1994,\"condition\":null,\"epc_kwh\":212,\"epc_label\":{\"site-a\":\"A\",\"site-b\":\"C\"},\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":84,\"number\":\"22\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":365000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\",\"site-b\"],\"status\":\"for_sale\",\"street\":\"Spinnewielstraat\",\"type\":\"apartment\"},\"id\":\"p_438d5ebd29230a1e\",\"listings\":[{\"description\":\"Bright two-bedroom apartment of 84 m² with a sunny terrace, in a quiet street within walking distance of the station.\\n\\nOn the first floor of a small building from 1994 with a lift. Entrance hall, living room of 32 m² with an open kitchen from 2016, two bedrooms of 14 and 10 m², bathroom with a walk-in shower, separate toilet and storage room. The large windows bring in light from morning to evening. The living room opens onto the terrace of 8 m², a lovely place to sit after work.\\n\\nDouble glazing, central heating on gas. A garage box in the building completes this apartment.\\n\\nInterested? Contact us for a visit.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2281904\",\"price\":365000,\"published\":\"2026-12-02\",\"source\":\"site-a\",\"status\":\"for_sale\"},{\"description\":\"Lichtrijk appartement van 84 m² met twee slaapkamers en zonnig terras, in een rustige straat op wandelafstand van het station.\\n\\nHet appartement ligt op de eerste verdieping van een kleinschalig gebouw uit 1994 met lift. Inkomhal, leefruimte van 32 m² met open keuken (2016), twee slaapkamers van 14 en 10 m², badkamer met inloopdouche, apart toilet en berging. De grote ramen zorgen voor licht van 's morgens tot 's avonds. Aansluitend aan de leefruimte ligt het terras van 8 m².\\n\\nDubbele beglazing, centrale verwarming op aardgas. EPC 212 kWh/m² (label C). Mogelijkheid tot aankoop van een garagebox in het gebouw (€ 28.000). Het appartement is momenteel verhuurd. Sommige foto's zijn digitaal ingericht.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1340077\",\"price\":365000,\"published\":\"2026-12-03\",\"source\":\"site-b\",\"status\":\"for_sale\"},{\"description\":\"Lichtrijk appartement met twee slaapkamers en terras in een rustige straat nabij het station.\\n\\nEerste verdieping van een kleinschalig gebouw uit 1994 met lift. Inkomhal, leefruimte van 32 m² met open keuken (2016), twee slaapkamers van 14 en 10 m², badkamer met inloopdouche, apart toilet, berging en terras van 8 m². Bewoonbare oppervlakte 84 m².\\n\\nDubbele beglazing, centrale verwarming op aardgas. EPC 212 kWh/m² (label C). De garagebox in het gebouw (€ 28.000) dient verplicht mee aangekocht te worden. Het appartement is verhuurd. Het huurcontract loopt tot 31 augustus 2028.\",\"detail\":\"full\",\"gone\":true,\"key\":\"site-b:1316552\",\"price\":372000,\"published\":\"2026-10-06\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[\"large brown damp patch with peeling paint and plaster on the living room side wall by the window (Living room with open kitchen)\",\"long crack across the ceiling corner and down the wall beside the window (Living room with open kitchen)\"],\"missing\":[],\"outside\":[\"front: brick building of 4 levels with a first-floor balcony, on a narrow paved street; bicycles against the fronts, a bare tree, houses adjoining; other side not in…\"],\"photos\":\"10: 9 of its rooms, 1 of the front\",\"rooms\":[\"Living room with open kitchen (dining), floor 1, 32 m², 5 photos (2 of them furnished by computer). Seen: white kitchen units, dark worktop, built-in oven and hob, wood-look floor; damp, peeling wall by the window. Light: one very wide window and a glazed balcony door on one wall; good daylight, kitchen lies deep in the room. Looks on: brick apartment block of 4 floors across the street, past the balcony; brick apartment block of 4 floors opposite, a bare tree, past the balcony. The ad says: open kitchen from 2016\",\"Terrace, floor 1, 8 m², 1 photo. Seen: tiled balcony terrace with black metal railing, facing the block opposite. Looks on: brick apartment block of 4 floors across the street, a bare tree. The ad says: sunny\",\"Bedroom 1, floor 1, 14 m², 1 photo. Seen: white walls, wood-look floor, double-casement window, panel radiator. Light: one double window facing a close brick wall, moderate. Looks on: paved flat area closed by high brick walls close by, a neighbouring building behind\",\"Bedroom 2, floor 1, 10 m², 1 photo. Seen: white walls, wood-look floor, double-casement window, panel radiator. Light: one double window facing a close brick wall, moderate. Looks on: paved flat area closed by a high brick wall close by, a neighbouring building behind\",\"Bathroom, floor 1, 1 photo. Seen: walk-in shower with glass screen, white washbasin unit, pale grey tiles, radiator, window. Looks on: brick wall close by and a neighbouring window\",\"Entrance hall, floor 1, no photo, in the ad's words only. The ad says: entrance hall; seen only through the living room door in photo 3\",\"Separate toilet, floor 1, no photo, in the ad's words only. The ad says: separate toilet\",\"Storage room, floor 1, no photo, in the ad's words only. The ad says: storage room\",\"Garage box, no photo, in the ad's words only. The ad says: garage box in the building for €28,000; one ad text says it must be bought too\"],\"shows\":\"one home\",\"unsure\":[\"Photo 2 has a tall wardrobe where photo 4 shows damp; taken as digitally added, but it may be real and hiding the wall. Photo 5 shows the same wall clean.\",\"The ad says some photos are digitally furnished; whether the furniture in photos 3, 7 and 8 is real cannot be told.\",\"The ad texts disagree on the garage box: optional in one, compulsory in another, at €28,000 extra.\"]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 16,
+    "why": "A flat at €365,000: your flat exception stops at €300,000; 2 bedrooms, 84 m², 8 m² terrace, no garden",
+    "tradeoffs": [
+     "8 m² terrace instead of a garden",
+     "2 bedrooms and 84 m², short of 3 and 110 m²",
+     "0.8 km from centre: near, but the centre is a minus"
+    ],
+    "unknowns": [
+     "Is the €28,000 garage box optional or compulsory?",
+     "Does the lease still end on 31 August 2028?",
+     "Damp and crack in living room: cause and repair?",
+     "Which EPC label is right, A or C?"
+    ],
+    "red_flags": [
+     "Large damp patch, peeling plaster by living room window",
+     "Long crack across living room ceiling corner and wall",
+     "Ads disagree: garage box optional or must be bought",
+     "Ads give EPC label A and C; 212 kWh/m² is C"
+    ],
+    "energy": "Flanders, 212 kWh/m² (C): no renovation obligation; one site shows A, which the number does not support",
+    "standout": "Lift and a garage box in the building",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 28000,
+     "tenancy": "let",
+     "let_until": "2028-08"
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "facts",
+      "note": "0.8 km to centre; ad says quiet street, narrow paved street seen"
+     },
+     "space": {
+      "score": 0,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 84 m²"
+     },
+     "light": {
+      "score": 2,
+      "basis": "photos",
+      "note": "wide living room window; bedrooms face close brick walls"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 212 kWh/m²"
+     },
+     "condition": {
+      "score": 1,
+      "basis": "photos",
+      "note": "damp and crack in living room; kitchen 2016 per ad"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "photos",
+      "note": "8 m² terrace facing the block opposite, no garden"
+     },
+     "price": {
+      "score": 0,
+      "basis": "facts",
+      "note": "€365,000 plus €28,000 garage box; 4,345 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 14,
+    "why": "A flat at €365,000: your flat exception stops at €300,000; 2 bedrooms, 84 m², 8 m² terrace, no garden",
+    "tradeoffs": [
+     "8 m² terrace instead of a garden",
+     "2 bedrooms and 84 m², short of 3 and 110 m²",
+     "0.8 km from centre: near, but the centre is a minus"
+    ],
+    "unknowns": [
+     "Is the €28,000 garage box optional or compulsory?",
+     "Does the lease still end on 31 August 2028?",
+     "Damp and crack in living room: cause and repair?",
+     "Which EPC label is right, A or C?"
+    ],
+    "red_flags": [
+     "Large damp patch, peeling plaster by living room window",
+     "Long crack across living room ceiling corner and wall",
+     "Ads disagree: garage box optional or must be bought",
+     "Ads give EPC label A and C; 212 kWh/m² is C"
+    ],
+    "energy": "Flanders, 212 kWh/m² (C): no renovation obligation; one site shows A, which the number does not support",
+    "standout": "Lift and a garage box in the building",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 28000,
+     "tenancy": "let",
+     "let_until": "2028-08"
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "facts",
+      "note": "0.8 km to centre; ad says quiet street, narrow paved street seen"
+     },
+     "space": {
+      "score": 0,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 84 m²"
+     },
+     "light": {
+      "score": 2,
+      "basis": "photos",
+      "note": "wide living room window; bedrooms face close brick walls"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 212 kWh/m²"
+     },
+     "condition": {
+      "score": 1,
+      "basis": "photos",
+      "note": "damp and crack in living room; kitchen 2016 per ad"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "photos",
+      "note": "8 m² terrace facing the block opposite, no garden"
+     },
+     "price": {
+      "score": 0,
+      "basis": "facts",
+      "note": "€365,000 plus €28,000 garage box; 4,345 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286475000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0810861,
+   "seconds": 15.8
+  }
+ ]
+}

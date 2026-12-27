@@ -1,0 +1,452 @@
+{
+ "home": "p_719ef1a5cee5b924",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":null,\"name\":\"Station\"},{\"km\":null,\"name\":\"Centre\"}],\"price_per_m2\":3402},\"history\":[{\"at\":\"2026-10-14\",\"kind\":\"new\",\"listing\":\"site-b:1318046\",\"new\":\"279000\",\"old\":null},{\"at\":\"2026-10-20\",\"kind\":\"new\",\"listing\":\"site-a:2256871\",\"new\":\"279000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":1996,\"condition\":null,\"epc_kwh\":164,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":82,\"number\":null,\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":279000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\",\"site-b\"],\"status\":\"for_sale\",\"street\":null,\"type\":\"apartment\"},\"id\":\"p_719ef1a5cee5b924\",\"listings\":[{\"description\":\"Second-floor apartment in Mechelen, 82 m², built in 1996 and looked after ever since by the same owner.\\n\\nCooking, eating and sitting happen in one room of 34 m², around a kitchen that was put in new in 2019. Through the glass door you step out onto a lovely sunny terrace. The night side has one bedroom of 13 m² and one of 9 m², and between them a bathroom with a bath. The boiler and the washing machine stand in the storage room.\\n\\nEnergy use is low for its age: 164 kWh/m² a year, label B. Expect some €115 a month for the lift, the cleaning and the insurance of the building.\\n\\nYou do not pay extra for the car: one place under the building belongs to the sale, as does a cellar for the bikes.\\n\\nFree from the day of the deed. Street and number on request by telephone.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2256871\",\"photo_urls\":[\"https://site-a.example/2256871/1.jpg\",\"https://site-a.example/2256871/2.jpg\",\"https://site-a.example/2256871/3.jpg\",\"https://site-a.example/2256871/4.jpg\",\"https://site-a.example/2256871/5.jpg\",\"https://site-a.example/2256871/6.jpg\",\"https://site-a.example/2256871/7.jpg\"],\"photos\":7,\"price\":279000,\"published\":\"2026-10-20\",\"source\":\"site-a\",\"status\":\"for_sale\",\"url\":\"https://site-a.example/2256871\"},{\"description\":\"Appartement (82 m²) in Mechelen, instapklaar, tweede verdieping, bouwjaar 1996.\\n\\nIndeling: leefruimte met open keuken uit 2019 (samen 34 m²), badkamer met ligbad, slaapkamers van 13 en 9 m², berging. Zonnig terras, heerlijk om 's avonds buiten te eten.\\n\\nEPC 164 kWh/m² (label B). Syndickosten ongeveer € 115 per maand. Kelder en autostaanplaats inbegrepen. Vrij bij akte.\\n\\nWilt u weten waar het ligt? Straat en huisnummer krijgt u telefonisch.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1318046\",\"photo_urls\":[\"https://site-b.example/1318046/1.jpg\",\"https://site-b.example/1318046/2.jpg\",\"https://site-b.example/1318046/3.jpg\",\"https://site-b.example/1318046/4.jpg\",\"https://site-b.example/1318046/5.jpg\",\"https://site-b.example/1318046/6.jpg\",\"https://site-b.example/1318046/7.jpg\"],\"photos\":7,\"price\":279000,\"published\":\"2026-10-14\",\"source\":\"site-b\",\"status\":\"for_sale\",\"url\":\"https://site-b.example/1318046\"}],\"v\":3}",
+ "judge": "efc9bdcbe3bb",
+ "reading": {
+  "property_id": "p_719ef1a5cee5b924",
+  "read_at": 1798286445000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2256871": 7,
+   "site-b:1318046": 7
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining",
+      "kitchen"
+     ],
+     "name": "Living room and kitchen",
+     "floor": 2,
+     "m2": 34,
+     "from": "photos",
+     "seen": "grey handleless kitchen with built-in oven, wood-look floor, white walls",
+     "says": "kitchen new in 2019",
+     "light": "wide window and glazed terrace door on one wall, bright",
+     "why": "Same green sofa and floor in 1 and 2; one open space."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "balcony",
+      "terrace"
+     ],
+     "name": "Terrace",
+     "floor": 2,
+     "m2": null,
+     "from": "photos",
+     "seen": "narrow balcony with metal railing, yellow brick wall",
+     "says": "a sunny terrace",
+     "light": null,
+     "why": "Railing and chair match those seen through the glazed door in photo 2."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 2,
+     "m2": 13,
+     "from": "photos",
+     "seen": "beige carpet, white walls, white fitted wardrobes, dark-framed window",
+     "says": null,
+     "light": "one medium window, fair",
+     "why": "Wide window and wardrobe wall; room 5 is narrower with a tall narrow window."
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 2,
+     "m2": 9,
+     "from": "photos",
+     "seen": "beige carpet, white walls, dark-framed window, radiator",
+     "says": null,
+     "light": "one tall window, fair",
+     "why": "Narrow room with a taller, narrower window than bedroom 1."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 2,
+     "m2": null,
+     "from": "photos",
+     "seen": "bath with shower and glass screen, wood-look vanity, white wall tiles, grey floor tiles",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "storage",
+      "laundry"
+     ],
+     "name": "Storage room",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "holds the boiler and the washing machine",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "garage"
+     ],
+     "name": "Parking space",
+     "floor": null,
+     "m2": null,
+     "from": "photos",
+     "seen": "marked bay, painted walls, grey floor, concrete ceiling, strip lights",
+     "says": "one place under the building, included in the sale",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "cellar"
+     ],
+     "name": "Bike cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a cellar for bikes, included in the sale",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "aed4cce4dcd8b2387e7e324e6ff39b84",
+     "url": "https://site-a.example/2256871/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "9e9ebc948c8c8606420c7cfce6ff83f5",
+     "url": "https://site-a.example/2256871/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "brick row houses with young trees across the street",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "a6272727b2a4cd846098287f9bf4ff3b",
+     "url": "https://site-a.example/2256871/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "98d8d858cbcff8bb2c00b8ff437f9fff",
+     "url": "https://site-a.example/2256871/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "brick row houses with young trees across the street",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "49595949cc9c939e000838bec6fb8147",
+     "url": "https://site-a.example/2256871/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "brick row houses along a tree-lined street",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "a3a7bab81b282868c7dedce7213a9800",
+     "url": "https://site-a.example/2256871/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "tree-lined street with brick row houses opposite",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 7,
+     "print": "8ecccccccccc0f4c3c0000007ec38142",
+     "url": "https://site-a.example/2256871/7.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r7",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [
+    "front"
+   ],
+   "unsure": [],
+   "rang": [],
+   "all": 7
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       1,
+       2
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       6
+      ]
+     },
+     {
+      "is": "other",
+      "photos": [
+       7
+      ]
+     }
+    ],
+    "none": [],
+    "another": [],
+    "computer": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": null,
+ "near": {
+  "tier": "maybe",
+  "score": 74,
+  "why": "2-bed, parking included, €279,000, EPC B; street not given, so the distance to a station is unknown",
+  "tradeoffs": [
+   "Narrow balcony as the only outdoor space seen",
+   "Second bedroom is 9 m²"
+  ],
+  "unknowns": [
+   "Street and number: how far is Mechelen station?",
+   "Which way do terrace and living room face? Evening sun?",
+   "Asbestos certificate and flood scores?",
+   "Building: planned works and reserve fund?"
+  ],
+  "red_flags": [],
+  "energy": "Flanders, 164 kWh/m² (B): no renovation obligation",
+  "standout": "Parking and bike cellar come with it",
+  "facts": {
+   "parking": "included",
+   "parking_price": null,
+   "tenancy": "free",
+   "let_until": null
+  },
+  "fit": {
+   "location": {
+    "score": null,
+    "basis": null,
+    "note": "Mechelen, street not given; looks on a tree-lined street of row houses"
+   },
+   "space": {
+    "score": 3,
+    "basis": "facts",
+    "note": "2 bedrooms of 13 and 9 m², 34 m² living and kitchen"
+   },
+   "light": {
+    "score": 3,
+    "basis": "photos",
+    "note": "bright living room, wide window and glass door; facing unknown"
+   },
+   "energy": {
+    "score": 3,
+    "basis": "facts",
+    "note": "B, 164 kWh/m²"
+   },
+   "condition": {
+    "score": 3,
+    "basis": "photos",
+    "note": "grey fitted kitchen (2019 per ad); no damage noted"
+   },
+   "outdoor": {
+    "score": 2,
+    "basis": "photos",
+    "note": "narrow balcony over the street; ad calls it a sunny terrace"
+   },
+   "price": {
+    "score": 3,
+    "basis": "facts",
+    "note": "€279,000 with parking, 3,402 €/m²"
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "maybe",
+    "score": 70,
+    "why": "2-bed, €279,000 with car place, kitchen 2019, label B; no address, so station distance is unknown",
+    "tradeoffs": [
+     "Outdoor space is only a narrow balcony"
+    ],
+    "unknowns": [
+     "Street and number: how far to Mechelen station?",
+     "Which way does the terrace face? Evening sun?",
+     "Asbestos certificate and flood scores?",
+     "Building works planned, and the reserve fund?"
+    ],
+    "red_flags": [
+     "Ad suggests eating outside; photo shows a narrow strip",
+     "No photo of the façade or shared parts"
+    ],
+    "energy": "Flanders, 164 kWh/m² (B): no renovation obligation",
+    "standout": "Wide window onto a tree-lined street",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "bedrooms 13 and 9 m², living room with kitchen 34 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide living window and glass door; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 164 kWh/m²"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "kitchen 2019, neat bathroom, no works visible"
+     },
+     "outdoor": {
+      "score": 1,
+      "basis": "photos",
+      "note": "narrow balcony, about one chair wide"
+     },
+     "price": {
+      "score": 4,
+      "basis": "facts",
+      "note": "€279,000 with parking, 3,402 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286447000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00196085,
+   "seconds": 12.3
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0762372,
+   "seconds": 21.8
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0732236,
+   "seconds": 15.7
+  },
+  {
+   "who": "assessor",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.1342743,
+   "seconds": 21.0
+  }
+ ]
+}

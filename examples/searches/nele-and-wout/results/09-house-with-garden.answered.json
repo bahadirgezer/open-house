@@ -1,0 +1,158 @@
+{
+ "home": "p_138799cecdc1f360",
+ "input": "{\"answers\":[{\"at\":\"2026-12-26\",\"because\":\"Worth going inside. The garden is small, but it is a garden.\",\"by\":\"Nele\",\"reason\":null,\"thumb\":1}],\"around\":{\"places\":[{\"km\":3.1,\"name\":\"Centre\"}],\"price_per_m2\":2883},\"history\":[{\"at\":\"2026-11-28\",\"kind\":\"new\",\"listing\":\"site-a:2280015\",\"new\":\"369000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1958,\"condition\":null,\"epc_kwh\":245,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":128,\"number\":\"12\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":118,\"postcode\":\"2812\",\"price\":369000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Schippersbeemd\",\"type\":\"house\"},\"id\":\"p_138799cecdc1f360\",\"listings\":[{\"description\":\"Rijwoning van 128 m² uit 1958 met drie slaapkamers en een tuin van 45 m², in 2017 grotendeels vernieuwd.\\n\\nGelijkvloers: inkom, leefruimte van 38 m² met open keuken uit 2017 en toilet. Eerste verdieping: twee slaapkamers van 14 en 12 m² en badkamer uit 2017. Tweede verdieping: slaapkamer van 16 m² onder het dak. Kelder.\\n\\nDak geïsoleerd in 2017, dubbele beglazing, centrale verwarming op aardgas. EPC 245 kWh/m² (label C). Er is geen garage of oprit; parkeren kan vrij in de straat. Vrij vanaf 1 juni 2027.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2280015\",\"photo_urls\":[\"https://site-a.example/2280015/1.jpg\",\"https://site-a.example/2280015/2.jpg\",\"https://site-a.example/2280015/3.jpg\",\"https://site-a.example/2280015/4.jpg\",\"https://site-a.example/2280015/5.jpg\",\"https://site-a.example/2280015/6.jpg\"],\"photos\":6,\"price\":369000,\"published\":\"2026-11-28\",\"source\":\"site-a\",\"status\":\"for_sale\",\"url\":\"https://site-a.example/2280015\"}],\"notes\":[{\"at\":\"2026-12-26\",\"by\":\"Wout\",\"text\":\"I went past on a weekday evening. Children were playing in the street, and there were three free places to park near the door.\"}],\"v\":3}",
+ "judge": "bffaecf419d3",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 82,
+    "why": "3-bed, 128 m², 45 m² lawn garden, €369,000 at 3.1 km, well within budget; Wout saw free parking by the door",
+    "tradeoffs": [
+     "Garden just over the 40 m² minimum, far from 100 m²",
+     "No garage or drive; street parking instead"
+    ],
+    "unknowns": [
+     "Which way does the garden face? Afternoon sun?",
+     "Flood score and asbestos certificate?",
+     "Attic bedroom and cellar: photos, headroom, damp?",
+     "Electrical inspection report: compliant?"
+    ],
+    "red_flags": [
+     "No photo of the attic bedroom or cellar"
+    ],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation",
+    "standout": "Sliding glass doors onto a walled lawn",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3.1 km to Centre; children playing in the street (Wout)"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms, 128 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glass doors to the garden, large front windows"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²; roof insulated 2017"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "kitchen and bathroom from 2017, look well kept"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "45 m² garden with lawn and terrace"
+     },
+     "price": {
+      "score": 4,
+      "basis": "facts",
+      "note": "€369,000, 2,883 €/m², room left in budget"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286490000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 84,
+    "why": "Confirmed: 3 bedrooms, 128 m², 45 m² garden with real lawn in photos, €369,000 at 3.1 km, easy street parking",
+    "tradeoffs": [
+     "Small garden for a lower price and little work",
+     "Street parking instead of a garage or drive"
+    ],
+    "unknowns": [
+     "Which way does the garden face: afternoon sun?",
+     "Attic bedroom: headroom and usable floor area?",
+     "Cellar: dry?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [
+     "No photo of the attic bedroom or cellar"
+    ],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation",
+    "standout": "Walled lawn behind wide sliding doors",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "3.1 km to centre; children play in the street (Wout's note)"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms, 128 m²; one bedroom under the roof"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glass to the garden, three-part front windows"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²; roof insulated in 2017, double glazing"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "2017 kitchen and bathroom look well kept; no damp seen"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "45 m² garden, just over the 40 m² minimum; lawn and terrace"
+     },
+     "price": {
+      "score": 4,
+      "basis": "facts",
+      "note": "€369,000, about €80,000 under the limit at this distance"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286491000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0959625,
+   "seconds": 20.6
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.2383928,
+   "seconds": 23.3
+  }
+ ]
+}

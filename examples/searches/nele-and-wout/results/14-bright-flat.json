@@ -1,0 +1,149 @@
+{
+ "home": "p_5afcdde156b0d740",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.5,\"name\":\"Centre\"}],\"price_per_m2\":3977},\"history\":[{\"at\":\"2026-11-03\",\"kind\":\"new\",\"listing\":\"site-a:2264390\",\"new\":\"342000\",\"old\":null},{\"at\":\"2026-11-12\",\"kind\":\"description\",\"listing\":\"site-a:2264390\",\"new\":null,\"old\":null},{\"at\":\"2026-11-24\",\"kind\":\"new\",\"listing\":\"site-a:2277103\",\"new\":\"342000\",\"old\":null},{\"at\":\"2026-11-30\",\"kind\":\"gone\",\"listing\":\"site-a:2264390\",\"new\":null,\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":1988,\"condition\":null,\"epc_kwh\":387,\"epc_label\":\"D\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":86,\"number\":\"46\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":342000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Garenspoelstraat\",\"type\":\"apartment\"},\"id\":\"p_5afcdde156b0d740\",\"listings\":[{\"description\":\"Te koop in Mechelen: appartement van 86 m² met lift, op de vierde verdieping van een gebouw uit 1988.\\n\\nAchteraan liggen de keuken, met plaats voor een ontbijttafel, en twee slaapkamers van 15 en 10 m². Alle drie kijken ze uit op tuinen. De leefruimte van 35 m² neemt de hele voorkant in. Het is een lichtrijke kamer: het glas loopt van de vloer tot het plafond, en een schuifdeur geeft toegang tot het balkon aan de straatkant. In het midden van het appartement vindt u de douchekamer en een berging voor wasmachine en droogkast.\\n\\nWarm in de winter en fris in de zomer, want het gebouw is zeer goed geïsoleerd. Verwarming op aardgas, elektriciteit gekeurd in 2024.\\n\\nDe staanplaats in de kelderverdieping wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs. Zo komt u altijd thuis op uw eigen plek: een luxe in de binnenstad!\\n\\nDe Grote Markt en het station liggen op wandelafstand. Bel ons gerust voor een bezoek.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2277103\",\"price\":342000,\"published\":\"2026-11-24\",\"source\":\"site-a\",\"status\":\"for_sale\"},{\"description\":\"Lichtrijk appartement met balkon en twee slaapkamers, in het centrum van Mechelen.\\n\\nU komt binnen in een hal met berging. De leefruimte (35 m²) heeft glas over de volledige breedte. De aparte keuken en de slaapkamers (15 en 10 m²) bevinden zich aan de tuinkant. Douchekamer met dubbele wastafel. Zeer goed geïsoleerd gebouw uit 1988 met lift.\\n\\nBewoonbare oppervlakte: 86 m². Verdieping: 4. De aankoop van een staanplaats in de kelderverdieping is verplicht (€ 19.000).\",\"detail\":\"full\",\"gone\":true,\"key\":\"site-a:2264390\",\"price\":342000,\"published\":\"2026-11-03\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"front\"],\"outside\":[\"view: view from high up over back gardens with sheds and trees to a row of houses and the town beyond; the street is not in this photo\"],\"photos\":\"9: 8 of its rooms, 1 of the view\",\"rooms\":[\"Living room (dining), floor 4, 35 m², 2 photos. Seen: speckled tile floor, white walls, plain white door, full-width sliding glass. Light: floor-to-ceiling glazing across one wall onto the balcony, brick block opposite. Looks on: balcony, then a brick apartment block with rows of windows across the street. The ad says: takes up the whole front; very bright\",\"Kitchen, floor 4, 1 photo. Seen: pale yellow units, grey worktop, gas hob, built-in oven, grey floor tiles, dated. Light: one wide window, open outlook, bright. Looks on: a tree, red-roofed houses further off, open sky. The ad says: room for a breakfast table\",\"Balcony, floor 4, 1 photo. Seen: red tiled floor, white metal railing, partly covered. Looks on: a narrow street with parked cars, a tall brick block close opposite, old gabled houses further on. The ad says: on the street side\",\"Bedroom 1, floor 4, 1 photo. Seen: grey carpet, white walls, white window frame, panel radiator. Light: one wide window, open sky, bright. Looks on: open sky above the roofs of a row of houses. The ad says: the two bedrooms are 15 and 10 m²\",\"Bedroom 2, floor 4, 2 photos (1 of them furnished by computer). Seen: grey carpet, white walls with one terracotta wall, panel radiator. Light: one wide window facing the gardens, bright. Looks on: backs of row houses with trees, the town far off. The ad says: the two bedrooms are 15 and 10 m²\",\"Shower room (bathroom), floor 4, 1 photo. Seen: walk-in shower, double basin on grey unit, small white tiles, large mirror, modern. The ad says: in the middle of the flat\",\"Entrance hall, floor 4, no photo, in the ad's words only. The ad says: you come in through a hall with storage\",\"Utility storeroom (storage, laundry), floor 4, no photo, in the ad's words only. The ad says: storeroom for washing machine and dryer\",\"Basement parking space (garage), floor -1, no photo, in the ad's words only. The ad says: must be bought with the flat, €19,000 on top of the price\"],\"shows\":\"one home\",\"unsure\":[\"Which bedroom is 15 m² and which 10 m² is not stated.\",\"The parking space is listed as a room because its purchase is compulsory, though it costs extra.\"]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 14,
+    "why": "A flat at €342,000, €361,000 with compulsory parking; a flat only counts for you under €300,000",
+    "tradeoffs": [
+     "balcony only, no garden to play in",
+     "2 bedrooms where you want three",
+     "0.5 km from the centre; quiet matters more"
+    ],
+    "unknowns": [
+     "Is it free at the deed, or is there a tenant?",
+     "How busy is the street under the balcony?",
+     "Monthly charges of the building?"
+    ],
+    "red_flags": [
+     "Parking must be bought: €19,000 on top",
+     "Ad says very well insulated; EPC is 387 kWh/m²"
+    ],
+    "energy": "Flanders, 387 kWh/m² (D): no renovation obligation",
+    "standout": "Floor-to-ceiling glass in living room",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 19000,
+     "tenancy": "unknown",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 1,
+      "basis": "facts",
+      "note": "0.5 km from the centre; right in town is a minus"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 86 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "full-width glazing, open view at the back"
+     },
+     "energy": {
+      "score": 1,
+      "basis": "facts",
+      "note": "D, 387 kWh/m²"
+     },
+     "condition": {
+      "score": 2,
+      "basis": "photos",
+      "note": "dated kitchen, modern shower room"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "photos",
+      "note": "street-side balcony, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€361,000 with parking; over the €300,000 flat limit"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 12,
+    "why": "A flat at €342,000, €361,000 with compulsory parking; a flat only counts for you under €300,000",
+    "tradeoffs": [
+     "balcony only, no garden to play in",
+     "2 bedrooms where you want three",
+     "0.5 km from the centre; quiet matters more"
+    ],
+    "unknowns": [
+     "Is it free at the deed, or is there a tenant?",
+     "How busy is the street under the balcony?",
+     "Monthly charges of the building?"
+    ],
+    "red_flags": [
+     "Parking must be bought: €19,000 on top",
+     "Ad says very well insulated; EPC is 387 kWh/m²"
+    ],
+    "energy": "Flanders, 387 kWh/m² (D): no renovation obligation",
+    "standout": "Floor-to-ceiling glass in living room",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 19000,
+     "tenancy": "unknown",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 1,
+      "basis": "facts",
+      "note": "0.5 km from the centre; right in town is a minus"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 86 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "full-width glazing, open view at the back"
+     },
+     "energy": {
+      "score": 1,
+      "basis": "facts",
+      "note": "D, 387 kWh/m²"
+     },
+     "condition": {
+      "score": 2,
+      "basis": "photos",
+      "note": "dated kitchen, modern shower room"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "photos",
+      "note": "street-side balcony, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€361,000 with parking; over the €300,000 flat limit"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286488000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0756793,
+   "seconds": 14.4
+  }
+ ]
+}

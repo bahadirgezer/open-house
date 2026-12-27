@@ -1,0 +1,577 @@
+{
+ "home": "p_42f9ebca8f56ca3e",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":4.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":4.8,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":3325},\"history\":[{\"at\":\"2026-11-24\",\"kind\":\"new\",\"listing\":\"site-b:1335790\",\"new\":\"379000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1984,\"condition\":null,\"epc_kwh\":248,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":114,\"number\":\"33\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":215,\"postcode\":\"2820\",\"price\":379000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-b\"],\"status\":\"for_sale\",\"street\":\"Rietzangerlaan\",\"type\":\"house\"},\"id\":\"p_42f9ebca8f56ca3e\",\"listings\":[{\"description\":\"Halfopen bebouwing van 114 m² met drie slaapkamers, garage en tuin van 90 m², in een rustige woonwijk in Bonheiden.\\n\\nInkom, leefruimte van 34 m², keuken uit 2014, wasplaats en garage op het gelijkvloers. Boven drie slaapkamers van 13, 11 en 9 m² en een badkamer uit 2014. Dakisolatie, dubbele beglazing, centrale verwarming op aardgas.\\n\\nEPC 248 kWh/m² (label C). De garage hoort bij de woning. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1335790\",\"price\":379000,\"published\":\"2026-11-24\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"bedroom\",\"view\"],\"outside\":[\"front: semi-detached brick house with garage and drive, front garden with low hedges, on a narrow paved street; the other side of the street is not in the photo\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room, floor 0, 34 m², 1 photo. Seen: beige floor tiles, white walls, wood stove on a brick plinth, brown wooden door and window frame. Light: one very wide window onto the garden, bright. Looks on: own garden with lawn, hedge and wooden shed, trees behind\",\"Kitchen (dining), floor 0, 1 photo. Seen: white units, grey worktop, built-in oven, steel hood, beige floor tiles. Light: one wide window facing a hedge, fairly bright. Looks on: a tall green hedge close by, trees above. The ad says: kitchen of 2014\",\"Back garden and terrace, floor 0, 90 m², 1 photo. Seen: paved terrace under a striped awning, lawn, tall hedges, wooden shed. Looks on: lawn, tall hedges, a wooden shed, trees behind\",\"Bedroom 1, floor 1, 1 photo. Seen: beige floor tiles, white walls, sloped ceiling, wooden window frame, fitted wardrobe at the side. Light: one two-part window, good. Looks on: trees and hedges, greenery farther off\",\"Bedroom 2, floor 1, no photo, in the ad's words only. The ad says: one of three upstairs bedrooms of 13, 11 and 9 m2\",\"Bedroom 3, floor 1, no photo, in the ad's words only. The ad says: one of three upstairs bedrooms of 13, 11 and 9 m2\",\"Bathroom, floor 1, 1 photo. Seen: grey tiles, bath, separate shower, washbasin unit with mirror cabinet, sloped ceiling. The ad says: bathroom of 2014\",\"Entrance hall, floor 0, no photo, in the ad's words only. The ad says: entrance hall on the ground floor\",\"Laundry room, floor 0, no photo, in the ad's words only. The ad says: laundry room on the ground floor\",\"Garage, floor 0, no photo, in the ad's words only. The ad says: garage belongs to the house\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_42f9ebca8f56ca3e",
+  "read_at": 1798286426000,
+  "reader": "000000000001",
+  "ads": {
+   "site-b:1335790": 6
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living"
+     ],
+     "name": "Living room",
+     "floor": 0,
+     "m2": 34,
+     "from": "photos",
+     "seen": "beige floor tiles, white walls, wood stove on a brick plinth, brown wooden door and window frame",
+     "says": null,
+     "light": "one very wide window onto the garden, bright",
+     "why": null
+    },
+    {
+     "id": "r2",
+     "is": [
+      "kitchen",
+      "dining"
+     ],
+     "name": "Kitchen",
+     "floor": 0,
+     "m2": null,
+     "from": "photos",
+     "seen": "white units, grey worktop, built-in oven, steel hood, beige floor tiles",
+     "says": "kitchen of 2014",
+     "light": "one wide window facing a hedge, fairly bright",
+     "why": "A wall with a doorway separates it from the living room."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "garden",
+      "terrace"
+     ],
+     "name": "Back garden and terrace",
+     "floor": 0,
+     "m2": 90,
+     "from": "photos",
+     "seen": "paved terrace under a striped awning, lawn, tall hedges, wooden shed",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 1,
+     "m2": null,
+     "from": "photos",
+     "seen": "beige floor tiles, white walls, sloped ceiling, wooden window frame, fitted wardrobe at the side",
+     "says": null,
+     "light": "one two-part window, good",
+     "why": null
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 1,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "one of three upstairs bedrooms of 13, 11 and 9 m2",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 3",
+     "floor": 1,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "one of three upstairs bedrooms of 13, 11 and 9 m2",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 1,
+     "m2": null,
+     "from": "photos",
+     "seen": "grey tiles, bath, separate shower, washbasin unit with mirror cabinet, sloped ceiling",
+     "says": "bathroom of 2014",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall on the ground floor",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "laundry"
+     ],
+     "name": "Laundry room",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "laundry room on the ground floor",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "garage"
+     ],
+     "name": "Garage",
+     "floor": 0,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "garage belongs to the house",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "5aaa505666fca7e3ffff0303fe4ff000",
+     "url": "https://site-b.example/1335790/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "semi-detached brick house with garage and drive, front garden with low hedges, on a narrow paved street; the other side of the street is not in the photo",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "070f31b3cb270707fffc18e3ff9240ce",
+     "url": "https://site-b.example/1335790/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "own garden with lawn, hedge and wooden shed, trees behind",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "031656e62c59594eff10f7ec8039ff02",
+     "url": "https://site-b.example/1335790/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "a tall green hedge close by, trees above",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "031d35659f3793638fdc30fb89ff6832",
+     "url": "https://site-b.example/1335790/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "trees and hedges, greenery farther off",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "1f87939b5373733cf11b8cbe023bce84",
+     "url": "https://site-b.example/1335790/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r7",
+     "window": true,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "040365227a3f1b1bffbffeff00c1e43c",
+     "url": "https://site-b.example/1335790/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "lawn, tall hedges, a wooden shed, trees behind",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [
+    "bedroom",
+    "view"
+   ],
+   "unsure": [],
+   "rang": [],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2
+      ]
+     },
+     {
+      "is": "kitchen",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_42f9ebca8f56ca3e",
+  "read_at": 1798286438000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286426000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {
+   "r3": [
+    "250"
+   ]
+  },
+  "left": {
+   "r1": "unsure",
+   "r2": "unsure",
+   "r4": "unsure",
+   "r5": "unsure",
+   "r6": "unsure"
+  },
+  "notes": {
+   "r1": {
+    "sides": [
+     "70s",
+     "250"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 72,
+    "how": "view",
+    "named": null,
+    "why": "Photo 2 looks into the back garden with its shed, to the west. The wide curtained window beside the front door in photo 1 seems to be the same room, so it likely also faces the street.",
+    "photos": [
+     2,
+     1,
+     6
+    ]
+   },
+   "r2": {
+    "sides": [
+     "340"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 65,
+    "how": "view",
+    "named": null,
+    "why": "In photo 3 the kitchen window is on a wall at right angles to the garden window seen through the door, with a hedge close by: most likely the north side, behind the garage.",
+    "photos": [
+     3,
+     1
+    ]
+   },
+   "r3": {
+    "sides": [
+     "250"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "The terrace, lawn and shed in photos 6 and 2 are behind the house, away from the street seen in photo 1: the west side.",
+    "photos": [
+     6,
+     2,
+     1
+    ]
+   },
+   "r4": {
+    "sides": [
+     "70s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 50,
+    "how": "view",
+    "named": null,
+    "why": "Photo 4 shows trees, hedges and what looks like a road, so the street side to the east fits best. The sloping ceiling would rather suggest a window in the north side wall.",
+    "photos": [
+     4,
+     1
+    ]
+   },
+   "r5": {
+    "sides": [
+     "250"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 50,
+    "how": "view",
+    "named": null,
+    "why": "No photo of this bedroom. The front has two upstairs windows and the bathroom seems to be at the north end, so the garden side to the west is only a guess.",
+    "photos": [
+     1,
+     5
+    ]
+   },
+   "r6": {
+    "sides": [
+     "70s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 50,
+    "how": "view",
+    "named": null,
+    "why": "No photo of this bedroom. Photo 1 shows two upstairs windows on the street side, to the east, so one may well be this room's; this is only a guess.",
+    "photos": [
+     1
+    ]
+   }
+  },
+  "floor": 0,
+  "floor_from": "ad",
+  "looks": {
+   "70s": "The street",
+   "160": "Gardens, then houses, 8 m",
+   "250": "Gardens, then houses, 26 m",
+   "340": "Houses, 6 m"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 35,
+    "why": "4.7 km straight line to the nearest station, past your 4 km limit; 3 beds, garage, within budget",
+    "tradeoffs": [
+     "garage and garden, but beyond the 4 km station limit",
+     "€379,000 leaves €1,000 under your maximum"
+    ],
+    "unknowns": [
+     "Which way do the garden and living room face?",
+     "Flood scores for the plot and building?",
+     "Is there an asbestos certificate?",
+     "State of bedrooms 2 and 3, not pictured?"
+    ],
+    "red_flags": [
+     "4.7 km to Mechelen station, limit is 4 km"
+    ],
+    "energy": "Flanders, 248 kWh/m² (C): no renovation obligation",
+    "standout": "Wood stove and wide window to the garden",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 0,
+      "basis": "facts",
+      "note": "4.7 km to Mechelen station; narrow paved street in front"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms, 114 m², living room 34 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "very wide garden window; orientation not stated"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 248 kWh/m²; roof insulation and double glazing in ad"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom of 2014; no damage seen"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "90 m² garden with terrace, awning and shed"
+     },
+     "price": {
+      "score": 2,
+      "basis": "facts",
+      "note": "€379,000, 3,325 €/m², garage included"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 33,
+    "why": "4.7 km straight line to the nearest station, past your 4 km limit; 3 beds, garage, within budget",
+    "tradeoffs": [
+     "garage and garden, but beyond the 4 km station limit",
+     "€379,000 leaves €1,000 under your maximum"
+    ],
+    "unknowns": [
+     "Which way do the garden and living room face?",
+     "Flood scores for the plot and building?",
+     "Is there an asbestos certificate?",
+     "State of bedrooms 2 and 3, not pictured?"
+    ],
+    "red_flags": [
+     "4.7 km to Mechelen station, limit is 4 km"
+    ],
+    "energy": "Flanders, 248 kWh/m² (C): no renovation obligation",
+    "standout": "Wood stove and wide window to the garden",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 0,
+      "basis": "facts",
+      "note": "4.7 km to Mechelen station; narrow paved street in front"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms, 114 m², living room 34 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "very wide garden window; orientation not stated"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 248 kWh/m²; roof insulation and double glazing in ad"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom of 2014; no damage seen"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "90 m² garden with terrace, awning and shed"
+     },
+     "price": {
+      "score": 2,
+      "basis": "facts",
+      "note": "€379,000, 3,325 €/m², garage included"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286440000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.0011865299999999999,
+   "seconds": 7.5
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0436816,
+   "seconds": 16.2
+  },
+  {
+   "who": "p_42f9ebca8f56ca3e",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.1666142,
+   "seconds": 54.7
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0692606,
+   "seconds": 12.5
+  }
+ ]
+}

@@ -1,0 +1,539 @@
+{
+ "home": "p_9240f29f38bb7b53",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.7,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":4012},\"history\":[{\"at\":\"2026-11-30\",\"kind\":\"new\",\"listing\":\"site-a:2280668\",\"new\":\"329000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":2003,\"condition\":null,\"epc_kwh\":156,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":82,\"number\":\"8\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":329000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Sint-Goriksvest\",\"type\":\"apartment\"},\"id\":\"p_9240f29f38bb7b53\",\"listings\":[{\"description\":\"Appartement van 82 m² met twee slaapkamers op de tweede verdieping, achteraan in een gebouw uit 2003 aan de rand van het centrum.\\n\\nInkom, leefruimte van 30 m² met open keuken, twee slaapkamers van 13 en 11 m², badkamer met ligbad, apart toilet en berging. Balkon van 5 m² aan de binnentuin. Lift, kelder en een plaats in de ondergrondse parking zijn inbegrepen. EPC 156 kWh/m².\\n\\nHet appartement is verhuurd tot 31 mei 2029 aan € 1.050 per maand: meteen een vast inkomen.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2280668\",\"price\":329000,\"published\":\"2026-11-30\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: brick apartment block with balconies and an underground garage ramp, on a brick-paved street with clipped hedges in front; no traffic seen; other side of the…\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room with open kitchen (dining), floor 2, 30 m², 2 photos. Seen: glossy red kitchen units, dark worktop, built-in oven, grey laminate floor, white walls. Light: wide window and glazed balcony door across one wall, bright. Looks on: green gardens and trees, backs of brick houses beyond\",\"Balcony, floor 2, 5 m², seen only in another room's photo. Seen: metal railing, room for a small table and two chairs. The ad says: 5 m² on the inner garden side\",\"Bedroom 1, floor 2, 13 m², 1 photo. Seen: grey laminate floor, white walls, mirrored sliding wardrobe. Light: one wide two-part window, good. Looks on: trees and gardens, backs of brick houses beyond\",\"Bedroom 2, floor 2, 11 m², 1 photo. Seen: grey laminate floor, white walls, radiator under the window; now full of boxes. Light: one narrow window, fair. Looks on: gardens and a tree, a brick house beyond\",\"Bathroom, floor 2, 1 photo. Seen: white wall tiles with a blue band, bath with shower screen, white washbasin unit, grey floor\",\"Entrance hall, floor 2, no photo, in the ad's words only. The ad says: an entrance hall\",\"Separate toilet, floor 2, no photo, in the ad's words only. The ad says: a separate toilet\",\"Storage room, floor 2, no photo, in the ad's words only. The ad says: a storage room\",\"Cellar, no photo, in the ad's words only. The ad says: cellar included\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: one space in the underground car park included\"],\"shows\":\"one home\",\"unsure\":[\"The ad gives bedrooms of 13 and 11 m² without saying which is which; the one in photo 4 is taken as the 13 m² one.\"]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_9240f29f38bb7b53",
+  "read_at": 1798286402000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2280668": 6
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining",
+      "kitchen"
+     ],
+     "name": "Living room with open kitchen",
+     "floor": 2,
+     "m2": 30,
+     "from": "photos",
+     "seen": "glossy red kitchen units, dark worktop, built-in oven, grey laminate floor, white walls",
+     "says": null,
+     "light": "wide window and glazed balcony door across one wall, bright",
+     "why": "Red kitchen units and worktop of photo 3 show at the left edge of photo 2."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "balcony"
+     ],
+     "name": "Balcony",
+     "floor": 2,
+     "m2": 5,
+     "from": "photos",
+     "seen": "metal railing, room for a small table and two chairs",
+     "says": "5 m² on the inner garden side",
+     "light": null,
+     "why": "Seen through the glazed door in photo 2."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 2,
+     "m2": 13,
+     "from": "photos",
+     "seen": "grey laminate floor, white walls, mirrored sliding wardrobe",
+     "says": null,
+     "light": "one wide two-part window, good",
+     "why": "Wide two-part window and sliding wardrobe; photo 5 has a narrow single window."
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 2,
+     "m2": 11,
+     "from": "photos",
+     "seen": "grey laminate floor, white walls, radiator under the window; now full of boxes",
+     "says": null,
+     "light": "one narrow window, fair",
+     "why": "Narrow single window and radiator; used for storage now, unlike bedroom 1."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 2,
+     "m2": null,
+     "from": "photos",
+     "seen": "white wall tiles with a blue band, bath with shower screen, white washbasin unit, grey floor",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "an entrance hall",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "toilet"
+     ],
+     "name": "Separate toilet",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a separate toilet",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "storage"
+     ],
+     "name": "Storage room",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a storage room",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "cellar"
+     ],
+     "name": "Cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "cellar included",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "garage"
+     ],
+     "name": "Underground parking space",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "one space in the underground car park included",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "a4a4a4a4a6a79c28fe88794b9bffac10",
+     "url": "https://site-a.example/2280668/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "brick apartment block with balconies and an underground garage ramp, on a brick-paved street with clipped hedges in front; no traffic seen; other side of the…",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "0752d6d52389a9e17b3c7ffff16cfe61",
+     "url": "https://site-a.example/2280668/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "green gardens and trees, backs of brick houses beyond",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "8ef4bc38b8b8ac8e7f1c80f87f332341",
+     "url": "https://site-a.example/2280668/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "96cdcdd3a5a5d1497d0138ffff7cbc22",
+     "url": "https://site-a.example/2280668/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "trees and gardens, backs of brick houses beyond",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "939191b2b0b0c249ef3c3e7e0d272100",
+     "url": "https://site-a.example/2280668/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "gardens and a tree, a brick house beyond",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "b2b636b0b29abaee1f8040faeb293cf6",
+     "url": "https://site-a.example/2280668/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [],
+   "unsure": [
+    "The ad gives bedrooms of 13 and 11 m² without saying which is which; the one in photo 4 is taken as the 13 m² one."
+   ],
+   "rang": [],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2
+      ]
+     },
+     {
+      "is": "kitchen",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4,
+       5
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_9240f29f38bb7b53",
+  "read_at": 1798286405000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286402000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {
+   "r1": [
+    "340"
+   ],
+   "r2": [
+    "340"
+   ],
+   "r3": [
+    "340"
+   ],
+   "r4": [
+    "340"
+   ]
+  },
+  "left": {},
+  "notes": {
+   "r1": {
+    "sides": [
+     "340"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "Photo 2 shows green gardens and the backs of brick houses, not a street: that is the back of the building, to the north.",
+    "photos": [
+     2
+    ]
+   },
+   "r2": {
+    "sides": [
+     "340"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "The balcony behind the glazed door in photo 2 looks over the inner gardens, and the ad says it is on that side: the back, to the north.",
+    "photos": [
+     2
+    ]
+   },
+   "r3": {
+    "sides": [
+     "340"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 96,
+    "how": "view",
+    "named": null,
+    "why": "The window in photo 4 looks over gardens and a large tree to the backs of brick houses: the back of the building, to the north.",
+    "photos": [
+     4
+    ]
+   },
+   "r4": {
+    "sides": [
+     "340"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 96,
+    "how": "view",
+    "named": null,
+    "why": "The window in photo 5 shows the same large tree and gardens as the living room in photo 2: the back of the building, to the north.",
+    "photos": [
+     5,
+     2
+    ]
+   }
+  },
+  "floor": 2,
+  "floor_from": "ad",
+  "looks": {
+   "70": "Gardens, then houses, 39 m",
+   "160s": "The street",
+   "250": "Gardens, then houses, 40 m",
+   "340": "Gardens, then houses, 18 m"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 32,
+    "why": "Let until 31 May 2029, past your September 2027 move-in; otherwise 2 bedrooms, parking, 1.7 km to station",
+    "tradeoffs": [
+     "Parking and station nearby, but let until May 2029",
+     "€1,050 monthly rent, but no home for you until then"
+    ],
+    "unknowns": [
+     "Can the lease legally be ended before September 2027?",
+     "Which way do the living room and balcony face?",
+     "Flood scores for the building and plot?",
+     "Yearly shared costs of the building?"
+    ],
+    "red_flags": [
+     "Let until 31 May 2029"
+    ],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Balcony at the back over green gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "let",
+     "let_until": "2029-05"
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station; rear flat looks onto gardens"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "2 bedrooms of 13 and 11 m², living room 30 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide window and glazed door in living room; orientation unknown"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "kitchen, bathroom and floors show no damage; built 2003"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the inner garden side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€329,000 with parking, 4,012 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 30,
+    "why": "Let until 31 May 2029, past your September 2027 move-in; otherwise 2 bedrooms, parking, 1.7 km to station",
+    "tradeoffs": [
+     "Parking and station nearby, but let until May 2029",
+     "€1,050 monthly rent, but no home for you until then"
+    ],
+    "unknowns": [
+     "Can the lease legally be ended before September 2027?",
+     "Which way do the living room and balcony face?",
+     "Flood scores for the building and plot?",
+     "Yearly shared costs of the building?"
+    ],
+    "red_flags": [
+     "Let until 31 May 2029"
+    ],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Balcony at the back over green gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "let",
+     "let_until": "2029-05"
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station; rear flat looks onto gardens"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "2 bedrooms of 13 and 11 m², living room 30 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide window and glazed door in living room; orientation unknown"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "kitchen, bathroom and floors show no damage; built 2003"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the inner garden side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€329,000 with parking, 4,012 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286411000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.0012808799999999999,
+   "seconds": 8.2
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0617814,
+   "seconds": 20.4
+  },
+  {
+   "who": "p_9240f29f38bb7b53",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0840078,
+   "seconds": 15.3
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0714944,
+   "seconds": 14.2
+  }
+ ]
+}

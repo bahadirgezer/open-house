@@ -1,0 +1,604 @@
+{
+ "home": "p_cf37145d8f1726f2",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.7,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":4012},\"history\":[{\"at\":\"2026-12-01\",\"kind\":\"new\",\"listing\":\"site-b:1338245\",\"new\":\"329000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":2003,\"condition\":null,\"epc_kwh\":156,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":82,\"number\":\"8\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":329000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-b\"],\"status\":\"for_sale\",\"street\":\"Sint-Goriksvest\",\"type\":\"apartment\"},\"id\":\"p_cf37145d8f1726f2\",\"listings\":[{\"description\":\"Verzorgd appartement van 82 m² op de derde verdieping, vooraan in een gebouw uit 2003 op wandelafstand van de Grote Markt.\\n\\nInkom, leefruimte van 30 m² met open keuken, twee slaapkamers van 13 en 11 m², badkamer met ligbad, apart toilet en berging. Balkon van 5 m² aan de straatzijde. Lift, kelder en een plaats in de ondergrondse parking zijn inbegrepen. EPC 156 kWh/m².\\n\\nVrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1338245\",\"price\":329000,\"published\":\"2026-12-01\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: brick apartment block with balconies and a ramp to underground parking, behind low hedges and a pavement on a brick-paved street; the opposite side is not in…\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room and open kitchen, floor 3, 30 m², 2 photos. Seen: light wood-look units, built-in oven, hob and hood, wood-look floor, yellow walls. Light: wide window and glazed balcony doors across one wall, bright; balcony roof overhangs part. Looks on: across a street with parked cars, a row of brick houses and trees; open sky\",\"Front balcony, floor 3, 5 m², seen only in another room's photo. The ad says: balcony of 5 m² on the street side\",\"Bedroom 1, floor 3, 1 photo. Seen: wood-look floor, yellow walls, three-part window, panel radiator. Light: one wide three-part window, bright. Looks on: over a row of houses with pitched roofs, trees and a far tower; open sky. The ad says: bedrooms of 13 and 11 m²\",\"Bedroom 2, floor 3, 1 photo. Seen: wood-look floor, yellow walls, window with low glass strip, panel radiator. Light: one wide window with a lower glazed strip, bright. Looks on: a street with parked cars and a row of houses across it, trees, open sky. The ad says: bedrooms of 13 and 11 m²\",\"Bathroom, floor 3, 1 photo. Seen: white tiles with green band, bath with shower and curtain, washbasin on wood-look unit; plain, older\",\"Entrance hall, floor 3, no photo, in the ad's words only. The ad says: entrance hall\",\"Separate toilet, floor 3, no photo, in the ad's words only. The ad says: separate toilet\",\"Storage room, floor 3, no photo, in the ad's words only. The ad says: storage room\",\"Cellar, no photo, in the ad's words only. The ad says: cellar included\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: a place in the underground car park included\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_cf37145d8f1726f2",
+  "read_at": 1798286401000,
+  "reader": "000000000001",
+  "ads": {
+   "site-b:1338245": 6
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "kitchen"
+     ],
+     "name": "Living room and open kitchen",
+     "floor": 3,
+     "m2": 30,
+     "from": "photos",
+     "seen": "light wood-look units, built-in oven, hob and hood, wood-look floor, yellow walls",
+     "says": null,
+     "light": "wide window and glazed balcony doors across one wall, bright; balcony roof overhangs part",
+     "why": "Ad says open kitchen; worktop with sink in photo 2's corner matches the units and floor of photo 3."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "balcony"
+     ],
+     "name": "Front balcony",
+     "floor": 3,
+     "m2": 5,
+     "from": "photos",
+     "seen": null,
+     "says": "balcony of 5 m² on the street side",
+     "light": null,
+     "why": "Seen through the glazed doors in photo 2."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 3,
+     "m2": null,
+     "from": "photos",
+     "seen": "wood-look floor, yellow walls, three-part window, panel radiator",
+     "says": "bedrooms of 13 and 11 m²",
+     "light": "one wide three-part window, bright",
+     "why": "Its window has no low glass strip, unlike the window in photo 5."
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 3,
+     "m2": null,
+     "from": "photos",
+     "seen": "wood-look floor, yellow walls, window with low glass strip, panel radiator",
+     "says": "bedrooms of 13 and 11 m²",
+     "light": "one wide window with a lower glazed strip, bright",
+     "why": "Window with three low panes differs from the bedroom in photo 4."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 3,
+     "m2": null,
+     "from": "photos",
+     "seen": "white tiles with green band, bath with shower and curtain, washbasin on wood-look unit; plain, older",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "toilet"
+     ],
+     "name": "Separate toilet",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "separate toilet",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "storage"
+     ],
+     "name": "Storage room",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "storage room",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "cellar"
+     ],
+     "name": "Cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "cellar included",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "garage"
+     ],
+     "name": "Underground parking space",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a place in the underground car park included",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "a4a4a4a4a6a79c28fe88794b9bffac10",
+     "url": "https://site-b.example/1338245/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "brick apartment block with balconies and a ramp to underground parking, behind low hedges and a pavement on a brick-paved street; the opposite side is not in…",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "344e4a6a72ae93937f001e1fdfe178c3",
+     "url": "https://site-b.example/1338245/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "across a street with parked cars, a row of brick houses and trees; open sky",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "8efcfc9ca4a4a89c3e180000ff35cfe7",
+     "url": "https://site-b.example/1338245/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "1f212734b70e89e110031f7fc3f7fc38",
+     "url": "https://site-b.example/1338245/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "over a row of houses with pitched roofs, trees and a far tower; open sky",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "873b1b93b2ba828e1c007878fffff783",
+     "url": "https://site-b.example/1338245/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "a street with parked cars and a row of houses across it, trees, open sky",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "7b721a1b313d5e5c0b404570dc2f3bfc",
+     "url": "https://site-b.example/1338245/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [],
+   "unsure": [],
+   "rang": [],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2
+      ]
+     },
+     {
+      "is": "kitchen",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4,
+       5
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_cf37145d8f1726f2",
+  "read_at": 1798286407000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286401000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {
+   "r1": [
+    "160s"
+   ],
+   "r2": [
+    "160s"
+   ],
+   "r3": [
+    "160s"
+   ],
+   "r4": [
+    "160s"
+   ]
+  },
+  "left": {},
+  "notes": {
+   "r1": {
+    "sides": [
+     "160s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "In photo 2 the living room looks over its balcony at a street with parked cars and a row of houses across it: that is the street side, to the south.",
+    "photos": [
+     2
+    ]
+   },
+   "r2": {
+    "sides": [
+     "160s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "The balcony seen through the glass doors in photo 2 looks onto the street, and the ad puts it on the street side, to the south.",
+    "photos": [
+     2,
+     1
+    ]
+   },
+   "r3": {
+    "sides": [
+     "160s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 87,
+    "how": "view",
+    "named": null,
+    "why": "Photo 4 shows the same kind of house row and young trees as the street views in photos 2 and 5, and the ad places the flat at the front: the south side.",
+    "photos": [
+     4,
+     2,
+     5
+    ]
+   },
+   "r4": {
+    "sides": [
+     "160s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 96,
+    "how": "view",
+    "named": null,
+    "why": "In photo 5 you see a street with parked cars and a row of houses across it: that is the street side, to the south.",
+    "photos": [
+     5
+    ]
+   }
+  },
+  "floor": 3,
+  "floor_from": "ad",
+  "looks": {
+   "70": "Gardens, then houses, 39 m",
+   "160s": "The street",
+   "250": "Gardens, then houses, 40 m",
+   "340": "Gardens, then houses, 18 m"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 86,
+    "why": "2-bed with parking at €329,000, 1.7 km to Mechelen station, EPC B, free at deed; evening sun unknown",
+    "tradeoffs": [
+     "5 m² street-side balcony is the only outdoor space",
+     "Older, plain bathroom"
+    ],
+    "unknowns": [
+     "Which way do living room and balcony face?",
+     "Flood scores for the building and parking?",
+     "Monthly service charges and planned building works?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Lift, cellar and underground parking",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station; brick-paved street with parked cars"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms of 13 and 11 m², 30 m² living, storage"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazing, open sky; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "2003 building; plain older bathroom, yellow walls"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the street side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€329,000 with parking, 4,012 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "opportunity",
+    "score": 84,
+    "why": "2-bed with parking at €329,000, 1.7 km to Mechelen station, EPC B, free at deed; evening sun unknown",
+    "tradeoffs": [
+     "5 m² street-side balcony is the only outdoor space",
+     "Older, plain bathroom"
+    ],
+    "unknowns": [
+     "Which way do living room and balcony face?",
+     "Flood scores for the building and parking?",
+     "Monthly service charges and planned building works?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Lift, cellar and underground parking",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station; brick-paved street with parked cars"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms of 13 and 11 m², 30 m² living, storage"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazing, open sky; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "2003 building; plain older bathroom, yellow walls"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² balcony on the street side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€329,000 with parking, 4,012 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286410000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 86,
+    "why": "Confirmed: €329,000 with parking, 2 bedrooms, 1.7 km to station, free at deed, no works seen in photos; sun side unknown",
+    "tradeoffs": [
+     "small street-side balcony, no garden",
+     "original-looking kitchen and bathroom for a lower price"
+    ],
+    "unknowns": [
+     "Which way do the living room and balcony face?",
+     "Monthly service charges, and building works planned?",
+     "Flood scores for the building and underground parking?",
+     "Asbestos certificate: is there one?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Third floor, open view over the rooftops",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station, 0.7 km to Grote Markt"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms (13 and 11 m²), 82 m², storage and cellar"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wall-wide glass, low houses opposite; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "dated but tidy kitchen and bathroom, no damp seen; needs paint"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "5 m² covered balcony on the street side"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€51,000 under the limit, parking included; 4,012 €/m²"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286416000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00128154,
+   "seconds": 8.0
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0643588,
+   "seconds": 19.0
+  },
+  {
+   "who": "p_cf37145d8f1726f2",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.08893999999999999,
+   "seconds": 17.9
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0677498,
+   "seconds": 12.4
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.2454006,
+   "seconds": 24.1
+  }
+ ]
+}

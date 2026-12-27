@@ -1,0 +1,139 @@
+{
+ "home": "p_6a1640b0863f4ae9",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.5,\"name\":\"Centre\"}],\"price_per_m2\":3934},\"history\":[{\"at\":\"2026-12-08\",\"kind\":\"new\",\"listing\":\"site-a:2284416\",\"new\":\"358000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"304\",\"build_year\":2008,\"condition\":null,\"epc_kwh\":142,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":91,\"number\":\"9\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":358000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Wilgenveerstraat\",\"type\":\"apartment\"},\"id\":\"p_6a1640b0863f4ae9\",\"listings\":[{\"description\":\"Appartement van 91 m² met twee slaapkamers op de derde verdieping van een gebouw uit 2008 met lift.\\n\\nInkomhal met vestiaire, leefruimte van 36 m² met open keuken, twee slaapkamers van 15 en 11 m², badkamer met ligbad en douche, apart toilet en wasplaats. De leefruimte en het terras van 10 m² liggen op het zuidwesten. De keuken en de badkamer zijn van 2008 en in goede staat; de muren mogen een likje verf krijgen.\\n\\nEPC 142 kWh/m² (label B). Centrale verwarming op aardgas, ketel van 2021. De garagebox op het gelijkvloers is in de prijs inbegrepen, net als een kelder. Gemeenschappelijke kosten: 135 euro per maand. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2284416\",\"price\":358000,\"published\":\"2026-12-08\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[\"walls with drill holes and scuff marks, need repainting (Bedroom with fitted wardrobes)\",\"walls with drill holes and marks, need repainting (Bedroom without wardrobes)\",\"living room walls with holes and marks, need repainting (Living room and open kitchen)\"],\"missing\":[],\"outside\":[\"front: apartment block of 4 floors over a row of garage doors, brick-paved street with large trees; the other side of the street is not in the photo\",\"front: garage doors at street level under a balcony, brick pavement and kerb; the other side of the street is not in the photo\"],\"photos\":\"10: 8 of its rooms, 2 of the front\",\"rooms\":[\"Living room and open kitchen, floor 3, 36 m², 3 photos. Seen: glossy cream units, dark worktop, built-in oven, beige tiled floor, walls with holes and marks. Light: full-width sliding glass doors to the terrace on one wall, very bright. Looks on: terrace, then gardens and trees, a row of houses far off, open sky with low sun. The ad says: kitchen of 2008 in good condition; central gas heating, boiler of 2021\",\"Terrace, floor 3, 10 m², 2 photos. Seen: wooden decking, glass and metal railing, brick side wall, partly roofed. Looks on: gardens and trees below, a row of houses far off, open sky with low sun; gardens and trees below, a row of houses far off, open sky\",\"Bedroom with fitted wardrobes, floor 3, 1 photo. Seen: wall of white fitted wardrobes, beige tiled floor, dark window frame, walls with holes. Light: one wide window to the street, trees in front, fair to bright. Looks on: tree-lined street with parked cars, houses of about 3 floors to the left. The ad says: bedrooms of 15 and 11 m²\",\"Bedroom without wardrobes, floor 3, 1 photo. Seen: empty, beige tiled floor, dark window frame, walls with holes and marks. Light: one window to the street, trees in front, fair. Looks on: tree-lined street, houses of about 3 floors to the left. The ad says: bedrooms of 15 and 11 m²\",\"Bathroom, floor 3, 1 photo. Seen: bath, separate shower cabin, double basin unit, beige wall and floor tiles, window. Looks on: street trees and houses beyond. The ad says: bathroom of 2008 in good condition\",\"Separate toilet, floor 3, no photo, in the ad's words only. The ad says: a separate toilet\",\"Entrance hall, floor 3, no photo, in the ad's words only. The ad says: entrance hall with cloakroom\",\"Laundry room, floor 3, no photo, in the ad's words only. The ad says: a laundry room\",\"Garage box, floor 0, no photo, in the ad's words only. The ad says: garage box on the ground floor included in the price\",\"Cellar, no photo, in the ad's words only. The ad says: a cellar included in the price\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 20,
+    "why": "Flat at €358,000, over the €300,000 cap for a stopgap flat; 2 bedrooms and a terrace, no garden",
+    "tradeoffs": [
+     "10 m² southwest terrace instead of a garden",
+     "garage box included, but 2 bedrooms, not 3",
+     "0.5 km from the centre, which counts as a minus"
+    ],
+    "unknowns": [
+     "Flood score of the building and plot?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 142 kWh/m² (B): no renovation obligation",
+    "standout": "Southwest terrace over gardens and trees",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "photos",
+      "note": "0.5 km to centre; tree-lined brick-paved street"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "2 bedrooms, 91 m² flat"
+     },
+     "light": {
+      "score": 4,
+      "basis": "photos",
+      "note": "full-width sliding glass, living room southwest"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 142 kWh/m²; boiler of 2021"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "2008 kitchen and bathroom; walls need paint"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "facts",
+      "note": "terrace of 10 m², but no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€358,000, 3,934 €/m²; above the flat cap"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 18,
+    "why": "Flat at €358,000, over the €300,000 cap for a stopgap flat; 2 bedrooms and a terrace, no garden",
+    "tradeoffs": [
+     "10 m² southwest terrace instead of a garden",
+     "garage box included, but 2 bedrooms, not 3",
+     "0.5 km from the centre, which counts as a minus"
+    ],
+    "unknowns": [
+     "Flood score of the building and plot?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 142 kWh/m² (B): no renovation obligation",
+    "standout": "Southwest terrace over gardens and trees",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "photos",
+      "note": "0.5 km to centre; tree-lined brick-paved street"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "2 bedrooms, 91 m² flat"
+     },
+     "light": {
+      "score": 4,
+      "basis": "photos",
+      "note": "full-width sliding glass, living room southwest"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 142 kWh/m²; boiler of 2021"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "2008 kitchen and bathroom; walls need paint"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "facts",
+      "note": "terrace of 10 m², but no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€358,000, 3,934 €/m²; above the flat cap"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286473000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0732251,
+   "seconds": 14.0
+  }
+ ]
+}

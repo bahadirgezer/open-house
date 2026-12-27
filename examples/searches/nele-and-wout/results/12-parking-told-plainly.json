@@ -1,0 +1,145 @@
+{
+ "home": "p_c04d44733d325c3b",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":19.5,\"name\":\"Centre\"}],\"price_per_m2\":4131},\"history\":[{\"at\":\"2026-12-04\",\"kind\":\"new\",\"listing\":\"site-b:1339164\",\"new\":\"347000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"5\",\"build_year\":2005,\"condition\":null,\"epc_kwh\":118,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":84,\"number\":\"17\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"1030\",\"price\":347000,\"region\":\"brussels\",\"renovation_obligation\":null,\"sources\":[\"site-b\"],\"status\":\"for_sale\",\"street\":\"Rue du Rémouleur\",\"type\":\"apartment\"},\"id\":\"p_c04d44733d325c3b\",\"listings\":[{\"description\":\"Appartement de 84 m² avec deux chambres et terrasse, au quatrième étage d'un immeuble de 2005 avec ascenseur.\\n\\nHall d'entrée, séjour de 32 m², cuisine séparée équipée en 2018, deux chambres de 15 et 11 m², salle de bains, WC séparé, buanderie et terrasse de 7 m² à l'arrière. Cave. Châssis en double vitrage, chauffage individuel au gaz.\\n\\nPEB C, 118 kWh/m²/an. Le prix ne comprend pas de garage ; un emplacement de parking en sous-sol peut être acheté en supplément, sans obligation, pour 22.000 €. Charges : 165 € par mois. Libre à l'acte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1339164\",\"price\":347000,\"published\":\"2026-12-04\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: apartment building with ground floor, four floors and a set-back top floor, garage door, between old townhouses; brick-paved street in front, no traffic or…\"],\"photos\":\"7: 6 of its rooms, 1 of the front\",\"rooms\":[\"Living room (dining), floor 4, 32 m², 1 photo. Seen: light wood floor, white walls, wide dark-framed window, panel radiator. Light: one wide three-part window, bright. Looks on: old brick houses with slate mansard roofs opposite, bare tree, sky. The ad says: double glazing\",\"Kitchen, floor 4, 1 photo. Seen: white units, wood-look worktop, built-in oven, induction hob, grey floor tiles. Light: one two-part window, bright. Looks on: old brick houses with slate mansard roofs opposite. The ad says: separate kitchen fitted in 2018\",\"Rear terrace, floor 4, 7 m², 1 photo. Seen: wooden deck tiles, dark metal railing, glazed door. Looks on: gardens and the backs of houses, a tall conifer, open sky. The ad says: at the rear\",\"Bedroom 1, floor 4, 15 m², 1 photo. Seen: wood floor, white walls, full-height white wardrobes, dark-framed window. Light: one two-part window, good. Looks on: gardens and the backs of houses\",\"Bedroom 2, floor 4, 11 m², 1 photo. Seen: wood floor, white walls, dark-framed window, panel radiator. Light: one two-part window, good. Looks on: gardens and the backs of houses\",\"Bathroom, floor 4, 1 photo. Seen: grey tiles, bath with shower screen, white vanity unit, towel radiator\",\"Entrance hall, floor 4, no photo, in the ad's words only. The ad says: entrance hall\",\"Separate toilet, floor 4, no photo, in the ad's words only. The ad says: separate WC\",\"Laundry room, floor 4, no photo, in the ad's words only. The ad says: laundry room\",\"Cellar, no photo, in the ad's words only. The ad says: a cellar\"],\"shows\":\"one home\",\"unsure\":[\"The pictures look very smooth and uniformly staged and may be computer made or edited; no label says so.\"]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 10,
+    "why": "Flat at €347,000, above the €300,000 flat exception, and 19.5 km from Mechelen centre, past the 8 km limit",
+    "tradeoffs": [
+     "7 m² terrace instead of a garden",
+     "2 bedrooms and 84 m², short of 3 and 110 m²",
+     "parking costs €22,000 on top"
+    ],
+    "unknowns": [
+     "Are the photos edited or computer made?"
+    ],
+    "red_flags": [
+     "Flat over the €300,000 limit for flats",
+     "19.5 km from Mechelen centre, limit is 8 km"
+    ],
+    "energy": "Brussels PEB, 118 kWh/m² a year (C)",
+    "standout": "Rear terrace over back gardens",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 22000,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 0,
+      "basis": "facts",
+      "note": "19.5 km to Mechelen centre, in Brussels"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 84 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide living room window, bright kitchen"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "C, 118 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "2005 building, kitchen 2018, double glazing"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "7 m² rear terrace, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "4,131 €/m², parking €22,000 extra"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 8,
+    "why": "Flat at €347,000, above the €300,000 flat exception, and 19.5 km from Mechelen centre, past the 8 km limit",
+    "tradeoffs": [
+     "7 m² terrace instead of a garden",
+     "2 bedrooms and 84 m², short of 3 and 110 m²",
+     "parking costs €22,000 on top"
+    ],
+    "unknowns": [
+     "Are the photos edited or computer made?"
+    ],
+    "red_flags": [
+     "Flat over the €300,000 limit for flats",
+     "19.5 km from Mechelen centre, limit is 8 km"
+    ],
+    "energy": "Brussels PEB, 118 kWh/m² a year (C)",
+    "standout": "Rear terrace over back gardens",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 22000,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 0,
+      "basis": "facts",
+      "note": "19.5 km to Mechelen centre, in Brussels"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 84 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide living room window, bright kitchen"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "C, 118 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "2005 building, kitchen 2018, double glazing"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "7 m² rear terrace, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "4,131 €/m², parking €22,000 extra"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286484000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.07043440000000001,
+   "seconds": 12.6
+  }
+ ]
+}

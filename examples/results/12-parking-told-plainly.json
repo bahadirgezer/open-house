@@ -1,0 +1,645 @@
+{
+ "home": "p_c04d44733d325c3b",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.7,\"name\":\"Station\",\"nearest\":\"Brussels-North\"},{\"km\":2.9,\"name\":\"Centre\",\"nearest\":\"Brussels, Grand-Place\"}],\"price_per_m2\":4131},\"history\":[{\"at\":\"2026-12-04\",\"kind\":\"new\",\"listing\":\"site-b:1339164\",\"new\":\"347000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"5\",\"build_year\":2005,\"condition\":null,\"epc_kwh\":118,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":84,\"number\":\"17\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"1030\",\"price\":347000,\"region\":\"brussels\",\"renovation_obligation\":null,\"sources\":[\"site-b\"],\"status\":\"for_sale\",\"street\":\"Rue du Rémouleur\",\"type\":\"apartment\"},\"id\":\"p_c04d44733d325c3b\",\"listings\":[{\"description\":\"Appartement de 84 m² avec deux chambres et terrasse, au quatrième étage d'un immeuble de 2005 avec ascenseur.\\n\\nHall d'entrée, séjour de 32 m², cuisine séparée équipée en 2018, deux chambres de 15 et 11 m², salle de bains, WC séparé, buanderie et terrasse de 7 m² à l'arrière. Cave. Châssis en double vitrage, chauffage individuel au gaz.\\n\\nPEB C, 118 kWh/m²/an. Le prix ne comprend pas de garage ; un emplacement de parking en sous-sol peut être acheté en supplément, sans obligation, pour 22.000 €. Charges : 165 € par mois. Libre à l'acte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1339164\",\"price\":347000,\"published\":\"2026-12-04\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: apartment building with ground floor, four floors and a set-back top floor, garage door, between old townhouses; brick-paved street in front, no traffic or…\"],\"photos\":\"7: 6 of its rooms, 1 of the front\",\"rooms\":[\"Living room (dining), floor 4, 32 m², 1 photo. Seen: light wood floor, white walls, wide dark-framed window, panel radiator. Light: one wide three-part window, bright. Looks on: old brick houses with slate mansard roofs opposite, bare tree, sky. The ad says: double glazing\",\"Kitchen, floor 4, 1 photo. Seen: white units, wood-look worktop, built-in oven, induction hob, grey floor tiles. Light: one two-part window, bright. Looks on: old brick houses with slate mansard roofs opposite. The ad says: separate kitchen fitted in 2018\",\"Rear terrace, floor 4, 7 m², 1 photo. Seen: wooden deck tiles, dark metal railing, glazed door. Looks on: gardens and the backs of houses, a tall conifer, open sky. The ad says: at the rear\",\"Bedroom 1, floor 4, 15 m², 1 photo. Seen: wood floor, white walls, full-height white wardrobes, dark-framed window. Light: one two-part window, good. Looks on: gardens and the backs of houses\",\"Bedroom 2, floor 4, 11 m², 1 photo. Seen: wood floor, white walls, dark-framed window, panel radiator. Light: one two-part window, good. Looks on: gardens and the backs of houses\",\"Bathroom, floor 4, 1 photo. Seen: grey tiles, bath with shower screen, white vanity unit, towel radiator\",\"Entrance hall, floor 4, no photo, in the ad's words only. The ad says: entrance hall\",\"Separate toilet, floor 4, no photo, in the ad's words only. The ad says: separate WC\",\"Laundry room, floor 4, no photo, in the ad's words only. The ad says: laundry room\",\"Cellar, no photo, in the ad's words only. The ad says: a cellar\"],\"shows\":\"one home\",\"unsure\":[\"The pictures look very smooth and uniformly staged and may be computer made or edited; no label says so.\"]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_c04d44733d325c3b",
+  "read_at": 1798286437000,
+  "reader": "000000000001",
+  "ads": {
+   "site-b:1339164": 7
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining"
+     ],
+     "name": "Living room",
+     "floor": 4,
+     "m2": 32,
+     "from": "photos",
+     "seen": "light wood floor, white walls, wide dark-framed window, panel radiator",
+     "says": "double glazing",
+     "light": "one wide three-part window, bright",
+     "why": null
+    },
+    {
+     "id": "r2",
+     "is": [
+      "kitchen"
+     ],
+     "name": "Kitchen",
+     "floor": 4,
+     "m2": null,
+     "from": "photos",
+     "seen": "white units, wood-look worktop, built-in oven, induction hob, grey floor tiles",
+     "says": "separate kitchen fitted in 2018",
+     "light": "one two-part window, bright",
+     "why": "Own room with a door; the living room is seen through it."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "terrace"
+     ],
+     "name": "Rear terrace",
+     "floor": 4,
+     "m2": 7,
+     "from": "photos",
+     "seen": "wooden deck tiles, dark metal railing, glazed door",
+     "says": "at the rear",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 4,
+     "m2": 15,
+     "from": "photos",
+     "seen": "wood floor, white walls, full-height white wardrobes, dark-framed window",
+     "says": null,
+     "light": "one two-part window, good",
+     "why": "Fitted wardrobe wall on the right, unlike the plain wall in photo 5."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 4,
+     "m2": 11,
+     "from": "photos",
+     "seen": "wood floor, white walls, dark-framed window, panel radiator",
+     "says": null,
+     "light": "one two-part window, good",
+     "why": "Plain right wall and no wardrobes, unlike photo 4."
+    },
+    {
+     "id": "r6",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 4,
+     "m2": null,
+     "from": "photos",
+     "seen": "grey tiles, bath with shower screen, white vanity unit, towel radiator",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 4,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "toilet"
+     ],
+     "name": "Separate toilet",
+     "floor": 4,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "separate WC",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "laundry"
+     ],
+     "name": "Laundry room",
+     "floor": 4,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "laundry room",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "cellar"
+     ],
+     "name": "Cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a cellar",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "cd0ec4cd6c4d5657e39029ff3c0ff800",
+     "url": "https://site-b.example/1339164/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "apartment building with ground floor, four floors and a set-back top floor, garage door, between old townhouses; brick-paved street in front, no traffic or…",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "134e06164e4e9f1ba7f35e3fa317c9f9",
+     "url": "https://site-b.example/1339164/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "old brick houses with slate mansard roofs opposite, bare tree, sky",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "14e9a9392e36aebc3c40dff6c3c07e05",
+     "url": "https://site-b.example/1339164/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "old brick houses with slate mansard roofs opposite",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "134464500c84c0d976301de7c2ff7d4f",
+     "url": "https://site-b.example/1339164/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "gardens and the backs of houses",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "14d4c4d49e389d9f76201c5ec3fd4703",
+     "url": "https://site-b.example/1339164/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": true,
+     "sees": "gardens and the backs of houses",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "dbdbdbd8d999d999c080f47980bf3fc7",
+     "url": "https://site-b.example/1339164/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r6",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 7,
+     "print": "102f6c70666f1d9c31bffedb67c1c400",
+     "url": "https://site-b.example/1339164/7.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "gardens and the backs of houses, a tall conifer, open sky",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [],
+   "unsure": [
+    "The pictures look very smooth and uniformly staged and may be computer made or edited; no label says so."
+   ],
+   "rang": [],
+   "all": 7
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2
+      ]
+     },
+     {
+      "is": "kitchen",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4,
+       5
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       6
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       7
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_c04d44733d325c3b",
+  "read_at": 1798286441000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286437000,
+  "ads": 1,
+  "photos": 7,
+  "rooms": {
+   "r1": [
+    "35s"
+   ],
+   "r2": [
+    "35s"
+   ],
+   "r3": [
+    "215"
+   ],
+   "r4": [
+    "215"
+   ],
+   "r5": [
+    "215"
+   ]
+  },
+  "left": {},
+  "notes": {
+   "r1": {
+    "sides": [
+     "35s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 95,
+    "how": "view",
+    "named": null,
+    "why": "Its wide window in photo 2 looks straight at a row of old houses with slate roofs close by: that is across the street, to the north-east.",
+    "photos": [
+     2
+    ]
+   },
+   "r2": {
+    "sides": [
+     "35s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 94,
+    "how": "view",
+    "named": null,
+    "why": "Photo 3 shows the same slate-roofed houses as the living room window in photo 2, so the kitchen is on the street side, to the north-east.",
+    "photos": [
+     3,
+     2
+    ]
+   },
+   "r3": {
+    "sides": [
+     "215"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "The ad puts the terrace at the back, and photo 7 shows gardens and the backs of houses from it: the south-west side.",
+    "photos": [
+     7
+    ]
+   },
+   "r4": {
+    "sides": [
+     "215"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 94,
+    "how": "view",
+    "named": null,
+    "why": "Photo 4 looks over gardens at the backs of houses, with the same tall conifer as from the rear terrace in photo 7: the back, to the south-west.",
+    "photos": [
+     4,
+     7
+    ]
+   },
+   "r5": {
+    "sides": [
+     "215"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 94,
+    "how": "view",
+    "named": null,
+    "why": "Photo 5 looks over gardens at the backs of houses, with the same tall conifer as from the rear terrace in photo 7: the back, to the south-west.",
+    "photos": [
+     5,
+     7
+    ]
+   }
+  },
+  "floor": 4,
+  "floor_from": "ad",
+  "looks": {
+   "35s": "The street",
+   "125": "Gardens, then houses, 39 m",
+   "215": "Gardens, then houses, 24 m",
+   "305": "Gardens and an open view"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 82,
+    "why": "2 beds, 1.7 km to Brussels-North, €369,000 with parking space, no big works seen; terrace sun unknown",
+    "tradeoffs": [
+     "Parking is €22,000 extra: €369,000 in all",
+     "Small 7 m² terrace, no garden"
+    ],
+    "unknowns": [
+     "Which way do the living room and terrace face?",
+     "Are the photos of the flat as it is, unedited?",
+     "Is a parking space still available at €22,000?",
+     "Building works planned or voted by the co-owners?"
+    ],
+    "red_flags": [],
+    "energy": "Brussels, 118 kWh/m² (PEB C); the ad names no renovation obligation",
+    "standout": "Lift, and a rear terrace over gardens",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 22000,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Brussels-North; brick-paved street in front"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms of 15 and 11 m², 32 m² living room, cellar"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "bright living room with wide window; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "PEB C, 118 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "no damage noted; kitchen 2018 per ad"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "7 m² rear terrace over gardens"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "4,131 €/m²; €369,000 with parking, under €380,000"
+     }
+    }
+   },
+   "raw": {
+    "tier": "opportunity",
+    "score": 80,
+    "why": "2 beds, 1.7 km to Brussels-North, €369,000 with parking space, no big works seen; terrace sun unknown",
+    "tradeoffs": [
+     "Parking is €22,000 extra: €369,000 in all",
+     "Small 7 m² terrace, no garden"
+    ],
+    "unknowns": [
+     "Which way do the living room and terrace face?",
+     "Are the photos of the flat as it is, unedited?",
+     "Is a parking space still available at €22,000?",
+     "Building works planned or voted by the co-owners?"
+    ],
+    "red_flags": [],
+    "energy": "Brussels, 118 kWh/m² (PEB C); the ad names no renovation obligation",
+    "standout": "Lift, and a rear terrace over gardens",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 22000,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Brussels-North; brick-paved street in front"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms of 15 and 11 m², 32 m² living room, cellar"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "bright living room with wide window; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "PEB C, 118 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "no damage noted; kitchen 2018 per ad"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "7 m² rear terrace over gardens"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "4,131 €/m²; €369,000 with parking, under €380,000"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286443000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 83,
+    "why": "Confirmed: 2 beds, 1.7 km to Brussels-North, €369,000 with parking, free at deed; photos show sound rooms, sun side not stated",
+    "tradeoffs": [
+     "Parking is €22,000 on top: €369,000 in all",
+     "7 m² terrace, no garden",
+     "Charges of €165 a month"
+    ],
+    "unknowns": [
+     "Which way do the living room and terrace face?",
+     "Is a basement parking space still for sale at €22,000?",
+     "Works planned or voted by the co-owners?",
+     "What do the €165 monthly charges cover?"
+    ],
+    "red_flags": [],
+    "energy": "Brussels, 118 kWh/m² (PEB C): mid-range of C on the Brussels scale; the ad names no renovation obligation",
+    "standout": "Rear terrace over gardens, with a lift",
+    "facts": {
+     "parking": "extra",
+     "parking_price": 22000,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Brussels-North, 2.9 km to Grand-Place"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms of 15 and 11 m², 32 m² living room, cellar"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide living room window, sun on the floor; orientation not stated"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "PEB C, 118 kWh/m²; double glazing, gas heating"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "modern kitchen and bathroom, no damp or damage visible"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "7 m² rear terrace, open view over gardens"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "4,131 €/m²; €369,000 with parking, under the €380,000 limit"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286444000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.0013667800000000002,
+   "seconds": 8.2
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.063168,
+   "seconds": 19.4
+  },
+  {
+   "who": "p_c04d44733d325c3b",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.10229640000000001,
+   "seconds": 18.2
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0681546,
+   "seconds": 12.8
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.2498594,
+   "seconds": 24.9
+  }
+ ]
+}

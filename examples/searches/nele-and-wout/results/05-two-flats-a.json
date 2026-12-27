@@ -1,0 +1,149 @@
+{
+ "home": "p_9240f29f38bb7b53",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.7,\"name\":\"Centre\"}],\"price_per_m2\":4012},\"history\":[{\"at\":\"2026-11-30\",\"kind\":\"new\",\"listing\":\"site-a:2280668\",\"new\":\"329000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":null,\"build_year\":2003,\"condition\":null,\"epc_kwh\":156,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":82,\"number\":\"8\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":329000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Sint-Goriksvest\",\"type\":\"apartment\"},\"id\":\"p_9240f29f38bb7b53\",\"listings\":[{\"description\":\"Appartement van 82 m² met twee slaapkamers op de tweede verdieping, achteraan in een gebouw uit 2003 aan de rand van het centrum.\\n\\nInkom, leefruimte van 30 m² met open keuken, twee slaapkamers van 13 en 11 m², badkamer met ligbad, apart toilet en berging. Balkon van 5 m² aan de binnentuin. Lift, kelder en een plaats in de ondergrondse parking zijn inbegrepen. EPC 156 kWh/m².\\n\\nHet appartement is verhuurd tot 31 mei 2029 aan € 1.050 per maand: meteen een vast inkomen.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2280668\",\"price\":329000,\"published\":\"2026-11-30\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: brick apartment block with balconies and an underground garage ramp, on a brick-paved street with clipped hedges in front; no traffic seen; other side of the…\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room with open kitchen (dining), floor 2, 30 m², 2 photos. Seen: glossy red kitchen units, dark worktop, built-in oven, grey laminate floor, white walls. Light: wide window and glazed balcony door across one wall, bright. Looks on: green gardens and trees, backs of brick houses beyond\",\"Balcony, floor 2, 5 m², seen only in another room's photo. Seen: metal railing, room for a small table and two chairs. The ad says: 5 m² on the inner garden side\",\"Bedroom 1, floor 2, 13 m², 1 photo. Seen: grey laminate floor, white walls, mirrored sliding wardrobe. Light: one wide two-part window, good. Looks on: trees and gardens, backs of brick houses beyond\",\"Bedroom 2, floor 2, 11 m², 1 photo. Seen: grey laminate floor, white walls, radiator under the window; now full of boxes. Light: one narrow window, fair. Looks on: gardens and a tree, a brick house beyond\",\"Bathroom, floor 2, 1 photo. Seen: white wall tiles with a blue band, bath with shower screen, white washbasin unit, grey floor\",\"Entrance hall, floor 2, no photo, in the ad's words only. The ad says: an entrance hall\",\"Separate toilet, floor 2, no photo, in the ad's words only. The ad says: a separate toilet\",\"Storage room, floor 2, no photo, in the ad's words only. The ad says: a storage room\",\"Cellar, no photo, in the ad's words only. The ad says: cellar included\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: one space in the underground car park included\"],\"shows\":\"one home\",\"unsure\":[\"The ad gives bedrooms of 13 and 11 m² without saying which is which; the one in photo 4 is taken as the 13 m² one.\"]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 16,
+    "why": "Flat at €329,000, over your €300,000 limit for a flat; 2 bedrooms, 82 m², let until May 2029",
+    "tradeoffs": [
+     "5 m² balcony instead of a garden",
+     "Parking and lift, but no third bedroom",
+     "0.7 km from the centre, where you prefer further out"
+    ],
+    "unknowns": [
+     "Flood scores for the building and the parking?",
+     "Monthly shared charges and planned building works?",
+     "Can the lease be ended before May 2029?",
+     "Which way does the balcony face?"
+    ],
+    "red_flags": [
+     "Let until 31 May 2029, after summer 2028"
+    ],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Rear side, looking onto green gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "let",
+     "let_until": "2029-05"
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "photos",
+      "note": "0.7 km to centre; rear flat over gardens, no traffic seen in front"
+     },
+     "space": {
+      "score": 0,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 82 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazing in living room; second bedroom window narrow"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "rooms look sound; no damage seen"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "5 m² balcony, no garden of its own"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "4,012 €/m², €29,000 over the flat limit"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 14,
+    "why": "Flat at €329,000, over your €300,000 limit for a flat; 2 bedrooms, 82 m², let until May 2029",
+    "tradeoffs": [
+     "5 m² balcony instead of a garden",
+     "Parking and lift, but no third bedroom",
+     "0.7 km from the centre, where you prefer further out"
+    ],
+    "unknowns": [
+     "Flood scores for the building and the parking?",
+     "Monthly shared charges and planned building works?",
+     "Can the lease be ended before May 2029?",
+     "Which way does the balcony face?"
+    ],
+    "red_flags": [
+     "Let until 31 May 2029, after summer 2028"
+    ],
+    "energy": "Flanders, 156 kWh/m² (B): no renovation obligation",
+    "standout": "Rear side, looking onto green gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "let",
+     "let_until": "2029-05"
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "photos",
+      "note": "0.7 km to centre; rear flat over gardens, no traffic seen in front"
+     },
+     "space": {
+      "score": 0,
+      "basis": "facts",
+      "note": "flat, 2 bedrooms, 82 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazing in living room; second bedroom window narrow"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 156 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "rooms look sound; no damage seen"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "5 m² balcony, no garden of its own"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "4,012 €/m², €29,000 over the flat limit"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286477000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0723689,
+   "seconds": 14.1
+  }
+ ]
+}

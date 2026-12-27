@@ -1,0 +1,217 @@
+{
+ "home": "p_138799cecdc1f360",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":3.1,\"name\":\"Centre\"}],\"price_per_m2\":2883},\"history\":[{\"at\":\"2026-11-28\",\"kind\":\"new\",\"listing\":\"site-a:2280015\",\"new\":\"369000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1958,\"condition\":null,\"epc_kwh\":245,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":128,\"number\":\"12\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":118,\"postcode\":\"2812\",\"price\":369000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Schippersbeemd\",\"type\":\"house\"},\"id\":\"p_138799cecdc1f360\",\"listings\":[{\"description\":\"Rijwoning van 128 m² uit 1958 met drie slaapkamers en een tuin van 45 m², in 2017 grotendeels vernieuwd.\\n\\nGelijkvloers: inkom, leefruimte van 38 m² met open keuken uit 2017 en toilet. Eerste verdieping: twee slaapkamers van 14 en 12 m² en badkamer uit 2017. Tweede verdieping: slaapkamer van 16 m² onder het dak. Kelder.\\n\\nDak geïsoleerd in 2017, dubbele beglazing, centrale verwarming op aardgas. EPC 245 kWh/m² (label C). Er is geen garage of oprit; parkeren kan vrij in de straat. Vrij vanaf 1 juni 2027.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2280015\",\"price\":369000,\"published\":\"2026-11-28\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"bedroom\"],\"outside\":[\"front: brick terraced house with a roof window, on a street paved with clinkers with a narrow pavement; the other side of the street is not in the photo\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room and kitchen (dining), floor 0, 38 m², 2 photos. Seen: green flat-front units, wooden worktop, black hob, wood-look floor, white walls. Light: wide glazed sliding door to the garden and a kitchen window, bright. Looks on: walled garden, a row of brick houses beyond; garden and brick garden wall. The ad says: open kitchen from 2017\",\"Garden with terrace, floor 0, 45 m², 1 photo. Seen: lawn, grey paved terrace, planted borders, brick walls around. Looks on: walled garden, backs of a row of brick houses beyond. The ad says: garden of 45 m²\",\"Bedroom 1, floor 1, 1 photo. Seen: wood-look floor, white walls, white wardrobes, radiator under the window. Light: one wide three-part window, bright. Looks on: brick houses with red tiled roofs some way off\",\"Bedroom 2, floor 1, no photo, in the ad's words only. The ad says: second bedroom on the first floor; the two there are 14 and 12 m²\",\"Bedroom 3, under the roof, floor 2, 16 m², no photo, in the ad's words only. The ad says: bedroom of 16 m² under the roof\",\"Bathroom, floor 1, 1 photo. Seen: white metro tiles, walk-in shower with black fittings, wooden washbasin unit, grey floor tiles. The ad says: bathroom from 2017\",\"Toilet, floor 0, no photo, in the ad's words only. The ad says: toilet on the ground floor\",\"Entrance hall, floor 0, no photo, in the ad's words only. The ad says: entrance hall on the ground floor\",\"Cellar, no photo, in the ad's words only. The ad says: cellar\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 83,
+    "why": "3-bed house, 128 m², 45 m² garden with lawn, €369,000, 3.1 km from centre, renovated 2017",
+    "tradeoffs": [
+     "Garden 45 m²: above the 40 minimum, far below 100",
+     "No garage or drive; free street parking per ad"
+    ],
+    "unknowns": [
+     "Which way does the garden face: afternoon sun?",
+     "Flood scores and asbestos certificate?",
+     "Is parking in the street always possible?",
+     "No photo of two bedrooms: their state?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation; ad says roof insulated in 2017, double glazing, gas heating",
+    "standout": "Sliding doors from kitchen to the lawn",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "photos",
+      "note": "3.1 km to centre; clinker-paved street with terraced houses"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms, 128 m², 38 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazed sliding door to garden; bright bedroom seen"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "modern kitchen and walk-in shower; ad dates both to 2017"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "45 m² walled garden with lawn and terrace"
+     },
+     "price": {
+      "score": 4,
+      "basis": "facts",
+      "note": "€369,000, 2,883 €/m², well under the €450,000 limit"
+     }
+    }
+   },
+   "raw": {
+    "tier": "opportunity",
+    "score": 81,
+    "why": "3-bed house, 128 m², 45 m² garden with lawn, €369,000, 3.1 km from centre, renovated 2017",
+    "tradeoffs": [
+     "Garden 45 m²: above the 40 minimum, far below 100",
+     "No garage or drive; free street parking per ad"
+    ],
+    "unknowns": [
+     "Which way does the garden face: afternoon sun?",
+     "Flood scores and asbestos certificate?",
+     "Is parking in the street always possible?",
+     "No photo of two bedrooms: their state?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation; ad says roof insulated in 2017, double glazing, gas heating",
+    "standout": "Sliding doors from kitchen to the lawn",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "photos",
+      "note": "3.1 km to centre; clinker-paved street with terraced houses"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms, 128 m², 38 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide glazed sliding door to garden; bright bedroom seen"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "modern kitchen and walk-in shower; ad dates both to 2017"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "45 m² walled garden with lawn and terrace"
+     },
+     "price": {
+      "score": 4,
+      "basis": "facts",
+      "note": "€369,000, 2,883 €/m², well under the €450,000 limit"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286480000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 82,
+    "why": "Confirmed: 3 bedrooms, 128 m², 45 m² garden with real lawn in photos, 3.1 km to centre, €369,000; no garage",
+    "tradeoffs": [
+     "Small garden for a price well under budget",
+     "Street parking only, no garage or drive"
+    ],
+    "unknowns": [
+     "Which way does the garden face: afternoon sun?",
+     "How busy is the street, and is there always a parking spot?",
+     "Who lives there until 1 June 2027: owner or tenant?",
+     "Flood scores and asbestos certificate?"
+    ],
+    "red_flags": [
+     "No photo of two bedrooms or the cellar"
+    ],
+    "energy": "Flanders, 245 kWh/m² (C): no renovation obligation",
+    "standout": "Walled lawn, interior renewed in 2017",
+    "facts": {
+     "parking": "none",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3.1 km to centre, outside the centre itself; traffic unknown"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3 bedrooms of 12 to 16 m², 128 m², cellar"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide sliding door in living room, triple window in bedroom"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "C, 245 kWh/m²; roof insulated 2017, double glazing"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "kitchen and shower room are modern, of 2017 per ad; no damp seen"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "lawn and terrace, 45 m² per ad: just over the 40 m² minimum"
+     },
+     "price": {
+      "score": 4,
+      "basis": "facts",
+      "note": "€369,000, 2,883 €/m²; €81,000 under the limit"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286487000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0723196,
+   "seconds": 14.1
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.2453972,
+   "seconds": 25.9
+  }
+ ]
+}

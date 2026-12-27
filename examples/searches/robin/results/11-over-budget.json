@@ -1,0 +1,149 @@
+{
+ "home": "p_0b3e86ea03e99bcb",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.6,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":2907},\"history\":[{\"at\":\"2026-12-07\",\"kind\":\"new\",\"listing\":\"site-a:2283888\",\"new\":\"439000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1931,\"condition\":null,\"epc_kwh\":231,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":151,\"number\":\"19\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":148,\"postcode\":\"2800\",\"price\":439000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Nieuwe Beemdstraat\",\"type\":\"house\"},\"id\":\"p_0b3e86ea03e99bcb\",\"listings\":[{\"description\":\"Gerenoveerd herenhuis van 151 m² uit 1931 met drie slaapkamers, koer en garage, in het centrum van Mechelen.\\n\\nGelijkvloers: inkom, leefruimte van 42 m² met hoge plafonds, keuken uit 2020 en koer van 22 m². Verdiepingen: drie slaapkamers van 18, 14 en 12 m², badkamer uit 2020 en bureau. De elektriciteit is vernieuwd in 2019 en gekeurd.\\n\\nEPC 231 kWh/m² (label C). De garage achteraan, met een eigen toegang via de zijstraat, is in de prijs inbegrepen. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2283888\",\"price\":439000,\"published\":\"2026-12-07\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: yellow brick terraced townhouse with a bay window, attached to neighbours, on a brick-paved street; the other side of the street is not in the photo\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room (dining), floor 0, 42 m², 1 photo. Seen: plank floor, ornate plaster ceilings, marble fireplace, stained-glass toplights. Light: one wide three-part window to the street at the front; the back half is farther from it. Looks on: houses across the street with bare trees. The ad says: high ceilings\",\"Kitchen, floor 0, 1 photo. Seen: dark flat units, pale worktop, built-in oven and hob, plank floor, plaster mouldings. Light: wide window and glazed door to the courtyard. Looks on: own walled courtyard with a fig tree and a dark door. The ad says: kitchen of 2020\",\"Courtyard, floor 0, 22 m², 1 photo. Seen: brick paving, white painted walls, dark door in the back wall. Looks on: white courtyard walls, gabled house and tiled roofs beyond\",\"Bedroom 1, with bay window, floor 1, 1 photo. Seen: plank floor, white walls, plaster ceiling, wooden bay window with stained glass. Light: three-sided bay window to the street, bright. Looks on: houses of 3 floors across the street, bare trees\",\"Bedroom 2, no photo, in the ad's words only. The ad says: one of three bedrooms of 18, 14 and 12 m2\",\"Bedroom 3, no photo, in the ad's words only. The ad says: one of three bedrooms of 18, 14 and 12 m2\",\"Bathroom, 1 photo. Seen: freestanding bath, glass shower, wood washbasin unit, hexagon floor tiles. The ad says: bathroom of 2020\",\"Study (office), no photo, in the ad's words only. The ad says: a study upstairs\",\"Entrance hall, floor 0, no photo, in the ad's words only. The ad says: an entrance hall on the ground floor\",\"Garage, floor 0, no photo, in the ad's words only. The ad says: garage at the rear with its own access from the side street, included in the price\"],\"shows\":\"one home\",\"unsure\":[\"The pictures look very smooth and uniform, with the same ceiling rosette even in the bathroom; they may be computer-made or retouched. No label says so.\",\"Which of the stated bedroom sizes belongs to the bay-window bedroom is not said.\"]},\"v\":4}",
+ "judge": "3b9570889cf4",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "maybe",
+    "score": 54,
+    "why": "Renovated 3-bed with garage, 1.7 km to Mechelen station, but €109,000 over €330,000 at 231 kWh/m²",
+    "tradeoffs": [
+     "€109,000 over budget for room and finished rooms",
+     "231 kWh/m², above the hoped-for 180",
+     "Garage included, but price well above budget"
+    ],
+    "unknowns": [
+     "Are the photos true to the rooms, or edited?",
+     "Roof, glazing and insulation: state and year?",
+     "Flood scores and asbestos certificate?",
+     "Photos of the other two bedrooms and the study?"
+    ],
+    "red_flags": [
+     "Photos look very smooth: possibly computer-made"
+    ],
+    "energy": "Flanders, 231 kWh/m² (C): no renovation obligation; above the 180 kWh/m² hoped for",
+    "standout": "1931 townhouse with stained glass",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station, 0.6 km to Grote Markt"
+     },
+     "space": {
+      "score": 4,
+      "basis": "text",
+      "note": "3 bedrooms plus study, 151 m², 42 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide front window, bay bedroom, glazed door to courtyard"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 231 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom 2020, electricity renewed 2019"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "walled brick courtyard, 22 m²"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€439,000, 2,907 €/m², €109,000 over budget"
+     }
+    }
+   },
+   "raw": {
+    "tier": "maybe",
+    "score": 52,
+    "why": "Renovated 3-bed with garage, 1.7 km to Mechelen station, but €109,000 over €330,000 at 231 kWh/m²",
+    "tradeoffs": [
+     "€109,000 over budget for room and finished rooms",
+     "231 kWh/m², above the hoped-for 180",
+     "Garage included, but price well above budget"
+    ],
+    "unknowns": [
+     "Are the photos true to the rooms, or edited?",
+     "Roof, glazing and insulation: state and year?",
+     "Flood scores and asbestos certificate?",
+     "Photos of the other two bedrooms and the study?"
+    ],
+    "red_flags": [
+     "Photos look very smooth: possibly computer-made"
+    ],
+    "energy": "Flanders, 231 kWh/m² (C): no renovation obligation; above the 180 kWh/m² hoped for",
+    "standout": "1931 townhouse with stained glass",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.7 km to Mechelen station, 0.6 km to Grote Markt"
+     },
+     "space": {
+      "score": 4,
+      "basis": "text",
+      "note": "3 bedrooms plus study, 151 m², 42 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide front window, bay bedroom, glazed door to courtyard"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 231 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom 2020, electricity renewed 2019"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "walled brick courtyard, 22 m²"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€439,000, 2,907 €/m², €109,000 over budget"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286466000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0746106,
+   "seconds": 16.8
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "home": "p_42f9ebca8f56ca3e",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":4.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":4.8,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":3325},\"history\":[{\"at\":\"2026-11-24\",\"kind\":\"new\",\"listing\":\"site-b:1335790\",\"new\":\"379000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":3,\"box\":null,\"build_year\":1984,\"condition\":null,\"epc_kwh\":248,\"epc_label\":\"C\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":114,\"number\":\"33\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":215,\"postcode\":\"2820\",\"price\":379000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-b\"],\"status\":\"for_sale\",\"street\":\"Rietzangerlaan\",\"type\":\"house\"},\"id\":\"p_42f9ebca8f56ca3e\",\"listings\":[{\"description\":\"Halfopen bebouwing van 114 m² met drie slaapkamers, garage en tuin van 90 m², in een rustige woonwijk in Bonheiden.\\n\\nInkom, leefruimte van 34 m², keuken uit 2014, wasplaats en garage op het gelijkvloers. Boven drie slaapkamers van 13, 11 en 9 m² en een badkamer uit 2014. Dakisolatie, dubbele beglazing, centrale verwarming op aardgas.\\n\\nEPC 248 kWh/m² (label C). De garage hoort bij de woning. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-b:1335790\",\"price\":379000,\"published\":\"2026-11-24\",\"source\":\"site-b\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"bedroom\",\"view\"],\"outside\":[\"front: semi-detached brick house with garage and drive, front garden with low hedges, on a narrow paved street; the other side of the street is not in the photo\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room, floor 0, 34 m², 1 photo. Seen: beige floor tiles, white walls, wood stove on a brick plinth, brown wooden door and window frame. Light: one very wide window onto the garden, bright. Looks on: own garden with lawn, hedge and wooden shed, trees behind\",\"Kitchen (dining), floor 0, 1 photo. Seen: white units, grey worktop, built-in oven, steel hood, beige floor tiles. Light: one wide window facing a hedge, fairly bright. Looks on: a tall green hedge close by, trees above. The ad says: kitchen of 2014\",\"Back garden and terrace, floor 0, 90 m², 1 photo. Seen: paved terrace under a striped awning, lawn, tall hedges, wooden shed. Looks on: lawn, tall hedges, a wooden shed, trees behind\",\"Bedroom 1, floor 1, 1 photo. Seen: beige floor tiles, white walls, sloped ceiling, wooden window frame, fitted wardrobe at the side. Light: one two-part window, good. Looks on: trees and hedges, greenery farther off\",\"Bedroom 2, floor 1, no photo, in the ad's words only. The ad says: one of three upstairs bedrooms of 13, 11 and 9 m2\",\"Bedroom 3, floor 1, no photo, in the ad's words only. The ad says: one of three upstairs bedrooms of 13, 11 and 9 m2\",\"Bathroom, floor 1, 1 photo. Seen: grey tiles, bath, separate shower, washbasin unit with mirror cabinet, sloped ceiling. The ad says: bathroom of 2014\",\"Entrance hall, floor 0, no photo, in the ad's words only. The ad says: entrance hall on the ground floor\",\"Laundry room, floor 0, no photo, in the ad's words only. The ad says: laundry room on the ground floor\",\"Garage, floor 0, no photo, in the ad's words only. The ad says: garage belongs to the house\"],\"shows\":\"one home\",\"unsure\":[]},\"v\":4}",
+ "judge": "3b9570889cf4",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "maybe",
+    "score": 53,
+    "why": "Finished 3-bed with garage, but €49,000 over your €330,000, 248 kWh/m² and 4.7 km to Mechelen station",
+    "tradeoffs": [
+     "room and garden for €49,000 above price",
+     "248 kWh/m², above the hoped-for 180",
+     "quiet street, but 4.7 km to the station",
+     "garage helps, does not offset price or energy"
+    ],
+    "unknowns": [
+     "Flood scores and asbestos certificate?",
+     "Age of boiler, windows and roof insulation?",
+     "Electrical inspection: compliant?",
+     "Photos of the other two bedrooms?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 248 kWh/m² (C): no renovation obligation; above the 180 hoped for",
+    "standout": "Wood stove and terrace with awning",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "facts",
+      "note": "4.7 km to Mechelen station; ad says quiet area"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "3 bedrooms, 114 m², living room 34 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "very wide living room window onto garden"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 248 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom of 2014"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "90 m² garden with terrace, lawn and shed"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€379,000, 3,325 €/m², €49,000 over the hoped-for price"
+     }
+    }
+   },
+   "raw": {
+    "tier": "maybe",
+    "score": 51,
+    "why": "Finished 3-bed with garage, but €49,000 over your €330,000, 248 kWh/m² and 4.7 km to Mechelen station",
+    "tradeoffs": [
+     "room and garden for €49,000 above price",
+     "248 kWh/m², above the hoped-for 180",
+     "quiet street, but 4.7 km to the station",
+     "garage helps, does not offset price or energy"
+    ],
+    "unknowns": [
+     "Flood scores and asbestos certificate?",
+     "Age of boiler, windows and roof insulation?",
+     "Electrical inspection: compliant?",
+     "Photos of the other two bedrooms?"
+    ],
+    "red_flags": [],
+    "energy": "Flanders, 248 kWh/m² (C): no renovation obligation; above the 180 hoped for",
+    "standout": "Wood stove and terrace with awning",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 2,
+      "basis": "facts",
+      "note": "4.7 km to Mechelen station; ad says quiet area"
+     },
+     "space": {
+      "score": 4,
+      "basis": "facts",
+      "note": "3 bedrooms, 114 m², living room 34 m²"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "very wide living room window onto garden"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "C, 248 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "kitchen and bathroom of 2014"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "90 m² garden with terrace, lawn and shed"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€379,000, 3,325 €/m², €49,000 over the hoped-for price"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286465000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0707858,
+   "seconds": 15.7
+  }
+ ]
+}
