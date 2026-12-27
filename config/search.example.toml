@@ -1,0 +1,17 @@
+# A search, for a collect by hand: copy it to config/search.toml and make it yours. A hunt on the site has its search there, and reads no file.
+# This is a made-up couple's.
+types = ["house", "apartment"]
+price_max = 510000        # optional, like price_min and bedrooms_min
+bedrooms_min = 2
+
+[[areas]]                 # town: its name
+postcode = "2000"
+town = "antwerpen"
+
+[[areas]]
+postcode = "2800"
+town = "mechelen"
+
+[[areas]]
+postcode = "2801"
+town = "heffen"
