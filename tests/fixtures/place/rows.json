@@ -1,0 +1,697 @@
+{
+ "whole": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0398813,
+   "garden_lon": 4.4700283,
+   "noise_front": "Lden6569",
+   "noise_garden": "Lden5559",
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": 0,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "quiet_street": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0398813,
+   "garden_lon": 4.4700283,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties en belangrijke wegen, Lden",
+   "flood_plot": 0,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "front_silent": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0398813,
+   "garden_lon": 4.4700283,
+   "noise_front": null,
+   "noise_garden": "Lden5559",
+   "noise_source": null,
+   "flood_plot": 0,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "noise at the front: no answer (no answer in 30 s)"
+  }
+ },
+ "garden_silent": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0398813,
+   "garden_lon": 4.4700283,
+   "noise_front": "Lden6569",
+   "noise_garden": null,
+   "noise_source": null,
+   "flood_plot": 0,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "noise in the garden: no answer (no answer in 30 s)"
+  }
+ },
+ "roads_silent": {
+  "lat": 51.042,
+  "lon": 4.474,
+  "row": {
+   "read_lat": 51.042,
+   "read_lon": 4.474,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": null,
+   "flood_plot": null,
+   "flood_near": 0,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "noise at the front: no answer (no answer in 30 s)"
+  }
+ },
+ "no_plot": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden6569",
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": null,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "no_plot_dry_street": {
+  "lat": 51.042,
+  "lon": 4.474,
+  "row": {
+   "read_lat": 51.042,
+   "read_lon": 4.474,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden6569",
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": null,
+   "flood_near": 0,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "cadastre_silent": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden6569",
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": null,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "the plot: no answer (no answer in 30 s)"
+  }
+ },
+ "plot_flood_silent": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0398813,
+   "garden_lon": 4.4700283,
+   "noise_front": "Lden6569",
+   "noise_garden": "Lden5559",
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": null,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "flood on the plot: no answer (no answer in 30 s)"
+  }
+ },
+ "street_flood_silent": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0398813,
+   "garden_lon": 4.4700283,
+   "noise_front": "Lden6569",
+   "noise_garden": "Lden5559",
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": 0,
+   "flood_near": null,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "flood in the street: no answer (no answer in 30 s)"
+  }
+ },
+ "wet_plot_street_silent": {
+  "lat": 51.042,
+  "lon": 4.474,
+  "row": {
+   "read_lat": 51.042,
+   "read_lon": 4.474,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0418201,
+     4.4739571
+    ],
+    [
+     51.0418201,
+     4.4740429
+    ],
+    [
+     51.042036,
+     4.4740429
+    ],
+    [
+     51.042036,
+     4.4739571
+    ],
+    [
+     51.0418201,
+     4.4739571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0418813,
+   "garden_lon": 4.4739717,
+   "noise_front": "Lden6569",
+   "noise_garden": "Lden5559",
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": 3,
+   "flood_near": null,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": "flood in the street: no answer (no answer in 30 s)"
+  }
+ },
+ "all_silent": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": null,
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": "the plot: no answer (no answer in 30 s); noise at the front: no answer (no answer in 30 s); flood in the street: no answer (no answer in 30 s)"
+  }
+ },
+ "dry": {
+  "lat": 51.042,
+  "lon": 4.474,
+  "row": {
+   "read_lat": 51.042,
+   "read_lon": 4.474,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0002/00B000",
+   "parcel_ring": [
+    [
+     51.0419819,
+     4.4739573
+    ],
+    [
+     51.0419819,
+     4.4740427
+    ],
+    [
+     51.0420359,
+     4.4740427
+    ],
+    [
+     51.0420359,
+     4.4739573
+    ],
+    [
+     51.0419819,
+     4.4739573
+    ]
+   ],
+   "parcel_m2": 36,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden5559",
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": 0,
+   "flood_near": 0,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "quiet_garden": {
+  "lat": 51.042,
+  "lon": 4.474,
+  "row": {
+   "read_lat": 51.042,
+   "read_lon": 4.474,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0418201,
+     4.4739571
+    ],
+    [
+     51.0418201,
+     4.4740429
+    ],
+    [
+     51.042036,
+     4.4740429
+    ],
+    [
+     51.042036,
+     4.4739571
+    ],
+    [
+     51.0418201,
+     4.4739571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": 51.0418813,
+   "garden_lon": 4.4739717,
+   "noise_front": "Lden6569",
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": 0,
+   "flood_near": 3,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "apartment": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "type": "apartment",
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "exact",
+   "parcel_capakey": "12345A0001/00A000",
+   "parcel_ring": [
+    [
+     51.0398201,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4700429
+    ],
+    [
+     51.040036,
+     4.4699571
+    ],
+    [
+     51.0398201,
+     4.4699571
+    ]
+   ],
+   "parcel_m2": 143,
+   "parcel_source": "Digitaal Vlaanderen, Adpf (administratieve percelen)",
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden6569",
+   "noise_garden": null,
+   "noise_source": "Departement Omgeving, strategische geluidsbelastingskaart 2021, wegverkeer agglomeraties, Lden",
+   "flood_plot": 0,
+   "flood_near": 1,
+   "flood_source": "VMM, overstromingsgevoelige gebieden pluviaal 2023",
+   "error": null
+  }
+ },
+ "no_number": {
+  "lat": 51.04,
+  "lon": 4.47,
+  "number": null,
+  "row": {
+   "read_lat": 51.04,
+   "read_lon": 4.47,
+   "region": "be-vl",
+   "precision": "street",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": null,
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": null
+  }
+ },
+ "brussels": {
+  "lat": 50.895,
+  "lon": 4.35,
+  "row": {
+   "read_lat": 50.895,
+   "read_lon": 4.35,
+   "region": "be-bru",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden0040",
+   "noise_garden": null,
+   "noise_source": "Bruxelles Environnement, bruit routier Lden 2016",
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": null
+  }
+ },
+ "brussels_silent": {
+  "lat": 50.895,
+  "lon": 4.35,
+  "row": {
+   "read_lat": 50.895,
+   "read_lon": 4.35,
+   "region": "be-bru",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": null,
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": "noise at the front: no answer (no answer in 30 s)"
+  }
+ },
+ "brussels_no_value": {
+  "lat": 50.88,
+  "lon": 4.42,
+  "row": {
+   "read_lat": 50.88,
+   "read_lon": 4.42,
+   "region": "be-bru",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": "Bruxelles Environnement, bruit routier Lden 2016",
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": null
+  }
+ },
+ "brussels_loudest": {
+  "lat": 50.88,
+  "lon": 4.42,
+  "row": {
+   "read_lat": 50.88,
+   "read_lon": 4.42,
+   "region": "be-bru",
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": "Lden75",
+   "noise_garden": null,
+   "noise_source": "Bruxelles Environnement, bruit routier Lden 2016",
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": null
+  }
+ },
+ "outside": {
+  "lat": 50.717,
+  "lon": 4.608,
+  "row": {
+   "read_lat": 50.717,
+   "read_lon": 4.608,
+   "region": null,
+   "precision": "exact",
+   "parcel_capakey": null,
+   "parcel_ring": null,
+   "parcel_m2": null,
+   "parcel_source": null,
+   "garden_lat": null,
+   "garden_lon": null,
+   "noise_front": null,
+   "noise_garden": null,
+   "noise_source": null,
+   "flood_plot": null,
+   "flood_near": null,
+   "flood_source": null,
+   "error": null
+  }
+ }
+}
