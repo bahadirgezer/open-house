@@ -1,0 +1,28 @@
+{
+  // What your site on Cloudflare is made from, at every deploy. `house setup` makes site/wrangler.jsonc of this file, with the name you chose and the two
+  // values in capitals filled in. Commit that one: no secret stands in it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "house",
+  "main": "worker/index.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-09-01",
+  "d1_databases": [
+    // The id says which database it is. It is no secret.
+    { "binding": "DB", "database_name": "house", "database_id": "YOUR-DATABASE-ID", "migrations_dir": "migrations" }
+  ],
+  // The site's own address: a push needs the whole of it (worker/lib/site-address.ts). MAIL_FROM belongs here too, and only once
+  // sign-in by email is wanted, which no step of the set-up asks for.
+  "vars": { "SITE_URL": "YOUR-SITE-ADDRESS" },
+  // The postcode areas that the search's map draws come in as their text (worker/map/shapes.ts).
+  "rules": [{ "type": "Text", "globs": ["**/*.topo.json"], "fallthrough": true }],
+  // Which deploy this is: a number that a page keeps is worked out anew after each (worker/lib/cache.ts).
+  "version_metadata": { "binding": "BUILD" },
+  // The names of the four secrets, never what they hold: your password, what signs the cookies, the run's token, and the key that signs the pushes.
+  "secrets": { "required": ["SITE_PASSWORD", "SESSION_SECRET", "INGEST_TOKEN", "VAPID_KEY"] },
+  // Every hour: is a run overdue, is a source in trouble, is a push still to send. At 06:00 and 07:00 UTC, one of which is 08:00 in
+  // Belgium: what the night held goes out (worker/push.ts).
+  "triggers": { "crons": ["17 * * * *", "0 6,7 * * *"] },
+  // Logs, and no traces: a trace would keep an address that is looked up for a place (worker/lib/addresses.ts).
+  "observability": { "enabled": true, "traces": { "enabled": false } }
+}

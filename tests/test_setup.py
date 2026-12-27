@@ -1,0 +1,502 @@
+"""A site of one's own (house/setup.py), on this computer and on an account. Cloudflare's program is a stand-in here, and no account is ever asked: the local
+site is tried by hand, by following docs/hunt.md, and what an account answers is what wrangler's documents and code say."""
+
+import json
+import shutil
+import stat
+import subprocess
+
+import pytest
+
+from house import doctor, settings, setup
+
+SAID = "echo \"$@\" >> \"$PWD/../asked.txt\"\nenv | cut -d= -f1 >> \"$PWD/../names.txt\"\n"
+
+
+@pytest.fixture
+def copy(tmp_path, monkeypatch):
+    """A copy of the code as somebody has it who has just installed the packages."""
+    (tmp_path / "site" / "node_modules" / ".bin").mkdir(parents=True)
+    (tmp_path / "config").mkdir()
+    for file in (setup.EXAMPLE, setup.MINE_EXAMPLE):
+        shutil.copy(setup.ROOT / file, tmp_path / file)
+    program(tmp_path, NO_TABLES)
+    monkeypatch.setattr(setup, "push_key", lambda: '{"kty":"EC"}')
+    return tmp_path
+
+
+NO_TABLES = """case "$*" in *execute*) echo '[{"results": []}]';; esac\n"""
+
+
+def program(root, then):
+    file = root / "site" / "node_modules" / ".bin" / "wrangler"
+    file.write_text("#!/bin/sh\n" + SAID + then, encoding="utf-8")
+    file.chmod(0o755)
+
+
+def made(root, port=setup.PORT):
+    said = []
+    code = setup.cmd_setup(True, port, root=root, say=said.append)
+    return code, "\n".join(said)
+
+
+def test_a_local_site_lies_in_one_folder_and_the_password_is_shown(copy, monkeypatch):
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "x")
+    code, said = made(copy, 8790)
+    at = copy / setup.LOCAL
+    has = doctor.held(at / setup.HELD)
+    assert code == 0 and has["SITE_PASSWORD"] in said and "http://localhost:8790" in said
+    assert has["INGEST_TOKEN"] not in said and has["SESSION_SECRET"] not in said
+    assert len(has["SITE_PASSWORD"]) >= 32 and len(set(has.values())) == 4
+    s = json.loads((at / setup.CONFIG).read_text(encoding="utf-8"))
+    assert set(has) == set(s["secrets"]["required"])
+    assert s["vars"]["SITE_URL"] == "http://localhost:8790" and s["dev"]["port"] == 8790
+    assert (at / s["main"]).resolve() == (copy / "site" / "worker" / "index.ts").resolve()
+    assert (at / setup.RUN).read_text(encoding="utf-8") == f"export HOUSE_SITE='http://localhost:8790'\nexport HOUSE_TOKEN='{has['INGEST_TOKEN']}'\n"
+    assert {stat.S_IMODE((at / name).stat().st_mode) for name in (setup.HELD, setup.RUN)} == {0o600}
+    assert not (copy / setup.REAL).exists() and not (copy / setup.MINE).exists(), "no settings of the real site are touched"
+    asked = (copy / "asked.txt").read_text(encoding="utf-8").splitlines()
+    assert asked and all(line.endswith(" --local") for line in asked), "nothing goes to an account"
+    assert "CLOUDFLARE_API_TOKEN" not in (copy / "names.txt").read_text(encoding="utf-8").split()
+
+
+def test_a_local_site_that_is_there_keeps_its_database_and_its_password(copy):
+    made(copy, 8790)
+    at = copy / setup.LOCAL
+    (at / ".wrangler").mkdir()
+    (at / ".wrangler" / "homes").write_text("every home", encoding="utf-8")
+    before = (at / setup.HELD).read_text(encoding="utf-8")
+    code, said = made(copy, None)
+    assert code == 0 and "was there already" in said and "http://localhost:8790" in said and "Made anew" not in said
+    assert (at / setup.HELD).read_text(encoding="utf-8") == before and (at / ".wrangler" / "homes").exists()
+    code, said = made(copy, 8791)
+    assert "http://localhost:8791" in said and "localhost:8791" in (at / setup.RUN).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("name", ["SESSION_SECRET", "INGEST_TOKEN", "SITE_PASSWORD"])
+def test_one_secret_that_is_gone_is_made_anew_and_nothing_else(copy, name):
+    made(copy)
+    at = copy / setup.LOCAL
+    before = doctor.held(at / setup.HELD)
+    (at / setup.HELD).write_text("".join(f"{k}='{'' if k == name else v}'\n" for k, v in before.items()), encoding="utf-8")
+    code, said = made(copy, None)
+    after = doctor.held(at / setup.HELD)
+    assert code == 0 and f"as it was missing: {name}." in said and {k for k in before if before[k] != after[k]} == {name} and after[name]
+    assert after["INGEST_TOKEN"] in (at / setup.RUN).read_text(encoding="utf-8")
+    assert {stat.S_IMODE((at / file).stat().st_mode) for file in (setup.HELD, setup.RUN)} == {0o600}
+
+
+def test_cut_off_halfway_the_local_one_is_typed_again(copy):
+    program(copy, "echo no space left >&2; exit 1\n")
+    code, said = made(copy)
+    assert code == 1 and "no space left" in said and not (copy / setup.LOCAL / setup.HELD).exists()
+    program(copy, NO_TABLES)
+    assert made(copy)[0] == 0
+
+
+def test_without_the_packages_it_says_what_to_type(copy):
+    (copy / "site" / "node_modules" / ".bin" / "wrangler").unlink()
+    code, said = made(copy)
+    assert code == 1 and "corepack pnpm install" in said
+
+
+def test_the_examples_are_settings_that_can_be_read():
+    s = setup.without_comments((setup.ROOT / setup.EXAMPLE).read_text(encoding="utf-8"))
+    assert s["d1_databases"][0]["database_id"] == setup.NO_ID and s["vars"] == {"SITE_URL": setup.NO_ADDRESS}
+    ship = json.loads((setup.ROOT / "site" / "package.json").read_text(encoding="utf-8"))["scripts"]["ship"]
+    assert f"migrations apply {s['d1_databases'][0]['database_name']} --remote" in ship, "a later deploy finds the same database"
+    assert "routes" not in s and s["workers_dev"] is True
+    mine = settings.read(setup.ROOT / setup.MINE_EXAMPLE)
+    assert mine == settings.Settings("https://house.example", (), "you@example.com"), "no reader is on until somebody names it"
+
+
+# ---------------------------------------------------------------- on an account
+
+ADDRESS = "https://house.somebody.workers.dev"
+
+
+# What wrangler 4.158 prints for `secret list` of a Worker that is not there, its colours too
+NO_WORKER = """\x1b[31m✘ \x1b[41;31m[\x1b[41;97mERROR\x1b[41;31m]\x1b[0m \x1b[1mWorker "{}" not found.\x1b[0m
+
+  If this is a new Worker, run `wrangler deploy` first to create it.
+  Otherwise, check that the Worker name is correct and you're logged into the right account.
+"""
+
+
+# And for `d1 create`
+CREATED = """✅ Successfully created DB '{0}'
+Created your new D1 database.
+
+To access your new D1 Database in your Worker, add the following snippet to your configuration file:
+{{
+  "d1_databases": [
+    {{
+      "binding": "house",
+      "database_name": "{0}",
+      "database_id": "{1}"
+    }}
+  ]
+}}
+"""
+
+
+class Account(setup.Cloudflare):
+    """An account, as far as the set-up asks it. `breaks`: the call that fails once, by its first words. `runs`: the settings of the Worker that is there."""
+
+    def __init__(self, root, databases=(), worker=None, signed_in=True, breaks=None):
+        super().__init__(root)
+        self.databases, self.secrets, self.signed_in, self.breaks = {n: f"id-of-{n}" for n in databases}, worker, signed_in, breaks
+        self.did, self.sent, self.runs, self.tables = [], [], None, []
+
+    def _said(self, args, out="", code=0, err=""):
+        return subprocess.CompletedProcess(args, code, out, err)
+
+    def broken(self, what):
+        if self.breaks and what.startswith(self.breaks):
+            self.breaks = None
+            return True
+        return False
+
+    def here(self, *args):
+        raise AssertionError("not the local one")
+
+    def there(self, *args):
+        what = " ".join(args)
+        self.did.append(what)
+        if self.broken(what):
+            return self._said(args, code=1, err="the line was cut")
+        if args[0] == "whoami":
+            return self._said(args, json.dumps({"loggedIn": self.signed_in, "accounts": [{"id": "a", "name": "Somebody's account"}]}), 0 if self.signed_in else 1)
+        if args[:2] == ("secret", "list"):
+            return self._said(args, code=1, err=NO_WORKER.format(args[3])) if self.secrets is None else self._said(args, json.dumps([{"name": n, "type": "secret_text"} for n in self.secrets]))
+        if args[:2] == ("d1", "list"):
+            return self._said(args, json.dumps([{"name": n, "uuid": i} for n, i in self.databases.items()]))
+        if args[:2] == ("d1", "create"):
+            self.databases[args[2]] = "00000000-1111-4111-8111-111111111111"
+            return self._said(args, CREATED.format(args[2], self.databases[args[2]]))
+        if args[:2] == ("d1", "execute"):
+            return self._said(args, json.dumps([{"results": [{"name": n} for n in self.tables], "success": True}]))
+        if args[:2] == ("deployments", "status"):
+            return self._said(args, json.dumps({"versions": [{"version_id": "v1", "percentage": 100}]}))
+        if args[:2] == ("versions", "view"):
+            s = self.runs or (self.sent[-1][0] if self.sent else {"d1_databases": [{"database_id": "somebody-elses"}], "vars": {"SITE_URL": "x"}})
+            return self._said(args, json.dumps({"resources": {"bindings": [{"type": "d1", "name": "DB", "id": s["d1_databases"][0]["database_id"]}, {"type": "plain_text", "name": "SITE_URL", "text": s["vars"]["SITE_URL"]}]}}))
+        return self._said(args)
+
+    def deploy(self, secrets_file):
+        self.did.append("deploy")
+        if self.broken("deploy"):
+            raise setup.Stopped("the site was not sent")
+        held = json.loads(secrets_file.read_text(encoding="utf-8")) if secrets_file else None
+        self.secrets = list(held or self.secrets)
+        self.sent.append((setup.without_comments((self.root / setup.REAL).read_text(encoding="utf-8")), held))
+        return ADDRESS
+
+    def delete(self, *args):
+        what = " ".join(args)
+        self.did.append(what)
+        if self.broken(what):
+            raise setup.Stopped("that did not work")
+        if args[0] == "delete":
+            self.secrets = None
+        else:
+            del self.databases[args[2]]
+
+
+def on(root, account, answer="", **how):
+    said = []
+
+    def ask(question):
+        said.append(question)
+        return answer
+    code = setup.cmd_setup(root=root, say=said.append, ask=ask, cloud=account, **how)
+    return code, "\n".join(said)
+
+
+def test_on_an_account_it_makes_the_whole_site_and_keeps_no_secret(copy):
+    there = Account(copy, databases=("another",))
+    code, said = on(copy, there)
+    assert code == 0, said
+    assert [d.split(" --")[0] for d in there.did] == ["whoami", "secret list", "d1 list", "d1 create house", "d1 list", "secret list", "d1 migrations apply house", "deploy", "deploy"]
+    s, held = there.sent[-1]
+    assert s["d1_databases"][0]["database_id"] == "00000000-1111-4111-8111-111111111111" and s["vars"]["SITE_URL"] == ADDRESS, "sent once more, with its address"
+    assert set(held) == set(s["secrets"]["required"])
+    made_ = json.loads((copy / setup.MADE).read_text(encoding="utf-8"))
+    assert (made_["name"], made_["database_id"], made_["address"], made_["timers"]) == ("house", "00000000-1111-4111-8111-111111111111", ADDRESS, s["triggers"]["crons"])
+    assert set(made_["secrets"]) == set(held), "by name"
+    assert settings.read(copy / setup.MINE) == settings.Settings(ADDRESS, (), "you@example.com")
+    for shown in ("SITE_PASSWORD", "INGEST_TOKEN"):
+        assert said.count(held[shown]) == 1
+    assert said.index(held["SITE_PASSWORD"]) < said.index("Kept it?") < said.index(held["INGEST_TOKEN"]), "one after the other"
+    assert held["SESSION_SECRET"] not in said and held["VAPID_KEY"] not in said
+    left = "".join(p.read_text(encoding="utf-8") for p in copy.rglob("*") if p.is_file())
+    assert not any(value in left for name, value in held.items() if name != "VAPID_KEY"), "and then nowhere on this computer"
+
+
+def test_whatever_fails_just_after_the_database_is_made_a_second_run_knows_its_own(copy, monkeypatch):
+    there = Account(copy)
+    whole = there.there
+
+    def cut_after_create(*args):
+        if args[:2] == ("d1", "list") and "house" in there.databases:
+            there.there = whole
+            return there._said(args, code=1, err="the line was cut")
+        return whole(*args)
+    there.there = cut_after_create
+    code, said = on(copy, there)
+    assert code == 1 and "the line was cut" in said
+    assert json.loads((copy / setup.MADE).read_text(encoding="utf-8"))["database_id"] == there.databases["house"]
+    code, said = on(copy, there)
+    assert code == 0, said
+    assert there.did.count("d1 create house") == 1
+
+
+def test_cut_off_between_the_record_and_the_settings(copy):
+    there = Account(copy, breaks="d1 migrations")
+    on(copy, there)
+    (copy / setup.REAL).unlink()
+    code, said = on(copy, there, name=None)
+    assert code == 0 and there.sent[-1][0]["d1_databases"][0]["database_id"] == there.databases["house"], said
+
+
+@pytest.mark.parametrize("breaks", ["d1 migrations", "deploy"])
+def test_cut_off_on_an_account_it_goes_on_with_the_same_database_and_secrets(copy, breaks):
+    there = Account(copy, breaks=breaks)
+    code, said = on(copy, there)
+    assert code == 1 and "stopped" in said
+    kept = json.loads((copy / setup.KEPT).read_text(encoding="utf-8"))
+    assert stat.S_IMODE((copy / setup.KEPT).stat().st_mode) == 0o600
+    code, said = on(copy, there)
+    assert code == 0 and kept["SITE_PASSWORD"] in said and there.sent[-1][1] == kept
+    assert there.did.count("d1 create house") == 1 and not (copy / setup.KEPT).exists()
+
+
+def test_nobody_signed_in(copy):
+    there = Account(copy, signed_in=False)
+    code, said = on(copy, there)
+    assert code == 1 and "wrangler login" in said and there.did == ["whoami --json"]
+
+
+@pytest.mark.parametrize("account, thing", [({"databases": ("house",)}, "a database called house already"), ({"worker": ["KEY"]}, "a Worker called house already")])
+def test_what_has_the_name_already_and_was_not_made_here_is_never_taken_over(copy, account, thing):
+    there = Account(copy, **account)
+    code, said = on(copy, there)
+    assert code == 1 and thing in said and "nothing in this folder says that it was made here. Choose another name" in said and "--name house-2" in said
+    assert not there.sent and not any(d.startswith(("d1 create", "d1 migrations", "delete", "d1 delete")) for d in there.did)
+    assert not (copy / setup.REAL).exists() and not (copy / setup.MADE).exists()
+
+
+def test_a_second_hunt_stands_beside_the_first_by_another_name(copy):
+    there = Account(copy, databases=("house",))
+    code, said = on(copy, there, name="house-2")
+    assert code == 0, said
+    s = there.sent[-1][0]
+    assert s["name"] == s["d1_databases"][0]["database_name"] == "house-2" and there.databases["house"] == "id-of-house"
+    assert not any(d.split()[-1] == "house" or " house " in d for d in there.did), "nothing is asked of the first"
+    code, said = on(copy, there, name="house-3")
+    assert code == 1 and "called house-2. A second one needs a folder of its own" in said
+    assert on(copy, Account(copy), name="House 3")[0] == 1
+
+
+def test_typed_again_it_sends_the_code_and_leaves_the_secrets(copy):
+    there = Account(copy)
+    on(copy, there)
+    code, said = on(copy, there)
+    assert code == 0 and there.sent[-1][1] is None and "has the code of this folder now" in said and "password" not in said
+    assert there.did.count("d1 create house") == 1 and not (copy / setup.KEPT).exists()
+    there.secrets.remove("VAPID_KEY")
+    sent = len(there.sent)
+    code, said = on(copy, there)
+    assert code == 1 and "no secret VAPID_KEY" in said and len(there.sent) == sent
+
+
+def table_files(root, *names):
+    (root / "site" / "migrations").mkdir(exist_ok=True)
+    for name in names:
+        (root / "site" / "migrations" / name).touch()
+
+
+def test_an_older_folder_sends_nothing_over_a_newer_site(copy):
+    there = Account(copy)
+    table_files(copy, "0051_init.sql")
+    on(copy, there)
+    there.tables, sent = ["0051_init.sql", "0052_more.sql"], len(there.sent)
+    there.did.clear()
+    code, said = on(copy, there)
+    assert code == 1 and "older than what runs: the database has 0052_more.sql" in said and "git pull" in said
+    assert len(there.sent) == sent and not any(d.startswith("d1 migrations") or d == "deploy" for d in there.did)
+    table_files(copy, "0052_more.sql", "0053_yet_more.sql")
+    assert on(copy, there)[0] == 0 and len(there.sent) == sent + 1, "a newer folder goes through"
+    there.breaks = "d1 execute"
+    code, said = on(copy, there)
+    assert code == 1 and "asking which tables" in said and len(there.sent) == sent + 1
+
+
+def test_an_older_folder_leaves_a_newer_local_site_as_it_is(copy):
+    table_files(copy, "0051_init.sql")
+    program(copy, """case "$*" in *execute*) echo '[{"results": [{"name": "0051_init.sql"}, {"name": "0052_more.sql"}]}]';; esac\n""")
+    assert made(copy)[0] == 0
+    (copy / "asked.txt").unlink()
+    code, said = made(copy, 8790)
+    assert code == 1 and "0052_more.sql" in said and "migrations apply" not in (copy / "asked.txt").read_text(encoding="utf-8")
+    assert "8787" in (copy / setup.LOCAL / setup.CONFIG).read_text(encoding="utf-8")
+
+
+def test_a_local_database_that_is_gone_is_made_again(copy):
+    made(copy)
+    before = (copy / setup.LOCAL / setup.HELD).read_text(encoding="utf-8")
+    (copy / "asked.txt").unlink()
+    program(copy, """case "$*" in *execute*) echo '{"error": {"text": "no such table: d1_migrations: SQLITE_ERROR"}}'; exit 1;; esac\n""")      # wrangler's own words, with --json
+    code, said = made(copy)
+    assert code == 0, said
+    assert "migrations apply" in (copy / "asked.txt").read_text(encoding="utf-8") and (copy / setup.LOCAL / setup.HELD).read_text(encoding="utf-8") == before
+    program(copy, "echo no such table: homes; exit 1\n")
+    assert made(copy)[0] == 1, "any other answer still stops it"
+
+
+def test_settings_that_it_did_not_make_are_left_alone(copy):
+    """As in a folder whose site was set up by hand: no record, so nothing of it is touched."""
+    text = (copy / setup.EXAMPLE).read_text(encoding="utf-8").replace(setup.NO_ID, "id-of-house")
+    (copy / setup.REAL).write_text(text, encoding="utf-8")
+    there = Account(copy, databases=("house",), worker=["KEY"])
+    code, said = on(copy, there)
+    assert code == 1 and "left as it is" in said and there.did == ["whoami --json"]
+    code, said = on(copy, there, "house", down=True)
+    assert code == 1 and "nothing is deleted" in said and there.databases == {"house": "id-of-house"} and there.secrets == ["KEY"]
+    assert (copy / setup.REAL).read_text(encoding="utf-8") == text
+
+
+def test_only_a_worker_that_is_not_there_counts_as_none(copy):
+    there = Account(copy)
+    assert setup.secret_names(there, "house") is None
+    for said in ("Authentication error [code: 10000]", "the line was cut", NO_WORKER.format("another")):
+        there._said = lambda args, out="", code=0, err="", said=said: subprocess.CompletedProcess(args, 1, "", said)
+        with pytest.raises(setup.Stopped, match="did not work"):
+            setup.secret_names(there, "house")
+
+
+# ---------------------------------------------------------------- the way back
+
+@pytest.fixture
+def standing(copy):
+    """A site that was made here, beside another database."""
+    there = Account(copy, databases=("another",))
+    assert on(copy, there)[0] == 0
+    there.did.clear()
+    return copy, there
+
+
+def gone(there):
+    return [d for d in there.did if d.startswith(("delete", "d1 delete"))]
+
+
+def test_taking_down_deletes_what_was_made_here_and_nothing_else(standing):
+    copy, there = standing
+    code, said = on(copy, there, "house", down=True)
+    assert code == 0, said
+    assert gone(there) == ["delete --name house", "d1 delete house"] and there.databases == {"another": "id-of-another"} and there.secrets is None
+    assert said.index("00000000-1111-4111-8111-111111111111") < said.index("Type the name") and "d1 export house" in said
+    assert not (copy / setup.MADE).exists() and not (copy / setup.REAL).exists() and (copy / setup.MINE).exists()
+    assert on(copy, there)[0] == 0, "and it can be made anew"
+
+
+@pytest.mark.parametrize("answer", ["", "yes", "House", "house-2"])
+def test_without_its_name_typed_nothing_is_deleted(standing, answer):
+    copy, there = standing
+    code, said = on(copy, there, answer, down=True)
+    assert code == 1 and "nothing is deleted" in said and gone(there) == [] and (copy / setup.MADE).exists()
+
+
+def test_with_another_account_signed_in_the_record_is_kept(standing):
+    copy, there = standing
+    another = Account(copy, databases=("something",))
+    files = {f: (copy / f).read_bytes() for f in (setup.MADE, setup.REAL)}
+    code, said = on(copy, another, "house", down=True)
+    assert code == 1 and "neither the Worker house nor its database is on the account that is signed in (Somebody's account)" in said and "Gone" not in said
+    assert "Type the name" not in said and gone(another) == [] and {f: (copy / f).read_bytes() for f in files} == files
+    code, said = on(copy, another)
+    assert code == 1 and "is not on the account that is signed in (Somebody's account)" in said and not another.sent
+
+
+@pytest.mark.parametrize("text", ["{", "[]", "{}", '{"name": "house", "database_id": null, "address": null, "timers": [], "secrets": []}'])
+def test_a_broken_record_is_one_plain_sentence_and_changes_nothing(standing, text):
+    copy, there = standing
+    (copy / setup.MADE).write_text(text, encoding="utf-8")
+    for how in ({"down": True}, {}):
+        code, said = on(copy, there, "house", **how)
+        assert code == 1 and "is not as `house setup` wrote it" in said
+    assert gone(there) == [] and len(there.sent) == 2
+    said = []
+    assert doctor.cmd_doctor(False, root=copy, say=said.append, cloud=there, outside=False) == 1 and "is not as `house setup` wrote it" in said[0]
+
+
+def test_without_the_record_nothing_is_deleted(standing):
+    copy, there = standing
+    (copy / setup.MADE).unlink()
+    code, said = on(copy, there, "house", down=True)
+    assert code == 1 and "nothing is deleted" in said and there.did == []
+
+
+def test_a_thing_of_that_name_that_is_another_is_neither_deleted_nor_written_to(standing):
+    copy, there = standing
+    there.databases["house"] = "made-by-hand-since"
+    for how in ({"down": True}, {}):
+        code, said = on(copy, there, "house", **how)
+        assert code == 1 and "is not the one that was made here" in said and "made-by-hand-since" in said
+    there.databases["house"] = "00000000-1111-4111-8111-111111111111"
+    there.runs = {"d1_databases": [{"database_id": "somebody-elses"}], "vars": {"SITE_URL": ADDRESS}}
+    for how in ({"down": True}, {}):
+        code, said = on(copy, there, "house", **how)
+        assert code == 1 and "the Worker house on your account is not the one that was made here" in said
+    assert gone(there) == [] and not any("migrations" in d for d in there.did) and len(there.sent) == 2
+
+
+@pytest.mark.parametrize("file, old, new", [(setup.REAL, "00000000-1111-4111-8111-111111111111", "id-of-another"), (setup.REAL, '"database_name": "house"', '"database_name": "another"'),
+                                            (setup.MADE, "00000000-1111-4111-8111-111111111111", "id-of-another"), (setup.MADE, '"name": "house"', '"name": "another"')])
+def test_a_record_and_settings_that_do_not_agree_delete_nothing(standing, file, old, new):
+    copy, there = standing
+    (copy / file).write_text((copy / file).read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+    for answer in ("house", "another"):
+        code, said = on(copy, there, answer, down=True)
+        assert code == 1 and "does not name the Worker and the database" in said and gone(there) == []
+
+
+def test_a_worker_that_would_not_go_keeps_its_database(standing):
+    copy, there = standing
+    there.breaks = "delete"
+    code, _ = on(copy, there, "house", down=True)
+    assert code == 1 and gone(there) == ["delete --name house"] and "house" in there.databases and (copy / setup.MADE).exists()
+    assert on(copy, there, "house", down=True)[0] == 0
+
+
+def test_secrets_are_shown_only_at_a_terminal(copy):
+    there, said = Account(copy), []
+    for down in (False, True):
+        assert setup.cmd_setup(root=copy, say=said.append, cloud=there, down=down) == 1
+        assert "at a terminal" in said[-1] and there.did == []
+
+
+def test_the_address_is_read_from_what_wrangler_writes_of_a_deploy(copy):
+    entry = json.dumps({"type": "deploy", "targets": [ADDRESS, "schedule: 17 * * * *"]})
+    program(copy, f"echo '{entry}' > \"$WRANGLER_OUTPUT_FILE_PATH\"\n")
+    assert setup.Cloudflare(copy).deploy(copy / "s.json") == ADDRESS
+    assert (copy / "asked.txt").read_text(encoding="utf-8").strip() == f"deploy --secrets-file {copy / 's.json'}"
+    program(copy, "exit 1\n")
+    with pytest.raises(setup.Stopped, match="not sent"):
+        setup.Cloudflare(copy).deploy(None)
+
+
+def test_the_address_goes_into_my_settings_and_nothing_else_changes(copy):
+    (copy / setup.MINE).write_text('# mine\nsite = "https://old.example"   # here\non = ["site-a"]\n', encoding="utf-8")
+    setup.write_mine(copy, ADDRESS)
+    assert (copy / setup.MINE).read_text(encoding="utf-8") == f'# mine\nsite = "{ADDRESS}"\non = ["site-a"]\n'
+
+
+def test_the_fields_of_the_task_name_the_site_and_the_repository(copy):
+    said = []
+    assert setup.cmd_setup(fields=True, root=copy, say=said.append) == 1 and "does not say where your site is" in said[0]
+    setup.write_mine(copy, ADDRESS)
+    subprocess.run(["git", "init", "-q", str(copy)], check=True)
+    subprocess.run(["git", "remote", "add", "origin", "https://github.com/you/my-hunt.git"], cwd=copy, check=True)
+    assert setup.cmd_setup(fields=True, root=copy, say=said.append) == 0
+    assert "Allowed websites  house.somebody.workers.dev\n" in said[1] and "you/my-hunt" in said[1] and setup.MODEL in said[1]

@@ -1,0 +1,13 @@
+# This copy's own settings. `house setup` makes config/my.toml of this file and writes your site's address in it.
+# Commit config/my.toml, in a private repository of your own: a run in the cloud sees only what is committed.
+
+# Where your site is.
+site = "https://house.example"
+
+# The readers that are on, by their names in schema/sources.json. None is until you name it.
+# Each property site has terms, and some do not allow automated reading: read them first, the choice is yours.
+on = []
+
+# Said with every request to a property site or a map, beside the program's name, so that somebody there can ask you to stop:
+# an e-mail address that you read, or a page that has one. Put your own here before you switch a reader on.
+contact = "you@example.com"
