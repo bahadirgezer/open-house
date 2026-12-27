@@ -1,0 +1,167 @@
+# The neighbourhood of each example home, MADE UP: the houses, the street and their heights, for the sums of the sun (bench/places.py).
+# The pins lie in real towns, but nothing that stands there is used. The photos were drawn to fit (photos.toml).
+#
+#   front      the way its street front faces, in degrees clockwise from north
+#   street     metres from its front to the houses opposite
+#   wide, deep, high     its building, in metres; `ridge` where it has a sloping roof, else it is flat
+#   beside     the heights of the neighbours it is built against, left and right as seen from the street; 0: nothing stands there
+#   opposite   the houses across the street: [height of the wall, height of the ridge]
+#   behind     what stands behind: [metres away, height of the wall, height of the ridge]
+#   trees      [metres from its front (minus: behind it), metres to the right, radius, height]
+#   rooms      which side each room is on. TRUE, and for whoever checks an answer: no reader is shown it
+
+[01-sunny-flat]
+front = 40
+street = 11
+wide = 16
+deep = 12
+high = 12.4
+beside = [12, 8]
+opposite = [12, 15.5]
+behind = [9, 6, 9]
+trees = [[8, 9, 1.5, 9]]
+rooms = { living = "front", kitchen = "front", terrace = "front", bedroom = "back" }
+
+[02-honest-one]
+front = 45
+street = 20
+wide = 24
+deep = 12
+high = 15.5
+beside = [0, 12]
+opposite = [6, 9]
+behind = [40, 4, 7]
+trees = [[10, -6, 3, 9], [10, 7, 3, 9], [-34, 12, 4, 8]]
+rooms = { living = "back", kitchen = "back", terrace = "back", bedroom = "front" }
+
+[03-typing-error]
+front = 250
+street = 24
+wide = 26
+deep = 11
+high = 12
+beside = [0, 0]
+opposite = [6, 9.5]
+behind = [22, 6, 9]
+rooms = { living = "front", terrace = "front", bedroom = "back" }
+
+[04-hidden-good-one]
+front = 90
+street = 16
+wide = 22
+deep = 13
+high = 12.5
+beside = [0, 9]
+opposite = [6, 6]
+behind = [28, 6, 9]
+trees = [[-24, 8, 3, 7], [-26, -9, 3, 7]]
+rooms = { living = "back", kitchen = "back", terrace = "back", bedroom = "back" }
+
+[05-two-flats-a]
+front = 160
+street = 14
+wide = 20
+deep = 12
+high = 15.4
+beside = [12, 11]
+opposite = [9, 12.5]
+behind = [18, 9, 12]
+trees = [[-9, 2, 3, 8]]
+rooms = { living = "back", kitchen = "back", terrace = "back", bedroom = "back" }
+
+[05-two-flats-b]
+as = "05-two-flats-a"
+rooms = { living = "front", kitchen = "front", terrace = "front", bedroom = "front" }
+
+[06-another-flats-photos]
+front = 120
+street = 30
+wide = 24
+deep = 14
+high = 16
+beside = [0, 0]
+opposite = [9, 12]
+behind = [25, 9, 12]
+rooms = {}
+
+[07-leased-land]
+front = 300
+street = 15
+wide = 14
+deep = 13
+high = 18.5
+beside = [13, 14]
+opposite = [12, 15]
+behind = [22, 10, 14]
+rooms = { living = "front", kitchen = "front", terrace = "back", bedroom = "back" }
+
+[08-talks-to-the-ai]
+front = 10
+street = 24
+wide = 18
+deep = 11
+high = 12
+beside = [9, 9]
+opposite = [9, 12]
+behind = [15, 4, 6]
+rooms = { living = "front" }
+
+[09-house-with-garden]
+front = 330
+street = 12
+wide = 6
+deep = 11
+high = 6
+ridge = 9.5
+beside = [6, 6]
+opposite = [6, 9.5]
+behind = [17, 6, 9.5]
+rooms = { living = "back", garden = "back", bedroom = "front" }
+
+[10-too-far]
+front = 70
+street = 18
+wide = 11
+deep = 9
+high = 5.5
+ridge = 9
+beside = [5.5, 0]
+opposite = [5.5, 9]
+behind = [26, 5.5, 9]
+rooms = { living = "back", garden = "back" }
+
+[11-over-budget]
+front = 200
+street = 11
+wide = 7
+deep = 12
+high = 11
+ridge = 15
+beside = [11, 10]
+opposite = [10, 14]
+behind = [10, 3, 5]
+rooms = { living = "front", kitchen = "back", terrace = "back", bedroom = "front" }
+
+[12-parking-told-plainly]
+front = 35
+street = 14
+wide = 16
+deep = 12
+high = 18.4
+beside = [12, 13]
+opposite = [11, 15]
+behind = [24, 9, 12]
+rooms = { living = "front", kitchen = "front", terrace = "back", bedroom = "back" }
+
+# A made-up street like the others. Home 15 has no street in its ads and so stands nowhere here.
+[14-bright-flat]
+front = 45
+street = 12.5
+wide = 22
+deep = 14
+high = 21.5
+beside = [18, 21.5]
+opposite = [25, 25]
+behind = [30, 6, 9.5]
+trees = [[-22, 4, 2.5, 7], [-26, -7, 3, 8]]
+rooms = { living = "front", terrace = "front", kitchen = "back", bedroom = "back" }

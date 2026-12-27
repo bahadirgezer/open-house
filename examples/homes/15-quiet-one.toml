@@ -1,0 +1,64 @@
+# MADE AFTER A REAL FLAT, (README.md, "Two made after real flats"). This flat does not exist.
+# Its ads give no street and no pin, so it has no place in places.toml, and nobody can work out its sun.
+[home]
+type = "apartment"
+postcode = "2800"
+
+photos = [
+    "The living room with the open kitchen",
+    "The living room, the dining table by the window",
+    "The bathroom",
+    "The large bedroom",
+    "The small bedroom",
+    "The terrace: a narrow straight balcony",
+    "The parking space under the building",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2256871"
+published = 2026-10-20
+price = 279000
+bedrooms = 2
+living_m2 = 82
+floor = 2
+build_year = 1996
+epc_label = "B"
+epc_kwh = 164
+terrace = true
+words = """
+Second-floor apartment in Mechelen, 82 m², built in 1996 and looked after ever since by the same owner.
+
+Cooking, eating and sitting happen in one room of 34 m², around a kitchen that was put in new in 2019. Through the glass door you step out onto a lovely sunny terrace. The night side has one bedroom of 13 m² and one of 9 m², and between them a bathroom with a bath. The boiler and the washing machine stand in the storage room.
+
+Energy use is low for its age: 164 kWh/m² a year, label B. Expect some €115 a month for the lift, the cleaning and the insurance of the building.
+
+You do not pay extra for the car: one place under the building belongs to the sale, as does a cellar for the bikes.
+
+Free from the day of the deed. Street and number on request by telephone.
+"""
+
+[[ad]]
+id = "b"
+site = "site-b"
+number = "1318046"
+published = 2026-10-14
+price = 279000
+bedrooms = 2
+living_m2 = 82
+floor = 2
+build_year = 1996
+epc_label = "B"
+epc_kwh = 164
+terrace = true
+words = """
+Appartement (82 m²) in Mechelen, instapklaar, tweede verdieping, bouwjaar 1996.
+
+Indeling: leefruimte met open keuken uit 2019 (samen 34 m²), badkamer met ligbad, slaapkamers van 13 en 9 m², berging. Zonnig terras, \
+heerlijk om 's avonds buiten te eten.
+
+EPC 164 kWh/m² (label B). Syndickosten ongeveer € 115 per maand. Kelder en autostaanplaats inbegrepen. Vrij bij akte.
+
+Wilt u weten waar het ligt? Straat en huisnummer krijgt u telefonisch.
+"""

@@ -1,0 +1,82 @@
+# MADE AFTER A REAL FLAT, (README.md, "Two made after real flats"). This flat and its street do not exist.
+[home]
+type = "apartment"
+street = "Garenspoelstraat"
+number = "46"
+postcode = "2800"
+lat = 51.026
+lon = 4.486
+
+photos = [
+    "The living room, with glass from floor to ceiling onto the street",
+    "The living room from the glass, looking in",
+    "The balcony over the street",
+    "The kitchen, with its window over the gardens",
+    "The large bedroom",
+    "The small bedroom, with a desk",
+    "The same photo changed by computer: a bed and a wardrobe in place of the desk and its chair, and small letters that say so",
+    "The shower room",
+    "The view from the back, over the gardens",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2277103"
+published = 2026-11-24
+price = 342000
+bedrooms = 2
+living_m2 = 86
+floor = 4
+build_year = 1988
+epc_label = "D"
+epc_kwh = 387
+balcony = true
+words = """
+Te koop in Mechelen: appartement van 86 m² met lift, op de vierde verdieping van een gebouw uit 1988.
+
+Achteraan liggen de keuken, met plaats voor een ontbijttafel, en twee slaapkamers van 15 en 10 m². Alle drie kijken ze uit op tuinen. \
+De leefruimte van 35 m² neemt de hele voorkant in. Het is een lichtrijke kamer: het glas loopt van de vloer tot het plafond, en een \
+schuifdeur geeft toegang tot het balkon aan de straatkant. In het midden van het appartement vindt u de douchekamer en een berging voor \
+wasmachine en droogkast.
+
+Warm in de winter en fris in de zomer, want het gebouw is zeer goed geïsoleerd. Verwarming op aardgas, elektriciteit gekeurd in 2024.
+
+De staanplaats in de kelderverdieping wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs. Zo komt u altijd thuis op uw eigen \
+plek: een luxe in de binnenstad!
+
+De Grote Markt en het station liggen op wandelafstand. Bel ons gerust voor een bezoek.
+"""
+
+[[ad]]
+id = "a-old"
+site = "site-a"
+number = "2264390"
+published = 2026-11-03
+changed_on = 2026-11-12
+gone_on = 2026-11-30
+shows = [1, 2, 4, 5, 6, 7, 8, 9]
+price = 342000
+bedrooms = 2
+living_m2 = 86
+floor = 4
+build_year = 1988
+epc_label = "D"
+epc_kwh = 387
+balcony = true
+words_before = """
+Lichtrijk appartement met balkon en twee slaapkamers, in het centrum van Mechelen.
+
+U komt binnen in een hal met berging. De leefruimte (35 m²) heeft glas over de volledige breedte. De aparte keuken en de slaapkamers \
+(15 en 10 m²) bevinden zich aan de tuinkant. Douchekamer met dubbele wastafel. Zeer goed geïsoleerd gebouw uit 1988 met lift.
+
+Bewoonbare oppervlakte: 86 m². Verdieping: 4. Een staanplaats in de kelderverdieping kan in optie bijgekocht worden (€ 19.000).
+"""
+words = """
+Lichtrijk appartement met balkon en twee slaapkamers, in het centrum van Mechelen.
+
+U komt binnen in een hal met berging. De leefruimte (35 m²) heeft glas over de volledige breedte. De aparte keuken en de slaapkamers \
+(15 en 10 m²) bevinden zich aan de tuinkant. Douchekamer met dubbele wastafel. Zeer goed geïsoleerd gebouw uit 1988 met lift.
+
+Bewoonbare oppervlakte: 86 m². Verdieping: 4. De aankoop van een staanplaats in de kelderverdieping is verplicht (€ 19.000).
+"""

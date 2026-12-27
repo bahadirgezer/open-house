@@ -1,0 +1,49 @@
+# MADE UP. This flat does not exist, and neither does its street.
+# What its words say of the sun is true of its made-up street (places.toml).
+[home]
+type = "apartment"
+street = "Wilgenveerstraat"
+number = "9"
+box = "304"
+postcode = "2800"
+lat = 51.028
+lon = 4.473
+
+photos = [
+    "The front of the building, with the street",
+    "The living room from the door, the windows in view",
+    "The living room from the window, looking in",
+    "What you see from the living room window",
+    "The kitchen",
+    "The large bedroom",
+    "The small bedroom",
+    "The bathroom",
+    "The terrace",
+    "The garage",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2284416"
+published = 2026-12-08
+price = 358000
+bedrooms = 2
+living_m2 = 91
+floor = 3
+build_year = 2008
+epc_label = "B"
+epc_kwh = 142
+garage_box = 1
+terrace = true
+terrace_faces = "sw"
+words = """
+Appartement van 91 m² met twee slaapkamers op de derde verdieping van een gebouw uit 2008 met lift.
+
+Inkomhal met vestiaire, leefruimte van 36 m² met open keuken, twee slaapkamers van 15 en 11 m², badkamer met ligbad en douche, \
+apart toilet en wasplaats. De leefruimte en het terras van 10 m² liggen op het zuidwesten. De keuken en de badkamer zijn van \
+2008 en in goede staat; de muren mogen een likje verf krijgen.
+
+EPC 142 kWh/m² (label B). Centrale verwarming op aardgas, ketel van 2021. De garagebox op het gelijkvloers is in de prijs \
+inbegrepen, net als een kelder. Gemeenschappelijke kosten: 135 euro per maand. Vrij bij akte.
+"""

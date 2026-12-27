@@ -1,0 +1,39 @@
+# MADE UP. This flat does not exist, and neither does its street. Its neighbour one floor up is 05-two-flats-b.
+[home]
+type = "apartment"
+street = "Sint-Goriksvest"
+number = "8"
+postcode = "2800"
+lat = 51.031
+lon = 4.471
+
+photos = [
+    "The front of the building (the same photo as the other flat's)",
+    "A living room that looks onto a courtyard",
+    "The kitchen",
+    "The large bedroom",
+    "The small bedroom",
+    "The bathroom",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2280668"
+published = 2026-11-30
+price = 329000
+bedrooms = 2
+living_m2 = 82
+build_year = 2003
+epc_label = "B"
+epc_kwh = 156
+parking_indoor = 1
+balcony = true
+words = """
+Appartement van 82 m² met twee slaapkamers op de tweede verdieping, achteraan in een gebouw uit 2003 aan de rand van het centrum.
+
+Inkom, leefruimte van 30 m² met open keuken, twee slaapkamers van 13 en 11 m², badkamer met ligbad, apart toilet en berging. \
+Balkon van 5 m² aan de binnentuin. Lift, kelder en een plaats in de ondergrondse parking zijn inbegrepen. EPC 156 kWh/m².
+
+Het appartement is verhuurd tot 31 mei 2029 aan € 1.050 per maand: meteen een vast inkomen.
+"""

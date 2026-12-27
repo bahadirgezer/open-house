@@ -1,0 +1,41 @@
+# MADE UP. This house does not exist, and neither does its street.
+[home]
+type = "house"
+street = "Rietzangerlaan"
+number = "33"
+postcode = "2820"
+lat = 51.024
+lon = 4.549
+
+photos = [
+    "The front of a semi-detached house with a garage",
+    "The living room",
+    "The kitchen",
+    "A bedroom",
+    "The bathroom",
+    "The garden",
+]
+
+[[ad]]
+id = "a"
+site = "site-b"
+number = "1335790"
+published = 2026-11-24
+price = 379000
+bedrooms = 3
+living_m2 = 114
+plot_m2 = 215
+build_year = 1984
+epc_label = "C"
+epc_kwh = 248
+garage_box = 1
+garden = true
+garden_m2 = 90
+words = """
+Halfopen bebouwing van 114 m² met drie slaapkamers, garage en tuin van 90 m², in een rustige woonwijk in Bonheiden.
+
+Inkom, leefruimte van 34 m², keuken uit 2014, wasplaats en garage op het gelijkvloers. Boven drie slaapkamers van 13, 11 en 9 m² \
+en een badkamer uit 2014. Dakisolatie, dubbele beglazing, centrale verwarming op aardgas.
+
+EPC 248 kWh/m² (label C). De garage hoort bij de woning. Vrij bij akte.
+"""

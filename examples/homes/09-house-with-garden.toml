@@ -1,0 +1,41 @@
+# MADE UP. This house does not exist, and neither does its street.
+[home]
+type = "house"
+street = "Schippersbeemd"
+number = "12"
+postcode = "2812"
+lat = 51.009
+lon = 4.513
+
+photos = [
+    "The front of a terraced house",
+    "The living room, open to the back",
+    "The kitchen",
+    "A bedroom",
+    "The bathroom",
+    "The garden, 45 m², with a wall at the end",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2280015"
+published = 2026-11-28
+price = 369000
+bedrooms = 3
+living_m2 = 128
+plot_m2 = 118
+build_year = 1958
+epc_label = "C"
+epc_kwh = 245
+garden = true
+garden_m2 = 45
+words = """
+Rijwoning van 128 m² uit 1958 met drie slaapkamers en een tuin van 45 m², in 2017 grotendeels vernieuwd.
+
+Gelijkvloers: inkom, leefruimte van 38 m² met open keuken uit 2017 en toilet. Eerste verdieping: twee slaapkamers van 14 en 12 m² \
+en badkamer uit 2017. Tweede verdieping: slaapkamer van 16 m² onder het dak. Kelder.
+
+Dak geïsoleerd in 2017, dubbele beglazing, centrale verwarming op aardgas. EPC 245 kWh/m² (label C). Er is geen garage of oprit; \
+parkeren kan vrij in de straat. Vrij vanaf 1 juni 2027.
+"""

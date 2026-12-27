@@ -1,0 +1,28 @@
+# MADE UP. Lena and Tom do not exist. Their wishes are in wishes.md.
+name = "Lena&Tom"
+people = ["Lena", "Tom"]
+today = 2026-12-15          # the day the examples are read on
+
+[[place]]
+name = "Station"
+limit_km = 4.0
+points = [
+    ["Mechelen", 51.0176, 4.4828],
+    ["Brussels-North", 50.8604, 4.3617],
+    ["Brussels-Central", 50.8455, 4.3571],
+]
+
+[[place]]
+name = "Centre"
+points = [
+    ["Mechelen, Grote Markt", 51.0282, 4.4803],
+    ["Brussels, Grand-Place", 50.8467, 4.3524],
+]
+
+# The first reader of the test: what Lena and Tom would tick on a property site. Fixed before the first run. It reads
+# boxes only. An empty box lets a home through, which is kinder than most sites are.
+[filter]
+towns = ["2800", "2801", "2811", "2812", "1000", "1020", "1030", "1040", "1050", "1060", "1210"]
+price_max = 380000
+bedrooms_min = 2
+kwh_max = 300

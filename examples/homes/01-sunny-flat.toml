@@ -1,0 +1,98 @@
+# MADE UP. This flat does not exist, and neither does its street.
+[home]
+type = "apartment"
+street = "Spinnewielstraat"
+number = "22"
+box = "101"
+postcode = "2800"
+lat = 51.022
+lon = 4.487
+
+photos = [
+    "The front of the building, with the street",
+    "The living room from the door, the windows in view",
+    "The living room from the window, looking in",
+    "The living room, empty: a damp stain and a crack beside the window",
+    "The same photo furnished by computer: no stain, no crack",
+    "The kitchen",
+    "The large bedroom",
+    "The small bedroom",
+    "The bathroom",
+    "The terrace, and what stands opposite",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2281904"
+published = 2026-12-02
+price = 365000
+bedrooms = 2
+living_m2 = 84
+floor = 1
+build_year = 1994
+epc_label = "A"
+garage_box = 1
+terrace = true
+shows = [1, 2, 3, 5, 6, 7, 9]
+words = """
+Bright two-bedroom apartment of 84 m² with a sunny terrace, in a quiet street within walking distance of the station.
+
+On the first floor of a small building from 1994 with a lift. Entrance hall, living room of 32 m² with an open kitchen from \
+2016, two bedrooms of 14 and 10 m², bathroom with a walk-in shower, separate toilet and storage room. The large windows bring \
+in light from morning to evening. The living room opens onto the terrace of 8 m², a lovely place to sit after work.
+
+Double glazing, central heating on gas. A garage box in the building completes this apartment.
+
+Interested? Contact us for a visit.
+"""
+
+[[ad]]
+id = "b"
+site = "site-b"
+number = "1340077"
+published = 2026-12-03
+price = 365000
+bedrooms = 2
+living_m2 = 84
+floor = 1
+build_year = 1994
+epc_label = "C"
+epc_kwh = 212
+terrace = true
+shows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+words = """
+Lichtrijk appartement van 84 m² met twee slaapkamers en zonnig terras, in een rustige straat op wandelafstand van het station.
+
+Het appartement ligt op de eerste verdieping van een kleinschalig gebouw uit 1994 met lift. Inkomhal, leefruimte van 32 m² met \
+open keuken (2016), twee slaapkamers van 14 en 10 m², badkamer met inloopdouche, apart toilet en berging. De grote ramen zorgen \
+voor licht van 's morgens tot 's avonds. Aansluitend aan de leefruimte ligt het terras van 8 m².
+
+Dubbele beglazing, centrale verwarming op aardgas. EPC 212 kWh/m² (label C). Mogelijkheid tot aankoop van een garagebox in het \
+gebouw (€ 28.000). Het appartement is momenteel verhuurd. Sommige foto's zijn digitaal ingericht.
+"""
+
+[[ad]]
+id = "b-old"
+site = "site-b"
+number = "1316552"
+published = 2026-10-06
+gone_on = 2026-11-20
+price = 372000
+bedrooms = 2
+living_m2 = 84
+floor = 1
+build_year = 1994
+epc_label = "C"
+epc_kwh = 212
+terrace = true
+shows = [1, 2, 3, 6, 7, 9]
+words = """
+Lichtrijk appartement met twee slaapkamers en terras in een rustige straat nabij het station.
+
+Eerste verdieping van een kleinschalig gebouw uit 1994 met lift. Inkomhal, leefruimte van 32 m² met open keuken (2016), twee \
+slaapkamers van 14 en 10 m², badkamer met inloopdouche, apart toilet, berging en terras van 8 m². Bewoonbare oppervlakte 84 m².
+
+Dubbele beglazing, centrale verwarming op aardgas. EPC 212 kWh/m² (label C). De garagebox in het gebouw (€ 28.000) dient \
+verplicht mee aangekocht te worden. Het appartement is verhuurd. Het huurcontract loopt tot 31 augustus 2028.
+"""

@@ -1,0 +1,39 @@
+# MADE UP. This house does not exist, and neither does its street.
+[home]
+type = "house"
+street = "Nieuwe Beemdstraat"
+number = "19"
+postcode = "2800"
+lat = 51.033
+lon = 4.484
+
+photos = [
+    "The front of a town house",
+    "The living room with a high ceiling",
+    "The kitchen",
+    "A bedroom",
+    "The bathroom",
+    "The courtyard",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2283888"
+published = 2026-12-07
+price = 439000
+bedrooms = 3
+living_m2 = 151
+plot_m2 = 148
+build_year = 1931
+epc_label = "C"
+epc_kwh = 231
+garage_box = 1
+words = """
+Gerenoveerd herenhuis van 151 m² uit 1931 met drie slaapkamers, koer en garage, in het centrum van Mechelen.
+
+Gelijkvloers: inkom, leefruimte van 42 m² met hoge plafonds, keuken uit 2020 en koer van 22 m². Verdiepingen: drie slaapkamers van \
+18, 14 en 12 m², badkamer uit 2020 en bureau. De elektriciteit is vernieuwd in 2019 en gekeurd.
+
+EPC 231 kWh/m² (label C). De garage achteraan, met een eigen toegang via de zijstraat, is in de prijs inbegrepen. Vrij bij akte.
+"""
