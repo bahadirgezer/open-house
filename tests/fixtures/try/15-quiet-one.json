@@ -1,0 +1,466 @@
+{
+ "answers": {
+  "assessor-reading.1": {
+   "wrote": "{\"tier\": \"maybe\", \"score\": 70,\n \"why\": \"2-bed with parking at €279,000, EPC B, kitchen 2019; no street given, so distance to a station is unknown\",\n \"tradeoffs\": [\"narrow balcony over the street, no garden\"],\n \"unknowns\": [\"Street and number: how far is the nearest station?\", \"Which way does the terrace face; evening sun?\", \"Flood scores and asbestos certificate?\", \"Building works planned, and size of the reserve fund?\"],\n \"red_flags\": [],\n \"energy\": \"Flanders, 164 kWh/m² (B): no renovation obligation\",\n \"standout\": \"Parking space and bike cellar included\",\n \"facts\": {\"parking\": \"included\", \"parking_price\": null, \"tenancy\": \"free\", \"let_until\": null},\n \"fit\": {\"location\": {\"score\": null, \"basis\": null, \"note\": null},\n         \"space\": {\"score\": 3, \"basis\": \"facts\", \"note\": \"2 bedrooms (13 and 9 m²), 34 m² living and kitchen\"},\n         \"light\": {\"score\": 3, \"basis\": \"photos\", \"note\": \"bright living room, wide window and glazed door; facing unknown\"},\n         \"energy\": {\"score\": 3, \"basis\": \"facts\", \"note\": \"B, 164 kWh/m²\"},\n         \"condition\": {\"score\": 3, \"basis\": \"text\", \"note\": \"kitchen new in 2019; no damage seen in the photos\"},\n         \"outdoor\": {\"score\": 2, \"basis\": \"photos\", \"note\": \"narrow balcony over a tree-lined street\"},\n         \"price\": {\"score\": 3, \"basis\": \"facts\", \"note\": \"€279,000 with parking, 3,402 €/m²\"}}}\n",
+   "said": {
+    "result": "ok",
+    "total_cost_usd": 0.0703453,
+    "modelUsage": {
+     "claude-sonnet-5-6": {
+      "outputTokens": 1790
+     }
+    }
+   }
+  },
+  "assessor.1": {
+   "wrote": "{\"tier\": \"maybe\", \"score\": 72,\n \"why\": \"2-bed at €279,000 with parking, kitchen from 2019; station distance unknown until the agent gives the street\",\n \"tradeoffs\": [\"Within budget, but only a narrow balcony outside\", \"Second bedroom is small, 9 m²\"],\n \"unknowns\": [\"Street and number: how far to a Mechelen station?\", \"Which way does the terrace face? Evening sun?\", \"Terrace size: room for a table?\", \"Asbestos certificate and flood scores?\"],\n \"red_flags\": [\"Balcony in photo looks too narrow for dining\", \"No photo of the building's façade or entrance\"],\n \"energy\": \"Flanders, 164 kWh/m² (B): no renovation obligation\",\n \"standout\": \"Wide living room window over the street\",\n \"facts\": {\"parking\": \"included\", \"parking_price\": null, \"tenancy\": \"free\", \"let_until\": null},\n \"fit\": {\"location\": {\"score\": null, \"basis\": null, \"note\": null},\n         \"space\": {\"score\": 3, \"basis\": \"text\", \"note\": \"2 bedrooms (13 and 9 m²), 34 m² living space, storage\"},\n         \"light\": {\"score\": 3, \"basis\": \"photos\", \"note\": \"large window and glass door; orientation not stated\"},\n         \"energy\": {\"score\": 3, \"basis\": \"facts\", \"note\": \"B, 164 kWh/m²\"},\n         \"condition\": {\"score\": 4, \"basis\": \"photos\", \"note\": \"kitchen 2019, bathroom and windows look sound\"},\n         \"outdoor\": {\"score\": 2, \"basis\": \"photos\", \"note\": \"narrow balcony over the street\"},\n         \"price\": {\"score\": 3, \"basis\": \"facts\", \"note\": \"3,402 €/m², parking and cellar included\"}}}\n",
+   "said": {
+    "result": "ok",
+    "total_cost_usd": 0.1518023,
+    "modelUsage": {
+     "claude-sonnet-5-6": {
+      "outputTokens": 3109
+     }
+    }
+   }
+  },
+  "checker.1": {
+   "wrote": "{\"rooms\": [{\"is\": \"living\", \"photos\": [1, 2]}, {\"is\": \"bathroom\", \"photos\": [3]}, {\"is\": \"bedroom\", \"photos\": [4, 5]}, {\"is\": \"outdoors\", \"photos\": [6]}], \"none\": [7], \"another\": [], \"computer\": [], \"plan_bedrooms\": null}\n",
+   "said": {
+    "result": "ok",
+    "total_cost_usd": 0.00209119,
+    "modelUsage": {
+     "claude-haiku-5-5": {
+      "outputTokens": 2071
+     }
+    }
+   }
+  },
+  "reader.1": {
+   "wrote": "{\"shows\": \"one home\",\n \"photos\": [\n  {\"n\": 1, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": false, \"sees\": null, \"shows\": null},\n  {\"n\": 2, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": true, \"sees\": \"a row of brick terraced houses across a tree-lined street\", \"shows\": null},\n  {\"n\": 3, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": false, \"sees\": null, \"shows\": null},\n  {\"n\": 4, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": true, \"sees\": \"brick terraced houses across a tree-lined street\", \"shows\": null},\n  {\"n\": 5, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": true, \"sees\": \"brick terraced houses across a tree-lined street\", \"shows\": null},\n  {\"n\": 6, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": true, \"sees\": \"a tree-lined street with a row of brick terraced houses opposite\", \"shows\": null},\n  {\"n\": 7, \"in\": null, \"real\": \"photo\", \"of\": \"this\", \"window\": false, \"sees\": null, \"shows\": null}\n ],\n \"rooms\": [\n  {\"is\": [\"living\", \"dining\", \"kitchen\"], \"name\": \"Living room and kitchen\", \"floor\": 2, \"m2\": 34, \"from\": \"photos\", \"photos\": [2, 1], \"seen\": \"grey kitchen units, built-in oven, dark worktop, wood-look floor, white walls, dark window frames\", \"says\": \"kitchen put in new in 2019\", \"light\": \"a wide window and a glazed door to the balcony on one wall, bright\", \"why\": \"Same green sofa and wood-look floor; photo 2 looks from the kitchen side to the window.\"},\n  {\"is\": [\"bedroom\"], \"name\": \"Bedroom 1\", \"floor\": 2, \"m2\": 13, \"from\": \"photos\", \"photos\": [4], \"seen\": \"white fitted wardrobes, beige carpet, white walls, dark window frame\", \"says\": null, \"light\": \"one medium window facing the street, fair\", \"why\": \"Wider room with a square window and wardrobes, unlike the narrow room in photo 5.\"},\n  {\"is\": [\"bedroom\"], \"name\": \"Bedroom 2\", \"floor\": 2, \"m2\": 9, \"from\": \"photos\", \"photos\": [5], \"seen\": \"beige carpet, white walls, dark window frame, radiator\", \"says\": null, \"light\": \"one tall narrow window facing the street, fair\", \"why\": \"Narrow room with a tall, narrow window, unlike the square window in photo 4.\"},\n  {\"is\": [\"bathroom\"], \"name\": \"Bathroom\", \"floor\": 2, \"m2\": null, \"from\": \"photos\", \"photos\": [3], \"seen\": \"bath with shower and glass screen, wood-look vanity, white wall tiles, grey floor tiles\", \"says\": null, \"light\": null, \"why\": null},\n  {\"is\": [\"balcony\", \"terrace\"], \"name\": \"Terrace\", \"floor\": 2, \"m2\": null, \"from\": \"photos\", \"photos\": [6], \"seen\": \"narrow balcony with metal railing, yellow brick wall, over the street\", \"says\": \"a lovely sunny terrace\", \"light\": null, \"why\": null},\n  {\"is\": [\"storage\", \"laundry\"], \"name\": \"Storage room\", \"floor\": 2, \"m2\": null, \"from\": \"words\", \"photos\": [], \"seen\": null, \"says\": \"holds the boiler and the washing machine\", \"light\": null, \"why\": null},\n  {\"is\": [\"garage\"], \"name\": \"Parking space\", \"floor\": -1, \"m2\": null, \"from\": \"photos\", \"photos\": [7], \"seen\": \"marked space, grey coated floor, white walls, strip lights\", \"says\": \"one place under the building, included in the sale\", \"light\": null, \"why\": null},\n  {\"is\": [\"cellar\"], \"name\": \"Bike cellar\", \"floor\": null, \"m2\": null, \"from\": \"words\", \"photos\": [], \"seen\": null, \"says\": \"a cellar for the bikes, included in the sale\", \"light\": null, \"why\": null}\n ],\n \"flags\": [],\n \"missing\": [\"front\"],\n \"unsure\": []}\n",
+   "said": {
+    "result": "ok",
+    "total_cost_usd": 0.0770382,
+    "modelUsage": {
+     "claude-sonnet-5-6": {
+      "outputTokens": 3032
+     }
+    }
+   }
+  }
+ },
+ "result": {
+  "home": "HOME",
+  "input": "5a5d6d2e2e685e46c2c5219eaac9d58e7d3a13311c5b1215ac91035b43aabb11",
+  "reading": {
+   "property_id": "HOME",
+   "reader": "000000000001",
+   "ads": {
+    "site-a:2256871": 7,
+    "site-b:1318046": 7
+   },
+   "reading": {
+    "shows": "one home",
+    "rooms": [
+     {
+      "id": "r1",
+      "is": [
+       "living",
+       "dining",
+       "kitchen"
+      ],
+      "name": "Living room and kitchen",
+      "floor": 2,
+      "m2": 34,
+      "from": "photos",
+      "seen": "grey kitchen units, built-in oven, dark worktop, wood-look floor, white walls, dark window frames",
+      "says": "kitchen put in new in 2019",
+      "light": "a wide window and a glazed door to the balcony on one wall, bright",
+      "why": "Same green sofa and wood-look floor; photo 2 looks from the kitchen side to the window."
+     },
+     {
+      "id": "r2",
+      "is": [
+       "balcony",
+       "terrace"
+      ],
+      "name": "Terrace",
+      "floor": 2,
+      "m2": null,
+      "from": "photos",
+      "seen": "narrow balcony with metal railing, yellow brick wall, over the street",
+      "says": "a lovely sunny terrace",
+      "light": null,
+      "why": null
+     },
+     {
+      "id": "r3",
+      "is": [
+       "bedroom"
+      ],
+      "name": "Bedroom 1",
+      "floor": 2,
+      "m2": 13,
+      "from": "photos",
+      "seen": "white fitted wardrobes, beige carpet, white walls, dark window frame",
+      "says": null,
+      "light": "one medium window facing the street, fair",
+      "why": "Wider room with a square window and wardrobes, unlike the narrow room in photo 5."
+     },
+     {
+      "id": "r4",
+      "is": [
+       "bedroom"
+      ],
+      "name": "Bedroom 2",
+      "floor": 2,
+      "m2": 9,
+      "from": "photos",
+      "seen": "beige carpet, white walls, dark window frame, radiator",
+      "says": null,
+      "light": "one tall narrow window facing the street, fair",
+      "why": "Narrow room with a tall, narrow window, unlike the square window in photo 4."
+     },
+     {
+      "id": "r5",
+      "is": [
+       "bathroom"
+      ],
+      "name": "Bathroom",
+      "floor": 2,
+      "m2": null,
+      "from": "photos",
+      "seen": "bath with shower and glass screen, wood-look vanity, white wall tiles, grey floor tiles",
+      "says": null,
+      "light": null,
+      "why": null
+     },
+     {
+      "id": "r6",
+      "is": [
+       "storage",
+       "laundry"
+      ],
+      "name": "Storage room",
+      "floor": 2,
+      "m2": null,
+      "from": "words",
+      "seen": null,
+      "says": "holds the boiler and the washing machine",
+      "light": null,
+      "why": null
+     },
+     {
+      "id": "r7",
+      "is": [
+       "garage"
+      ],
+      "name": "Parking space",
+      "floor": -1,
+      "m2": null,
+      "from": "photos",
+      "seen": "marked space, grey coated floor, white walls, strip lights",
+      "says": "one place under the building, included in the sale",
+      "light": null,
+      "why": null
+     },
+     {
+      "id": "r8",
+      "is": [
+       "cellar"
+      ],
+      "name": "Bike cellar",
+      "floor": null,
+      "m2": null,
+      "from": "words",
+      "seen": null,
+      "says": "a cellar for the bikes, included in the sale",
+      "light": null,
+      "why": null
+     }
+    ],
+    "photos": [
+     {
+      "n": 1,
+      "url": "https://site-a.example/2256871/1.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r1",
+      "window": false,
+      "sees": null,
+      "shows": null,
+      "real": "photo"
+     },
+     {
+      "n": 2,
+      "url": "https://site-a.example/2256871/2.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r1",
+      "window": true,
+      "sees": "a row of brick terraced houses across a tree-lined street",
+      "shows": null,
+      "real": "photo"
+     },
+     {
+      "n": 3,
+      "url": "https://site-a.example/2256871/3.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r5",
+      "window": false,
+      "sees": null,
+      "shows": null,
+      "real": "photo"
+     },
+     {
+      "n": 4,
+      "url": "https://site-a.example/2256871/4.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r3",
+      "window": true,
+      "sees": "brick terraced houses across a tree-lined street",
+      "shows": null,
+      "real": "photo"
+     },
+     {
+      "n": 5,
+      "url": "https://site-a.example/2256871/5.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r4",
+      "window": true,
+      "sees": "brick terraced houses across a tree-lined street",
+      "shows": null,
+      "real": "photo"
+     },
+     {
+      "n": 6,
+      "url": "https://site-a.example/2256871/6.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r2",
+      "window": true,
+      "sees": "a tree-lined street with a row of brick terraced houses opposite",
+      "shows": null,
+      "real": "photo"
+     },
+     {
+      "n": 7,
+      "url": "https://site-a.example/2256871/7.jpg",
+      "w": 1200,
+      "h": 800,
+      "in": "r7",
+      "window": false,
+      "sees": null,
+      "shows": null,
+      "real": "photo"
+     }
+    ],
+    "flags": [],
+    "missing": [
+     "front"
+    ],
+    "unsure": [],
+    "rang": [],
+    "all": 7
+   },
+   "trace": {
+    "checker": {
+     "rooms": [
+      {
+       "is": "living",
+       "photos": [
+        1,
+        2
+       ]
+      },
+      {
+       "is": "bathroom",
+       "photos": [
+        3
+       ]
+      },
+      {
+       "is": "bedroom",
+       "photos": [
+        4,
+        5
+       ]
+      },
+      {
+       "is": "outdoors",
+       "photos": [
+        6
+       ]
+      }
+     ],
+     "none": [
+      7
+     ],
+     "another": [],
+     "computer": [],
+     "plan_bedrooms": null
+    },
+    "asks": {
+     "reader": 1,
+     "checker": 1
+    }
+   }
+  },
+  "sides": null,
+  "near": {
+   "tier": "maybe",
+   "score": 72,
+   "why": "2-bed with parking at €279,000, EPC B, kitchen 2019; no street given, so distance to a station is unknown",
+   "tradeoffs": [
+    "narrow balcony over the street, no garden"
+   ],
+   "unknowns": [
+    "Street and number: how far is the nearest station?",
+    "Which way does the terrace face; evening sun?",
+    "Flood scores and asbestos certificate?",
+    "Building works planned, and size of the reserve fund?"
+   ],
+   "red_flags": [],
+   "energy": "Flanders, 164 kWh/m² (B): no renovation obligation",
+   "standout": "Parking space and bike cellar included",
+   "facts": {
+    "parking": "included",
+    "parking_price": null,
+    "tenancy": "free",
+    "let_until": null
+   },
+   "fit": {
+    "location": {
+     "score": null,
+     "basis": null,
+     "note": null
+    },
+    "space": {
+     "score": 3,
+     "basis": "facts",
+     "note": "2 bedrooms (13 and 9 m²), 34 m² living and kitchen"
+    },
+    "light": {
+     "score": 3,
+     "basis": "photos",
+     "note": "bright living room, wide window and glazed door; facing unknown"
+    },
+    "energy": {
+     "score": 3,
+     "basis": "facts",
+     "note": "B, 164 kWh/m²"
+    },
+    "condition": {
+     "score": 3,
+     "basis": "text",
+     "note": "kitchen new in 2019; no damage seen in the photos"
+    },
+    "outdoor": {
+     "score": 2,
+     "basis": "photos",
+     "note": "narrow balcony over a tree-lined street"
+    },
+    "price": {
+     "score": 3,
+     "basis": "facts",
+     "note": "€279,000 with parking, 3,402 €/m²"
+    }
+   }
+  },
+  "verdicts": [
+   {
+    "stage": "assess",
+    "verdict": {
+     "tier": "maybe",
+     "score": 72,
+     "why": "2-bed at €279,000 with parking, kitchen from 2019; station distance unknown until the agent gives the street",
+     "tradeoffs": [
+      "Within budget, but only a narrow balcony outside",
+      "Second bedroom is small, 9 m²"
+     ],
+     "unknowns": [
+      "Street and number: how far to a Mechelen station?",
+      "Which way does the terrace face? Evening sun?",
+      "Terrace size: room for a table?",
+      "Asbestos certificate and flood scores?"
+     ],
+     "red_flags": [
+      "Balcony in photo looks too narrow for dining",
+      "No photo of the building's façade or entrance"
+     ],
+     "energy": "Flanders, 164 kWh/m² (B): no renovation obligation",
+     "standout": "Wide living room window over the street",
+     "facts": {
+      "parking": "included",
+      "parking_price": null,
+      "tenancy": "free",
+      "let_until": null
+     },
+     "fit": {
+      "location": {
+       "score": null,
+       "basis": null,
+       "note": null
+      },
+      "space": {
+       "score": 3,
+       "basis": "text",
+       "note": "2 bedrooms (13 and 9 m²), 34 m² living space, storage"
+      },
+      "light": {
+       "score": 3,
+       "basis": "photos",
+       "note": "large window and glass door; orientation not stated"
+      },
+      "energy": {
+       "score": 3,
+       "basis": "facts",
+       "note": "B, 164 kWh/m²"
+      },
+      "condition": {
+       "score": 4,
+       "basis": "photos",
+       "note": "kitchen 2019, bathroom and windows look sound"
+      },
+      "outdoor": {
+       "score": 2,
+       "basis": "photos",
+       "note": "narrow balcony over the street"
+      },
+      "price": {
+       "score": 3,
+       "basis": "facts",
+       "note": "3,402 €/m², parking and cellar included"
+      }
+     }
+    },
+    "models": "claude-sonnet-5-6"
+   }
+  ],
+  "calls": [
+   {
+    "who": "checker",
+    "model": "claude-haiku-5-5",
+    "list_price_usd": 0.00209119
+   },
+   {
+    "who": "reader",
+    "model": "claude-sonnet-5-6",
+    "list_price_usd": 0.0770382
+   },
+   {
+    "who": "assessor-reading",
+    "model": "claude-sonnet-5-6",
+    "list_price_usd": 0.0703453
+   },
+   {
+    "who": "assessor",
+    "model": "claude-sonnet-5-6",
+    "list_price_usd": 0.1518023
+   }
+  ]
+ }
+}
