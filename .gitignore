@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+.venv/
+data/
+out/
+# The cases of `house eval`: your answers, the inputs and the photos (house/evals.py). Never commit them.
+/eval/
+# Homes of your own, for `house try`: an address and your wishes are nobody else's. Never commit them.
+/my-homes/
+node_modules
+.wrangler/
+worker-configuration.d.ts
+.dev.vars
+
+# A copy of the site's database holds every address in it. Never commit one.
+*.sqlite
