@@ -1,0 +1,42 @@
+# MADE UP. This flat does not exist, and neither does its street.
+[home]
+type = "apartment"
+street = "Klokgieterslaan"
+number = "14"
+box = "2"
+postcode = "2800"
+lat = 51.024
+lon = 4.491
+
+photos = [
+    "The front of a building from about 1970",
+    "The living room, with the balcony door",
+    "The kitchen, some fifteen years old",
+    "A bedroom with an old window",
+    "The bathroom",
+    "The garage door",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2279350"
+published = 2026-11-27
+price = 294000
+bedrooms = 2
+living_m2 = 88
+floor = 1
+build_year = 1972
+epc_label = "E"
+epc_kwh = 45
+garage_box = 1
+balcony = true
+words = """
+Op de eerste verdieping van een verzorgd gebouw uit 1972 vindt u dit appartement van 88 m² met twee slaapkamers.
+
+Inkomhal met vestiaire, leefruimte van 31 m² met balkon aan de straatzijde, aparte keuken uit 2009, twee slaapkamers van 13 en \
+12 m², badkamer met douche en een ruime berging. Dubbele beglazing in de leefruimte, enkel glas in de slaapkamers. Centrale \
+verwarming op aardgas (ketel van 2004). EPC: 450 kWh/m² per jaar.
+
+Garagebox nr. 4 in het gebouw is in de prijs inbegrepen. Vrij bij akte. Bel ons voor een bezoek.
+"""

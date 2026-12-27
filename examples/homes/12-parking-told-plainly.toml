@@ -1,0 +1,42 @@
+# MADE UP. This flat does not exist, and neither does its street.
+[home]
+type = "apartment"
+street = "Rue du Rémouleur"
+number = "17"
+box = "5"
+postcode = "1030"
+lat = 50.863
+lon = 4.385
+
+photos = [
+    "The front of a building from about 2005",
+    "The living room",
+    "The kitchen",
+    "The large bedroom",
+    "The small bedroom",
+    "The bathroom",
+    "The terrace",
+]
+
+[[ad]]
+id = "a"
+site = "site-b"
+number = "1339164"
+published = 2026-12-04
+price = 347000
+bedrooms = 2
+living_m2 = 84
+floor = 4
+build_year = 2005
+epc_label = "C"
+epc_kwh = 118
+terrace = true
+words = """
+Appartement de 84 m² avec deux chambres et terrasse, au quatrième étage d'un immeuble de 2005 avec ascenseur.
+
+Hall d'entrée, séjour de 32 m², cuisine séparée équipée en 2018, deux chambres de 15 et 11 m², salle de bains, WC séparé, \
+buanderie et terrasse de 7 m² à l'arrière. Cave. Châssis en double vitrage, chauffage individuel au gaz.
+
+PEB C, 118 kWh/m²/an. Le prix ne comprend pas de garage ; un emplacement de parking en sous-sol peut être acheté en supplément, \
+sans obligation, pour 22.000 €. Charges : 165 € par mois. Libre à l'acte.
+"""

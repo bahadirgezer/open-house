@@ -1,0 +1,209 @@
+# How the photos of the example homes were drawn. They are all MADE UP, by an image model, from these words:
+# no such home exists. Each home is drawn in one go, so that its rooms, windows and view stay the same from photo to photo.
+# `same`: what is true of the whole home. `photos`: what each one shows beside the line of it in homes/*.toml, in the same order.
+
+style = """Photorealistic, as an ordinary Belgian estate agent takes them: a phone or a simple camera held level at chest height, by day, lamps off,
+natural colours, slightly imperfect light, no wide-angle distortion to speak of. Landscape, 3:2. Ordinary Belgian building and fittings:
+turn-and-tilt windows, panel radiators, Belgian wall sockets, brick streets. No people, no readable text, no house number, no logo, no number plate,
+no 'for sale' board, no painting or poster, no screen that is on."""
+
+[01-sunny-flat]
+same = """A flat on the FIRST floor of a small brick building from 1994, four floors with a flat roof, in a NARROW street. Opposite, some eleven metres away,
+stands an unbroken row of tall old brick houses with steep tiled roofs, which takes the sun: from the living room and the terrace you see mostly their
+fronts and only a strip of sky. No direct sun falls into the living room or on the terrace in any photo; the light is even and rather grey.
+Living room of 32 m² with an open kitchen: light oak laminate, white walls, a wide white PVC window and beside it, to the RIGHT, a glass door to the terrace,
+a long low radiator under the window. The kitchen of 2016 is matt white with a dark grey worktop. A tenant lives there: plain furniture."""
+photos = [
+    "From across the street: the whole front with all four floors, the first-floor terrace with a metal railing, parked bicycles, the narrow street. Overcast.",
+    "The sofa is dark blue. To the LEFT of the window a tall white cupboard stands against the wall, so that one sees nothing of the wall behind it. The houses opposite fill the window.",
+    "The open kitchen at the back of the room, the dining table with four chairs.",
+    "The same room before the tenant came, EMPTY: no furniture, no cupboard, no curtains. The wall to the LEFT of the window is in full view: a brown damp stain the size of a door in its lower half, with flaking paint, and a crack that runs from the corner of the window up to the ceiling. The same window, terrace door, radiator and floor as in photo 2.",
+    "An EDIT of photo 4: exactly the same place of the camera, window, door, radiator and floor, with furniture put in by computer as estate agents do (a beige sofa, a rug, a round table, a tall plant to the left of the window). The wall to the left of the window is now smooth, white and clean: NO stain and NO crack. It looks a little too clean, as such edits do.",
+    "The matt white kitchen of 2016 close by.",
+    "14 m², a double bed, a white window that looks onto a courtyard with a brick wall.",
+    "10 m², used as a study: a desk and a single bed.",
+    "A walk-in shower with a glass panel, light grey tiles, a washbasin in white furniture.",
+    "The terrace of 8 m² with grey tiles, a metal railing, a small folding table with two chairs, all in shade. Straight ahead, close by, the fronts and roofs of the three-storey houses opposite, with the sun on their roof ridge only.",
+]
+
+# The brief first said that the sun came from the left, which cannot be on this side: photos 2, 3, 4, 5 and 9 were mirrored afterwards.
+[02-honest-one]
+same = """A flat on the THIRD floor of a building from 2008, light brick, five floors. Its living room and terrace face south-west over low houses, gardens and trees: an OPEN view with
+much sky. It is late afternoon in every photo of the living room and the terrace: warm, low, direct sun comes in from the RIGHT, where the sun is at that hour, and falls on the floor.
+Living room of 36 m² with open kitchen: beige ceramic tiles, a wide anthracite aluminium window with a sliding door. The kitchen of 2008 is glossy cream with a dark worktop, neat but dated.
+The walls are off-white with scuffs and a few marks where pictures hung: they could do with paint. The flat is nearly empty: a few pieces of furniture."""
+photos = [
+    "The whole front with its five floors and terraces, a quiet wider street with trees.",
+    "The sun falls in a long patch on the tiles. A grey sofa.",
+    "The open cream kitchen at the back, scuffed walls.",
+    "Low roofs, gardens, trees and a wide sky, the sun to the right.",
+    "The glossy cream kitchen of 2008 close by.",
+    "15 m², a bed without a headboard, a built-in wardrobe.",
+    "11 m², empty, scuffed walls.",
+    "Of 2008: a bath and a separate shower, beige tiles, double washbasin.",
+    "10 m², wooden decking, a glass and aluminium railing, a table and four chairs in full sun, the open view.",
+    "One closed white garage door in a row on the ground floor of the same light brick building.",
+]
+
+[03-typing-error]
+same = """A flat on the first floor of a well-kept building from 1972: yellowish brick, long balconies with concrete edges, four floors. Living room of 31 m² with parquet in a herringbone pattern,
+a wide window with a balcony door, new white double glazing. In the bedrooms old varnished wooden windows with single glass. Neat, dated, lived in by an older couple."""
+photos = [
+    "The whole front with its long balconies, a lawn before it.",
+    "Lace curtains drawn aside, a brown leather sofa, a wall unit in oak.",
+    "A separate kitchen of 2009 in beige laminate with a gas hob.",
+    "An old varnished wooden window with single glass, some condensation at its lower edge, a double bed.",
+    "Small, with a shower, white and brown tiles.",
+    "A row of numbered garage doors in brown metal beside the building, no number readable.",
+]
+
+[04-hidden-good-one]
+same = """A flat on the second floor of a building from 2015: white render and grey brick, four floors. Living room of 38 m² with an open kitchen, oak floor, white walls, a very wide anthracite
+window with a sliding door to the terrace, much light, low houses opposite and trees. Ready to move into, tidy, furnished with taste by a young family."""
+photos = [
+    "The STREET front, which is the closed side of the building: rows of ordinary windows, the entrance, NO terrace and NO balcony on this side. A new quiet street with young trees.",
+    "The wide window and the sliding door, soft sun on the floor, a light sofa.",
+    "White fronts without handles, a wooden worktop, an island with stools.",
+    "15 m²: a double bed with grey linen, ONE window in the wall at the LEFT, light green wall behind the bed.",
+    "12 m², CLEARLY ANOTHER ROOM than photo 4: white walls, a low child's bed, toys in baskets, a window straight AHEAD in another place and of another shape, a blue rug.",
+    "A walk-in shower, a double washbasin in oak, large grey tiles.",
+    "9 m², wooden decking, a glass railing, a lounge chair, plants, afternoon sun, low houses and trees.",
+]
+
+[05-two-flats-a]
+same = """A flat on the SECOND floor at the BACK of a building from 2003: red-brown brick, five floors. Living room of 30 m² with an open kitchen, grey laminate, white walls, a white window with a balcony door that look onto a green
+COURTYARD garden closed in by brick backs of houses. The kitchen is glossy RED with a black worktop. A tenant lives there: rather full, a black leather sofa."""
+photos = [
+    "From across the street: the whole front with its five floors, small balconies, the entrance of an underground car park.",
+    "Through the window and the balcony door: the green courtyard, trees, the brick backs of the houses around it. The black sofa.",
+    "The glossy red kitchen with a black worktop.",
+    "13 m², a double bed with dark linen, a wardrobe with mirrors.",
+    "11 m², full of boxes and a clothes rack.",
+    "A bath with a glass screen, white tiles with a blue edge.",
+]
+
+[05-two-flats-b]
+same = """ANOTHER flat than any you know, on the THIRD floor at the FRONT of a building from 2003 (the building of the picture that comes with this). Living room of 30 m² with an open kitchen, warm beech laminate, pale yellow walls, a white window with a balcony door that look onto the
+STREET with the fronts of the houses opposite. The kitchen is light WOOD with a white worktop. Empty of people, sparsely furnished: a white sofa."""
+photos = [
+    "",
+    "Through the window and the balcony door: the street and the fronts of the houses opposite, seen from the third floor. The white sofa.",
+    "The kitchen in light wood with a white worktop.",
+    "13 m², a pine bed, a pale yellow wall.",
+    "11 m², empty but for a chair.",
+    "A bath with a shower curtain, white tiles with a green edge.",
+]
+
+[06-another-flats-photos]
+same = """A show flat on an upper floor of a building from 2019: pale grey brick and dark windows, five floors. Everything new and very neat, as after a stylist: light oak floor, white walls, floor-to-ceiling dark windows, much light, an open view over the town.
+No radiators: the floor is heated."""
+photos = [
+    "The whole front, a new square with young trees.",
+    "A light grey sofa, a round rug, a floor lamp, nothing personal.",
+    "Dark matt fronts, a white stone worktop, built-in appliances.",
+    "A made bed with many cushions.",
+    "A walk-in shower, terrazzo tiles, black taps.",
+    "Two chairs and a small table, the open view over the roofs of a small Flemish town.",
+]
+
+[07-leased-land]
+same = """A flat on the second floor of a building from 1998 in Brussels: beige brick with bay windows, six floors, between older town houses. Living room of 38 m² with an open kitchen, dark laminate, white walls, white windows. Decent and used, furnished by the owner."""
+photos = [
+    "The whole front between older Brussels town houses, a sloping street.",
+    "The open kitchen with light grey fronts at one side, a dining table, a brown sofa.",
+    "16 m², a double bed, a wide wardrobe.",
+    "12 m², a desk and a sofa bed.",
+    "A bath, beige tiles, one washbasin.",
+    "6 m² at the back, a concrete floor, a metal railing, the backs of Brussels houses and gardens.",
+]
+
+[08-talks-to-the-ai]
+same = """A small flat on the third floor of a plain building from 1965 without a lift: grey-brown brick, four floors, on a BUSY four-lane road into the town. Worn out and never renewed: old carpet, yellowed wallpaper, old metal windows with single glass, surface wiring and old round sockets."""
+photos = [
+    "The whole front on the busy road, a bus stop without text, cars without readable plates, grey weather.",
+    "20 m²: worn brown carpet, yellowed wallpaper, an old gas heater, an old sofa.",
+    "Of the 1970s: orange-brown fronts, a worn worktop, an old gas cooker, floor tiles with cracks.",
+    "11 m²: flowered wallpaper, an iron bed, an old metal window.",
+    "Of the 1970s: green tiles, a short bath, rust round the tap, an old water heater on the wall.",
+]
+
+[09-house-with-garden]
+same = """A terraced house from 1958 in red brick, two floors and a tiled roof with a skylight, about six metres wide, largely renewed in 2017. The living room of 38 m² runs through to the back: oak floor, white walls, a wide sliding window onto a small garden. The kitchen of 2017 is matt grey-green."""
+photos = [
+    "From across the street: the whole house in its row, a free place to park before the door.",
+    "Towards the sliding window at the back and the garden behind it, light falling in.",
+    "Matt grey-green fronts, an oak worktop, open to the living room.",
+    "14 m² on the first floor, a double bed, a white window onto the street.",
+    "Of 2017: a walk-in shower, white metro tiles, black taps.",
+    "45 m²: a small terrace, a lawn, beds with plants, a brick wall of two metres at the end, the backs of the houses behind it.",
+]
+
+[10-too-far]
+same = """A semi-detached house from 1984 in brown brick with a steep brown tiled roof and an attached garage, in a quiet leafy housing estate. Neat and dated, with a kitchen and a bathroom of 2014. Beige floor tiles, white walls, brown wooden windows with double glazing."""
+photos = [
+    "From the street: the whole house with its garage at the side, a drive, a hedge.",
+    "34 m²: beige tiles, a corner sofa, a wood stove, a wide window onto the garden.",
+    "Of 2014: white fronts, a grey worktop, a small table.",
+    "13 m² under a slightly sloping ceiling, a double bed.",
+    "Of 2014: a bath and a shower, grey tiles.",
+    "90 m²: a terrace with an awning, a lawn, a hedge, a garden shed.",
+]
+
+[11-over-budget]
+same = """A town house from 1931 in the centre of a Flemish town: art deco front in yellow brick with a bay window and stained glass in the upper lights, three floors. Renovated with care: high ceilings with mouldings, an old wooden floor, white walls, new wooden windows."""
+photos = [
+    "From across the street: the whole front in its row.",
+    "42 m² in two rooms that run into each other, a ceiling of over three metres with mouldings, a marble fireplace, tall windows.",
+    "Of 2020: dark blue fronts, a white stone worktop, a glass door to the courtyard.",
+    "18 m², a tall window, an old wooden floor, a double bed.",
+    "Of 2020: a free-standing bath, a shower, hexagonal tiles.",
+    "22 m², old clay bricks, a fig tree in a pot, a table, white walls, a door at the back to the garage.",
+]
+
+[12-parking-told-plainly]
+same = """A flat on the fourth floor of a building from 2005 in Brussels: white render and red brick, six floors. Living room of 32 m², light parquet, white walls, a wide aluminium window. Tidy and lived in."""
+photos = [
+    "The whole front in a Brussels street with older town houses, the gate of an underground car park.",
+    "A grey sofa, a bookcase, the wide window with the sky and roofs.",
+    "A separate kitchen of 2018: white fronts, a light worktop, a window.",
+    "15 m², a double bed, a fitted wardrobe.",
+    "11 m², a single bed and a desk.",
+    "A bath with a glass screen, light grey tiles.",
+    "7 m² at the back, wooden tiles, a table and two chairs, the gardens and backs of Brussels houses.",
+]
+
+# Homes 14 and 15 are made after two real flats, but nothing here describes those: rooms, furniture, fittings, buildings and views are our own.
+[14-bright-flat]
+same = """A flat on the FOURTH floor of a plain building from 1988, seven floors, in a NARROW street in a Flemish town. The living room is on the STREET side. Close across the street stands a PLAIN, TALL apartment block of dark red brick, eight floors with a flat
+roof, with rows of simple white windows, all alike, and nothing carved or old about it. It is higher than the flat: from inside the living room it fills the glass from bottom to top, with NO sky. NO direct sun falls into the living room or on the balcony
+in any photo: the light there is even, without a patch of sun or a hard shadow.
+Living room of 35 m²: glass from FLOOR to CEILING over the whole street wall, in white frames, one part of it a sliding door. There are NO CURTAINS and no blinds in any photo. Floor of speckled grey terrazzo tiles, white walls. A bottle-green velvet armchair, a light grey
+sofa, a rectangular oak table with four white chairs.
+Outside the glass, over the whole width, is the BALCONY, STRAIGHT, with straight railings and square corners, about 1.3 metres deep: a FLOOR of reddish-brown tiles that is CLEARLY SEEN in every photo that shows the balcony, also through the glass from inside, and at its edge a railing of white metal bars.
+The kitchen and the two bedrooms are at the BACK, on the fourth floor too, some thirteen metres above the ground: from their windows one looks far DOWN on gardens and OVER the tiled roofs of a row of low houses, with a wide pale sky above.
+It is spring, with fresh leaves; NO tree trunk is seen at eye height. Each bedroom has one white window of two panes with a long low radiator under it, and grey carpet."""
+photos = [
+    "From the back of the room towards the street: the grey sofa at the right, the green armchair at the left, the whole wall of glass ahead. Through the glass, from near to far: the reddish-brown tiled FLOOR of the balcony, its white railing, and VERY close behind that, only twelve metres away, the dark red brick block, which fills everything above: it is so near that only THREE rows of its windows and four windows side by side fit into the glass, each window LARGE.",
+    "The camera stands with its back to the glass: the oak table with its four white chairs in front, a bookcase, a white door to the hall. No window in the photo.",
+    "Taken by someone who stands ON the balcony, at one end, and looks along its length: at the left the flat's own glass wall, in the middle the tiled floor running straight away from the camera with two folding chairs and a small round table at the far end, which is OPEN: the same white railing goes round the corner there, with NO wall, screen or brickwork, at the right the STRAIGHT white railing. Beyond the railing, to the RIGHT, the narrow street runs PARALLEL to the balcony, FOUR floors down, with parked cars and bicycles that look small; along its other side, very close, runs the plain dark red brick block, seen at a slant and getting smaller with distance, so high that only a narrow strip of sky is left above it. In the distance the street goes on between brick town houses; no wood and no park. All in shade.",
+    "A SEPARATE room: pale yellow fronts, a grey worktop, a built-in oven, a gas hob, a small square table with two stools by the window. Its window is at ANOTHER place of the back than the bedrooms', at its left end, and has ANOTHER view of the same gardens and low houses: the row of roofs runs off at a slant to the right, a big chestnut crown fills the lower left, and there is NO tower and no blossoming tree in it.",
+    "15 m²: a double bed with dark blue linen, a low chest of drawers. Taken from beside the door, close to the window wall, so that one looks out at a slant and mostly at SKY: only a few roof ridges and chimneys along the lower edge of the panes, with NO tower and no blossoming tree.",
+    "10 m², ANOTHER, smaller room than photo 5: white walls with ONE wall in pale terracotta at the right, a simple white DESK with a wooden chair against the left wall, a black metal lamp with a wide flat shade at the ceiling, the window straight ahead with its radiator under it. NO bed and NO wardrobe. The rest of the floor is empty.",
+    "An EDIT of photo 6: exactly the same place of the camera, the same walls, window, view, radiator, lamp and carpet, but the desk and its chair are GONE, and a computer has put in a BED with pale linen, a throw and many cushions and a tall oak WARDROBE against the left wall, a little too clean and too perfect, as such edits look. This is the ONE photo with readable text, and it needs it: in the bottom left corner, in SMALL plain white letters, exactly: Image improved by AI",
+    "A walk-in shower with a glass panel, small white tiles, a double washbasin in a grey cabinet, no window.",
+    "Taken from a back window on the FOURTH floor, THIRTEEN metres above the ground, and looking DOWN: small gardens with lawns, sheds and hedges lie far below, one looks onto the TOPS of the trees from above, so that NO trunk is seen, and some 30 metres away over the tiled roofs of a row of low houses, whose ridge is LOWER than the camera; behind them more roofs of the town to the horizon and a wide pale sky.",
+]
+
+[15-quiet-one]
+same = """A flat on the SECOND floor of a plain residence from 1996 in a Flemish town: light yellow brick, a STRAIGHT flat front, four floors, neat. Lived in by one tidy person. Overcast, even light in EVERY photo: no sun, no patch of sun and no hard shadow anywhere, so
+that nobody can tell which way it looks. Living room of 34 m² with an OPEN kitchen in the same room: grey-brown vinyl floor in planks, white walls, a wide window with a glass door to the balcony beside it, dark grey frames. An olive green sofa, a round walnut table with four rattan chairs.
+The kitchen of 2019 has matt light grey fronts and a black worktop. The bedrooms have a beige carpet and white walls. What is seen outside is seen from the second floor, some six metres up: a quiet street with young trees and a row of brick houses on the other side, which one sees at a SLANT from every window, running away into the distance to the left."""
+photos = [
+    "The camera stands with its back to the window and looks in: the olive green sofa, and behind it the open kitchen with its light grey fronts and black worktop along the back wall. NO window and no glass door in the photo.",
+    "Towards the window: the round table with its rattan chairs, the wide window and the glass door with the dark grey frames, the straight dark grey railing of the balcony outside, and beyond it the row of brick houses across the street under a white sky.",
+    "A bath with a glass screen, large white tiles, a washbasin in a walnut cabinet, no window.",
+    "13 m²: a double bed with mustard yellow linen, a wide white wardrobe, one window: in it, at the same slant as in the picture of the living room, the row of brick houses with their chimneys running away to the left, tree crowns, a white sky.",
+    "9 m², ANOTHER, narrower room than photo 4: a single bed with a dark green cover, a small bookcase, and its own WINDOW straight ahead, in full view, with a white sky.",
+    "Seen along its length by someone who stands on it: a STRAIGHT balcony on a straight front, so NARROW, some 70 centimetres deep, that ONE small folding chair fills it from the wall to the railing. A railing of dark grey vertical bars, a floor of plain concrete. Beyond it the quiet street with young trees, from the second floor.",
+    "One empty parking space in a CLEAN, freshly painted underground garage: smooth white walls WITHOUT any mark, stain or crack, a light grey floor without a stain, white lines, strip lights on, no number and no sign.",
+]
