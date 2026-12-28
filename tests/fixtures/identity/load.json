@@ -1,0 +1,21 @@
+{
+ "about": "A made-up first load. `same` groups rows that describe the same home. `clicks` counts a member's answers on each row.",
+ "homes": [
+  {"id": "p_b1", "postcode": "2800", "street": "Voorbeeldstraat", "number": "40", "box": "0201", "lat": 51.031, "lon": 4.476, "type": "apartment", "bedrooms": 2, "living_m2": 82, "price": 338000, "first_seen": 1794000000000, "source": "site-a", "epc_refs": [], "clicks": 0},
+  {"id": "p_b2", "postcode": "2800", "street": "Voorbeeldstraat", "number": "40", "box": "0201", "lat": 51.031, "lon": 4.476, "type": "apartment", "bedrooms": 2, "living_m2": 82, "price": 338000, "first_seen": 1794000000000, "source": "site-b", "epc_refs": [], "clicks": 3},
+  {"id": "p_b3", "postcode": "2800", "street": "Voorbeeldlaan", "number": "62", "box": "0405", "lat": 51.025, "lon": 4.47, "type": "apartment", "bedrooms": 2, "living_m2": 89, "price": 374000, "first_seen": 1794000000000, "source": "site-a", "epc_refs": [], "clicks": 0},
+  {"id": "p_b4", "postcode": "2800", "street": "Voorbeeldlaan 62", "number": "0405", "box": null, "lat": 51.025, "lon": 4.47, "type": "apartment", "bedrooms": 2, "living_m2": 89, "price": 374000, "first_seen": 1794000000000, "source": "site-b", "epc_refs": [], "clicks": 6},
+  {"id": "p_b5", "postcode": "2800", "street": "Voorbeeldlaan 62", "number": "0405", "box": null, "lat": 51.025, "lon": 4.47, "type": "apartment", "bedrooms": 2, "living_m2": 89, "price": 374000, "first_seen": 1794000000000, "source": "site-c", "epc_refs": [], "clicks": 0},
+  {"id": "p_b6", "postcode": "2800", "street": "Voorbeeldlaan", "number": "17", "box": null, "lat": 51.024, "lon": 4.466, "type": "apartment", "bedrooms": 1, "living_m2": 58, "price": 245000, "first_seen": 1794000000000, "source": "site-a", "epc_refs": ["20260101-0000000001-RES-1"], "clicks": 0},
+  {"id": "p_b7", "postcode": "2800", "street": "Voorbeeldlaan", "number": "17", "box": null, "lat": 51.024, "lon": 4.466, "type": "apartment", "bedrooms": 1, "living_m2": 58, "price": 245000, "first_seen": 1794000000000, "source": "site-c", "epc_refs": ["20260101-0000000001-RES-1"], "clicks": 0},
+  {"id": "p_b8", "postcode": "2800", "street": "Voorbeeldstraat", "number": "25", "box": "0101", "lat": 51.032, "lon": 4.478, "type": "apartment", "bedrooms": 2, "living_m2": 96, "price": 398000, "first_seen": 1794000000000, "source": "site-a", "epc_refs": [], "clicks": 0},
+  {"id": "p_b9", "postcode": "2800", "street": "Voorbeeldstraat", "number": "27", "box": "0102", "lat": 51.03209, "lon": 4.478, "type": "apartment", "bedrooms": 2, "living_m2": 94, "price": 392000, "first_seen": 1794000000000, "source": "site-a", "epc_refs": [], "clicks": 0},
+  {"id": "p_ba", "postcode": "2800", "street": "Voorbeeldstraat", "number": "3", "box": null, "lat": 51.029, "lon": 4.473, "type": "house", "bedrooms": 3, "living_m2": 150, "price": 455000, "first_seen": 1794000000000, "source": "site-c", "epc_refs": [], "clicks": 0},
+  {"id": "p_bb", "postcode": "2800", "street": "Voorbeeldlaan", "number": "8", "box": null, "lat": 51.0236, "lon": 4.465, "type": "house", "bedrooms": 4, "living_m2": 172, "price": 489000, "first_seen": 1794000000000, "source": "site-b", "epc_refs": [], "clicks": 0}
+ ],
+ "same": [
+  ["p_b1", "p_b2"],
+  ["p_b3", "p_b4", "p_b5"],
+  ["p_b6", "p_b7"]
+ ]
+}
