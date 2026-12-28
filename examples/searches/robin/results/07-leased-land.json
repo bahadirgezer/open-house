@@ -1,0 +1,154 @@
+{
+ "home": "p_b1c9567983fafde2",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.4,\"name\":\"Station\",\"nearest\":\"Brussels-North\"},{\"km\":2.9,\"name\":\"Centre\",\"nearest\":\"Brussels, Grand-Place\"}],\"price_per_m2\":2594},\"history\":[{\"at\":\"2026-11-25\",\"kind\":\"new\",\"listing\":\"site-a:2278812\",\"new\":\"249000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"6\",\"build_year\":1998,\"condition\":null,\"epc_kwh\":183,\"epc_label\":\"D\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":96,\"number\":\"38\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"1030\",\"price\":249000,\"region\":\"brussels\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Rue du Colporteur\",\"type\":\"apartment\"},\"id\":\"p_b1c9567983fafde2\",\"listings\":[{\"description\":\"Tout près du parc, cet appartement offre 96 m² au 2e étage d’une résidence de 1998 équipée d’un ascenseur.\\n\\nHall d'entrée, séjour de 38 m² avec cuisine ouverte équipée, deux chambres de 16 et 12 m², salle de bains, WC séparé, buanderie et balcon de 6 m² à l'arrière. Cave. Le prix comprend aussi une place de stationnement au sous-sol.\\n\\nLe bien est vendu sous le régime de l'emphytéose, en cours jusqu'au 31 décembre 2061, avec un canon annuel indexé. Châssis en double vitrage, chauffage individuel au gaz. PEB D, 183 kWh/m²/an. Charges : 190 € par mois. Libre à l'acte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2278812\",\"photo_urls\":[\"https://site-a.example/2278812/1.jpg\",\"https://site-a.example/2278812/2.jpg\",\"https://site-a.example/2278812/3.jpg\",\"https://site-a.example/2278812/4.jpg\",\"https://site-a.example/2278812/5.jpg\",\"https://site-a.example/2278812/6.jpg\"],\"photos\":6,\"price\":249000,\"published\":\"2026-11-25\",\"source\":\"site-a\",\"status\":\"for_sale\",\"url\":\"https://site-a.example/2278812\"}],\"v\":3}",
+ "judge": "bf054729e406",
+ "near": {
+  "tier": "maybe",
+  "score": 68,
+  "why": "2-bed, 96 m², parking, €249,000, 1.4 km to station; but leasehold ending 2061, with a yearly fee",
+  "tradeoffs": [
+   "Low price, but leasehold to end 2061, not freehold",
+   "183 kWh/m², just over the hoped-for 180",
+   "Bathroom somewhat dated, rest looks ready"
+  ],
+  "unknowns": [
+   "Leasehold: yearly fee now, and how is it indexed?",
+   "At the 2061 end: renewal or any payment to owner?",
+   "Will a bank lend on this leasehold, and for how long?",
+   "Do the 190 € charges include the leasehold fee?"
+  ],
+  "red_flags": [
+   "Leasehold ends 31 December 2061; annual fee not stated"
+  ],
+  "energy": "Brussels PEB D, 183 kWh/m² a year: no Flemish renovation obligation applies",
+  "standout": "Rear side looks over green gardens",
+  "facts": {
+   "parking": "included",
+   "parking_price": null,
+   "tenancy": "free",
+   "let_until": null
+  },
+  "fit": {
+   "location": {
+    "score": 3,
+    "basis": "facts",
+    "note": "1.4 km to Brussels-North; cobbled street, no cars in view"
+   },
+   "space": {
+    "score": 4,
+    "basis": "text",
+    "note": "38 m² living room, rooms of 16 and 12 m², laundry, cellar"
+   },
+   "light": {
+    "score": 3,
+    "basis": "photos",
+    "note": "wide bay window in front, glazed balcony door at the back"
+   },
+   "energy": {
+    "score": 2,
+    "basis": "facts",
+    "note": "D, 183 kWh/m²"
+   },
+   "condition": {
+    "score": 3,
+    "basis": "photos",
+    "note": "1998 block; kitchen in place, bathroom somewhat dated"
+   },
+   "outdoor": {
+    "score": 2,
+    "basis": "photos",
+    "note": "6 m² rear balcony over gardens"
+   },
+   "price": {
+    "score": 3,
+    "basis": "facts",
+    "note": "2,594 €/m² with parking, but leasehold and yearly fee"
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "maybe",
+    "score": 68,
+    "why": "Finished 2-bed, 96 m², €249,000 with parking, but a leasehold ending 2061 with a yearly ground rent of unstated size",
+    "tradeoffs": [
+     "low price for leasehold, not full ownership",
+     "183 kWh/m², just over the hoped-for 180"
+    ],
+    "unknowns": [
+     "Yearly ground rent (canon): how much, how indexed?",
+     "At the 2061 end: renewal or compensation?",
+     "Will banks lend on this leasehold, and on what terms?",
+     "Gas boiler age? Any works voted by the co-owners?"
+    ],
+    "red_flags": [
+     "Leasehold (emphytéose) ends 31 December 2061",
+     "Ground rent comes on top of €190 monthly charges"
+    ],
+    "energy": "Brussels, PEB D, 183 kWh/m²: just above the hoped-for 180, far under the 400 limit; no Flemish renovation obligation",
+    "standout": "Balcony over green inner gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "facts",
+      "note": "1.4 km to Brussels-North, straight line"
+     },
+     "space": {
+      "score": 4,
+      "basis": "text",
+      "note": "2 bedrooms of 16 and 12 m², 38 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide bay window in front, large windows at the back"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "D, 183 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "plain tidy kitchen; older-style but sound bathroom tiling"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "photos",
+      "note": "6 m² rear balcony facing gardens"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2,594 €/m², but leasehold plus ground rent"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286464000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.07306920000000001,
+   "seconds": 16.3
+  },
+  {
+   "who": "assessor",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.11143349999999999,
+   "seconds": 20.9
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+# MADE UP. This flat does not exist, and neither does its street.
+[home]
+type = "apartment"
+street = "Tinnenpotstraat"
+number = "41"
+box = "302"
+postcode = "2800"
+lat = 51.014
+lon = 4.474
+
+photos = [
+    "The front of a building from about 2019",
+    "A very neat living room",
+    "A new kitchen",
+    "A bedroom",
+    "A bathroom",
+    "A terrace with an open view",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2282539"
+published = 2026-12-04
+price = 339000
+bedrooms = 2
+living_m2 = 90
+floor = 3
+build_year = 2019
+epc_label = "A"
+epc_kwh = 89
+parking_indoor = 1
+terrace = true
+words = """
+Recent appartement van 90 m² met twee slaapkamers op de derde verdieping van een energiezuinig gebouw uit 2019.
+
+Inkomhal, lichtrijke leefruimte (35 m²) met een open keuken, wasplaats, twee slaapkamers (de ene 14 m², de andere 12 m²), afzonderlijk toilet en badkamer met inloopdouche. Terras van 8 m². EPC 89 kWh/m² (label A), vloerverwarming, ventilatie met warmteterugwinning.
+
+Een ondergrondse parkeerplaats en een kelder zijn in de prijs inbegrepen. Vrij bij akte. Interesse? Maak een afspraak via ons \
+kantoor. De interieurfoto's tonen een ander, vergelijkbaar appartement in dit gebouw.
+"""

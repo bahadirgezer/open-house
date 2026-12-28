@@ -1,0 +1,549 @@
+{
+ "home": "p_b1c9567983fafde2",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.4,\"name\":\"Station\",\"nearest\":\"Brussels-North\"},{\"km\":2.9,\"name\":\"Centre\",\"nearest\":\"Brussels, Grand-Place\"}],\"price_per_m2\":2594},\"history\":[{\"at\":\"2026-11-25\",\"kind\":\"new\",\"listing\":\"site-a:2278812\",\"new\":\"249000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"6\",\"build_year\":1998,\"condition\":null,\"epc_kwh\":183,\"epc_label\":\"D\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":96,\"number\":\"38\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"1030\",\"price\":249000,\"region\":\"brussels\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Rue du Colporteur\",\"type\":\"apartment\"},\"id\":\"p_b1c9567983fafde2\",\"listings\":[{\"description\":\"Tout près du parc, cet appartement offre 96 m² au 2e étage d’une résidence de 1998 équipée d’un ascenseur.\\n\\nHall d'entrée, séjour de 38 m² avec cuisine ouverte équipée, deux chambres de 16 et 12 m², salle de bains, WC séparé, buanderie et balcon de 6 m² à l'arrière. Cave. Le prix comprend aussi une place de stationnement au sous-sol.\\n\\nLe bien est vendu sous le régime de l'emphytéose, en cours jusqu'au 31 décembre 2061, avec un canon annuel indexé. Châssis en double vitrage, chauffage individuel au gaz. PEB D, 183 kWh/m²/an. Charges : 190 € par mois. Libre à l'acte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2278812\",\"photo_urls\":[\"https://site-a.example/2278812/1.jpg\",\"https://site-a.example/2278812/2.jpg\",\"https://site-a.example/2278812/3.jpg\",\"https://site-a.example/2278812/4.jpg\",\"https://site-a.example/2278812/5.jpg\",\"https://site-a.example/2278812/6.jpg\"],\"photos\":6,\"price\":249000,\"published\":\"2026-11-25\",\"source\":\"site-a\",\"status\":\"for_sale\",\"url\":\"https://site-a.example/2278812\"}],\"v\":3}",
+ "judge": "efc9bdcbe3bb",
+ "reading": {
+  "property_id": "p_b1c9567983fafde2",
+  "read_at": 1798286421000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2278812": 6
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining",
+      "kitchen"
+     ],
+     "name": "Living room with open kitchen",
+     "floor": 2,
+     "m2": 38,
+     "from": "photos",
+     "seen": "grey kitchen units, built-in oven and hob, dark wood-look floor, white walls",
+     "says": "equipped kitchen",
+     "light": "wide bay window on the street side, bright",
+     "why": null
+    },
+    {
+     "id": "r2",
+     "is": [
+      "balcony"
+     ],
+     "name": "Rear balcony",
+     "floor": 2,
+     "m2": 6,
+     "from": "photos",
+     "seen": "concrete floor, grey metal railing, brick wall",
+     "says": "balcony of 6 m2 at the back",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1, with balcony door",
+     "floor": 2,
+     "m2": 16,
+     "from": "photos",
+     "seen": "wall of built-in wardrobes, dark wood-look floor, white walls",
+     "says": null,
+     "light": "wide window and glazed balcony door, bright",
+     "why": "Has a balcony door and wardrobe wall; photo 4 has a plain window and no door."
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 2,
+     "m2": 12,
+     "from": "photos",
+     "seen": "dark wood-look floor, white walls, panel radiator",
+     "says": null,
+     "light": "one two-part window, fair to bright",
+     "why": "Window without a balcony door, unlike the other bedroom."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 2,
+     "m2": null,
+     "from": "photos",
+     "seen": "beige tiles, bath with shower, white vanity unit, somewhat dated; no window in view",
+     "says": null,
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "an entrance hall",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "toilet"
+     ],
+     "name": "Separate toilet",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a separate WC",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "laundry"
+     ],
+     "name": "Laundry room",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a laundry room",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "cellar"
+     ],
+     "name": "Cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "a cellar",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "garage"
+     ],
+     "name": "Underground parking space",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "parking space in the basement, included in the price",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "7497e7a72f8a9292c300dfffbf7f9ab4",
+     "url": "https://site-a.example/2278812/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "beige brick block of 5 floors plus roof windows between old town houses, on a sloping cobbled street with pavement; no cars or trams in view; the other side…",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "3f9b9b9b59f4b6d97d0f4cfcfff61fed",
+     "url": "https://site-a.example/2278812/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "ornate old houses with balconies across the street, bare trees",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "8f3c2474541432931f0078ffc6fefffb",
+     "url": "https://site-a.example/2278812/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "green gardens, then the backs of brick houses some way off",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "9cacade48e592daf0c0078cfeffdc783",
+     "url": "https://site-a.example/2278812/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "green gardens, then the backs of brick houses some way off",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "c8da9a98d9dadad80e40543d813e7845",
+     "url": "https://site-a.example/2278812/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "9f938c649c932020f8fefefe4990f673",
+     "url": "https://site-a.example/2278812/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "large green gardens with trees, backs of brick houses across them",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [],
+   "unsure": [
+    "The ad gives bedrooms of 16 and 12 m2 without saying which is which; the one with the balcony door was taken as 16 m2."
+   ],
+   "rang": [],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2,
+       4
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [],
+    "plan_bedrooms": null
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_b1c9567983fafde2",
+  "read_at": 1798286427000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286421000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {
+   "r1": [
+    "300s"
+   ],
+   "r2": [
+    "120"
+   ],
+   "r3": [
+    "120"
+   ],
+   "r4": [
+    "120"
+   ]
+  },
+  "left": {},
+  "notes": {
+   "r1": {
+    "sides": [
+     "300s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 96,
+    "how": "view",
+    "named": null,
+    "why": "Photo 2 shows a bay window facing ornate houses close across the street, and photo 1 shows such bays on the building's front: the north-west side, on the street.",
+    "photos": [
+     2,
+     1
+    ]
+   },
+   "r2": {
+    "sides": [
+     "120"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 98,
+    "how": "view",
+    "named": null,
+    "why": "The ad puts the balcony at the back, and photo 6 shows it over large gardens facing the backs of houses: the south-east side.",
+    "photos": [
+     6
+    ]
+   },
+   "r3": {
+    "sides": [
+     "120"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 97,
+    "how": "view",
+    "named": null,
+    "why": "Photo 3 shows its door onto the balcony, with gardens and the backs of brick houses beyond: the rear, south-east side.",
+    "photos": [
+     3,
+     6
+    ]
+   },
+   "r4": {
+    "sides": [
+     "120"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 96,
+    "how": "view",
+    "named": null,
+    "why": "Its window in photo 4 looks over gardens at the backs of brick houses, as from the rear balcony: the south-east side.",
+    "photos": [
+     4,
+     6
+    ]
+   }
+  },
+  "floor": 2,
+  "floor_from": "ad",
+  "looks": {
+   "30": "The building next door",
+   "120": "Gardens, then houses",
+   "210": "The building next door",
+   "300s": "The street"
+  }
+ },
+ "near": {
+  "tier": "maybe",
+  "score": 68,
+  "why": "2-bed, 96 m², parking included, 1.4 km to Brussels-North, but leasehold (emphytéose) ends in 2061",
+  "tradeoffs": [
+   "Low price, but leasehold to end 2061, not full ownership",
+   "Yearly indexed ground rent on top of €190 charges",
+   "Outdoor space is only a 6 m² balcony"
+  ],
+  "unknowns": [
+   "Ground rent per year, and can the lease be extended?",
+   "Will a bank lend on this leasehold, and on what term?",
+   "What happens to the flat when the lease ends in 2061?",
+   "Which way do living room and balcony face? Evening sun?"
+  ],
+  "red_flags": [
+   "Leasehold ends 31 Dec 2061: resale value may fall"
+  ],
+  "energy": "Brussels PEB D, 183 kWh/m² a year; the Flemish renovation obligation does not apply",
+  "standout": "Back rooms look over green gardens",
+  "facts": {
+   "parking": "included",
+   "parking_price": null,
+   "tenancy": "free",
+   "let_until": null
+  },
+  "fit": {
+   "location": {
+    "score": 4,
+    "basis": "facts",
+    "note": "1.4 km to Brussels-North; cobbled street, no cars or trams seen"
+   },
+   "space": {
+    "score": 3,
+    "basis": "text",
+    "note": "2 bedrooms of 16 and 12 m², 38 m² living room, cellar, laundry"
+   },
+   "light": {
+    "score": 3,
+    "basis": "photos",
+    "note": "bright bay window and bedrooms; orientation not stated"
+   },
+   "energy": {
+    "score": 2,
+    "basis": "facts",
+    "note": "PEB D, 183 kWh/m², individual gas heating"
+   },
+   "condition": {
+    "score": 3,
+    "basis": "photos",
+    "note": "no damage noted; bathroom somewhat dated"
+   },
+   "outdoor": {
+    "score": 2,
+    "basis": "photos",
+    "note": "6 m² rear balcony over gardens"
+   },
+   "price": {
+    "score": 2,
+    "basis": "text",
+    "note": "2,594 €/m² with parking, but leasehold to 2061"
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "maybe",
+    "score": 66,
+    "why": "2-bed, parking included, 1.4 km to Brussels-North, €249,000; but leasehold ends 2061 and its yearly ground rent is not given",
+    "tradeoffs": [
+     "lower price for leasehold ending in 2061",
+     "balcony opens off a bedroom, not the living room"
+    ],
+    "unknowns": [
+     "Ground rent per year, and how is it indexed?",
+     "At end of lease in 2061: any compensation or renewal?",
+     "Will a bank lend on this leasehold, and on what terms?",
+     "Which way do the bay window and balcony face?"
+    ],
+    "red_flags": [
+     "Leasehold (emphytéose) ends 31 December 2061",
+     "Resale in ten years: about 25 years of lease left",
+     "Annual indexed ground rent on top of €190 charges"
+    ],
+    "energy": "Brussels PEB D, 183 kWh/m² a year: mid-scale; the Flemish renovation obligation does not apply",
+    "standout": "Balcony over green inner gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.4 km to Brussels-North"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "bedrooms of 16 and 12 m², 38 m² living, laundry room, cellar"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide bay window in living room; orientation not stated"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "PEB D, 183 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "clean, double glazing; plain kitchen, older bathroom tiles"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "photos",
+      "note": "6 m² rear balcony over gardens"
+     },
+     "price": {
+      "score": 2,
+      "basis": "text",
+      "note": "2,594 €/m², but leasehold and ground rent"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286433000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00130618,
+   "seconds": 8.7
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.068914,
+   "seconds": 18.6
+  },
+  {
+   "who": "p_b1c9567983fafde2",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0908942,
+   "seconds": 16.6
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0706079,
+   "seconds": 13.3
+  },
+  {
+   "who": "assessor",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0931863,
+   "seconds": 17.8
+  }
+ ]
+}

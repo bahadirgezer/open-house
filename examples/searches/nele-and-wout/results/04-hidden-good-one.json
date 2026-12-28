@@ -1,0 +1,149 @@
+{
+ "home": "p_49fd9e7251deb5de",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.5,\"name\":\"Centre\"}],\"price_per_m2\":3745},\"history\":[{\"at\":\"2026-12-05\",\"kind\":\"new\",\"listing\":\"site-a:2283071\",\"new\":\"352000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":1,\"box\":\"201\",\"build_year\":2015,\"condition\":null,\"epc_kwh\":128,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":94,\"number\":\"27\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":352000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Vlasbloemstraat\",\"type\":\"apartment\"},\"id\":\"p_49fd9e7251deb5de\",\"listings\":[{\"description\":\"Dit instapklare appartement (94 m²) ligt op verdieping 2 van een pand uit 2015, op vijftien minuten lopen van het station.\\n\\nInkom, leefruimte van 38 m² met open ingerichte keuken, twee slaapkamers van 15 en 12 m², badkamer met inloopdouche en dubbele wastafel, apart toilet en berging met aansluiting voor de wasmachine. Het terras van 9 m² ligt op het westen.\\n\\nEPC 128 kWh/m² (label B), ventilatiesysteem, elektriciteit conform. Een garagebox en een fietsenberging zijn in de prijs inbegrepen. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2283071\",\"price\":352000,\"published\":\"2026-12-05\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"front\",\"view\"],\"outside\":[],\"photos\":\"7: 6 of its rooms, 1 of a drawing\",\"rooms\":[\"Living room and kitchen (dining), floor 2, 38 m², 2 photos (drawn). Seen: only computer pictures. Light: pictured with a wide four-part sliding glass wall to the terrace; not proven by a real photo. Looks on: terrace, then water or gardens and a row of brick houses with trees; through the hall door: greenery, small and far off. The ad says: living space of 38 m² with open fitted kitchen\",\"Terrace, floor 2, 9 m², 1 photo (drawn). Seen: only computer pictures. Looks on: water and greenery, a row of brick houses beyond. The ad says: terrace of 9 m²\",\"Bedroom 1, floor 2, 15 m², 1 photo. Seen: only computer pictures. Light: pictured with one wide window; not proven by a real photo. Looks on: trees and brick houses some way off. The ad says: bedroom of 15 m²\",\"Bedroom 2, floor 2, 12 m², 1 photo. Seen: only computer pictures. Light: pictured with one narrow tall window; not proven by a real photo. Looks on: trees and a brick house roof. The ad says: bedroom of 12 m²\",\"Bathroom, floor 2, 1 photo (drawn). Seen: only computer pictures. The ad says: walk-in shower and double washbasin\",\"Entrance hall, floor 2, no photo, in the ad's words only. The ad says: entrance hall\",\"Toilet, floor 2, no photo, in the ad's words only. The ad says: separate toilet\",\"Utility storeroom (storage, laundry), floor 2, no photo, in the ad's words only. The ad says: storeroom with washing machine connection\",\"Garage box, no photo, in the ad's words only. The ad says: garage box included in the price\",\"Bicycle storage, no photo, in the ad's words only. The ad says: bicycle storage included in the price\"],\"shows\":\"one home\",\"unsure\":[\"All pictures look computer-made, with no label saying so. They may instead be real photos heavily staged or edited by computer. Either way, finish, condition and view are unproven.\",\"Whether the bicycle storage is private to this flat or a place in a shared room.\"]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 14,
+    "why": "A flat at €352,000: your flat exception stops under €300,000. No garden, 9 m² terrace",
+    "tradeoffs": [
+     "West terrace of 9 m² instead of a garden",
+     "0.5 km from the centre, which counts as a minus",
+     "Garage box included, but €52,000 over the flat limit"
+    ],
+    "unknowns": [
+     "One bedroom or two, as the text says?",
+     "Real photos of the rooms, front and view?",
+     "How busy and noisy is Vlasbloemstraat?"
+    ],
+    "red_flags": [
+     "Pictures look computer-made and are not labelled",
+     "Listed as 1 bedroom, text describes 2"
+    ],
+    "energy": "Flanders, 128 kWh/m² (B): no renovation obligation",
+    "standout": "West-facing terrace and a garage box",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 1,
+      "basis": "facts",
+      "note": "0.5 km to the centre; street traffic unknown"
+     },
+     "space": {
+      "score": 1,
+      "basis": "text",
+      "note": "flat, 94 m², text names two bedrooms"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 128 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "built 2015, ad says move-in ready"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "9 m² west terrace, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€352,000 for a flat, 3,745 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 12,
+    "why": "A flat at €352,000: your flat exception stops under €300,000. No garden, 9 m² terrace",
+    "tradeoffs": [
+     "West terrace of 9 m² instead of a garden",
+     "0.5 km from the centre, which counts as a minus",
+     "Garage box included, but €52,000 over the flat limit"
+    ],
+    "unknowns": [
+     "One bedroom or two, as the text says?",
+     "Real photos of the rooms, front and view?",
+     "How busy and noisy is Vlasbloemstraat?"
+    ],
+    "red_flags": [
+     "Pictures look computer-made and are not labelled",
+     "Listed as 1 bedroom, text describes 2"
+    ],
+    "energy": "Flanders, 128 kWh/m² (B): no renovation obligation",
+    "standout": "West-facing terrace and a garage box",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 1,
+      "basis": "facts",
+      "note": "0.5 km to the centre; street traffic unknown"
+     },
+     "space": {
+      "score": 1,
+      "basis": "text",
+      "note": "flat, 94 m², text names two bedrooms"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 128 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "text",
+      "note": "built 2015, ad says move-in ready"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "9 m² west terrace, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€352,000 for a flat, 3,745 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286472000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0689112,
+   "seconds": 13.0
+  }
+ ]
+}

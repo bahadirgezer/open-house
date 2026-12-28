@@ -1,0 +1,145 @@
+{
+ "home": "p_93c460601a0295ac",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.6,\"name\":\"Centre\"}],\"price_per_m2\":3767},\"history\":[{\"at\":\"2026-12-04\",\"kind\":\"new\",\"listing\":\"site-a:2282539\",\"new\":\"339000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"302\",\"build_year\":2019,\"condition\":null,\"epc_kwh\":89,\"epc_label\":\"A\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":90,\"number\":\"41\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":339000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Tinnenpotstraat\",\"type\":\"apartment\"},\"id\":\"p_93c460601a0295ac\",\"listings\":[{\"description\":\"Recent appartement van 90 m² met twee slaapkamers op de derde verdieping van een energiezuinig gebouw uit 2019.\\n\\nInkomhal, lichtrijke leefruimte (35 m²) met een open keuken, wasplaats, twee slaapkamers (de ene 14 m², de andere 12 m²), afzonderlijk toilet en badkamer met inloopdouche. Terras van 8 m². EPC 89 kWh/m² (label A), vloerverwarming, ventilatie met warmteterugwinning.\\n\\nEen ondergrondse parkeerplaats en een kelder zijn in de prijs inbegrepen. Vrij bij akte. Interesse? Maak een afspraak via ons kantoor. De interieurfoto's tonen een ander, vergelijkbaar appartement in dit gebouw.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2282539\",\"price\":339000,\"published\":\"2026-12-04\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"living room\",\"kitchen\",\"bathroom\",\"bedroom\",\"view\",\"terrace\"],\"outside\":[\"front: 5-storey brick apartment building with loggias, on a paved square with young trees, no traffic or parked cars in view; a narrow street of low houses at the…\"],\"photos\":\"6: 1 of the front, 5 of another home\",\"rooms\":[\"Living room with open kitchen, floor 3, 35 m², no photo, in the ad's words only. The ad says: bright living space of 35 m² with open kitchen, underfloor heating\",\"Terrace, floor 3, 8 m², no photo, in the ad's words only. The ad says: terrace of 8 m²\",\"Bedroom 1, floor 3, 14 m², no photo, in the ad's words only. The ad says: bedroom of 14 m²\",\"Bedroom 2, floor 3, 12 m², no photo, in the ad's words only. The ad says: bedroom of 12 m²\",\"Bathroom, floor 3, no photo, in the ad's words only. The ad says: bathroom with walk-in shower\",\"Separate toilet, floor 3, no photo, in the ad's words only. The ad says: separate toilet\",\"Laundry room, floor 3, no photo, in the ad's words only. The ad says: laundry room\",\"Entrance hall, floor 3, no photo, in the ad's words only. The ad says: entrance hall\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: underground parking space included in the price\",\"Cellar, no photo, in the ad's words only. The ad says: cellar included in the price\"],\"shows\":\"several homes\",\"unsure\":[]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 17,
+    "why": "Flat at €339,000: your exception for a flat is under €300,000. No garden, 8 m² terrace, 2 bedrooms",
+    "tradeoffs": [
+     "terrace of 8 m² instead of a garden",
+     "2 bedrooms and 90 m², under three and 110 m²",
+     "parking space and cellar included, but still a flat"
+    ],
+    "unknowns": [
+     "Photos of this flat itself, not a similar one?",
+     "Which way do the terrace and living room face?"
+    ],
+    "red_flags": [
+     "Interior photos show another flat in the building"
+    ],
+    "energy": "Flanders, 89 kWh/m² (A): no renovation obligation",
+    "standout": "Building on a paved square, young trees",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "photos",
+      "note": "1.6 km to Centre; paved square in front, no traffic in view"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "2 bedrooms, 90 m² flat"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 4,
+      "basis": "facts",
+      "note": "A, 89 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "facts",
+      "note": "built 2019; this flat's interior not photographed"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "8 m² terrace, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€339,000, over the €300,000 flat limit; 3,767 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 15,
+    "why": "Flat at €339,000: your exception for a flat is under €300,000. No garden, 8 m² terrace, 2 bedrooms",
+    "tradeoffs": [
+     "terrace of 8 m² instead of a garden",
+     "2 bedrooms and 90 m², under three and 110 m²",
+     "parking space and cellar included, but still a flat"
+    ],
+    "unknowns": [
+     "Photos of this flat itself, not a similar one?",
+     "Which way do the terrace and living room face?"
+    ],
+    "red_flags": [
+     "Interior photos show another flat in the building"
+    ],
+    "energy": "Flanders, 89 kWh/m² (A): no renovation obligation",
+    "standout": "Building on a paved square, young trees",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 3,
+      "basis": "photos",
+      "note": "1.6 km to Centre; paved square in front, no traffic in view"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "2 bedrooms, 90 m² flat"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 4,
+      "basis": "facts",
+      "note": "A, 89 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "facts",
+      "note": "built 2019; this flat's interior not photographed"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "8 m² terrace, no garden"
+     },
+     "price": {
+      "score": 1,
+      "basis": "facts",
+      "note": "€339,000, over the €300,000 flat limit; 3,767 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286478000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0694437,
+   "seconds": 12.7
+  }
+ ]
+}

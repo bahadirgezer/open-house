@@ -1,0 +1,45 @@
+# MADE UP. This flat does not exist, and neither does its street.
+[home]
+type = "apartment"
+street = "Vlasbloemstraat"
+number = "27"
+box = "201"
+postcode = "2800"
+lat = 51.025
+lon = 4.476
+
+photos = [
+    "The front of a building from about 2015",
+    "The living room, bright, with a wide window",
+    "The open kitchen",
+    "The large bedroom, with a double bed",
+    "The second bedroom, clearly another room, with a child's bed",
+    "The bathroom",
+    "The terrace",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2283071"
+published = 2026-12-05
+price = 352000
+bedrooms = 1
+living_m2 = 94
+floor = 2
+build_year = 2015
+epc_label = "B"
+epc_kwh = 128
+garage_box = 1
+terrace = true
+terrace_m2 = 9
+terrace_faces = "w"
+words = """
+Dit instapklare appartement (94 m²) ligt op verdieping 2 van een pand uit 2015, op vijftien minuten lopen van het station.
+
+Inkom, leefruimte van 38 m² met open ingerichte keuken, twee slaapkamers van 15 en 12 m², badkamer met inloopdouche en dubbele \
+wastafel, apart toilet en berging met aansluiting voor de wasmachine. Het terras van 9 m² ligt op het westen.
+
+EPC 128 kWh/m² (label B), ventilatiesysteem, elektriciteit conform. Een garagebox en een fietsenberging zijn in de prijs \
+inbegrepen. Vrij bij akte.
+"""

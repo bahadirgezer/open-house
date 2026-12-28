@@ -1,0 +1,679 @@
+{
+ "home": "p_93c460601a0295ac",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":0.7,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":1.6,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":3767},\"history\":[{\"at\":\"2026-12-04\",\"kind\":\"new\",\"listing\":\"site-a:2282539\",\"new\":\"339000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"302\",\"build_year\":2019,\"condition\":null,\"epc_kwh\":89,\"epc_label\":\"A\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":90,\"number\":\"41\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":339000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Tinnenpotstraat\",\"type\":\"apartment\"},\"id\":\"p_93c460601a0295ac\",\"listings\":[{\"description\":\"Recent appartement van 90 m² met twee slaapkamers op de derde verdieping van een energiezuinig gebouw uit 2019.\\n\\nInkomhal, lichtrijke leefruimte (35 m²) met een open keuken, wasplaats, twee slaapkamers (de ene 14 m², de andere 12 m²), afzonderlijk toilet en badkamer met inloopdouche. Terras van 8 m². EPC 89 kWh/m² (label A), vloerverwarming, ventilatie met warmteterugwinning.\\n\\nEen ondergrondse parkeerplaats en een kelder zijn in de prijs inbegrepen. Vrij bij akte. Interesse? Maak een afspraak via ons kantoor. De interieurfoto's tonen een ander, vergelijkbaar appartement in dit gebouw.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2282539\",\"price\":339000,\"published\":\"2026-12-04\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[\"living room\",\"kitchen\",\"bathroom\",\"bedroom\",\"view\",\"terrace\"],\"outside\":[\"front: 5-storey brick apartment building with loggias, on a paved square with young trees, no traffic or parked cars in view; a narrow street of low houses at the…\"],\"photos\":\"6: 1 of the front, 5 of another home\",\"rooms\":[\"Living room with open kitchen, floor 3, 35 m², no photo, in the ad's words only. The ad says: bright living space of 35 m² with open kitchen, underfloor heating\",\"Terrace, floor 3, 8 m², no photo, in the ad's words only. The ad says: terrace of 8 m²\",\"Bedroom 1, floor 3, 14 m², no photo, in the ad's words only. The ad says: bedroom of 14 m²\",\"Bedroom 2, floor 3, 12 m², no photo, in the ad's words only. The ad says: bedroom of 12 m²\",\"Bathroom, floor 3, no photo, in the ad's words only. The ad says: bathroom with walk-in shower\",\"Separate toilet, floor 3, no photo, in the ad's words only. The ad says: separate toilet\",\"Laundry room, floor 3, no photo, in the ad's words only. The ad says: laundry room\",\"Entrance hall, floor 3, no photo, in the ad's words only. The ad says: entrance hall\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: underground parking space included in the price\",\"Cellar, no photo, in the ad's words only. The ad says: cellar included in the price\"],\"shows\":\"several homes\",\"unsure\":[]},\"v\":4}",
+ "judge": "ddfc8c0d9432",
+ "reading": {
+  "property_id": "p_93c460601a0295ac",
+  "read_at": 1798286419000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2282539": 6
+  },
+  "reading": {
+   "shows": "several homes",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "kitchen"
+     ],
+     "name": "Living room with open kitchen",
+     "floor": 3,
+     "m2": 35,
+     "from": "words",
+     "seen": null,
+     "says": "bright living space of 35 m² with open kitchen, underfloor heating",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r2",
+     "is": [
+      "terrace"
+     ],
+     "name": "Terrace",
+     "floor": 3,
+     "m2": 8,
+     "from": "words",
+     "seen": null,
+     "says": "terrace of 8 m²",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 3,
+     "m2": 14,
+     "from": "words",
+     "seen": null,
+     "says": "bedroom of 14 m²",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 3,
+     "m2": 12,
+     "from": "words",
+     "seen": null,
+     "says": "bedroom of 12 m²",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "bathroom with walk-in shower",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "toilet"
+     ],
+     "name": "Separate toilet",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "separate toilet",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "laundry"
+     ],
+     "name": "Laundry room",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "laundry room",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 3,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "garage"
+     ],
+     "name": "Underground parking space",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "underground parking space included in the price",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "cellar"
+     ],
+     "name": "Cellar",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "cellar included in the price",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "78f070387d71d15c7fc1c0653ffb4000",
+     "url": "https://site-a.example/2282539/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "front",
+     "window": false,
+     "sees": null,
+     "shows": "5-storey brick apartment building with loggias, on a paved square with young trees, no traffic or parked cars in view; a narrow street of low houses at the…",
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "3fac8a8ae8a92f37fee2417e3b0783f8",
+     "url": "https://site-a.example/2282539/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "elsewhere",
+     "window": true,
+     "sees": "over the terrace: roofs, treetops and a church tower",
+     "shows": "living room of a similar flat in the same building: wide glazed wall to a terrace, sofa, wood floor",
+     "real": "photo",
+     "of": "another"
+    },
+    {
+     "n": 3,
+     "print": "1fe6ec969cacd0c2fefe4202bdfcf981",
+     "url": "https://site-a.example/2282539/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "elsewhere",
+     "window": false,
+     "sees": null,
+     "shows": "open kitchen of a similar flat: dark units, island with three stools, wood floor",
+     "real": "photo",
+     "of": "another"
+    },
+    {
+     "n": 4,
+     "print": "0e31353c8c16b1711d10cfffe399fc3f",
+     "url": "https://site-a.example/2282539/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "elsewhere",
+     "window": true,
+     "sees": "roofs, treetops and a church tower",
+     "shows": "bedroom of a similar flat with a floor-to-ceiling window",
+     "real": "photo",
+     "of": "another"
+    },
+    {
+     "n": 5,
+     "print": "7e7838b2b072a2cf0c00c875b6ff0120",
+     "url": "https://site-a.example/2282539/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "elsewhere",
+     "window": false,
+     "sees": null,
+     "shows": "bathroom of a similar flat: walk-in shower and washbasin unit",
+     "real": "photo",
+     "of": "another"
+    },
+    {
+     "n": 6,
+     "print": "47059596aca893cf00c0ff3f75890107",
+     "url": "https://site-a.example/2282539/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "elsewhere",
+     "window": true,
+     "sees": "roofs, treetops and a church tower",
+     "shows": "covered terrace of a similar flat with two chairs and a small table",
+     "real": "photo",
+     "of": "another"
+    }
+   ],
+   "flags": [],
+   "missing": [
+    "living room",
+    "kitchen",
+    "bathroom",
+    "bedroom",
+    "view",
+    "terrace"
+   ],
+   "unsure": [],
+   "rang": [
+    "several"
+   ],
+   "all": 6
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2
+      ]
+     },
+     {
+      "is": "kitchen",
+      "photos": [
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       6
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "plan_bedrooms": null
+   },
+   "points": [
+    {
+     "point": 1,
+     "alarm": "several",
+     "photos": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "X": "Photos 2, 3, 4, 5, 6 are of another home",
+     "Y": "All photos are of one home",
+     "ours": "X"
+    }
+   ],
+   "examiner": {
+    "points": [
+     {
+      "point": 1,
+      "settled": true,
+      "sure": 95,
+      "why": "The ad says the interior photos (2 to 5) show a similar flat in the building; photo 6 is that flat's terrace, with the brick side walls, railing and view seen through the window in photo 2."
+     }
+    ],
+    "photos": [
+     {
+      "n": 2,
+      "to": "elsewhere",
+      "real": "photo",
+      "of": "another"
+     },
+     {
+      "n": 3,
+      "to": "elsewhere",
+      "real": "photo",
+      "of": "another"
+     },
+     {
+      "n": 4,
+      "to": "elsewhere",
+      "real": "photo",
+      "of": "another"
+     },
+     {
+      "n": 5,
+      "to": "elsewhere",
+      "real": "photo",
+      "of": "another"
+     },
+     {
+      "n": 6,
+      "to": "elsewhere",
+      "real": "photo",
+      "of": "another"
+     }
+    ],
+    "rooms": []
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1,
+    "examiner": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_93c460601a0295ac",
+  "read_at": 1798286425000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286419000,
+  "ads": 1,
+  "photos": 6,
+  "rooms": {},
+  "left": {
+   "r1": "unsure",
+   "r2": "unsure",
+   "r3": "unsure",
+   "r4": "unsure"
+  },
+  "notes": {
+   "r1": {
+    "sides": [
+     "120s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 50,
+    "how": "outside",
+    "named": null,
+    "why": "A guess: photo 1 shows large loggias on the front, which we take to be the street side, to the south-east. No photo or plan shows whether this flat lies at the front or the back.",
+    "photos": [
+     1
+    ]
+   },
+   "r2": {
+    "sides": [
+     "120s"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 50,
+    "how": "outside",
+    "named": null,
+    "why": "A guess: the only terraces pictured are the loggias on the front in photo 1, taken to be the street side. Nothing shows that this flat's 8 m² terrace is one of them.",
+    "photos": [
+     1
+    ]
+   },
+   "r3": {
+    "sides": [
+     "300"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 40,
+    "how": "outside",
+    "named": null,
+    "why": "A weak guess: with the living room towards the street, bedrooms are put at the back, to the north-west. The windows beside the front loggias in photo 1 could just as well be bedrooms.",
+    "photos": [
+     1
+    ]
+   },
+   "r4": {
+    "sides": [
+     "300"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 40,
+    "how": "outside",
+    "named": null,
+    "why": "A weak guess: no photo, plan or word places this bedroom. The back, to the north-west, is taken, though it could also be behind a front window seen in photo 1.",
+    "photos": [
+     1
+    ]
+   }
+  },
+  "floor": 3,
+  "floor_from": "ad",
+  "looks": {
+   "30": "Gardens, then houses, 6 m",
+   "120s": "The street",
+   "210": "Gardens, then houses, 6 m",
+   "300": "Gardens, then houses, 25 m"
+  }
+ },
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 83,
+    "why": "2 beds, 0.7 km to Mechelen station, €339,000 with parking, free at deed; this flat's interior not shown",
+    "tradeoffs": [],
+    "unknowns": [
+     "Which way do terrace and living room face? Evening sun?",
+     "Can we visit flat 302 itself, or see photos of it?",
+     "Flood scores for the building and parking?",
+     "Monthly charges of the building?"
+    ],
+    "red_flags": [
+     "Interior photos are of another flat in the building"
+    ],
+    "energy": "Flanders, 89 kWh/m² (A): no renovation obligation",
+    "standout": "Underground parking and cellar included",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "0.7 km to Mechelen station; front on a paved square, no traffic in view"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms (14 and 12 m²), 90 m², laundry room, cellar"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 4,
+      "basis": "facts",
+      "note": "A, 89 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "facts",
+      "note": "built 2019; this flat's rooms not photographed"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "8 m² terrace, orientation not stated"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€339,000 with parking and cellar, 3,767 €/m²"
+     }
+    }
+   },
+   "raw": {
+    "tier": "opportunity",
+    "score": 81,
+    "why": "2 beds, 0.7 km to Mechelen station, €339,000 with parking, free at deed; this flat's interior not shown",
+    "tradeoffs": [],
+    "unknowns": [
+     "Which way do terrace and living room face? Evening sun?",
+     "Can we visit flat 302 itself, or see photos of it?",
+     "Flood scores for the building and parking?",
+     "Monthly charges of the building?"
+    ],
+    "red_flags": [
+     "Interior photos are of another flat in the building"
+    ],
+    "energy": "Flanders, 89 kWh/m² (A): no renovation obligation",
+    "standout": "Underground parking and cellar included",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "0.7 km to Mechelen station; front on a paved square, no traffic in view"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms (14 and 12 m²), 90 m², laundry room, cellar"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 4,
+      "basis": "facts",
+      "note": "A, 89 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "facts",
+      "note": "built 2019; this flat's rooms not photographed"
+     },
+     "outdoor": {
+      "score": 2,
+      "basis": "text",
+      "note": "8 m² terrace, orientation not stated"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€339,000 with parking and cellar, 3,767 €/m²"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286430000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 83,
+    "why": "Confirmed: 2 beds, 0.7 km to Mechelen station, €339,000 with parking, free at deed; interior photos are of a similar flat",
+    "tradeoffs": [],
+    "unknowns": [
+     "Which way do terrace and living room face? Evening sun?",
+     "Flat 302 itself: its state, finish and view?",
+     "Monthly charges of the building?",
+     "Flood scores for the building and parking?"
+    ],
+    "red_flags": [
+     "Interior photos are of another flat in the building"
+    ],
+    "energy": "Flanders, 89 kWh/m² (A): no renovation obligation",
+    "standout": "Underground parking and cellar included",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "0.7 km to Mechelen station, 1.6 km to centre"
+     },
+     "space": {
+      "score": 3,
+      "basis": "facts",
+      "note": "2 bedrooms (14 and 12 m²), 90 m², laundry room, cellar"
+     },
+     "light": {
+      "score": null,
+      "basis": null,
+      "note": null
+     },
+     "energy": {
+      "score": 4,
+      "basis": "facts",
+      "note": "A, 89 kWh/m², floor heating, heat-recovery ventilation"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "facts",
+      "note": "built 2019, façade looks sound; this flat's rooms not shown"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "text",
+      "note": "8 m² terrace, orientation not stated"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€41,000 under the limit, parking and cellar included"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286436000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.00146141,
+   "seconds": 9.2
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0506501,
+   "seconds": 17.1
+  },
+  {
+   "who": "examiner",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.1225156,
+   "seconds": 15.4
+  },
+  {
+   "who": "p_93c460601a0295ac",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.0793814,
+   "seconds": 22.7
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.07431719999999999,
+   "seconds": 15.4
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.2322912,
+   "seconds": 24.0
+  }
+ ]
+}

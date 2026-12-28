@@ -1,0 +1,149 @@
+{
+ "home": "p_b1c9567983fafde2",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":19.3,\"name\":\"Centre\"}],\"price_per_m2\":2594},\"history\":[{\"at\":\"2026-11-25\",\"kind\":\"new\",\"listing\":\"site-a:2278812\",\"new\":\"249000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":2,\"box\":\"6\",\"build_year\":1998,\"condition\":null,\"epc_kwh\":183,\"epc_label\":\"D\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":null,\"living_m2\":96,\"number\":\"38\",\"parking_indoor\":1,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"1030\",\"price\":249000,\"region\":\"brussels\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Rue du Colporteur\",\"type\":\"apartment\"},\"id\":\"p_b1c9567983fafde2\",\"listings\":[{\"description\":\"Tout près du parc, cet appartement offre 96 m² au 2e étage d’une résidence de 1998 équipée d’un ascenseur.\\n\\nHall d'entrée, séjour de 38 m² avec cuisine ouverte équipée, deux chambres de 16 et 12 m², salle de bains, WC séparé, buanderie et balcon de 6 m² à l'arrière. Cave. Le prix comprend aussi une place de stationnement au sous-sol.\\n\\nLe bien est vendu sous le régime de l'emphytéose, en cours jusqu'au 31 décembre 2061, avec un canon annuel indexé. Châssis en double vitrage, chauffage individuel au gaz. PEB D, 183 kWh/m²/an. Charges : 190 € par mois. Libre à l'acte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2278812\",\"price\":249000,\"published\":\"2026-11-25\",\"source\":\"site-a\",\"status\":\"for_sale\"}],\"reading\":{\"flags\":[],\"missing\":[],\"outside\":[\"front: beige brick block of 5 floors plus roof windows between old town houses, on a sloping cobbled street with pavement; no cars or trams in view; the other side…\"],\"photos\":\"6: 5 of its rooms, 1 of the front\",\"rooms\":[\"Living room with open kitchen (dining), floor 2, 38 m², 1 photo. Seen: grey kitchen units, built-in oven and hob, dark wood-look floor, white walls. Light: wide bay window on the street side, bright. Looks on: ornate old houses with balconies across the street, bare trees. The ad says: equipped kitchen\",\"Rear balcony, floor 2, 6 m², 1 photo. Seen: concrete floor, grey metal railing, brick wall. Looks on: large green gardens with trees, backs of brick houses across them. The ad says: balcony of 6 m2 at the back\",\"Bedroom 1, with balcony door, floor 2, 16 m², 1 photo. Seen: wall of built-in wardrobes, dark wood-look floor, white walls. Light: wide window and glazed balcony door, bright. Looks on: green gardens, then the backs of brick houses some way off\",\"Bedroom 2, floor 2, 12 m², 1 photo. Seen: dark wood-look floor, white walls, panel radiator. Light: one two-part window, fair to bright. Looks on: green gardens, then the backs of brick houses some way off\",\"Bathroom, floor 2, 1 photo. Seen: beige tiles, bath with shower, white vanity unit, somewhat dated; no window in view\",\"Entrance hall, floor 2, no photo, in the ad's words only. The ad says: an entrance hall\",\"Separate toilet, floor 2, no photo, in the ad's words only. The ad says: a separate WC\",\"Laundry room, floor 2, no photo, in the ad's words only. The ad says: a laundry room\",\"Cellar, no photo, in the ad's words only. The ad says: a cellar\",\"Underground parking space (garage), no photo, in the ad's words only. The ad says: parking space in the basement, included in the price\"],\"shows\":\"one home\",\"unsure\":[\"The ad gives bedrooms of 16 and 12 m2 without saying which is which; the one with the balcony door was taken as 16 m2.\"]},\"v\":4}",
+ "judge": "c64a7d1f914b",
+ "near": null,
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "no",
+    "score": 16,
+    "why": "Flat in Brussels 1030, 19.3 km from the centre against your 8 km limit; 96 m² at €249,000, on leasehold to 2061",
+    "tradeoffs": [
+     "Under €300,000 and over 80 m², but far past 8 km",
+     "6 m² balcony, no garden",
+     "2 bedrooms for a family of four"
+    ],
+    "unknowns": [
+     "Yearly ground rent (canon) and its indexation?",
+     "What happens to the flat when the lease ends in 2061?",
+     "What works has the building voted or planned?"
+    ],
+    "red_flags": [
+     "Leasehold (emphytéose) ends 31 December 2061",
+     "Indexed yearly ground rent, amount not stated"
+    ],
+    "energy": "Brussels PEB D, 183 kWh/m² a year: the Flemish renovation obligation does not apply",
+    "standout": "Rear balcony over green gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 0,
+      "basis": "facts",
+      "note": "19.3 km to the centre, limit is 8 km"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "2 bedrooms, 96 m², 38 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide bay window in front, glazed door in a bedroom"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "PEB D, 183 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "1998 building, bathroom somewhat dated"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "6 m² rear balcony, no garden"
+     },
+     "price": {
+      "score": 2,
+      "basis": "facts",
+      "note": "2,594 €/m², leasehold plus €190 monthly charges"
+     }
+    }
+   },
+   "raw": {
+    "tier": "no",
+    "score": 14,
+    "why": "Flat in Brussels 1030, 19.3 km from the centre against your 8 km limit; 96 m² at €249,000, on leasehold to 2061",
+    "tradeoffs": [
+     "Under €300,000 and over 80 m², but far past 8 km",
+     "6 m² balcony, no garden",
+     "2 bedrooms for a family of four"
+    ],
+    "unknowns": [
+     "Yearly ground rent (canon) and its indexation?",
+     "What happens to the flat when the lease ends in 2061?",
+     "What works has the building voted or planned?"
+    ],
+    "red_flags": [
+     "Leasehold (emphytéose) ends 31 December 2061",
+     "Indexed yearly ground rent, amount not stated"
+    ],
+    "energy": "Brussels PEB D, 183 kWh/m² a year: the Flemish renovation obligation does not apply",
+    "standout": "Rear balcony over green gardens",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 0,
+      "basis": "facts",
+      "note": "19.3 km to the centre, limit is 8 km"
+     },
+     "space": {
+      "score": 1,
+      "basis": "facts",
+      "note": "2 bedrooms, 96 m², 38 m² living room"
+     },
+     "light": {
+      "score": 3,
+      "basis": "photos",
+      "note": "wide bay window in front, glazed door in a bedroom"
+     },
+     "energy": {
+      "score": 2,
+      "basis": "facts",
+      "note": "PEB D, 183 kWh/m²"
+     },
+     "condition": {
+      "score": 3,
+      "basis": "photos",
+      "note": "1998 building, bathroom somewhat dated"
+     },
+     "outdoor": {
+      "score": 0,
+      "basis": "text",
+      "note": "6 m² rear balcony, no garden"
+     },
+     "price": {
+      "score": 2,
+      "basis": "facts",
+      "note": "2,594 €/m², leasehold plus €190 monthly charges"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286479000
+  }
+ ],
+ "calls": [
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.07152780000000002,
+   "seconds": 13.0
+  }
+ ]
+}

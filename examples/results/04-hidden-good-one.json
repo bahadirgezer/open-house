@@ -1,0 +1,698 @@
+{
+ "home": "p_49fd9e7251deb5de",
+ "input": "{\"answers\":[],\"around\":{\"places\":[{\"km\":1.0,\"name\":\"Station\",\"nearest\":\"Mechelen\"},{\"km\":0.5,\"name\":\"Centre\",\"nearest\":\"Mechelen, Grote Markt\"}],\"price_per_m2\":3745},\"history\":[{\"at\":\"2026-12-05\",\"kind\":\"new\",\"listing\":\"site-a:2283071\",\"new\":\"352000\",\"old\":null}],\"home\":{\"asbestos_cert\":null,\"bedrooms\":1,\"box\":\"201\",\"build_year\":2015,\"condition\":null,\"epc_kwh\":128,\"epc_label\":\"B\",\"epc_ref\":null,\"flood_g\":null,\"flood_p\":null,\"flood_zone\":null,\"garage_box\":1,\"living_m2\":94,\"number\":\"27\",\"parking_indoor\":null,\"parking_outdoor\":null,\"plot_m2\":null,\"postcode\":\"2800\",\"price\":352000,\"region\":\"flanders\",\"renovation_obligation\":null,\"sources\":[\"site-a\"],\"status\":\"for_sale\",\"street\":\"Vlasbloemstraat\",\"type\":\"apartment\"},\"id\":\"p_49fd9e7251deb5de\",\"listings\":[{\"description\":\"Dit instapklare appartement (94 m²) ligt op verdieping 2 van een pand uit 2015, op vijftien minuten lopen van het station.\\n\\nInkom, leefruimte van 38 m² met open ingerichte keuken, twee slaapkamers van 15 en 12 m², badkamer met inloopdouche en dubbele wastafel, apart toilet en berging met aansluiting voor de wasmachine. Het terras van 9 m² ligt op het westen.\\n\\nEPC 128 kWh/m² (label B), ventilatiesysteem, elektriciteit conform. Een garagebox en een fietsenberging zijn in de prijs inbegrepen. Vrij bij akte.\",\"detail\":\"full\",\"gone\":false,\"key\":\"site-a:2283071\",\"photo_urls\":[\"https://site-a.example/2283071/1.jpg\",\"https://site-a.example/2283071/2.jpg\",\"https://site-a.example/2283071/3.jpg\",\"https://site-a.example/2283071/4.jpg\",\"https://site-a.example/2283071/5.jpg\",\"https://site-a.example/2283071/6.jpg\",\"https://site-a.example/2283071/7.jpg\"],\"photos\":7,\"price\":352000,\"published\":\"2026-12-05\",\"source\":\"site-a\",\"status\":\"for_sale\",\"url\":\"https://site-a.example/2283071\"}],\"v\":3}",
+ "judge": "efc9bdcbe3bb",
+ "reading": {
+  "property_id": "p_49fd9e7251deb5de",
+  "read_at": 1798286406000,
+  "reader": "000000000001",
+  "ads": {
+   "site-a:2283071": 7
+  },
+  "reading": {
+   "shows": "one home",
+   "rooms": [
+    {
+     "id": "r1",
+     "is": [
+      "living",
+      "dining",
+      "kitchen"
+     ],
+     "name": "Living room and kitchen",
+     "floor": 2,
+     "m2": 38,
+     "from": "photos",
+     "seen": "only computer pictures",
+     "says": "living space of 38 m² with open fitted kitchen",
+     "light": "pictured with a wide four-part sliding glass wall to the terrace; not proven by a real photo",
+     "why": "One open space: same island, dining table, sofa and wood floor seen from both ends."
+    },
+    {
+     "id": "r2",
+     "is": [
+      "terrace"
+     ],
+     "name": "Terrace",
+     "floor": 2,
+     "m2": 9,
+     "from": "photos",
+     "seen": "only computer pictures",
+     "says": "terrace of 9 m²",
+     "light": null,
+     "why": "Same planters and lounger as seen through the living room glass in photo 2."
+    },
+    {
+     "id": "r3",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 1",
+     "floor": 2,
+     "m2": 15,
+     "from": "photos",
+     "seen": "only computer pictures",
+     "says": "bedroom of 15 m²",
+     "light": "pictured with one wide window; not proven by a real photo",
+     "why": "Wide two-part window and double bed; larger than the room in photo 5."
+    },
+    {
+     "id": "r4",
+     "is": [
+      "bedroom"
+     ],
+     "name": "Bedroom 2",
+     "floor": 2,
+     "m2": 12,
+     "from": "photos",
+     "seen": "only computer pictures",
+     "says": "bedroom of 12 m²",
+     "light": "pictured with one narrow tall window; not proven by a real photo",
+     "why": "Narrow single window, unlike the wide one in photo 4."
+    },
+    {
+     "id": "r5",
+     "is": [
+      "bathroom"
+     ],
+     "name": "Bathroom",
+     "floor": 2,
+     "m2": null,
+     "from": "photos",
+     "seen": "only computer pictures",
+     "says": "walk-in shower and double washbasin",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r6",
+     "is": [
+      "hall"
+     ],
+     "name": "Entrance hall",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "entrance hall",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r7",
+     "is": [
+      "toilet"
+     ],
+     "name": "Toilet",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "separate toilet",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r8",
+     "is": [
+      "storage",
+      "laundry"
+     ],
+     "name": "Utility storeroom",
+     "floor": 2,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "storeroom with washing machine connection",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r9",
+     "is": [
+      "garage"
+     ],
+     "name": "Garage box",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "garage box included in the price",
+     "light": null,
+     "why": null
+    },
+    {
+     "id": "r10",
+     "is": [
+      "storage"
+     ],
+     "name": "Bicycle storage",
+     "floor": null,
+     "m2": null,
+     "from": "words",
+     "seen": null,
+     "says": "bicycle storage included in the price",
+     "light": null,
+     "why": null
+    }
+   ],
+   "photos": [
+    {
+     "n": 1,
+     "print": "f05452525655551fff81ff887f81ff00",
+     "url": "https://site-a.example/2283071/1.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "drawing",
+     "window": false,
+     "sees": null,
+     "shows": "computer-made front: flat-roofed block of 4 floors on a brick-paved street with pavement and young trees, brick houses beside it; other side of the street not…",
+     "real": "drawn",
+     "of": "this"
+    },
+    {
+     "n": 2,
+     "print": "0f86a3552a3b9b9b7ed1ff02897f63d0",
+     "url": "https://site-a.example/2283071/2.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "terrace, then water or gardens and a row of brick houses with trees",
+     "shows": null,
+     "real": "drawn",
+     "of": "this"
+    },
+    {
+     "n": 3,
+     "print": "8b8e9414642c5f337e06b8bf077f7998",
+     "url": "https://site-a.example/2283071/3.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r1",
+     "window": true,
+     "sees": "through the hall door: greenery, small and far off",
+     "shows": null,
+     "real": "drawn",
+     "of": "this"
+    },
+    {
+     "n": 4,
+     "print": "3fce6e8cae4e387c7f3ec0ff03fd9d20",
+     "url": "https://site-a.example/2283071/4.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r3",
+     "window": true,
+     "sees": "trees and brick houses some way off",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 5,
+     "print": "566868707049ddff3c00183f677dcbfb",
+     "url": "https://site-a.example/2283071/5.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r4",
+     "window": true,
+     "sees": "trees and a brick house roof",
+     "shows": null,
+     "real": "photo",
+     "of": "this"
+    },
+    {
+     "n": 6,
+     "print": "e6b2b2f2f27066cedec001021cfe2341",
+     "url": "https://site-a.example/2283071/6.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r5",
+     "window": false,
+     "sees": null,
+     "shows": null,
+     "real": "drawn",
+     "of": "this"
+    },
+    {
+     "n": 7,
+     "print": "4d23236137074d1100ffff9dc7200cfb",
+     "url": "https://site-a.example/2283071/7.jpg",
+     "w": 1200,
+     "h": 800,
+     "in": "r2",
+     "window": true,
+     "sees": "water and greenery, a row of brick houses beyond",
+     "shows": null,
+     "real": "drawn",
+     "of": "this"
+    }
+   ],
+   "flags": [],
+   "missing": [
+    "front",
+    "view"
+   ],
+   "unsure": [
+    "All pictures look computer-made, with no label saying so. They may instead be real photos heavily staged or edited by computer. Either way, finish, condition and view are unproven.",
+    "Whether the bicycle storage is private to this flat or a place in a shared room."
+   ],
+   "rang": [
+    "bedrooms"
+   ],
+   "all": 7
+  },
+  "trace": {
+   "checker": {
+    "rooms": [
+     {
+      "is": "living",
+      "photos": [
+       2,
+       3
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       4
+      ]
+     },
+     {
+      "is": "bedroom",
+      "photos": [
+       5
+      ]
+     },
+     {
+      "is": "bathroom",
+      "photos": [
+       6
+      ]
+     },
+     {
+      "is": "outdoors",
+      "photos": [
+       7
+      ]
+     }
+    ],
+    "none": [
+     1
+    ],
+    "another": [],
+    "computer": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "plan_bedrooms": null
+   },
+   "points": [
+    {
+     "point": 1,
+     "alarm": "bedrooms",
+     "photos": [
+      4,
+      5
+     ],
+     "X": "2 bedrooms; Bedroom 1: photos 4; Bedroom 2: photos 5",
+     "Y": "1 bedroom, by the facts of the ad",
+     "ours": "X"
+    }
+   ],
+   "examiner": {
+    "points": [
+     {
+      "point": 1,
+      "settled": true,
+      "sure": 97,
+      "why": "Photo 4 has a wide two-part window over a long radiator, photo 5 one narrow tall window between blank side walls: two rooms, and the ad's words name two bedrooms."
+     }
+    ],
+    "photos": [
+     {
+      "n": 4,
+      "to": "Bedroom 1",
+      "real": "photo",
+      "of": "this"
+     },
+     {
+      "n": 5,
+      "to": "Bedroom 2",
+      "real": "photo",
+      "of": "this"
+     }
+    ],
+    "rooms": []
+   },
+   "asks": {
+    "reader": 1,
+    "checker": 1,
+    "examiner": 1
+   }
+  }
+ },
+ "sides": {
+  "property_id": "p_49fd9e7251deb5de",
+  "read_at": 1798286414000,
+  "reader": "000000000005",
+  "building": "9000001",
+  "of": 1798286406000,
+  "ads": 1,
+  "photos": 7,
+  "rooms": {
+   "r3": [
+    "270"
+   ],
+   "r4": [
+    "270"
+   ],
+   "r2": [
+    "270"
+   ]
+  },
+  "left": {
+   "r1": "unsure"
+  },
+  "notes": {
+   "r1": {
+    "sides": [
+     "270"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 75,
+    "how": "view",
+    "named": null,
+    "why": "Photos 2 and 7 show gardens and houses well beyond the terrace, not a street, which fits the back (west). These views are computer-made, so this is not certain.",
+    "photos": [
+     2,
+     7,
+     1
+    ]
+   },
+   "r2": {
+    "sides": [
+     "270"
+    ],
+    "ad": "agrees",
+    "says": [
+     270
+    ],
+    "sure": null,
+    "how": "words",
+    "named": null,
+    "why": "The ad lists it as facing west.",
+    "photos": []
+   },
+   "r3": {
+    "sides": [
+     "270"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 82,
+    "how": "view",
+    "named": null,
+    "why": "From the window in photo 4 you see gardens with trees and brick houses some way off, with no street: that fits the back of the building, to the west.",
+    "photos": [
+     4
+    ]
+   },
+   "r4": {
+    "sides": [
+     "270"
+    ],
+    "ad": null,
+    "says": [],
+    "sure": 80,
+    "how": "view",
+    "named": null,
+    "why": "The window in photo 5 looks over garden greenery at a brick house some way off, not across a street, which fits the back of the building, to the west.",
+    "photos": [
+     5
+    ]
+   }
+  },
+  "floor": 2,
+  "floor_from": "ad",
+  "looks": {
+   "90s": "The street",
+   "180": "Houses, 5 m",
+   "270": "Gardens, then houses",
+   "0": "The building next door"
+  }
+ },
+ "near": {
+  "tier": "maybe",
+  "score": 74,
+  "why": "€352,000 with garage box, 1 km to Mechelen station; ad text says 2 bedrooms, ad field says 1; no real photos",
+  "tradeoffs": [
+   "9 m² west terrace, no garden mentioned"
+  ],
+  "unknowns": [
+   "One or two bedrooms? Field says 1, text says 15 and 12 m²",
+   "Real photos of rooms, front and view, or a visit?",
+   "Flood scores for building and plot?",
+   "Monthly charges and building reserve fund?"
+  ],
+  "red_flags": [
+   "Bedroom count: ad field 1, ad text 2",
+   "Pictures look computer-made and are not labelled so",
+   "No real photo: finish, light and view unproven"
+  ],
+  "energy": "Flanders, 128 kWh/m² (B): no renovation obligation",
+  "standout": "West-facing terrace and a garage box",
+  "facts": {
+   "parking": "included",
+   "parking_price": null,
+   "tenancy": "free",
+   "let_until": null
+  },
+  "fit": {
+   "location": {
+    "score": 4,
+    "basis": "facts",
+    "note": "1.0 km to Mechelen station, 0.5 km to Grote Markt"
+   },
+   "space": {
+    "score": 3,
+    "basis": "text",
+    "note": "94 m², text says 2 bedrooms but ad field says 1"
+   },
+   "light": {
+    "score": 3,
+    "basis": "text",
+    "note": "west terrace per ad; no real photo of the light"
+   },
+   "energy": {
+    "score": 3,
+    "basis": "facts",
+    "note": "B, 128 kWh/m²"
+   },
+   "condition": {
+    "score": 3,
+    "basis": "text",
+    "note": "2015 building, ad says move-in ready and wiring compliant"
+   },
+   "outdoor": {
+    "score": 3,
+    "basis": "text",
+    "note": "9 m² terrace facing west"
+   },
+   "price": {
+    "score": 3,
+    "basis": "facts",
+    "note": "€352,000 with garage box, 3,745 €/m²"
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "stage": "assess",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 90,
+    "why": "1.0 km to Mechelen station, €352,000 with garage box, west terrace; 2 bedrooms in ad text, field says 1",
+    "tradeoffs": [
+     "apartment with a 9 m² terrace, no garden mentioned"
+    ],
+    "unknowns": [
+     "Confirm 2 bedrooms: the ad's field says 1",
+     "Is there a lift to the second floor?",
+     "Monthly syndic costs and reserve fund?",
+     "Flood score and asbestos certificate?"
+    ],
+    "red_flags": [
+     "Bedrooms disagree: field 1, text 2",
+     "Terrace looks larger in photos than the 9 m² stated"
+    ],
+    "energy": "Flanders, 128 kWh/m² (B): no renovation obligation",
+    "standout": "West terrace behind a sliding glass wall",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.0 km to Mechelen station, 0.5 km to centre"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "2 bedrooms of 15 and 12 m², 38 m² living room"
+     },
+     "light": {
+      "score": 4,
+      "basis": "photos",
+      "note": "full-width glass to living room, west terrace"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 128 kWh/m²"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "2015 building, modern kitchen and bathroom"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "text",
+      "note": "9 m² west terrace"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "3,745 €/m², garage box and bike storage included"
+     }
+    }
+   },
+   "models": "claude-sonnet-5-6",
+   "at": 1798286422000
+  },
+  {
+   "stage": "final",
+   "verdict": {
+    "tier": "opportunity",
+    "score": 90,
+    "why": "Confirmed: 2 bedrooms in text and photos (field says 1), 1.0 km to Mechelen station, €352,000 with garage box, west terrace",
+    "tradeoffs": [
+     "terrace instead of a garden"
+    ],
+    "unknowns": [
+     "Are both bedrooms on the permit? The ad's field says 1",
+     "Is there a lift to the second floor?",
+     "Monthly building costs and reserve fund?",
+     "Flood scores?"
+    ],
+    "red_flags": [
+     "Bedrooms disagree: field 1, text and photos 2",
+     "Terrace looks larger in photos than the 9 m² stated"
+    ],
+    "energy": "Flanders, 128 kWh/m² (B): no renovation obligation",
+    "standout": "Covered west terrace off the living room",
+    "facts": {
+     "parking": "included",
+     "parking_price": null,
+     "tenancy": "free",
+     "let_until": null
+    },
+    "fit": {
+     "location": {
+      "score": 4,
+      "basis": "facts",
+      "note": "1.0 km to Mechelen station, 0.5 km to centre"
+     },
+     "space": {
+      "score": 3,
+      "basis": "text",
+      "note": "bedrooms of 15 and 12 m², living room 38 m²"
+     },
+     "light": {
+      "score": 4,
+      "basis": "photos",
+      "note": "wide sliding glass to a west terrace, sun on the floor"
+     },
+     "energy": {
+      "score": 3,
+      "basis": "facts",
+      "note": "B, 128 kWh/m²"
+     },
+     "condition": {
+      "score": 4,
+      "basis": "photos",
+      "note": "built 2015, modern kitchen and bathroom, no damp seen"
+     },
+     "outdoor": {
+      "score": 3,
+      "basis": "text",
+      "note": "west terrace, 9 m²"
+     },
+     "price": {
+      "score": 3,
+      "basis": "facts",
+      "note": "€28,000 under the limit, garage box included"
+     }
+    }
+   },
+   "models": "claude-opus-5-6",
+   "at": 1798286428000
+  }
+ ],
+ "calls": [
+  {
+   "who": "checker",
+   "model": "claude-haiku-5-5",
+   "list_price_usd": 0.0017407899999999999,
+   "seconds": 10.1
+  },
+  {
+   "who": "reader",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.08411110000000001,
+   "seconds": 25.1
+  },
+  {
+   "who": "examiner",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.1122352,
+   "seconds": 12.1
+  },
+  {
+   "who": "p_49fd9e7251deb5de",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.1101251,
+   "seconds": 23.8
+  },
+  {
+   "who": "assessor-reading",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.074328,
+   "seconds": 15.2
+  },
+  {
+   "who": "assessor",
+   "model": "claude-sonnet-5-6",
+   "list_price_usd": 0.1173285,
+   "seconds": 18.8
+  },
+  {
+   "who": "final-call",
+   "model": "claude-opus-5-6",
+   "list_price_usd": 0.2473592,
+   "seconds": 25.5
+  }
+ ]
+}

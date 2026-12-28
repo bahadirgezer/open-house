@@ -1,0 +1,42 @@
+# MADE UP. This flat does not exist, and neither does its street.
+[home]
+type = "apartment"
+street = "Rue du Colporteur"
+number = "38"
+box = "6"
+postcode = "1030"
+lat = 50.867
+lon = 4.378
+
+photos = [
+    "The front of a building from about 1998",
+    "The living room with an open kitchen",
+    "The large bedroom",
+    "The small bedroom",
+    "The bathroom",
+    "The balcony at the back",
+]
+
+[[ad]]
+id = "a"
+site = "site-a"
+number = "2278812"
+published = 2026-11-25
+price = 249000
+bedrooms = 2
+living_m2 = 96
+floor = 2
+build_year = 1998
+epc_label = "D"
+epc_kwh = 183
+parking_indoor = 1
+balcony = true
+words = """
+Tout près du parc, cet appartement offre 96 m² au 2e étage d’une résidence de 1998 équipée d’un ascenseur.
+
+Hall d'entrée, séjour de 38 m² avec cuisine ouverte équipée, deux chambres de 16 et 12 m², salle de bains, WC séparé, buanderie \
+et balcon de 6 m² à l'arrière. Cave. Le prix comprend aussi une place de stationnement au sous-sol.
+
+Le bien est vendu sous le régime de l'emphytéose, en cours jusqu'au 31 décembre 2061, avec un canon annuel indexé. Châssis en \
+double vitrage, chauffage individuel au gaz. PEB D, 183 kWh/m²/an. Charges : 190 € par mois. Libre à l'acte.
+"""
