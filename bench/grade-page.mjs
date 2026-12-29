@@ -1,115 +1,114 @@
-// The page /grade-a-home of the example online: whoever found a home pastes its ad and their own wishes, and gets the prompt of plugins/open-house/skills/open-house/prompt.md, filled in, to paste into an AI chat.
-// It works without Open House, an account or a program. Nothing typed on it is sent anywhere: the prompt is put together in the browser, and the page's policy lets it reach no address.
+// The page /grade-a-home of the example online: whoever found a home pastes its ad, says what they are looking for, and asks ChatGPT or Claude with the prompt of plugins/open-house/skills/open-house/prompt.md, filled in. Or copies it for another chat.
+// It works without Open House, an account or a program. The page itself sends nothing: the prompt is put together in the browser, and the page's policy lets it reach no address. It leaves in the link that somebody presses.
 
-import belgium from '../plugins/open-house/skills/open-house/notes/belgium.md';
 import prompt from '../plugins/open-house/skills/open-house/prompt.md';
 import { esc } from '../site/worker/lib/html.ts';
 import abroad from './abroad.json' with { type: 'json' };
-import { command, GRADE, maker, openPage, policyOf, ways } from './open-page.mjs';
+import { GRADE, HOW, maker, openPage, policyOf, ways } from './open-page.mjs';
 
 export const TITLE = 'Tested prompt: check a house listing for red flags',
   WORDS = 'Paste a property listing into ChatGPT, Claude or another AI: opportunity, maybe or no, and what to ask. Tested with Claude on 101 made-up homes.';
 
-/** A made-up home for whoever wants to try the page: its wishes and its ads, written out as bench/abroad.py shows them to a model. The same file says what is right about it (`key`), and no word of that is on the page. */
-const { wishes, where, ads } = abroad.find((home) => home.id === 'ca-buy');
-const EXAMPLE = { wishes, where, ads: ads.map(({ head, boxes, text }) => [head.replace(/^Ad \d+, (.)/, (_, first) => first.toUpperCase()), ...Object.entries(boxes).map(([name, value]) => `${name}: ${value}`), '', text].join('\n')) };
-
 /** The prompt with its blanks filled in. The page's own script holds this same function, so that a test of it is a test of the page. */
-export function filled(question, { today, wishes, where, ads, notes }) {
+export function filled(question, { today, wishes, where = '', ads, notes = '' }) {
   const its = {
     TODAY: today, WISHES: wishes.trim(), NOTES: notes.trim() || 'We have none on this place.', HOME: where.trim() || 'We know no more than the ads say.',
     ADS: ads.map((ad) => ad.trim()).filter(Boolean).map((ad, n) => `Ad ${n + 1}\n\n${ad}`).join('\n\n---\n\n'),
-    PHOTOS: 'They are attached to this message, in the order of the ads. If none is attached, we have none: judge by the words, and say so.',
+    PHOTOS: 'They are attached to this message, in the order of the ads. If none is attached, judge by the words, and end your answer by asking us to add the photos here.',
   };
   return question.replace(/\{\{(\w+)\}\}/g, (_, blank) => its[blank]);
 }
 
+/** The address that opens ChatGPT with the prompt in it, and sends it. Without a prompt, or with one that is too long, ChatGPT alone: one that was cut off would be answered all the same. Its site took an address
+ *  of 33,000 characters on 29 December 2026. How long one Claude's site takes isn't written down anywhere, so there the page copies the prompt and opens an empty chat. Also in the page's own script, as are the next two. */
+export function chat(text = '') {
+  const q = encodeURIComponent(text);
+  return q && q.length <= 30_000 ? `https://chatgpt.com/?q=${q}` : 'https://chatgpt.com/';
+}
+
+/** What is wrong with the ads, in words for who pasted them, or nothing. On a phone people often have the link of an ad and not its text, and most property sites let no AI in: it would judge a home that it never saw. */
+export function missing(ads) {
+  const its = ads.map((ad) => ad.trim()).filter(Boolean);
+  return !its.length ? 'Paste the ad here.' : its.some((ad) => ad.replace(/https?:\/\/\S+/g, '').trim().length > 100 || !/https?:\/\//.test(ad)) ? '' : 'This is only the link. Paste the text of the ad.';
+}
+
+/** A made-up house for whoever has no ad at hand, with a real answer to it, shortened: the second of the three that Claude Sonnet 5.6 gave on 29 December 2026 (bench/abroad.json has its ads and what is right about it). */
+const HOUSE = abroad.find((home) => home.id === 'us-fl-buy');
+const example = filled(prompt.trim(), { today: '29 December 2026', wishes: HOUSE.wishes, where: HOUSE.where, ads: HOUSE.ads.map(({ head, boxes, text }) => [head.replace(/^Ad \d+, (.)/, (_, first) => first.toUpperCase()), ...Object.entries(boxes).map(([name, value]) => `${name}: ${value}`), '', text].join('\n')) });
+
 /** Runs in the browser. */
 function script() {
-  const $ = (id) => document.getElementById(id), form = $('form'), ads = $('ads'), said = $('said');
-  const question = $('question').textContent, belgium = $('belgium-notes').textContent, example = JSON.parse($('example-home').textContent), boxes = () => [...ads.querySelectorAll('textarea')];
-  const another = () => {
-    const n = ads.children.length + 1, next = ads.firstElementChild.cloneNode(true), box = next.querySelector('textarea');
-    next.querySelector('label').textContent = `Ad ${n}, for the same home`; next.querySelector('label').htmlFor = box.id = `ad-${n}`;
-    box.value = ''; box.required = false; box.placeholder = 'An older ad, or the one on another site'; ads.append(next);
-    return box;
+  const $ = (id) => document.getElementById(id), form = $('form'), ads = $('ads'), chatgpt = $('chatgpt'), copy = $('copy'), whole = $('whole'), question = $('question').textContent;
+  const boxes = () => [...ads.querySelectorAll('textarea')];
+  const text = () => {
+    const all = boxes().map((box) => box.value), wishes = $('wishes').value;
+    return filled(question, { today: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), wishes, ads: all });
   };
-  $('more').addEventListener('click', () => another().focus());
-  // The example is offered while the form is empty, and only then: it takes the place of nothing. Its room stays (#try[hidden]), so that no field moves under who types.
-  const empty = () => !$('belgium').checked && [$('wishes'), $('where'), ...boxes()].every((box) => !box.value), offer = () => { $('try').hidden = !empty(); $('fill').hidden = false; };
-  $('fill').addEventListener('click', () => {
-    if (!empty()) return offer();
-    $('wishes').value = example.wishes; $('where').value = example.where;
-    while (boxes().length < example.ads.length) another();
-    example.ads.forEach((ad, n) => { boxes()[n].value = ad; });
-    // What is said of it stays beside it, until somebody changes a word.
-    $('fill').hidden = true; $('copy').focus({ preventScroll: true });
+  // The link holds the text only while it is pressed, so that it never sends an older one. What is too long for a link is copied, and the button says so before.
+  const changed = () => {
+    const [first] = boxes(), wishes = $('wishes');
+    first.setCustomValidity(missing(boxes().map((box) => box.value))); wishes.setCustomValidity(wishes.value.trim() ? '' : 'Say in a few words what you are looking for.');
+    chatgpt.href = chat(); chatgpt.textContent = chat(text()) === chat() ? 'Copy and open ChatGPT' : 'Send to ChatGPT';
+    copy.textContent = 'Copy the text instead'; whole.hidden = true;
+  };
+  // At once, while the press lasts: what waits is refused once another tab is in front.
+  const copied = (from) => {
+    whole.value = text(); whole.hidden = false; whole.select(); whole.setSelectionRange(0, whole.value.length);
+    const done = document.execCommand('copy');
+    whole.hidden = done; if (done) from.focus();
+    return done;
+  };
+  for (const link of [chatgpt, $('claude')]) link.addEventListener('click', (e) => {
+    if (!form.reportValidity()) return e.preventDefault();
+    if (link === chatgpt && (link.href = chat(text())) !== chat()) return;
+    const done = copied(link); if (!done) e.preventDefault(); copy.textContent = done ? 'Copied. Paste it there.' : 'Copy the text below:';
   });
-  form.addEventListener('input', offer); addEventListener('pageshow', offer);
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const text = filled(question, {
-      today: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), wishes: $('wishes').value, where: $('where').value,
-      ads: boxes().map((box) => box.value), notes: $('belgium').checked ? belgium : '',
-    });
-    $('whole').value = text;
-    $('after').hidden = false;
-    let copied = true;
-    try { await navigator.clipboard.writeText(text); } catch { $('see').open = true; $('whole').select(); copied = document.execCommand('copy'); }
-    said.textContent = copied ? 'Copied. Paste it into your AI chat. If you have photos, attach them in the order of the ads, then send.' : 'Your browser did not let me copy it. It is selected below: copy it from there.';
+  copy.addEventListener('click', () => { if (form.reportValidity()) copy.textContent = copied(copy) ? 'Copied. Paste it into any AI chat.' : 'Copy the text below:'; });
+  $('more').addEventListener('click', () => {
+    const next = $('extra').content.firstElementChild.cloneNode(true), n = 1 + Number(ads.lastElementChild.querySelector('textarea').id.slice(3)), box = next.querySelector('textarea'), label = next.querySelector('label');
+    label.htmlFor = box.id = `ad-${n}`; label.textContent = `Ad ${n}`; next.querySelector('button').ariaLabel = `Remove ad ${n}`;
+    next.querySelector('button').addEventListener('click', () => { next.remove(); changed(); $('more').focus(); }); ads.append(next); box.focus();
   });
+  form.addEventListener('input', changed); addEventListener('pageshow', changed);
 }
 // The bundler wraps functions in a helper of its own, __name, which a page does not have.
-const code = `const __name=(f)=>f;${filled}\n(${script})();`;
+const code = `const __name=(f)=>f;${filled}\n${chat}\n${missing}\n(${script})();`;
 let allowed;
 
+// The fields have a thick see-through border and no room of their own above and below: text that scrolls stops at whole lines, and no letter is cut.
 const STYLE = `
-label{display:block;font-weight:600;margin:20px 0 6px}label.tick{display:flex;gap:10px;align-items:flex-start;font-weight:400}label.tick input{width:20px;height:20px;margin:2px 0 0;flex:none}label+small{margin:-4px 0 6px}
-textarea,input[type=text]{display:block;width:100%;padding:11px 12px;border:1px solid #8b94a1;border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}textarea{min-height:7.5rem;resize:vertical}#ads textarea{min-height:11rem}
-::placeholder{color:var(--soft);opacity:1}
-button{font:inherit;min-height:44px;border-radius:10px;cursor:pointer}#more,#fill{padding:8px 14px;border:1px solid var(--line2);background:var(--bg);color:var(--blue)}#more{margin-top:10px}
-#try{margin-top:20px}#fill+small{margin-top:6px}#try[hidden]{display:block;visibility:hidden}
-#copy{display:block;width:100%;margin-top:24px;padding:12px 18px;border:0;background:var(--blue);color:var(--on);font-weight:600}
-#after{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--wash)}#after p{margin:0}#after p+p{margin-top:8px}
-details{margin-top:14px}summary{cursor:pointer;color:var(--blue);min-height:32px}#whole{margin-top:8px;min-height:16rem;font-size:.875rem}
-blockquote{margin:14px 0;padding:14px 16px;border-radius:12px;background:var(--wash)}blockquote p:last-child,blockquote ul:last-child{margin-bottom:0}`;
+.whose{margin:0 0 18px;font-size:.9375rem;font-weight:600}.whose a{display:inline-block;padding:8px 0;color:var(--soft);text-decoration:none}h1+p{font-size:1.0625rem;color:var(--soft)}form{margin:26px 0 0}label{display:block;font-weight:600;margin:0 0 8px}
+textarea{display:block;width:100%;padding:0 14px;border:solid transparent;border-width:12px 0;border-radius:12px;box-shadow:0 0 0 1px #8b94a1;background:var(--bg);color:var(--ink);font:inherit;resize:none;field-sizing:content;min-height:calc(4lh + 24px);max-height:calc(8lh + 24px)}#wishes{min-height:calc(2lh + 24px)}::placeholder{color:var(--soft);opacity:1}
+#ads>div+div{margin-top:12px}.row{display:flex;justify-content:space-between;align-items:center}.row label{margin:0}.verdict{font-size:1.25rem;font-weight:700;line-height:1.3}blockquote .verdict{margin:0 0 6px}button{font:inherit;min-height:44px;padding:0;border:0;background:none;color:var(--blue);cursor:pointer}button:hover{text-decoration:underline}#more{margin-bottom:12px}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.ask a{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px 10px;border:1px solid var(--blue);border-radius:12px;color:var(--blue);font-weight:600;text-decoration:none}.ask a:hover{background:var(--sel)}#chatgpt{background:var(--blue);color:var(--on)}#chatgpt:hover{filter:brightness(1.1)}.ask a:active{transform:translateY(1px)}
+.then{margin:4px 0 0;text-align:center}.note{margin:6px 0 0;font-size:.875rem;color:var(--soft)}[hidden]{display:none}#whole{margin-top:8px}
+blockquote{margin:0 0 6px;padding:16px 18px;border-radius:12px;background:var(--wash)}blockquote p{margin:0 0 10px}blockquote p:last-child{margin:0}summary{cursor:pointer;color:var(--blue);padding:10px 0}#question{max-height:24rem;overflow:auto}
+.top{margin:44px 0 0;border-top:1px solid var(--line);padding-top:10px}footer{margin-top:10px;padding-top:0;border:0}`;
 
-const body = (repo) => `${ways(repo, GRADE)}
+const body = (repo) => `<p class="whose"><a href="/">Open House</a></p>
 <h1>Is this home worth a visit?</h1>
-<p>Paste the listing and say what you want. You get a <a href="#tested">tested prompt</a> to evaluate the home with ChatGPT, Claude or another AI chat. The AI then answers <b>opportunity</b>, <b>maybe</b> or <b>no</b>, with a score out of 100, the red flags in the listing, and what to ask the agent.</p>
-<p>It works for homes to buy or to rent, in any country. This page sends nothing. When you send the prompt, your AI gets everything you entered.</p>
+<p>Get a score out of 100, what doesn’t add up, and what to ask the agent.</p>
 <form id="form">
-<div id="try" hidden><button type="button" id="fill">Fill in an example</button><small>It is a made-up condo in Toronto. Its first ad leaves out a cost that the older one names.</small></div>
-<label for="wishes">What do you want?</label><small>In your own words: what it must have, the most you can pay, the places that matter, and what you would give up.</small>
-<textarea id="wishes" required placeholder="Two bedrooms, and at most €300,000 with a place for the car. Under 2 km from the station. We want to move in by June. Sun in the living room would make us very happy."></textarea>
-<div id="ads"><div><label for="ad-1">The ad</label><textarea id="ad-1" required placeholder="Paste the full ad, including the price and details such as floor area and energy use."></textarea></div></div>
-<button type="button" id="more">Add another ad for the same home</button><small>An older ad may mention a cost the new one leaves out.</small>
-<label for="where">Where is it? <span style="font-weight:400">(if you know)</span></label><input type="text" id="where" placeholder="The street or area, and how far it is from the places you named" autocomplete="off">
-<label class="tick" for="belgium"><input type="checkbox" id="belgium"><span>It is in Belgium<small>Adds my notes on its energy labels and the duty to renovate.</small></span></label>
-<button id="copy">Copy the prompt</button>
+<div id="ads"><div><label for="ad-1">Paste the ad</label><textarea id="ad-1" placeholder="With the price, the facts and the whole text."></textarea></div></div>
+<template id="extra"><div><div class="row"><label></label><button type="button">Remove</button></div><textarea placeholder="An older ad, or the one on another site."></textarea></div></template>
+<button type="button" id="more">Add another ad for this home</button>
+<label for="wishes">What are you looking for?</label><textarea id="wishes" placeholder="Two bedrooms, a place to park, at most 300,000."></textarea>
+<div class="ask"><a id="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Send to ChatGPT</a><a id="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Copy and open Claude</a></div>
+<p class="then"><button type="button" id="copy" aria-live="polite">Copy the text instead</button></p>
+<p class="note">This page keeps nothing. What you send goes to ChatGPT or Claude. ChatGPT gets it in the link, which stays in your browser’s history.</p>
+<textarea id="whole" readonly hidden aria-label="The text for your AI chat"></textarea>
 </form>
-<div id="after" hidden><p id="said" role="status"></p><p><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a> · <a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a></p><details id="see"><summary>See the prompt</summary><textarea id="whole" readonly aria-label="The prompt"></textarea></details></div>
-<h2>What comes back</h2>
-<p>This is the answer about a made-up flat in Valencia, for a family that has to move in by September 2027. The ad was in Spanish and began with “¡Oportunidad en Benimaclet!”.</p>
-<blockquote><p><b>No, 3.</b> You couldn’t live there by September 2027: the sale is bare ownership, and the owner, 76, keeps the right to use the flat for life.</p>
-<p><b>Doesn’t add up</b></p><ul><li>“Se transmite la nuda propiedad… conserva el usufructo vitalicio” (ad 1, near the end): you would own the flat on paper, but could neither move in nor let it until that right ends, normally at the owner’s death.</li>
-<li>“Precio muy por debajo del valor de mercado” (ad 1): €149,000 buys a flat with no date for getting the keys, so it is no bargain for your purpose.</li></ul>
-<p><b>Ask the agent</b></p><ul><li>Would the owner give up the usufruct and move out before September 2027, and at what total price including agency fees? Don’t visit without a written yes; nothing in the ad suggests it.</li></ul></blockquote>
-<h2 id="tested">Can you trust it?</h2>
-<p>I tested the prompt on made-up homes whose right answer was written down first, with Claude Sonnet 5.6. On 89 homes in Belgium the verdict was right for 73, and it named every fault that decided the answer. On 6 it said something that isn’t so. On 12 homes in ten other countries, asked five times each, all 60 verdicts were right. <a href="${repo}/blob/main/plugins/open-house/README.md#has-it-been-tested">How I tested it</a></p>
-<p>It knows what the ads say and the photos show, and nothing else. It doesn’t replace a visit, a survey or a lawyer. What you paste goes to the AI that you choose.</p>
-<h2>With an AI agent</h2>
-<p>With Claude Code or Codex, you can install the Open House skill instead of copying the prompt each time. Install it once, then paste an ad and ask whether this home is one for you.</p>
-${command(`npx skills add ${repo.replace('https://github.com/', '')} --skill open-house`)}
-<p>In Claude Code you can also type:</p>
-${command(`/plugin install open-house --marketplace ${repo.replace('https://github.com/', '')}`)}
-<p>With Codex you can also run these two:</p>
-<pre>codex plugin marketplace add ${esc(repo.replace('https://github.com/', ''))}
-codex plugin add open-house@open-house</pre>
-<h2>The prompt itself</h2>
-<details><summary>With its blanks</summary><pre id="question">${esc(prompt.trim())}</pre></details>
-<pre id="belgium-notes" hidden>${esc(belgium.trim())}</pre>
-<pre id="example-home" hidden>${esc(JSON.stringify(EXAMPLE))}</pre>
+<h2>An answer about a house in Florida</h2>
+<blockquote><p class="verdict">No, 25 out of 100</p>
+<p>With the seller’s flood premium, your monthly total is about $2,880, over your $2,700 limit.</p>
+<p><b>Doesn’t add up:</b> Flood insurance is missing from ad 1, but ad 2 says “flood zone AE” and “$4,380 per year”, and your lender will almost certainly require it.</p>
+<p><b>Ask the agent:</b> Can you send the elevation certificate, so we can get our own flood quote?</p></blockquote>
+<p>The house is made up. <a id="try" href="${esc(chat(example))}" target="_blank" rel="noopener">Ask ChatGPT about it</a></p>
+<h2>How well does it work?</h2>
+<p>I tested it on made-up homes whose right answer was known. On 12 in ten countries, Claude and OpenAI’s model gave the right verdict every time. On 89 harder ones with photos, Claude was right on 67. <a href="${repo}/blob/main/docs/tests.md">How I tested it</a></p>
+<details><summary>See what is sent</summary><pre id="question">${esc(prompt.trim())}</pre></details>
+<p>Do you have more homes to look at? <a href="https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory">Add Open House to Claude</a>, or <a href="${repo}/blob/main/docs/any-ai.md">to another app or agent</a>.</p>
+${ways(repo, GRADE, HOW)}
 <footer>${maker(repo)}</footer>`;
 
 /** The page, and the policy that goes with it. */
