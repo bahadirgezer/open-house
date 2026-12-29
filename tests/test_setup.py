@@ -1,5 +1,5 @@
-"""A site of one's own (house/setup.py), on this computer and on an account. Cloudflare's program is a stand-in here, and no account is ever asked: the local
-site is tried by hand, by following docs/hunt.md, and what an account answers is what wrangler's documents and code say."""
+"""A site of one's own (house/setup.py), on this computer and on an account. Cloudflare's program is a stand-in here, and no account is ever asked: a local
+site that runs is in tests/test_here.py, and what an account answers is what wrangler's documents and code say."""
 
 import json
 import shutil
@@ -7,23 +7,28 @@ import stat
 import sqlite3
 import subprocess
 
+import httpx
 import pytest
 
-from house import doctor, price, settings, setup
+from house import doctor, here, price, settings, setup
 from house.listing import Listing
 
+PACKAGES = setup.packages
+NOTHING = httpx.MockTransport(lambda request: httpx.Response(404))
 SAID = "echo \"$@\" >> \"$PWD/../asked.txt\"\nenv | cut -d= -f1 >> \"$PWD/../names.txt\"\n"
 
 
 @pytest.fixture
 def copy(tmp_path, monkeypatch):
-    """A copy of the code as somebody has it who has just installed the packages."""
+    """A copy of the code as somebody has it who has just installed the packages. Its site is made, and not started."""
     (tmp_path / "site" / "node_modules" / ".bin").mkdir(parents=True)
     (tmp_path / "config").mkdir()
     for file in (setup.EXAMPLE, setup.MINE_EXAMPLE):
         shutil.copy(setup.ROOT / file, tmp_path / file)
     program(tmp_path, NO_TABLES)
     monkeypatch.setattr(setup, "push_key", lambda: '{"kty":"EC"}')
+    monkeypatch.setattr(setup, "packages", lambda root, say: None)
+    monkeypatch.setattr(here, "start", lambda root, cloud=None: True)
     return tmp_path
 
 
@@ -99,14 +104,34 @@ def test_cut_off_halfway_the_local_one_is_typed_again(copy):
 def test_without_the_packages_it_says_what_to_type(copy):
     (copy / "site" / "node_modules" / ".bin" / "wrangler").unlink()
     code, said = made(copy)
-    assert code == 1 and "corepack pnpm install" in said
+    assert code == 1 and "packages are not there yet" in said and "house setup --local" in said
+
+
+@pytest.mark.parametrize("there, by", [(("node", "corepack", "npx"), "corepack pnpm"), (("node", "npx"), "npx --yes pnpm@")])
+def test_it_gets_the_packages_itself(copy, monkeypatch, there, by):
+    """By corepack, or by npx where Node came without it, as from Homebrew."""
+    bin_ = copy / "bin"
+    bin_.mkdir()
+    for name in there:
+        (bin_ / name).write_text(f"#!/bin/sh\n[ $1 = --version ] && echo v24.1.0 && exit\necho \"{name} $@, asks: $COREPACK_ENABLE_DOWNLOAD_PROMPT, in $PWD\" >> {copy}/got.txt\n", encoding="utf-8")
+        (bin_ / name).chmod(0o755)
+    shutil.copy(setup.ROOT / "site" / "package.json", copy / "site" / "package.json")
+    monkeypatch.setenv("PATH", f"{bin_}:/usr/bin:/bin")
+    said = []
+    PACKAGES(copy, said.append)
+    assert (copy / "got.txt").read_text(encoding="utf-8").startswith(by) and "install --frozen-lockfile, asks: 0" in (copy / "got.txt").read_text(encoding="utf-8")
+    assert said == [], "there were some already"
+    (bin_ / there[1]).write_text("#!/bin/sh\necho no network; exit 1\n", encoding="utf-8")
+    with pytest.raises(setup.Stopped, match="did not come. Is this computer online.*\n.*no network"):
+        PACKAGES(copy, said.append)
+    (bin_ / "node").write_text("#!/bin/sh\necho v20.1.0\n", encoding="utf-8")
+    with pytest.raises(setup.Stopped, match="Node is too old: 20.1.0: get Node 22 or 24"):
+        PACKAGES(copy, said.append)
 
 
 def test_the_examples_are_settings_that_can_be_read():
     s = setup.without_comments((setup.ROOT / setup.EXAMPLE).read_text(encoding="utf-8"))
     assert s["d1_databases"][0]["database_id"] == setup.NO_ID and s["vars"] == {"SITE_URL": setup.NO_ADDRESS}
-    ship = json.loads((setup.ROOT / "site" / "package.json").read_text(encoding="utf-8"))["scripts"]["ship"]
-    assert f"migrations apply {s['d1_databases'][0]['database_name']} --remote" in ship, "a later deploy finds the same database"
     assert "routes" not in s and s["workers_dev"] is True
     mine = settings.read(setup.ROOT / setup.MINE_EXAMPLE)
     assert mine == settings.Settings("https://house.example", (), "you@example.com"), "no reader is on until somebody names it"
@@ -273,10 +298,18 @@ def test_cut_off_on_an_account_it_goes_on_with_the_same_database_and_secrets(cop
     assert there.did.count("d1 create house") == 1 and not (copy / setup.KEPT).exists()
 
 
-def test_nobody_signed_in(copy):
-    there = Account(copy, signed_in=False)
+def test_nobody_signed_in(copy, monkeypatch):
+    """It opens the sign-in by itself, once. Without a yes there, it says what to type, and has made nothing."""
+    there, opened = Account(copy, signed_in=False), []
+    monkeypatch.setattr(there, "login", lambda: opened.append(1))
     code, said = on(copy, there)
-    assert code == 1 and "wrangler login" in said and there.did == ["whoami --json"]
+    assert code == 1 and opened == [1] and "Your browser opens now" in said and "wrangler login" in said and there.did == ["whoami --json"] * 2
+    monkeypatch.setattr(there, "login", lambda: setattr(there, "signed_in", True))
+    code, said = on(copy, there)
+    assert code == 0 and (copy / setup.MADE).exists(), said
+    program(copy, "exit 0\n")
+    setup.Cloudflare(copy).login()
+    assert (copy / "asked.txt").read_text(encoding="utf-8").strip() == "login"
 
 
 @pytest.mark.parametrize("account, thing", [({"databases": ("house",)}, "a database called house already"), ({"worker": ["KEY"]}, "a Worker called house already")])
@@ -298,6 +331,65 @@ def test_a_second_hunt_stands_beside_the_first_by_another_name(copy):
     code, said = on(copy, there, name="house-3")
     assert code == 1 and "called house-2. A second one needs a folder of its own" in said
     assert on(copy, Account(copy), name="House 3")[0] == 1
+
+
+class Side(Account):
+    """The account as one of several folders sees it: `its` holds the databases and the Workers of them all, by their names."""
+
+    def __init__(self, root, its):
+        super().__init__(root)
+        self.its = its
+        self.databases = its["databases"]
+
+    def there(self, *args):
+        if args[:2] == ("d1", "create"):
+            self.did.append(" ".join(args))
+            self.databases[args[2]] = f"0000000{len(self.databases)}-1111-4111-8111-111111111111"
+            return self._said(args, CREATED.format(args[2], self.databases[args[2]]))
+        worker = self.its["workers"].get(args[args.index("--name") + 1]) if "--name" in args else None
+        self.secrets, self.runs = (worker["secrets"], worker["runs"]) if worker else (None, None)
+        return super().there(*args)
+
+    def deploy(self, secrets_file):
+        name = setup.settings_at(self.root, setup.REAL)["name"]
+        self.secrets = self.its["workers"].get(name, {}).get("secrets")
+        super().deploy(secrets_file)
+        self.its["workers"][name] = {"secrets": self.secrets, "runs": self.sent[-1][0], "sent": self.its["workers"].get(name, {}).get("sent", 0) + 1}
+        return ADDRESS.replace("house", name)
+
+    def delete(self, *args):
+        self.did.append(" ".join(args))
+        del (self.its["workers"] if args[0] == "delete" else self.databases)[args[2]]
+
+
+def test_two_sites_on_one_account_leave_each_other_alone(copy, tmp_path_factory):
+    """Whatever is typed in a folder reaches the site that this folder made, and never the other one."""
+    second, its = tmp_path_factory.mktemp("two") / "hunt", {"databases": {}, "workers": {}}
+    shutil.copytree(copy, second)
+    sides = {"house": Side(copy, its), "house-2": Side(second, its)}
+    for name, side in sides.items():
+        assert on(side.root, side, name=name)[0] == 0
+    assert set(its["databases"]) == set(its["workers"]) == set(sides) and len(set(its["databases"].values())) == 2
+    for name, other in (("house", "house-2"), ("house-2", "house")):
+        side, before = sides[name], json.dumps([its["databases"][other], its["workers"][other]])
+        side.did.clear()
+        assert on(side.root, side)[0] == 0, "sent again"
+        said = []
+        doctor.cmd_doctor(False, root=side.root, say=said.append, cloud=side, outside=False, transport=NOTHING)
+        assert f"your account has what {setup.MADE} says: the Worker {name}, its database and its address" in "\n".join(said)
+        assert json.dumps([its["databases"][other], its["workers"][other]]) == before
+        assert not [d for d in side.did if other in d.split()], "it is not even asked about"
+    assert on(copy, sides["house"], "house", down=True)[0] == 0
+    assert set(its["databases"]) == set(its["workers"]) == {"house-2"} and on(second, sides["house-2"])[0] == 0
+
+
+def test_no_script_of_the_site_has_a_name_written_in():
+    """What is typed in site/ goes by that folder's own wrangler.jsonc, whatever its site is called. Others have one way to deploy, `house setup`."""
+    s = setup.without_comments((setup.ROOT / setup.EXAMPLE).read_text(encoding="utf-8"))
+    scripts = json.loads((setup.ROOT / "site" / "package.json").read_text(encoding="utf-8"))["scripts"]
+    assert set(scripts) == {"test", "typecheck", "ship"}
+    assert scripts["ship"] == "cd .. && uv run python -m house setup" or f"d1 migrations apply {s['d1_databases'][0]['binding']} --remote && wrangler deploy" in scripts["ship"]
+    assert not any(word in (s["name"], s["d1_databases"][0]["database_name"]) for script in scripts.values() for word in script.replace("python -m house", "").split())
 
 
 def test_typed_again_it_sends_the_code_and_leaves_the_secrets(copy):
