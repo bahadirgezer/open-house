@@ -16,6 +16,12 @@ phone	examples/look/hunt.json	012446789	digits in a row in a sky of the sun data
 phone	examples/look/hunt.json	0222277777	digits in a row in a sky of the sun data, no number of anybody
 phone	examples/look/hunt.json	012445678	digits in a row in a sky of the sun data, no number of anybody
 id	examples/results/*	*	a fingerprint of an example photo (house/photos.py photo_print)
+id	examples/elsewhere/porto/result.json	0765445490921a327e3600ffe3c00f1f	a fingerprint of an example photo (house/photos.py photo_print)
+id	examples/elsewhere/porto/result.json	1f8eccc8cbcf8f1f7e7c20082757809b	a fingerprint of an example photo (house/photos.py photo_print)
+id	examples/elsewhere/porto/result.json	0e7c34386c9c92b23e1c003b62fff987	a fingerprint of an example photo (house/photos.py photo_print)
+id	examples/elsewhere/porto/result.json	1f4561614159cc9e7c7c003884fe428b	a fingerprint of an example photo (house/photos.py photo_print)
+id	examples/elsewhere/porto/result.json	4769616969716d453f0000ecd0ce03e3	a fingerprint of an example photo (house/photos.py photo_print)
+id	examples/elsewhere/porto/result.json	03023a4a4c2929110300ff36175de0d0	a fingerprint of an example photo (house/photos.py photo_print)
 phone	tools/leakcheck-allow.txt	*	this list
 id	bench/examples.py	h_examples00	the made-up id of the example hunt, which is in no database
 id	bench/example-pages.mjs	h_robin00000	the made-up id of an example hunt, which is in no database
@@ -26,6 +32,8 @@ id	examples/searches/*/hunt.toml	h_robin00000	the made-up id of an example hunt,
 id	examples/searches/*/hunt.toml	h_nelewout00	the made-up id of an example hunt, which is in no database
 id	site/worker/look.test.ts	h_robin00000	the made-up id of an example hunt, which is in no database
 id	site/worker/look.test.ts	h_nelewout00	the made-up id of an example hunt, which is in no database
+id	site/worker/example-pages.test.ts	h_robin00000	the made-up id of an example hunt, which is in no database
+id	site/worker/example-pages.test.ts	h_nelewout00	the made-up id of an example hunt, which is in no database
 id	tools/leakcheck-allow.txt	*	this list
 coordinates	site/worker/*-common.ts	box 50.96 to 51.09, 4.38 to 4.56	made-up pins round Mechelen, and its public station and squares
 coordinates	site/worker/*.test.ts	box 50.96 to 51.09, 4.38 to 4.56	made-up pins round Mechelen, and its public station and squares
@@ -252,3 +260,9 @@ hidden	tests/test_sun_rooms.py	U+FEFF	written as an escape: a made-up input of a
 hidden	examples/look/town.json	*	the shapes of a town, packed: bench/build_town.py writes them, bench/example-town.mjs reads them
 coordinates	bench/example-pages.mjs	51.0281, 4.4803	the Grote Markt of Mechelen
 secret	examples/look/town.json	*	a packed shape can begin as a key does
+e-mail	SECURITY.md	hi@bgezer.com	where somebody writes who found a hole
+secret	tests/test_abroad.py	*	no key: the test looks that a key is never printed
+id	bench/one-flat.mjs	*	the hunts of two made-up buyers
+id	site/worker/one-flat.test.ts	*	the hunts of two made-up buyers
+home folder	docs/any-ai.md	/users/features	part of an address on Qwen's site
+home folder	tools/leakcheck-allow.txt	*	this list
