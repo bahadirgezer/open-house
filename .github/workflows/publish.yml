@@ -1,15 +1,18 @@
-# Puts the parts of docs/parts.md on PyPI, as the version in pyproject.toml. Nothing starts it but a person: Actions, Publish, Run workflow.
+# Puts the parts of docs/parts.md on PyPI when a release is published here that isn't a prerelease. Its tag has to be v and the version in pyproject.toml.
+# If that failed: gh workflow run publish.yml --ref v1.1.0, with the version it is about. PyPI takes each version once.
 # PyPI has to know this file first: at pypi.org, under Publishing, the project open-house with this repository, publish.yml and the environment pypi.
 name: Publish
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
   build:
-    if: github.repository == 'bahadirgezer/open-house' && github.ref == 'refs/heads/main'
+    if: github.repository == 'bahadirgezer/open-house' && !github.event.release.prerelease
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -19,10 +22,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: The tag is the version in pyproject.toml
+        run: test "$GITHUB_REF" = "refs/tags/v$(uv version --short)"
       - run: uv run --locked pytest -q tests/test_parts.py tests/test_wheel.py
       # The page on the parts is the project's page on PyPI, where a link needs its whole address.
       - run: perl -pi -e 's{\]\(\.\./}{](https://github.com/$ENV{GITHUB_REPOSITORY}/blob/main/}g; s{\]\((?=[\w-]+\.md)}{](https://github.com/$ENV{GITHUB_REPOSITORY}/blob/main/docs/}g' docs/parts.md
       - run: uv build --wheel
+      - name: The page's examples run with this very wheel
+        run: OPEN_HOUSE_WHEEL="$(echo "$PWD"/dist/*.whl)" uv run --locked pytest -q tests/test_wheel.py -k "holds_the_parts or only_the_wheel"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheel

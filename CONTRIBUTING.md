@@ -86,9 +86,9 @@ This is one person's project. I read everything that comes in, and an answer may
 
   Some tests run only in my private copy, because they stand on real pages and real homes: how the readers read, how a wrong address is mended, what the map services answer.
 
-- After a change to the prompt of the skill, run `python3 bench/abroad.py --times 3` before and after, and say what came out. The prompt stands twice, in `prompt.md` and in `SKILL.md`, and a test holds the two together.
+- After a change to the prompt of the skill, run `python3 bench/abroad.py --times 3` before and after, and say what came out. Each run asks a model 36 times, on your own plan or account. The instructions for grading stand in both `prompt.md` and `SKILL.md`: change both, and a test compares them.
 
-Your change is published under the [MIT licence](LICENSE), like the rest.
+Your change is published under the [MIT licence](LICENSE).
 
 ## The history
 
