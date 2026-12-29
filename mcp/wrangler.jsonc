@@ -1,0 +1,19 @@
+// The server at Cloudflare. `uv run pywrangler deploy` puts it online at an address that ends in workers.dev. For a name of your own: https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "open-house-mcp",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // The word that OpenAI asks to see at /.well-known/openai-apps-challenge. Empty: there is nothing there. Another directory's goes into PROOFS in src/open_house/web.py.
+  "vars": { "OPENAI_PROOF": "" },
+  // The brake: how many messages are taken in a minute at one of Cloudflare's places, from everybody together. Who they come from isn't counted.
+  "ratelimits": [{ "name": "PACE", "namespace_id": "29122026", "simple": { "limit": 3000, "period": 60 } }],
+  // Before each start and each deploy: a copy of the skill and of the two pages for people beside the server, which Cloudflare's tool then takes along as text.
+  "build": { "command": "python3 take.py" },
+  "rules": [{ "type": "Text", "globs": ["**/*.md", "**/*.html"], "fallthrough": true }],
+  // No logs and no traces.
+  "observability": { "enabled": false }
+}
