@@ -55,7 +55,7 @@ def python(wheel, tmp_path_factory) -> Path:
     folder, uv = tmp_path_factory.mktemp("elsewhere"), shutil.which("uv")
     done(run(uv, "venv", "--python", sys.executable, "env", cwd=folder))
     done(run(uv, "pip", "install", "--python", "env", "--exclude-newer", PROJECT["tool"]["uv"]["exclude-newer"], wheel, cwd=folder))
-    return next(folder.glob("env/*/python*"))
+    return next(p for p in sorted(folder.glob("env/*/python*")) if p.is_file())         # Linux has a folder of that name in env/lib64
 
 
 def test_the_wheel_holds_the_parts_and_nothing_else(wheel):
