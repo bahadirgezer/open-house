@@ -3,7 +3,10 @@
 import english from '../examples/look/english.json' with { type: 'json' };
 import { esc, euro, SOURCE_LABEL } from '../site/worker/lib/html.ts';
 import { OWNER_HUNT } from '../site/worker/people.ts';
+import { FIRST, firstScreen, flat, storyPage } from './one-flat.mjs';
+import { alone, GRADE, SAID, STORY } from './open-page.mjs';
 
+export { GRADE, SAID, STORY };
 /** The fifteen, the best to begin with first. What to look for in each is said by examples/README.md, "The homes". */
 const HOMES = [
   ['14-bright-flat', 'The bright flat', 'Its ad says bright. The living room gets no sun in December. The parking space was a choice, and became a duty of € 19.000'],
@@ -23,15 +26,17 @@ const HOMES = [
   ['15-quiet-one', 'The quiet one', 'No street in its ads, so nobody can say how much sun it gets'],
 ];
 
-export const SAID = 'Made-up homes. Nothing here is for sale.', ABOUT = '/example';
+export const ABOUT = '/example';
 
 /** In the bar of the sections on a computer, over the tabs on a phone, and at the foot of a page that has neither: always in sight, and over nothing. */
 const LINE = `<a class="madeup" href="${ABOUT}">${SAID}</a>`;
 const CSS = `<style>
+.tabs .brand a{display:inline;padding:0;font-size:inherit}.tabs .brand a:hover{background:none}
 .madeup{font-size:.75rem;line-height:1.35;color:var(--soft)}
 .viewer::after{content:"${SAID}";padding:6px 16px calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:.75rem;color:#c9ccd1}
 .about{max-width:46rem}#sh .eg{margin:10px 0 6px}
 .eg-say{margin:10px 0 12px;padding-left:10px;border-left:3px solid var(--line2,var(--line));font-size:.875rem;line-height:1.4;color:var(--soft)}.eg-say a{color:var(--blue)}.eg-in{display:block;margin-top:4px;font-weight:400;font-size:.875rem;line-height:1.4;color:var(--soft)}
+.eg-was{margin-top:4px;font-size:.9375rem;line-height:1.4;color:var(--soft)}.eg-was a{color:var(--blue)}
 .eg-strip{margin:8px 16px 0;font-size:.8125rem;line-height:1.4;color:var(--soft)}.eg-strip a,.eg-way a{color:var(--blue)}.eg-way{margin-top:12px;line-height:1.5}
 .nokeep{position:fixed;inset:auto;margin:0;z-index:99;box-sizing:border-box;width:max-content;max-width:min(340px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--red,var(--line2));border-radius:12px;background:var(--bg);color:var(--ink);font-size:.875rem;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.28)}.nokeep a{color:var(--blue)}
 body.bare .madeup{position:fixed;left:0;right:0;bottom:0;padding:6px 16px;text-align:center;background:var(--wash);border-top:1px solid var(--line)}
@@ -39,7 +44,7 @@ body.bare .madeup{position:fixed;left:0;right:0;bottom:0;padding:6px 16px;text-a
 .eg p+p,.eg ul,.eg ul+p{margin-top:10px}.eg ul{margin-bottom:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}.eg li a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line2,var(--line));border-radius:999px;background:var(--bg);font-size:.875rem;line-height:1.25}
 .eg a,.eg-page a{color:var(--blue)}.eg-page a.btn{color:var(--bg)}
 .eg-page{max-width:47.5rem;padding:18px 16px 40px}.eg-page>p{margin-top:12px;line-height:1.5}.eg-page h2{margin:28px 0 6px;font-size:1.0625rem}
-.eg-start{max-width:66ch;margin:6px 16px 16px}.eg-start .eg{margin:0}.eg-start p{text-wrap:balance}.eg-start+.eg-strip{margin-bottom:14px}.eg-strip p+p{margin-top:8px}.eg-page .eg-start{margin:16px 0}
+.eg-start{max-width:66ch;margin:6px 16px 16px}.eg-start .eg{margin:0}.eg-start p{text-wrap:balance}.head+.eg-strip{margin-bottom:14px}.eg-strip p+p{margin-top:8px}.eg-page .eg-start{margin:16px 0}
 .eg-page>ul{margin:0;padding:0;list-style:none}.eg-page>ul>li{padding:10px 0;border-top:1px solid var(--line);line-height:1.4}.eg-page li small{display:block;margin-top:2px;font-size:.8125rem;color:var(--soft)}.eg-page li a b{font-weight:600}
 .eg-page .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:16px}.eg-page .pics img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
 .eg-page .its{white-space:pre-line;padding:14px 16px;border-radius:12px;background:var(--wash)}
@@ -83,6 +88,8 @@ const BUYERS = {
     wider: `Nele and Wout can spend ${EUR(450_000)}, with the works in it, and this search looks as far. It shows flats too, though they want a house: so you can see what the judges make of one.` },
 };
 const buyersOf = (hunt) => BUYERS[hunt] ?? BUYERS[OWNER_HUNT];
+/** One flat for the three of them (one-flat.mjs): the top of the first page, and a page that stands by itself. */
+export const question = (repo, here, rows) => firstScreen(BUYERS, repo, here, rows), story = (repo, here) => storyPage(BUYERS, repo, here);
 
 /** The switch page and the rail share the site's rows. Keep their counts and current selection,
  *  and name the same people in each link's accessible label and on the home it opens. */
@@ -95,7 +102,8 @@ const households = (html) => html
     .replaceAll('Switch to yours', `Switch to ${firstBuyers.who}’s homes`)
     .replaceAll('Yours', firstBuyers.who).replaceAll('Nele&amp;Wout', family.who)
     .replace(/(?:For you|You help)\. ([^.<"]+)\./g, (line, crew) => byCrew[crew]?.household ?? line))
-  .replace(' · Yours</title>', ` · ${firstBuyers.who}</title>`)
+  // The name of a browser's tab: of a page, and of a home that the site's script puts beside the list.
+  .replace(/ · (Yours|Nele&amp;Wout)(?=<\/title>|" )/g, (_, who) => ` · ${who === 'Yours' ? firstBuyers.who : family.who}`)
   .replace('<span class="whose">Your homes</span>', `<span class="whose">${firstBuyers.who}’s homes</span>`)
   .replace(/(aria-label="[^"]*, |data-homes=")your homes"/g, `$1${firstBuyers.who}’s homes"`)
   .replace('aria-label="This home in your house hunts"', 'aria-label="This home in all three searches"')
@@ -117,7 +125,7 @@ const theirs = (ids, hunt) => { const b = BUYERS[hunt]; return `<aside class="eg
 <ul>${['03-typing-error', '09-house-with-garden', '02-honest-one'].map((name) => `<li><a href="${link(ids, name)}?c=${hunt}">${HOMES.find(([n]) => n === name)[1]}</a></li>`).join('')}</ul>
 <p>Or see them for ${others(hunt)}.</p></aside>`; };
 
-/** Today and About both lead to the room, the evidence and the full list, including homes outside the search. */
+/** About leads to the room, the evidence and the full list, including homes outside the search. */
 const start = (ids) => `<div class="eg-start"><aside class="eg" aria-label="Where to begin">
 <p>The ad calls the flat <b>“bright”</b>. The living room faces north-east and gets no sun in December.</p>
 <p>The ${EUR(19_000)} parking space was optional. Nine days later it became compulsory. That takes the price from ${EUR(342_000)} to <b>${EUR(361_000)}</b>.</p>
@@ -126,10 +134,22 @@ const start = (ids) => `<div class="eg-start"><aside class="eg" aria-label="Wher
 <li><a href="${ABOUT}#homes">All fifteen homes</a></li></ul></aside>
 <p class="eg-say">Lena and Tom rule out <a href="${link(ids, '10-too-far')}">the house 4,7 km from the station</a>, but Nele and Wout put it first.</p></div>`;
 
-/** On Today, below the example, whose search this is and what the counts mean. */
-const guide = (ids) => `${start(ids)}<div class="eg-strip"><p>House Hunt joins the ads for each home. AI judges compare <a href="${link(ids, '14-bright-flat')}">the flat</a> with <a href="/guidance">Lena and Tom’s wishes</a>. See the same homes for ${others(OWNER_HUNT)}.</p>
-<p>${['03-typing-error', '08-talks-to-the-ai', '04-hidden-good-one'].map((name) => `<a href="${link(ids, name, '/trail')}">${HOMES.find(([n]) => n === name)[1]}</a>`).join(' · ')}</p>
+/** On Today, under the heading of the list: what the page is, whose homes these are, what else there is to find in them, and what the counts mean. */
+const guide = (ids) => `<div class="eg-strip"><p>This is the program itself, with fifteen made-up homes as Lena and Tom see them. See them for ${others(OWNER_HUNT)}.</p>
+<p>More red flags in the listings: a <a href="${link(ids, '14-bright-flat', '/rooms?room=r1')}">“bright” living room</a> without sun in December, <a href="${link(ids, '03-typing-error', '/trail')}">energy use</a> that is 45 in the facts and 450 in the text, <a href="${link(ids, '04-hidden-good-one', '/trail')}">a second bedroom</a> that only the text names, and <a href="${link(ids, '08-talks-to-the-ai', '/trail')}">a listing that tells the AI</a> which score to give. <a href="${ABOUT}#homes">All fifteen homes</a></p>
 <p>A red number counts the homes in a search with news that nobody has opened yet.</p></div>`;
+
+/** The first page opens with what this is and one flat as a question (one-flat.mjs). On a computer that stands where a home opens, so no home is open there until one is chosen. */
+const opened = (html, says) => html.replace('</head>', () => `${FIRST}</head>`).replace('<div class="split">', () => `<div class="split">${says}`)
+  .replace(/<section class="detail auto"[^]*<\/section>(?=<\/div><\/main>)/, '<section class="detail empty pick" aria-hidden="true"></section>').replace('<li class="row picked">', '<li class="row">')
+  .replace(/(<header class="head[^"]*"><h1)(?=>)/, '$1 aria-level="2"');
+
+/** On a computer a home from the list takes the place of the first screen, and the site's script lets it take that place in the history too: Back would leave the example. So the first screen keeps its own place there,
+ *  as it does on a phone, and Back shows it again. Where a browser made the page anew on the way back, there is no first screen in it, and it is asked for once more. */
+const BACK = `(()=>{const body=document.body,first=document.querySelector('.eg-first'),title=document.title,wide=()=>matchMedia('(min-width:960px)').matches,open=()=>body.classList.contains('detail-open');
+addEventListener('click',(e)=>{if(first&&wide()&&!open()&&!e.button&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.target.closest('.split .row>a:not([data-page])'))history.pushState({home:1},'')},true);
+addEventListener('popstate',()=>{if(new URLSearchParams(location.search).has('p'))return;if(!first)return location.reload();if(!wide()||!open())return;
+body.classList.remove('detail-open');document.title=title;for(const li of document.querySelectorAll('.split .row.sel')){li.classList.remove('sel');li.querySelector('a').removeAttribute('aria-current')}})})()`;
 
 /** On The search: why it is wider than their purse. */
 const wider = (hunt) => `<aside class="eg about" aria-label="About this example"><p>${buyersOf(hunt).wider}</p></aside>`;
@@ -153,6 +173,8 @@ export function told(html, ids, hunt = null) {
   const bright = ids['14-bright-flat'];
   if (!bright) return html;
   return households(html)
+    // Under the flat's price: what changed in its ad, and the page that starts with it. The site's own way there is at the foot of a long page.
+    .replace(new RegExp(`(<article class="d" data-shows="${bright}"[^]*?<p class="sub1 pays">[^<]*</p>)`), `$1<p class="eg-was">Until ${flat.changed} the parking space was optional. <a href="/p/${bright}/trail">See the words that changed</a></p>`)
     // True of the program: no judge is handed the hours of sun. So where its words leave the sun open, the card itself says so, and where the sum of it stands.
     .replace(/(<section class="v" id="decide-([\w-]+)"[^>]*>)([\s\S]*?<\/section>)/g, (all, open, id, card) => ((id !== bright || (hunt ?? OWNER_HUNT) !== OWNER_HUNT) && !/<li class="tag q">[^\n]*?(?:\bsun\b|\bfac(?:e|es|ing)\b)[^<]*<\/li>/i.test(card) ? all
       : open + card.replace(/<p class="(?:say|before)">[\s\S]*?<\/p>/, `$&<p class="eg-say">The judges are not given the calculated sun, so ${id === bright ? 'they call its direction unknown, and ask. <a href="#sun">Rooms and sun</a>, lower on this page, has the answer: the living room and the balcony face north-east, and the living room gets no sun in December.'
@@ -175,23 +197,26 @@ export const opening = `/all/map?zoom=14.55&at=51.027%2C4.481`;
 
 const INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/>';
 /** The site's bar for who has no account and runs nothing: no way to sign out, and none to the pages about running a site. On a phone the fourth tab, and on a computer the last line, lead to what is worth a tap: the page about the example. */
-const nobodysNav = (html) => html
+const nobodysNav = (html) => html.replace('<span class="brand">house</span>', '<span class="brand"><a href="/">Open House</a></span>')
   .replace(/<form method="post" action="\/logout">[\s\S]*?<\/form>/g, '').replace(/<p class="rl" id="rail-admin"[^>]*>Admin<\/p>/, '').replace(/<div role="group" aria-labelledby="rail-admin">[\s\S]*?<\/div>/, '')
   .replace(/<a href="\/settings(?:\?c=\w+)?"([^>]*)>Settings<\/a>/, `<a href="${ABOUT}"$1>About this example</a>`)
   .replace(/<a href="\/settings(?:\?c=\w+)?"([^>]*data-tab="settings">)([\s\S]*?)<span>Settings<\/span>/, (_, more, drawn) => `<a href="${ABOUT}"${more}${drawn.replace(/(<svg[^>]*>)[\s\S]*?<\/svg>/, `$1${INFO}</svg>`)}<span>About</span>`)
   .replace(/(<a class="back phone" href=")\/settings(?:\?c=\w+)?("[^>]*>(?:<svg[\s\S]*?<\/svg>)?)Settings<\/a>/, `$1${ABOUT}$2About</a>`);
 
 /** A page of the site as the example shows it. `ids`: each home's id by its name in examples/homes. `still`: the example's time stands still, on the page too: a script that asks what time it is hears
- *  the server's, and one that measures how long something took still can. `refuses`: the script of a copy that keeps nothing (refusing). `nonce`: what the page's own policy lets a script run by, where it is kept. */
-export function dressed(html, { ids, still, first, map, nonce, refuses = '' }) {
-  const time = still ? `<script${nonce ? ` nonce="${nonce}"` : ''}>{const R=Date,n=${Date.now()},d=n-R.now();Date=class extends R{constructor(...a){a.length?super(...a):super(n)}static now(){return R.now()+d}}}</script>` : '';
+ *  the server's, and one that measures how long something took still can. `repo`: the address of the code, which the first page leads to. `rows`: the homes in the order of their scores, for the first page (ranked.mjs). `refuses`: the script of a copy that keeps nothing (refusing). `nonce`: what the page's own policy lets a script run by, where it is kept. */
+export function dressed(html, { ids, still, first, map, nonce, refuses = '', repo = '', rows }) {
+  if (alone(html)) return html;
+  const script = (code) => `<script${nonce ? ` nonce="${nonce}"` : ''}>${code}</script>`;
+  const time = still ? script(`{const R=Date,n=${Date.now()},d=n-R.now();Date=class extends R{constructor(...a){a.length?super(...a):super(n)}static now(){return R.now()+d}}}`) : '';
   const line = map ? LINE + '<a class="madeup whole" href="/all/map">The whole map</a>' : LINE;
-  let out = nobodysNav(html).replace('<head><meta charset="utf-8">', () => `<head><meta charset="utf-8">${time}${refuses && `<script${nonce ? ` nonce="${nonce}"` : ''}>${refuses}</script>`}`).replace('</head>', `${CSS}</head>`);
+  let out = nobodysNav(html).replace('<head><meta charset="utf-8">', () => `<head><meta charset="utf-8">${time}${refuses && script(refuses)}`).replace('</head>', `${CSS}</head>`);
   out = out.includes('<div class="foot">') ? out.replace('<div class="foot">', `${line}<div class="foot">`) : out.replace(/<body[^>]*>/, `$&${line}`);
   if (map) out = out.replace(/(<div class="tm-ax"[^>]*>[^]*?<\/div>)/, `$1<details class="eg-town"><summary>About the map</summary><p>${mapNote}</p></details>`);
   const hunt = /<main[^>]*\bdata-hunt="(h_[a-z0-9]{10})"/.exec(out)?.[1];
   const beside = BUYERS[hunt] && hunt !== OWNER_HUNT;
   if (first) out = out.replace('</header>', `</header>${beside ? theirs(ids, hunt) : guide(ids)}`);
+  if (first && !beside && ids['14-bright-flat']) out = (/<body class="[^"]*\bdetail-open\b/.test(out) ? out : opened(out, question(repo, !refuses, rows))).replace('</main>', () => `</main>${script(BACK)}`);
   return beside ? carried(out, hunt) : out;
 }
 
@@ -257,8 +282,8 @@ function pressed([html, words]) {
   document.addEventListener('say', (e) => { if (/^(?:Link c|C)opied$/.test(e.detail) && at && seen(at.el)) say(e.detail, at.el); });
 }
 
-/** The page of Settings with other words in its middle: so the bar at its side stays the site's own. `lit`: whether the bar's way to it is lit. */
-export const instead = (html, title, body, lit) => (lit ? html : html.replaceAll(' class="on" aria-current="page"', '')).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace(/(<main[^>]*>)[\s\S]*<\/main>/, (_, main) => `${main}<div class="eg-page"><h1 class="title">${esc(title)}</h1>${body}</div></main>`);
+/** The page of Settings with other words in its middle: so the bar at its side stays the site's own. `lit`: whether the bar's way to it is lit. A page that stands by itself takes the place of the whole. */
+export const instead = (html, title, body, lit) => alone(body) ? body : (lit ? html : html.replaceAll(' class="on" aria-current="page"', '')).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace(/(<main[^>]*>)[\s\S]*<\/main>/, (_, main) => `${main}<div class="eg-page"><h1 class="title">${esc(title)}</h1>${body}</div></main>`);
 
 const list = (ids) => `<ul>${HOMES.map(([name, title, what]) => `<li><a href="${link(ids, name)}"><b>${title}</b></a> · <a href="${link(ids, name, '/trail')}">how it was worked out</a><small>${what}.</small></li>`).join('')}</ul>`;
 const mapNote = 'The town is real. Its streets and buildings come from <a href="https://www.openstreetmap.org/copyright" rel="noreferrer noopener" target="_blank">OpenStreetMap</a>. Most building heights come from a scan by Digitaal Vlaanderen. For the rest I use the number of floors or a fixed height. The homes and their streets are made up. Each street takes the place of what stands there. The view from the air is a drawing.';
@@ -287,10 +312,10 @@ const WORDS = [
 ];
 const wordList = `<h2 id="words">Words on these pages</h2><ul>${WORDS.map(([w, says]) => `<li><b>${w}</b><small>${says}</small></li>`).join('')}</ul>`;
 
-export const about = (ids, online, repo = '') => ['About this example', `${start(ids)}<p>Lena and Tom do not exist, and neither do these homes, their streets, their sellers or the two property sites. The photos were drawn by an image model. Two homes, the bright flat and the quiet one, are made after real flats, with their details changed. <b>Nothing here is for sale.</b></p>
+export const about = (ids, online, repo = '', grade = '') => ['About this example', `${start(ids)}<p>Lena and Tom do not exist, and neither do these homes, their streets, their sellers or the two property sites. The photos were drawn by an image model. Two homes, the bright flat and the quiet one, are made after real flats, with their details changed. <b>Nothing here is for sale.</b></p>
 <p>The pages are the real ones, and the AI judges really read these ads, once, in December 2026. The example stands still at 27 December 2026.</p>
 <p>${online ? `This one is online, the same for everybody. ${notKept(repo)}` : 'You can touch everything. What you answer or write is kept in memory, and gone when you stop the program. Nothing leaves your computer.'}</p>
-${three}<h2 id="homes">The fifteen homes</h2>${list(ids)}${more(ids)}${wordList}${repo ? `<h2>The code</h2><p>All of it is open: <a href="${repo}">${esc(repo.replace('https://', ''))}</a>.</p>` : ''}<h2>Trying another ad</h2><p>This example cannot take one: it asks no AI and no site. ${online ? (repo ? `The program can, on your own computer: <a href="${repo}#readme">the project’s README</a> says under “Run” what it needs and how it goes.` : 'The program can, on one’s own computer, once the project’s code is public.')
+${three}<h2 id="homes">The fifteen homes</h2>${list(ids)}${more(ids)}${wordList}${repo ? `<h2>The code</h2><p>All of it is open: <a href="${repo}">${esc(repo.replace('https://', ''))}</a>.</p>` : ''}<h2>Trying another ad</h2>${grade && `<p>With any AI chat you can <a href="${grade}">grade a home that you found</a>, in any country.</p>`}<p>This example cannot take one: it asks no AI and no site. ${online ? (repo ? `The program can, on your own computer: <a href="${repo}#readme">the project’s README</a> says under “Run” what it needs and how it goes.` : 'The program can, on one’s own computer, once the project’s code is public.')
   : 'The program can, here on your computer: <code>uv run python -m house try --new my-homes/first</code> makes the files to fill in. The file README.md, beside look.mjs, says under “Run” what it needs and how it goes.'}</p>`];
 
 /** What each of the pages about running a site is for, in a real hunt. */

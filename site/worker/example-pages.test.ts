@@ -1,11 +1,14 @@
 // Ask the local example's request handler directly. No port, browser or external services.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { exampleOf, twoSites } from '../../bench/example-answer.mjs';
 import { fill, HUNT, results, rows, searches } from '../../bench/example-load.mjs';
 import { serverOf } from '../../bench/example-site.mjs';
 import { picture, square } from '../../bench/example-streets.mjs';
 import { near } from '../../bench/example-town.mjs';
+import { ranks } from '../../bench/ranked.mjs';
 import made from '../../examples/look/streets.json' with { type: 'json' };
 import { groundKit } from './map/ground-kit.ts';
 import { catchWords, garageWords } from './lib/draw.ts';
@@ -30,21 +33,65 @@ const links = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
 const words = (html: string) => html.replace(/<[^>]+>/g, '').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ');
 const flat = `/p/${ids['14-bright-flat']}`, house = `/p/${ids['10-too-far']}`;
 
-test('Today and About start with the bright flat and the house the two couples disagree on', async () => {
-  for (const path of ['/', '/example']) {
-    const html = await page(path);
-    const [, card, comparison] = /(?:<\/header>|About this example<\/h1>)<div class="eg-start">(<aside[^]*?<\/aside>)\s*(<p class="eg-say">[^]*?<\/p>)/.exec(html)!;
-    assert.match(words(card!), /flat “bright”\. The living room faces north-east and gets no sun in December/);
-    assert.match(words(card!), /€ 19\.000 parking space was optional.*became compulsory.*€ 342\.000 to € 361\.000/);
-    assert.deepEqual(links(card!), [`${flat}/rooms?room=r1`, `${flat}/trail`, '/example#homes']);
-    assert.match(words(card!), /How it was worked out/);
-    assert.match(words(comparison!), /Lena and Tom rule out the house 4,7 km from the station, but Nele and Wout put it first\./);
-    assert.deepEqual(links(comparison!), [house]);
-    const [room, , about] = await Promise.all(links(card! + comparison!).map(page));
-    assert.match(room!, /data-jump="r1"[^>]*aria-current="true">Living room/);
-    const homes = /id="homes">[^]*?<ul>([^]*?)<\/ul>/.exec(about!)![1]!;
-    assert.equal(homes.match(/<li>/g)?.length, 15);
+test('the first page asks about one flat, before its list, with the answer that each buyer’s own page of it gives, and the words that changed are two taps away', async () => {
+  const html = await page('/'), top = /<section class="eg-first"[^]*?<\/section>/.exec(html)![0], said = words(top.replaceAll('<', ' <'));
+  assert.ok(html.indexOf(top) < html.indexOf('<section class="list"') && html.indexOf(top) > html.indexOf('<main'));
+  assert.match(said, /^ ?AI that scores homes against what you want Open House is open-source software\./); assert.match(said, /Would you visit this flat at €361,000\?/);
+  assert.match(said, /The asking price stayed at €342,000\. Nine days after the listing appeared, its €19,000 parking space became compulsory\./); assert.ok(links(top).includes(`${flat}/trail`));
+  const cards = [...top.matchAll(/<li><a href="([^"]+)"><b>([^<]+)<\/b> (<span class="t \w+">[^<]+<\/span>) <small>([^<]+)<\/small><\/a><\/li>/g)].map(([, at, who, answer]) => ({ at: at!, who: who!, answer: answer! }));
+  assert.deepEqual(cards.map((c) => c.who), ['Lena and Tom', 'Robin', 'Nele and Wout']);
+  for (const { at, who, answer } of cards) {
+    const its = await page(at), shown = /<li id="strip-[^>]* class="on"[^]*?<\/li>/.exec(its)![0];
+    assert.ok(words(shown).startsWith(who) && shown.includes(answer), `${who} sees another answer on the page of the flat`);
+    // The way to the evidence stands under the price, above everything that was judged, and stays with the same buyer.
+    const way = /<p class="sub1 pays">[^<]*<\/p><p class="eg-was">Until 12 November the parking space was optional\. <a href="([^"]+)">/.exec(its)![1]!; assert.equal(way, at.includes('?') ? at.replace('?', '/trail?') : `${at}/trail`);
+    assert.match(words(await page(way)), /An older ad on Site A, until 12 Novextra, € 19\.000Een staanplaats in de kelderverdieping kan in optie bijgekocht worden/);
   }
+  assert.ok(!(await page(house)).includes('class="eg-was"'), 'and no other home says so');
+  assert.ok(links(top).includes('/one-flat-three-buyers')); for (const to of links(top)) await page(to);
+  // On a computer it takes the place of the home that the site would open by itself. Once one is open, or for the other buyers, it is not there.
+  assert.doesNotMatch(html, /class="detail auto"|row picked/); assert.match(html, /<section class="detail empty pick" aria-hidden="true"><\/section><\/div><\/main>/);
+  for (const path of ['/?p=' + ids['14-bright-flat'], '/?c=h_robin00000', '/all', '/all/map']) assert.doesNotMatch(await page(path), /class="eg-first"/, path);
+});
+
+test('the first page ranks the homes in each buyer’s search: the scores and red flags that were saved for them, in the order of the site’s own list', async () => {
+  const lists = [...(await page('/')).matchAll(/<div><h3>([^<]+)<\/h3><p>([^<]+)<\/p>\s*(<ol>[^]*?<\/ol>)/g)].map(([, who, looks, html]) => ({ who, looks, html: html! }));
+  const three = [{ hunt: HUNT, wrote: its.guidance as string, files: results() as string[] }, ...['h_robin00000', 'h_nelewout00'].map((hunt) => { const h = hunts.find((one) => one.hunt.id === hunt)!; return { hunt, wrote: h.guidance as string, files: h.results as string[] }; })];
+  // What each looks for is in their own wishes.
+  const said: Array<[string, RegExp[]]> = [['Two bedrooms near a station, up to €380,000', [/At least two bedrooms/, /Near a station/, /€380,000 is the most we can pay/]],
+    ['Finished, low energy use, around €330,000', [/finished, low energy use/, /I hope to stay under €330,000\. For a home that is finished.*I will come and look above that/]], ['A house with a garden, up to €450,000', [/A house with a garden/, /€450,000 is the most we can spend/]]];
+  assert.deepEqual(lists.map((l) => [l.who, l.looks]), ['Lena and Tom', 'Robin', 'Nele and Wout'].map((who, n) => [who, said[n]![0]])); for (const [n, [, all]] of said.entries()) for (const r of all) assert.match(three[n]!.wrote, r);
+  type Row = { hunt: string; id: string; tier: string; score: number; flags: string; pays: number };
+  const rows = await ranks(env.DB) as Row[];
+  for (const [n, { hunt, files }] of three.entries()) {
+    const ranked = rows.filter((r) => r.hunt === hunt), c = hunt === HUNT ? '' : `?c=${hunt}`;
+    for (const r of ranked) {
+      // A home that its buyers answered was judged once more, and that counts.
+      const name = its.names[r.id], file = files.find((f) => basename(f) === `${name}.answered.json`) ?? files.find((f) => basename(f) === `${name}.json`)!, { tier, score, red_flags } = JSON.parse(readFileSync(file, 'utf8')).verdicts.at(-1).verdict;
+      assert.deepEqual([r.tier, r.score, JSON.parse(r.flags)], [tier, score, red_flags], `${hunt} ${name}`);
+    }
+    // The site's own list has the same homes in the same order, but for the two flats at one address, which are one row there.
+    const list = [...(await page(`/all?sort=best${c.replace('?', '&')}`)).matchAll(/ id="r-(p_\w+)"[^]*?class="price">€ ([\d.]+)</g)].map((m) => [m[1]!, Number(m[2]!.replaceAll('.', ''))] as const);
+    assert.deepEqual(ranked.filter((r) => !its.names[r.id].startsWith('05-two-flats')).map((r) => [r.id, r.pays]), list, `${hunt}: other homes, another order or another price than the list`); assert.equal(ranked.length, list.length + 2);
+    const shown = [...lists[n]!.html.matchAll(/<li[^>]*><a href="([^"]+)"><img [^>]*><span class="t (\w+)"><b>(\d+)<\/b> \w+<\/span> <span class="n">(\w+)<\/span> <span class="m">(?:House|Flat), \d+ m², €([\d,]+)<\/span> <small(?: class="flag"><i aria-hidden="true">!<\/i><span>|>)([^<]+)</g)].map((m) => m.slice(1));
+    assert.deepEqual(shown.map((s) => [...s.slice(0, 4), Number(s[4]!.replaceAll(',', ''))]), [0, 1, ranked.length - 1].map((i, at) => [`/p/${ranked[i]!.id}${c}`, ranked[i]!.tier, String(ranked[i]!.score), ['1st', '2nd', 'Last'][at], ranked[i]!.pays]));
+    for (const [i, [at, , score, , , flag]] of shown.entries()) { const r = ranked[i === 2 ? ranked.length - 1 : i]!; assert.equal(flag!.replaceAll('&#39;', "'"), JSON.parse(r.flags)[0] ?? 'No red flags'); assert.ok((await page(at!)).includes(`<span>${score} of 100 from `), `${at} says another score`); }
+  }
+});
+
+test('About starts with the bright flat and the house the two couples disagree on', async () => {
+  const html = await page('/example');
+  const [, card, comparison] = /About this example<\/h1><div class="eg-start">(<aside[^]*?<\/aside>)\s*(<p class="eg-say">[^]*?<\/p>)/.exec(html)!;
+  assert.match(words(card!), /flat “bright”\. The living room faces north-east and gets no sun in December/);
+  assert.match(words(card!), /€ 19\.000 parking space was optional.*became compulsory.*€ 342\.000 to € 361\.000/);
+  assert.deepEqual(links(card!), [`${flat}/rooms?room=r1`, `${flat}/trail`, '/example#homes']);
+  assert.match(words(card!), /How it was worked out/);
+  assert.match(words(comparison!), /Lena and Tom rule out the house 4,7 km from the station, but Nele and Wout put it first\./);
+  assert.deepEqual(links(comparison!), [house]);
+  const [room, , about] = await Promise.all(links(card! + comparison!).map(page));
+  assert.match(room!, /data-jump="r1"[^>]*aria-current="true">Living room/);
+  const homes = /id="homes">[^]*?<ul>([^]*?)<\/ul>/.exec(about!)![1]!;
+  assert.equal(homes.match(/<li>/g)?.length, 15);
 });
 
 test('the switcher, rail and home name the buyers even when another hunt is showing', async () => {

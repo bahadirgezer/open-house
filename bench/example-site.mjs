@@ -13,6 +13,7 @@ import worker from '../site/worker/index.ts';
 import { chosen, exampleOf, inHunt, madeUp, ORIGIN, twoSites } from './example-answer.mjs';
 import { exampleRoot, fill, NOW, results, rows, searches } from './example-load.mjs';
 import { dressed, instead, opening } from './example-pages.mjs';
+import { ranks } from './ranked.mjs';
 import { picture, square } from './example-streets.mjs';
 
 export { madeUp };
@@ -49,7 +50,7 @@ export function serverOf(env, cookie, { tick, own: laid, ...its } = {}) {
   return http.createServer(async (req, res) => {
     const said = (status, type, body, more = {}) => res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...more }).end(req.method === 'HEAD' ? undefined : body);
     const its = (text) => eg.said(text, `http://${req.headers.host}`);
-    const page = (html, status = 200, first = false) => laid ? said(status, 'text/html; charset=utf-8', laid.dressed(its(html)), laid.headers) : said(status, 'text/html; charset=utf-8', dressed(its(html), { ids, still: !!tick, first, map: /^\/all\/map/.test(req.url) }), { 'referrer-policy': 'no-referrer' });
+    const page = (html, status = 200, rows = null) => laid ? said(status, 'text/html; charset=utf-8', laid.dressed(its(html)), laid.headers) : said(status, 'text/html; charset=utf-8', dressed(its(html), { ids, still: !!tick, first: !!rows, rows, map: /^\/all\/map/.test(req.url) }), { 'referrer-policy': 'no-referrer' });
     const no = (status, why) => said(status, 'text/plain; charset=utf-8', `${why}\n`, { connection: 'close' });
     // Another site's name that leads to this computer is not this one, and gets no page.
     const port = req.socket.localPort, get = req.method === 'GET' || req.method === 'HEAD';
@@ -80,7 +81,7 @@ export function serverOf(env, cookie, { tick, own: laid, ...its } = {}) {
       // Nobody signs in here: whatever a browser says of that is left out, and only a cookie that is one goes on.
       headers.cookie = (req.headers.cookie ?? '').split(';').map((c) => c.trim()).filter((c) => /^[\w-]+=[^\s"]*$/.test(c) && ![COOKIE, HUNT_COOKIE, 'house_signin'].includes(c.split('=')[0])).concat(picked || []).join('; ');
       const r = await ask(req.url, { method: req.method, headers, body: sent && theirs(sent, headers['content-type'] ?? '') }), type = r.headers.get('content-type') ?? '';
-      if (/text\/html/.test(type) && !req.headers['x-live']) return page(await r.text(), r.status, pathname === '/' && r.status === 200);
+      if (/text\/html/.test(type) && !req.headers['x-live']) return page(await r.text(), r.status, pathname === '/' && r.status === 200 && !laid ? await ranks(env.DB) : null);
       // The tab's link to the map, for who has not moved it: where there is something to see.
       if (pathname === '/all/map' && r.status === 303 && /^\/all\/map(?:\?c=\w+)?$/.test(r.headers.get('location') ?? '') && ids['14-bright-flat']) return res.writeHead(303, { location: picked ? inHunt(opening, at.searchParams.get('c')) : opening, 'cache-control': 'no-store' }).end();
       const head = Object.fromEntries(r.headers), cookies = r.headers.getSetCookie().filter((c) => ![COOKIE, HUNT_COOKIE].includes(c.split('=')[0])).map((c) => c.replace(/; Secure/i, ''));

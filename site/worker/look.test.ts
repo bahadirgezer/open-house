@@ -22,7 +22,7 @@ import { SITE } from './push.ts';
 import { tileOf } from './tiles.ts';
 
 /** What Look reads: its own files, the example homes, and the site. Tests, packages and the program's Python are no part of it. */
-const NEEDS = ['look.mjs', 'bench/example-answer.mjs', 'bench/example-load.mjs', 'bench/example-pages.mjs', 'bench/example-site.mjs', 'bench/example-streets.mjs', 'bench/example-town.mjs', 'bench/example-labels.mjs', 'bench/public-files.mjs', 'examples/look', 'examples/results', 'examples/searches', 'examples/photos',
+const NEEDS = ['look.mjs', 'bench/example-answer.mjs', 'bench/example-load.mjs', 'bench/example-pages.mjs', 'bench/example-site.mjs', 'bench/example-streets.mjs', 'bench/example-town.mjs', 'bench/example-labels.mjs', 'bench/open-page.mjs', 'bench/one-flat.mjs', 'bench/ranked.mjs', 'bench/public-files.mjs', 'examples/look', 'examples/results', 'examples/searches', 'examples/photos',
   'site/package.json', 'site/migrations', 'site/postcodes/belgium-postcodes.topo.json', 'site/worker',
   'tests/fixtures/hunt.json',              // testdb.ts loads this fixture even when the example supplies its own hunt.
   ].filter((f) => existsSync(`${root}${f}`));
@@ -70,7 +70,7 @@ test('on a Mac it ran with every way out closed', (t) => {
 });
 
 test('it says where it is and how to stop it, and nothing else', () => {
-  assert.match(said, /^House Hunt, with fifteen made-up homes\. Open this in your browser:\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n\nTo stop: Ctrl-C\.\n$/);
+  assert.match(said, /^Open House, with fifteen made-up homes\. Open this in your browser:\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n\nTo stop: Ctrl-C\.\n$/);
 });
 
 test('node look.mjs --check looks at a page, a photo and a map by itself, and ends with 0, or says what is wrong and ends with 1', () => {
@@ -87,7 +87,7 @@ test('an old Node, a 23 and a wrong word get one sentence, and no stack of error
   for (const old of ['16.20.0', '20.19.4', '22.17.1', '23.11.0']) {
     const r = as(old);
     assert.equal(r.status, 1, old); assert.equal(r.stdout, '');
-    assert.equal(r.stderr, `House Hunt needs Node 22.18 or later (22 or 24). This is Node ${old}. Get a newer one at https://nodejs.org and type the same again.\n`);
+    assert.equal(r.stderr, `Open House needs Node 22.18 or later (22 or 24). This is Node ${old}. Get a newer one at https://nodejs.org and type the same again.\n`);
   }
   const wrong = as('24.0.0', 'here');
   assert.equal(wrong.status, 1); assert.equal(wrong.stderr, 'Type: node look.mjs, or with a port of your choice: node look.mjs 8790. For a home of your own, after `house try`: node look.mjs out/try [--maps]\n');
@@ -100,15 +100,17 @@ test('every page says that the homes are made up and nothing is for sale, once',
   }
 });
 
-test('Today opens with the bright flat and leads to its page and the two other searches', async () => {
-  const html = await page('/'), guide = /<\/header><div class="eg-start">[^]*?<div class="eg-strip">[^]*?<\/div>/.exec(html)![0];
-  const to = [...guide.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-  assert.deepEqual(to.slice(0, 3), [`${BRIGHT}/rooms?room=r1`, `${BRIGHT}/trail`, '/example#homes']);
-  assert.ok(to.includes(BRIGHT));
-  for (const hunt of BESIDE) assert.ok(to.includes(`/?c=${hunt}`));
-  for (const name of ['03-typing-error', '08-talks-to-the-ai', '04-hidden-good-one']) assert.ok(to.includes(`/p/${ids[name]}/trail`), name);
-  for (const path of to) await page(path!);
-  assert.doesNotMatch(await page('/all'), /Where to begin/);
+test('Today opens with one flat for three buyers, and its list leads to the two other searches and to what else there is to find', async () => {
+  const html = await page('/'), top = /<section class="eg-first"[^]*?<\/section>/.exec(html)![0], guide = /<\/header><div class="eg-strip">[^]*?<\/div>/.exec(html)![0];
+  const [from, ranked, to] = [...top.split('<div class="eg-rank">'), guide].map((part) => [...part.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!.replaceAll('&amp;', '&')));
+  assert.deepEqual(from, [`${BRIGHT}/trail`, BRIGHT, `${BRIGHT}?c=h_robin00000`, `${BRIGHT}?c=h_nelewout00`, '/one-flat-three-buyers']);
+  // Here the code lies beside the pages, so the other doors are a command and a file, and no address elsewhere.
+  assert.match(words(top), /To grade a home of your own, run uv run python -m house try --new my-homes\/first.*README\.md.*docs\/parts\.md/);
+  for (const hunt of BESIDE) assert.ok(to!.includes(`/?c=${hunt}`));
+  for (const name of ['03-typing-error', '08-talks-to-the-ai', '04-hidden-good-one']) assert.ok(to!.includes(`/p/${ids[name]}/trail`), name);
+  assert.ok(to!.includes(`${BRIGHT}/rooms?room=r1`) && to!.includes('/example#homes'));
+  assert.deepEqual(ranked!.filter((path) => !path.startsWith('/p/')), ['/all?sort=best', ...BESIDE.map((hunt) => `/all?sort=best&c=${hunt}`)]); assert.equal(ranked!.length, 12, 'three homes and the whole list, for each of the three');
+  for (const path of [...from!, ...ranked!, ...to!]) await page(path);
   assert.match(words(await page(BRIGHT)), /Before Een staanplaats .* optie .* After De aankoop .* verplicht/, 'its history shows how its ad changed');
 });
 
