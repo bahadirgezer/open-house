@@ -172,7 +172,8 @@ export function countsFor(homes: SearchHome[], saved: Side, draft: Side, memo?: 
       for (const k of read) {
         const q = pts[k]!, nearest = q[reads[k]![n + i]!];
         s += '|' + (older ? '' : places[k]!.name);
-        if (older || q.length > 1) s += '|' + (nearest && nearest.name !== null ? nearest.name : '');
+        // Match _around_places in house/judge.py. Without a pin, changing the number of locations adds no nearest name.
+        s += '|' + (older || q.length > 1 ? nearest?.name ?? '' : '');
       }
       return s;
     };

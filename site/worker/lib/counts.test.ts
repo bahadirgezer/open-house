@@ -95,11 +95,14 @@ test('every shape of the fixture judges again what its inputs say', () => {
   assert.deepEqual(again['Bruges\' centre in Mechelen\'s place'], ['p_mechelen', 'p_north']);
 });
 
-// The run writes a home with no pin alike whether a place has two locations or one (house/judge.py _around_places); the count's key does not.
-test('a place left with one location judges again the homes with a pin, as the run does', { todo: 'counts.ts counts those with no pin too' }, () => {
+test('removing a location only changes the input for homes with a nearest location', () => {
   const one = FIXTURE.shapes.filter((c) => c.inputs === 'pinned');
   assert.deepEqual(one.map((c) => c.name), ['one centre taken out']);
-  assert.deepEqual(countsFor(HOMES, PAIR, one[0]!.places.map(fromWire)).judgedAgain, ['p_mechelen', 'p_central', 'p_north']);
+  const single = one[0]!.places.map(fromWire);
+  assert.deepEqual(countsFor(HOMES, PAIR, single).judgedAgain, ['p_mechelen', 'p_central', 'p_north']);
+  const noPin = [H('p_nopin', null, { stage: 3, tier: 3 })];
+  const back = countsFor(noPin, single, PAIR);
+  assert.deepEqual([back.judgedAgain, back.judgedAgainOpportunities], [[], 0]);
 });
 
 test('in the places shape, a rename, a nearer location and a km judge again; a reorder and a limit don\'t', () => {
