@@ -13,7 +13,7 @@ CASES = json.loads((Path(__file__).parent / "fixtures/on_top_cases.json").read_t
 
 MUST = [
     ("Garagebox verplicht bij te kopen voor €24.000.", 24000), ("Een ondergrondse staanplaats dient verplicht mee aangekocht te worden voor €29.000.", 29000),
-    ("A cellar and a mandatory parking space (+ €27.000) are sold with the flat.", 27000), ("An indoor parking space must be purchased with the flat (€23,000).", 23000),
+    ("With the flat go a dry cellar and a mandatory parking space (+ €27.000).", 27000), ("An indoor parking space must be purchased with the flat (€23,000).", 23000),
     ("La vente du bien est indissociablement liée à l’achat d’une place de parking au prix de 28.000 €.", 28000), ("Un garage est vendu obligatoirement avec ce logement, en supplément au prix de 26.000 €.", 26000),
     ("De parkeerplaats is een onlosmakelijk deel van de verkoop, voor €14.000 bovenop de prijs.", 14000), ("Optional garage (mandatory) for + €25,000", 25000),
     ("Garage box with compulsory supplement (€37,000).", 37000), ("Obligation to buy the garage for €28.000", 28000),
