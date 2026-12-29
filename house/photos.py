@@ -52,6 +52,16 @@ def photo_urls(home: dict) -> list[str]:
     return urls[:MAX_PHOTOS]
 
 
+def _host(url: str) -> str:
+    """Where to ask for a photo, or a reason to leave this link out."""
+    at = urlsplit(url)
+    if at.scheme != "https":
+        raise ValueError("not https")
+    if not at.hostname or at.port == 0 or any(c.isspace() for c in at.hostname):
+        raise ValueError("invalid photo address")
+    return at.hostname
+
+
 def fetch_photos(urls: list[str], folder: Path, *, client: httpx.Client | None = None, max_bytes: int = MAX_BYTES,
                  sleep=time.sleep, clock=time.monotonic, most: int = FETCH, give_up: int | None = None, until: float | None = None) -> dict:
     """Fetch the first `most` photos into `folder`; returns (and writes to photos.json) the record of it. `give_up`: a host that could not
@@ -68,15 +78,22 @@ def fetch_photos(urls: list[str], folder: Path, *, client: httpx.Client | None =
     in_a_row: dict[str, int] = {}
     try:
         for n, url in enumerate(urls, start=1):
-            there = _already(folder, n)
-            if there and n <= len(before) and before[n - 1] == url:
-                files.append(str(there))
-                continue
-            if there:  # a file from another photo, kept from an earlier fetch of this home
-                there.unlink()
-            host = urlsplit(url).hostname or ""
-            if urlsplit(url).scheme != "https":
-                failed.append({"n": n, "url": url, "why": "not https"})
+            try:
+                there = _already(folder, n)
+                if there and (n > len(before) or before[n - 1] != url):
+                    there.unlink()
+                    there = None
+                host = _host(url)
+                if there:
+                    try:
+                        _decode(there.read_bytes())
+                    except ValueError:
+                        there.unlink()
+                        raise
+                    files.append(str(there))
+                    continue
+            except (OSError, ValueError) as e:
+                failed.append({"n": n, "url": url, "why": str(e)})
                 continue
             if give_up is not None and in_a_row.get(host, 0) >= give_up:
                 failed.append({"n": n, "url": url, "why": f"not asked: its host could not serve {give_up} in a row"})
@@ -120,10 +137,10 @@ def prints_of(record: dict) -> list[dict]:
         url = urls[int(path.stem) - 1]
         try:
             rows.append({"url": url, "print": photo_print(path.read_bytes())})
-        except ValueError as e:
-            rows.append({"url": url, "error": str(e)})
-        except OSError:
+        except FileNotFoundError:
             continue
+        except (ValueError, OSError) as e:
+            rows.append({"url": url, "error": str(e)})
     return rows
 
 
@@ -164,8 +181,12 @@ def _one(client: httpx.Client, url: str, folder: Path, n: int, max_bytes: int) -
         return None, why, again
     final = folder / f"{n:02d}.{KINDS[kind]}"
     part = folder / f"{n:02d}.part"
-    part.write_bytes(data)
-    part.replace(final)
+    try:
+        _decode(data)
+        part.write_bytes(data)
+        part.replace(final)
+    except (ValueError, OSError) as e:
+        return None, str(e), False
     return final, "", False
 
 
@@ -199,9 +220,27 @@ def _get(client: httpx.Client, url: str, max_bytes: int) -> tuple[bytes | None, 
         return None, "", str(e), True
     except httpx.TransportError as e:
         return None, "", f"connection failed: {type(e).__name__}: {e}"[:300], True
+    except (httpx.InvalidURL, httpx.RequestError, ValueError) as e:
+        return None, "", f"{type(e).__name__}: {e}"[:300], False
 
 
 # ---------------------------------------------------------------- prints
+
+def _decode(data: bytes, *, grey: bool = False):
+    """Read the pixels. A header alone tells nothing about the rest of the file."""
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            if grey:
+                im.draft("L", (256, 256))     # a JPEG is decoded small and grey: the print needs no more
+                return im.convert("L")
+            im.load()
+    except (OSError, SyntaxError, ValueError, EOFError, Image.DecompressionBombError) as e:
+        if not grey and "truncated" in str(e):
+            return                            # cut off at its end: a browser shows the rest of it, and so does a model
+        raise ValueError(f"not a picture that can be read: {type(e).__name__}") from e
+
 
 def photo_print(data: bytes) -> str:
     """The print of a photo, as 32 hex characters: a difference hash of the picture in grey, 64 bits
@@ -210,14 +249,9 @@ def photo_print(data: bytes) -> str:
     A border of one colour is cut first, up to three times: one site pads every photo to 3:2 with
     white, and a 3D floor plan on a dark ground inside that pad needs a second cut. Raises
     ValueError when the bytes are not a picture that can be read."""
-    from PIL import Image, UnidentifiedImageError
+    from PIL import Image
 
-    try:
-        with Image.open(io.BytesIO(data)) as im:
-            im.draft("L", (256, 256))     # a JPEG is decoded small and grey: the print needs no more
-            grey = im.convert("L")
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
-        raise ValueError(f"not a picture that can be read: {type(e).__name__}") from e
+    grey = _decode(data, grey=True)
     for _ in range(3):
         cut = _trimmed(grey)
         if cut.size == grey.size:
@@ -273,19 +307,20 @@ def print_photos(urls: list[str], *, client: httpx.Client | None = None, budget:
     began = clock()
     queues: dict[str, list[str]] = {}
     rows: list[dict] = []
-    for url in dict.fromkeys(urls):
-        if urlsplit(url).scheme != "https":
-            rows.append({"url": url, "error": "not https"})
-        else:
-            queues.setdefault(urlsplit(url).hostname or "", []).append(url)
-    left = 0
-    turn: dict[str, float] = {host: -1e9 for host in queues}
-    in_a_row: dict[str, int] = {}
 
     def made(row: dict) -> None:
         rows.append(row)
         if on_row:
             on_row(row)
+
+    for url in dict.fromkeys(urls):
+        try:
+            queues.setdefault(_host(url), []).append(url)
+        except ValueError as e:
+            made({"url": url, "error": str(e)})
+    left = 0
+    turn: dict[str, float] = {host: -1e9 for host in queues}
+    in_a_row: dict[str, int] = {}
 
     def next_of(queue: list[str]) -> str | None:
         """The first photo of a host's queue that is wanted now, the ones not wanted dropped on the

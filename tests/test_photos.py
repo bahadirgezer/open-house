@@ -8,7 +8,19 @@ import pytest
 from house import fetch, photos
 from tests.homes import home, listing
 
-JPEG = b"\xff\xd8\xff\xe0" + b"j" * 100
+
+def _picture(shade: int, kind="JPEG") -> bytes:
+    """A real picture, a different picture for each shade: a print needs one it can read."""
+    import io
+    from PIL import Image
+    im = Image.new("L", (64, 48))
+    im.putdata([(x * shade + y * 7) % 256 for y in range(48) for x in range(64)])
+    out = io.BytesIO()
+    im.convert("RGB").save(out, kind)
+    return out.getvalue()
+
+
+JPEG = _picture(0)
 
 
 class Clock:
@@ -104,7 +116,7 @@ def test_what_could_not_be_fetched_is_said(tmp_path):
         if r.url.path == "/dead.jpg":
             raise httpx.ConnectError("refused")
         if r.url.path == "/pic.png":
-            return httpx.Response(200, content=b"\x89PNG", headers={"content-type": "image/png"})
+            return httpx.Response(200, content=_picture(0, "PNG"), headers={"content-type": "image/png"})
         return httpx.Response(200, content=JPEG, headers={"content-type": "image/jpeg"})
 
     urls = ["https://a.test/ok.jpg", "https://a.test/missing.jpg", "http://a.test/plain.jpg", "https://a.test/page.jpg",
@@ -119,6 +131,41 @@ def test_what_could_not_be_fetched_is_said(tmp_path):
         "no partial file is left behind"
     assert "http://a.test/plain.jpg" not in [str(r.url) for r in seen]
     assert record["files"] == [str(tmp_path / "p_1" / "01.jpg"), str(tmp_path / "p_1" / "07.png")]
+
+
+@pytest.mark.parametrize("data", [b"<html>not a photo</html>", None])
+def test_only_a_picture_that_can_be_decoded_counts_as_read(tmp_path, data):
+    bad = data or _picture(3)[:20]          # it begins as a picture, and there is none
+    urls = ["https://img.test/bad", "https://img.test/good"]
+    record, _, _ = run(tmp_path, urls, lambda r: httpx.Response(200, content=bad if r.url.path == "/bad" else _picture(4), headers={"content-type": "image/jpeg"}))
+    assert record["note"] == "1 of 2 photos could be read" and record["failed"][0]["why"].startswith("not a picture that can be read")
+    assert not (tmp_path / "p_1" / "01.jpg").exists()
+
+
+def test_a_photo_that_is_cut_off_at_its_end_still_counts(tmp_path):
+    record, _, _ = run(tmp_path, ["https://img.test/one"], lambda r: httpx.Response(200, content=_picture(3)[:-60], headers={"content-type": "image/jpeg"}))
+    assert record["note"] == "1 of 1 photos could be read"
+
+
+def test_a_file_from_last_time_may_be_broken(tmp_path):
+    urls = ["https://img.test/one"]
+    run(tmp_path, urls, lambda r: httpx.Response(200, content=_picture(3), headers={"content-type": "image/jpeg"}))
+    (tmp_path / "p_1" / "01.jpg").write_bytes(b"broken")
+    record, _, _ = run(tmp_path, urls)
+    assert record["read"] == 0 and record["failed"][0]["why"]
+
+
+@pytest.mark.parametrize("print_only", [False, True])
+def test_a_bad_link_is_one_failed_photo(tmp_path, print_only):
+    bad = ["https://[", "https:///no-host", "https://x.test:bad/one"]
+    urls = bad + ["https://img.test/good"]
+    serve = lambda r: httpx.Response(200, content=_picture(3), headers={"content-type": "image/jpeg"})
+    if print_only:
+        rows, left = photos.print_photos(urls, client=httpx.Client(transport=httpx.MockTransport(serve)), sleep=lambda s: None)
+        assert not left and [r["url"] for r in rows if r.get("error")] == bad and "print" in rows[-1]
+    else:
+        record, seen, _ = run(tmp_path, urls, serve)
+        assert record["read"] == len(seen) == 1 and [r["url"] for r in record["failed"] if r["why"]] == bad
 
 
 def test_a_photo_too_large_is_cut_off_without_reading_it_all(tmp_path):
@@ -144,20 +191,9 @@ def test_a_photo_whose_url_changed_since_it_was_fetched_is_fetched_again(tmp_pat
 
 # ---------------------------------------------------------------- the judge's photos, printed
 
-def _picture(shade: int) -> bytes:
-    """A real JPEG, a different picture for each shade: a print needs one it can read."""
-    import io
-    from PIL import Image
-    im = Image.new("L", (64, 48))
-    im.putdata([(x * shade + y * 7) % 256 for y in range(48) for x in range(64)])
-    out = io.BytesIO()
-    im.convert("RGB").save(out, "JPEG")
-    return out.getvalue()
-
-
 def test_the_photos_fetched_for_a_judge_are_printed_without_asking_again(tmp_path):
     urls = [f"https://img.test/{i}.jpg" for i in range(1, 4)]
-    bodies = {urls[0]: _picture(3), urls[1]: JPEG, urls[2]: _picture(11)}   # the second is no picture
+    bodies = {urls[0]: _picture(3), urls[1]: JPEG, urls[2]: _picture(11)}
 
     def handler(request):
         if str(request.url) == "https://img.test/4.jpg":
@@ -166,7 +202,15 @@ def test_the_photos_fetched_for_a_judge_are_printed_without_asking_again(tmp_pat
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     record = photos.fetch_photos(urls + ["https://img.test/4.jpg"], tmp_path, client=client, sleep=lambda s: None)
+    (tmp_path / "02.jpg").write_bytes(b"broken since it came")
     rows = photos.prints_of(record)
     assert [r["url"] for r in rows] == urls                       # not the one that could not be fetched
     assert rows[0]["print"] == photos.photo_print(bodies[urls[0]]) and rows[2]["print"] == photos.photo_print(bodies[urls[2]])
     assert rows[1]["url"] == urls[1] and rows[1]["error"].startswith("not a picture that can be read") and "print" not in rows[1]
+
+
+def test_a_missing_file_can_be_tried_again_but_a_broken_picture_has_an_error(tmp_path):
+    missing, broken = tmp_path / "01.jpg", tmp_path / "02.jpg"
+    broken.write_bytes(b"broken")
+    rows = photos.prints_of({"urls": ["missing", "broken"], "files": [str(missing), str(broken)]})
+    assert len(rows) == 1 and rows[0]["url"] == "broken" and "error" in rows[0]
