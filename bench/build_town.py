@@ -6,7 +6,7 @@
 
 Choose a folder outside the repository. With --fetch and an empty folder, I ask overpass-api.de
 six questions ten seconds apart, then geo.api.vlaanderen.be for 65 squares of heights a second
-apart. I use the name House-Hunt-example/1.0 and keep the answers in raw/ and heights/ there.
+apart. I use the name Open-House-example/1.0 and keep the answers in raw/ and heights/ there.
 I skip files I already have. Without --fetch I use only the saved files.
 With or without --fetch I overwrite examples/look/town.json.
 
@@ -50,7 +50,7 @@ def fetch(folder):
     scans.mkdir(exist_ok=True)
     questions = {f"{a}-{k}": query.replace("BOX", box) for a, (box, *_) in AREAS.items()
                  for k, query in (("buildings", BUILDINGS), ("rest", REST))}
-    with httpx.Client(timeout=320, headers={"User-Agent": "House-Hunt-example/1.0"}) as client:
+    with httpx.Client(timeout=320, headers={"User-Agent": "Open-House-example/1.0"}) as client:
         for name, query in {**questions, "wide": WIDE, "belgium": BELGIUM}.items():
             file = raw / f"{name}.json"
             if not file.exists():
