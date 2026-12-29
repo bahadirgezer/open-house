@@ -6,7 +6,7 @@
 
 Take a made-up house in Florida. Its ad calls it "high and dry". An older ad for the same house names its flood zone, and $4,380 a year for flood insurance. With that the house costs more a month than the buyer can pay, and the answer is *no*.
 
-**[Check a home you found](https://open-house.bgezer.com/grade-a-home)** · **[Add it to Claude](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory)** · **[Rank your own list](#rank-your-own-list)** · **[See fifteen homes graded](https://open-house.bgezer.com)**
+**[Check a home you found](https://open-house.bgezer.com/grade-a-home)** · Add it to **[Claude](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory)** or **[ChatGPT](#grade-a-home)** · **[Rank your own list](#rank-your-own-list)** · **[See fifteen homes graded](https://open-house.bgezer.com)**
 
 [![Three home buyers with the homes that fit each of them best and worst, out of fifteen. Each home has a score out of 100, a verdict and a red flag.](docs/pictures/homes-ranked.png)](https://open-house.bgezer.com)
 
@@ -67,6 +67,13 @@ flowchart TD
 
 **In your browser:** paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and ask ChatGPT or Claude from there. For another AI chat, copy the prompt. [Grade a home with any AI](docs/any-ai.md) has the way for each app, and how well four models did.
 
+**In ChatGPT,** on the web: open **Plugins**, press the plus button and choose **Add custom MCP server**. Name it Open House, paste `https://mcp.open-house.bgezer.com/mcp` and choose no sign-in. [Every app that takes such an address](mcp/README.md#add-it), Claude too, can then answer with a card like this one, about a made-up condo:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="mcp/pictures/toronto-dark.png">
+  <img src="mcp/pictures/toronto-light.png" width="520" alt="A card about a condo in Toronto. Maybe. Only the older ad says the seller pays. With $11,000 left, you can cover one of three $6,200 payments. All three would bring the total to $617,600, or $7,600 over.">
+</picture>
+
 **In Claude,** on the web or the desktop: open [Open House in Claude's directory](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) and press **Add**. Then give Claude the ad, and ask whether the home is worth a visit.
 
 **In Claude Code,** type this line:
@@ -89,8 +96,6 @@ Then start a new session and name the skill: "Use open-house. Is this home one f
 ```bash
 npx skills add bahadirgezer/open-house --skill open-house
 ```
-
-**On ChatGPT's website,** if your account has **Plugins > Add > Upload plugin archive**, choose `open-house-plugin.zip` from [the latest release](https://github.com/bahadirgezer/open-house/releases/latest).
 
 Then paste the ad, add the photos and say what you are looking for. The skill can also rank several homes. The page in your browser makes a prompt for one home at a time. What you give it goes to the AI that you use. It is all [one prompt](plugins/open-house/skills/open-house/prompt.md), which you can also build into something of your own.
 

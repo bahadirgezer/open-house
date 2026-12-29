@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bahadirgezer/open-house",
+  "title": "Open House",
+  "description": "Is this home worth a visit? A score out of 100, what it costs in all, and what to ask the agent.",
+  "version": "1.2.0",
+  "websiteUrl": "https://open-house.bgezer.com",
+  "repository": {
+    "url": "https://github.com/bahadirgezer/open-house",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/bahadirgezer/open-house/main/plugins/open-house/.claude-plugin/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["1024x1024"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.open-house.bgezer.com/mcp"
+    }
+  ]
+}
