@@ -9,7 +9,7 @@ Open House grades homes for sale or rent against somebody's own wishes, from the
 | set that up for somebody | Claude Code: `claude plugin install open-house --marketplace bahadirgezer/open-house`. Codex: `codex plugin marketplace add bahadirgezer/open-house`, then `codex plugin add open-house@open-house`. Other agents: `npx skills add bahadirgezer/open-house --skill open-house`. |
 | calculate compulsory extras, match ads for one home, settle conflicting details, or restrict a Claude Code agent's file access | [`docs/parts.md`](docs/parts.md) has an example of each. `pip install open-house` |
 | take one home through every step and show it on a page | `uv run python -m house try --new my-homes/first` makes the files to fill in. Then `uv run python -m house try my-homes/first` and `node look.mjs out/try`. Ask permission before running `uv run python -m house try my-homes/first`. It starts at once and usually costs $0.20 to $0.75 at list price. |
-| show what Open House does | <https://open-house.bgezer.com>, or `node look.mjs` for the same on this computer |
+| show what Open House does | <https://open-house.bgezer.com> for the full site. `node look.mjs` shows the fifteen made-up homes and their rankings on this computer. |
 | work out the hours of direct sun of a building, anywhere | [`docs/parts.md`](docs/parts.md#hours-of-sun): in Python, from the corners and the heights of the building and of what stands around it |
 | put the daily search on a server, or on AWS, Google Cloud or Azure | [`docs/deploy.md`](docs/deploy.md) |
 | make the sun or the daily search work in another region | [`docs/your-region.md`](docs/your-region.md) |
