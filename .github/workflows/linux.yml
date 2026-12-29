@@ -1,0 +1,186 @@
+# Open House on Linux, as docs/deploy.md has it: in containers. The commands are the page's own, taken out of it by deploy/steps.py. A whole run on two made-up
+# homes is in it, in which deploy/stand_in.py answers in the place of Claude Code. No account and no key is used, and no property site is read.
+#
+# What this cannot show: a certificate from outside (for a name that ends in .localhost Caddy makes its own), a phone, and a provider's own first start.
+name: On Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "linux-*"]
+    paths: [".github/workflows/linux.yml", "deploy/**", "docs/deploy.md", "site/host/**"]
+  pull_request:
+    paths: [".github/workflows/linux.yml", "deploy/**", "docs/deploy.md", "site/host/**"]
+
+permissions:
+  contents: read
+
+env:
+  ADDRESS: homes.localhost
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  host:
+    name: The site on Node ${{ matrix.node }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: The site's packages, for its own tests and for Cloudflare's program. The host itself needs none
+        if: matrix.node == '24'
+        run: corepack pnpm install --frozen-lockfile
+        working-directory: site
+      - run: node --test "host/*.test.mjs"
+        working-directory: site
+      # The one left out watches that the site asks nothing of anybody, and here every page is asked for over HTTP.
+      - name: The site's own tests, each request over HTTP and each statement through this host's database
+        if: matrix.node == '24'
+        working-directory: site
+        run: node --import ./worker/lib/text-modules.mjs --import ./host/through.mjs --test --test-skip-pattern "it asks nothing of anybody" "worker/**/*.test.ts"
+
+  containers:
+    name: Containers on ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu-26.04, ubuntu-26.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: The site, in the guide's own steps
+        run: |
+          echo "127.0.0.1 $ADDRESS" | sudo tee -a /etc/hosts
+          sudo git config --system --add safe.directory '*'
+          docker version && docker compose version
+          # On some of GitHub's machines a program of GitHub's own has port 443 at 127.0.0.2, so here Caddy takes 127.0.0.1 alone.
+          printf 'services:\n  proxy:\n    ports: !override ["127.0.0.1:80:80", "127.0.0.1:443:443"]\n' | tee "$RUNNER_TEMP/ports.yaml"
+          export COMPOSE_FILE=compose.yaml:$RUNNER_TEMP/ports.yaml
+          echo "COMPOSE_FILE=$COMPOSE_FILE" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/from" somewhere
+          ln -s "$PWD" "$RUNNER_TEMP/from/open-house"
+          python3 deploy/steps.py "With containers" "2." | sed "s|https://github.com/bahadirgezer/open-house|file://$RUNNER_TEMP/from/open-house|; s|homes\.example\.org|$ADDRESS|" | tee step.sh
+          echo "DEPLOY=$PWD/somewhere/open-house/deploy" >> "$GITHUB_ENV"
+          (cd somewhere && bash -eux ../step.sh) | sed -E 's/^ {4}[A-Za-z0-9_-]{24}$/    (the password)/'
+      - name: The site by its name, over https
+        run: |
+          cd "$DEPLOY"
+          for _ in $(seq 60); do docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt > "$GITHUB_WORKSPACE/root.crt" && break; sleep 1; done
+          curl --retry 20 --retry-all-errors --cacert "$GITHUB_WORKSPACE/root.crt" -sS -o /dev/null -w '%{http_code} HTTP/%{http_version}\n' "https://$ADDRESS/login/" | tee answer.txt
+          grep -qx '200 HTTP/2' answer.txt
+          docker compose exec -T site cat /data/site.env > site.env
+          sed -n "s/^\(SITE_PASSWORD\|INGEST_TOKEN\)='\(.*\)'$/::add-mask::\2/p" site.env
+          sed -n "s/^\(SITE_URL\|SITE_PASSWORD\|INGEST_TOKEN\)='\(.*\)'$/\1=\2/p" site.env >> "$GITHUB_ENV"
+          rm site.env
+          echo "NODE_EXTRA_CA_CERTS=$GITHUB_WORKSPACE/root.crt" >> "$GITHUB_ENV"
+      - name: The run, in the guide's own steps
+        run: |
+          cd "$DEPLOY"
+          python3 steps.py "With containers" 3. | tee step.sh
+          bash -eux step.sh
+          echo "ANTHROPIC_API_KEY='none'" >> ../data/run.env
+          echo '# mine' >> ../config/my.toml
+          before=$(sha256sum ../data/run.env ../config/my.toml)
+          bash -eux step.sh      # typed once more, it keeps what was filled in
+          test "$before" = "$(sha256sum ../data/run.env ../config/my.toml)"
+          python3 steps.py "With containers" 4. | tee step.sh
+          bash -eux step.sh
+          # Step 2 typed once more: its first line stops it, so it writes nothing in another folder and takes no setting away.
+          before=$(sha256sum .env)
+          if (cd "$GITHUB_WORKSPACE/somewhere" && bash -ux ../step.sh); then exit 1; fi
+          test "$before" = "$(sha256sum .env)" && test ! -e "$GITHUB_WORKSPACE/somewhere/.env"
+          docker compose run --rm run claude --version
+          sleep 3
+          docker compose logs run | tee answer.txt
+          grep -q 'The next run is on .* at 08:07' answer.txt
+      - name: Two made-up homes, a search and wishes, and a whole run
+        run: |
+          cd "$DEPLOY"
+          # The image has neither the examples nor the stand-in: they are put in for this alone.
+          with=(-v "$PWD/../bench:/opt/open-house/bench:ro" -v "$PWD/../examples:/opt/open-house/examples:ro" -v "$PWD/stand_in.py:/usr/local/bin/claude:ro")
+          docker compose run --rm "${with[@]}" run uv run python -m bench.example_collect
+          docker compose run --rm run uv run python -m house load out/examples.json --kind mac
+          node proof.mjs fill
+          node proof.mjs see
+          # While one container has a run, another pays for none.
+          docker compose run -d --name holder run uv run python -c 'import time; from house import here, setup; held = here.alone(setup.ROOT); held.__enter__(); print("held", flush=True); time.sleep(300)'
+          for _ in $(seq 30); do docker logs holder 2>&1 | grep -q held && break; sleep 1; done
+          if docker compose run --rm "${with[@]}" run deploy/run.py > answer.txt 2>&1; then cat answer.txt; exit 1; fi
+          grep 'stopped: a run is under way' answer.txt
+          docker rm -f holder
+          docker compose run --rm "${with[@]}" run deploy/run.py 2>&1 | tee answer.txt
+          grep -qE '^The run has ended well\. .*judged [1-9].* 0 failed' answer.txt
+          node proof.mjs judged
+      - name: The daily run starts at its hour
+        run: |
+          cd "$DEPLOY"
+          at=$(TZ=Europe/Brussels date -d '+90 seconds' +%H:%M)
+          docker compose run -d --name daily -e "RUN_AT=$at" -v "$PWD/../examples:/opt/open-house/examples:ro" -v "$PWD/stand_in.py:/usr/local/bin/claude:ro" run
+          for _ in $(seq 50); do sleep 5; docker logs daily > answer.txt 2>&1; [ "$(grep -c 'The next run is on' answer.txt)" = 2 ] && break; done
+          cat answer.txt
+          docker rm -f daily
+          grep -q 'house start' answer.txt
+          test "$(grep -c 'The next run is on' answer.txt)" = 2
+      - name: Nobody is root, only the proxy is open, and no secret is in an image
+        run: |
+          cd "$DEPLOY"
+          for one in $(docker compose ps -q); do
+            docker inspect -f '{{.Name}} user {{.Config.User}} read-only {{.HostConfig.ReadonlyRootfs}} ports {{json .NetworkSettings.Ports}}' "$one"
+            docker top "$one" -eo pid,uid,args | tee answer.txt
+            awk 'NR > 1 && $2 == 0 { exit 1 }' answer.txt
+          done
+          docker ps --format '{{.Names}} {{.Ports}}' | tee answer.txt
+          test "$(grep -- '->' answer.txt | cut -d' ' -f1)" = open-house-proxy-1
+          for image in site run; do
+            docker run --rm --entrypoint sh "open-house-$image" -c 'find /data /home /opt \( -name "*.env" -o -name "*.sqlite" -o -name my.toml -o -name "*.test.ts" -o -name .git \) 2>/dev/null' | tee answer.txt
+            test ! -s answer.txt
+          done
+          docker images | grep open-house
+      - name: Stopped, broken off and built again, everything is still there
+        run: |
+          cd "$DEPLOY"
+          still() { for _ in $(seq 30); do node proof.mjs judged 2> why.txt && return; sleep 1; done; cat why.txt; return 1; }
+          docker compose down
+          docker compose up -d
+          still
+          docker compose kill -s KILL site
+          docker compose up -d
+          still
+          docker compose exec site node site/host/serve.mjs check
+          docker compose exec -T site sh -c 'node site/host/serve.mjs copy & node site/host/serve.mjs copy & wait' | tee answer.txt
+          test "$(sort -u answer.txt | grep -c 'A copy of the database is in')" = 2
+          copy=$(tail -1 answer.txt | sed 's/.* is in //')
+          docker compose exec -T site node -e '
+            const db = new (require("node:sqlite").DatabaseSync)(process.argv[1], { readOnly: true }), one = (sql) => Object.values(db.prepare(sql).get())[0];
+            console.log(`${one("PRAGMA integrity_check")}, ${one("SELECT count(*) FROM properties")} homes, ${one("SELECT count(*) FROM people")} person`);
+          ' "$copy" | tee answer.txt
+          grep -qx 'ok, 2 homes, 1 person' answer.txt
+          docker compose build --pull
+          docker compose up -d
+          still
+      - name: Taken away
+        run: |
+          cd "$DEPLOY"
+          python3 steps.py "Taking it away" "This deletes everything" | tee step.sh
+          bash -eux step.sh
+          test -z "$(docker ps -aq --filter label=com.docker.compose.project=open-house)$(docker volume ls -q --filter label=com.docker.compose.project=open-house)"
+      - name: What the containers said
+        if: failure()
+        run: cd "$DEPLOY" && docker compose logs --no-color | tail -300
