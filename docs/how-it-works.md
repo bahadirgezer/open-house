@@ -147,15 +147,21 @@ An ad can still try to talk a judge into a better score, and the guard cannot se
 
 ## Where things are
 
-| Folder | What |
-|---|---|
-| `house/` | The program: the ads, the joining, the judging, the sun |
-| `house/sources/` | [The readers of property sites](sources.md) |
-| `.claude/agents/` | What each model is told |
-| `site/` | The site: a Cloudflare Worker with a database |
-| `schema/` | The rules that the program and the site share |
-| `examples/` | [The made-up homes](../examples/README.md) |
-| `bench/` | What makes the examples, and what tests the judges |
-| `config/` | Your own settings, and the facts that every judge knows |
+| For | Folder | What is in it |
+|---|---|---|
+| **Grading homes** | `plugins/open-house/` | [The skill](../plugins/open-house/README.md) for Claude, Codex and other agents, and the prompt for any chat |
+| | `examples/` | [The made-up homes](../examples/README.md) |
+| | `docs/` | The guides |
+| **A daily search of your own** | `house/` | The program: the ads, the joining, the judging, the sun. The parts for Python are in it too |
+| | `house/sources/` | [The readers of property sites](sources.md) |
+| | `site/` | The site: a Cloudflare Worker with a database |
+| | `schema/` | The rules that the program and the site share |
+| | `config/` | Your own settings, and the facts that every judge knows |
+| | `.claude/` | What each model is told, and what keeps it to its files |
+| | `deploy/` | [The daily search on a machine of your own](deploy.md) |
+| **Changing Open House** | `tests/` | The tests of the program. Those of the site are beside its code |
+| | `bench/` | What makes the examples, and what tests the judges |
+
+GitHub and Claude Code look for `.github/` and `.claude-plugin/` at the top, so they stay there.
 
 [Score and rank property listings in Python](parts.md) has the parts that work without the rest.

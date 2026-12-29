@@ -10,7 +10,7 @@ object, `postcodes`. Each geometry's `id` is its four-digit postcode.
   hamlet) and the municipal boundaries (`boundary=administrative`, `admin_level` 8 and 9, with
   `ref:INS`). Fetched from the public Overpass API (overpass-api.de) on 17 November 2026. The data
   is as of `2026-11-17T11:11:05Z` (`meta.osm_base`).
-- **Licence.** [Open Database License (ODbL) 1.0](../../licences/odbl-1.0.txt):
+- **Licence.** [Open Database License (ODbL) 1.0](../../docs/licences/odbl-1.0.txt):
   <https://opendatacommons.org/licenses/odbl/1-0/>, and <https://www.openstreetmap.org/copyright>.
 - **Attribution, wherever the map is shown.** `© OpenStreetMap contributors`, linked to
   <https://www.openstreetmap.org/copyright>. The map on The search has `© OpenStreetMap` in its
