@@ -110,6 +110,12 @@ def test_an_answer_that_is_no_verdict_is_shown_since_somebody_paid_for_it(run, c
     assert len(grade.kept(tmp_path / "listings.answers.jsonl")) == 1 and "That asks again about the 2 homes without a verdict." in said
 
 
+def test_a_long_answer_without_a_verdict_is_shown_to_its_end(run, claude):
+    claude({"Bright flat": "One long line. " * 600 + "\n" + "word " * 1_200 + "the end"})
+    shown = " ".join(run(FIVE[:1])[1].split())
+    assert shown.count("One long line.") == 600 and shown.count(" word") >= 1_199 and "word the end" in shown
+
+
 def test_equal_ones_keep_the_order_of_the_file_and_a_verdict_goes_before_a_score(claude):
     claude({"a": "**Maybe, 60.** x", "b": "**Opportunity, 75.** x", "c": "**Maybe, 60.** x", "d": {"fault": "busy"}, "e": "I like it.", "f": "**No, 0.** x"})
     homes = grade.rank([{"home": n} for n in "abcdef"], must="Two bedrooms")
@@ -649,6 +655,9 @@ def test_any_service_can_be_asked_and_its_answers_are_its_own(run, claude, tmp_p
         assert len(came) == 5 and [h.row for h in homes] == [1, 2, 3, 4, 5]
         grade.rank(FIVE[:1], must=MUST, prefer=PREFER, api=url, model="its-name", more={"temperature": 0}, keep=tmp_path / "listings.answers.jsonl")
         assert len(came) == 6 and came[-1][2]["temperature"] == 0, "another setting is another question"
+        for again in range(2):
+            grade.rank(FIVE[:1], must=MUST, prefer=PREFER, api=f"{url}/another", model="its-name", keep=tmp_path / "listings.answers.jsonl")
+        assert len(came) == 7, "another service on the same host doesn't have its answers told by this one"
     assert not claude()
 
 
@@ -671,7 +680,7 @@ def test_a_cost_that_the_service_does_not_say_is_unknown_and_not_nothing(run, tm
     counted = iter([{"prompt_tokens": 3000, "completion_tokens": 200}])
     with server(lambda to, asked: send(to, 200, chat("**Maybe, 60.** x", usage=next(counted, usage)))) as (url, _):
         said = run(FIVE[:3], "--api", url, "--model", "m", "--price", "2", "10")[2]
-    assert "$0.01 at list price for 1 answer.\nCost unknown for 2 answers: the service didn't say how many tokens it took.\n" in said and "$0.00" not in said
+    assert "$0.008 at list price for 1 answer.\nCost unknown for 2 answers: the service didn't say how many tokens it took.\n" in said and "$0.00 " not in said
     assert sorted(json.loads(line)["dollars"] or 0 for line in (tmp_path / "listings.answers.jsonl").read_text(encoding="utf-8").splitlines()) == [0, 0, 0.008]
 
 
@@ -680,7 +689,7 @@ def test_an_answer_that_was_cut_off_is_in_the_cost(run):
     sent = iter([chat("**Maybe, 60.** x"), json.dumps(cut)])
     with server(lambda to, asked: send(to, 200, next(sent))) as (url, _):
         said = run(FIVE[:2], "--api", url, "--model", "m", "--price", "2", "10")[2]
-    assert "$0.06 at list price for 2 answers." in said
+    assert "$0.058 at list price for 2 answers." in said
 
 
 def test_what_was_spent_is_said_also_when_the_service_then_refuses(run):

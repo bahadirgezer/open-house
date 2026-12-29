@@ -371,7 +371,7 @@ def questions(listings: Iterable[Mapping | str], wishes: str, model: asking.Mode
             raise ValueError(f"listing {row} isn't an object with fields")
         there, name = any(map(_fields, _ads(listing))), plain(_name(listing), 120) or f"Listing {row}"
         about = notes if notes is not None else (SKILL / "notes" / f"{its}.md").read_text(encoding="utf-8") if (its := country(listing)) else ""
-        same = json.dumps([model.through, model.name, model.more, asking.SYSTEM, message(listing, wishes, about)], sort_keys=True, ensure_ascii=False)
+        same = json.dumps([model.at or model.through, model.name, model.more, asking.SYSTEM, message(listing, wishes, about)], sort_keys=True, ensure_ascii=False)
         out.append(Question(row, listing, name, message(listing, wishes, about, f"{today.day} {today:%B %Y}") if there else "", hashlib.sha256(same.encode()).hexdigest()))
     return out
 
@@ -747,7 +747,7 @@ def listed(homes: list[Home], width: int) -> str:
         says = [plain(h.why if h.verdict else h.fault, 1000)]
         if not h.verdict and h.answer.strip():          # somebody paid for it
             says[0] += ":"
-            says += [plain(line, 4_000) for line in h.answer[:4_000].splitlines() if line.strip()]
+            says += [plain(line, len(line)) for line in h.answer.splitlines() if line.strip()]
         if h.must_buy:
             says.append(f"To pay: €{h.to_pay:,} with {' and '.join(h.must_buy)}, which {'have' if len(h.must_buy) > 1 else 'has'} to be bought too.")
         out += [f"     {line}" for one in says for line in textwrap.wrap(one, max(min(width, 110) - 5, 30), break_on_hyphens=False)]
@@ -837,7 +837,7 @@ def _bill(spent: list[asking.Answer]) -> Iterator[str]:
     """What the answers cost, those that were of no use among them."""
     paid, unknown, count = [x.dollars for x in spent if x.dollars is not None], [x for x in spent if x.dollars is None], lambda n: f"{n} answer{'s' * (n != 1)}"
     if paid:
-        yield f"${sum(paid):.2f} at list price for {count(len(paid))}."
+        yield f"{_money(sum(paid))} at list price for {count(len(paid))}."
     if unknown:
         told = all(x.took and x.wrote for x in unknown)
         yield f"Cost unknown for {count(len(unknown))}: " + (f"{sum(x.took for x in unknown):,} tokens read and {sum(x.wrote for x in unknown):,} written, and nobody gave the price." if told

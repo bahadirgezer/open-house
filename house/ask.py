@@ -245,6 +245,7 @@ class Model(NamedTuple):
     of: Callable[[str, str, float], Answer]
     more: dict = {}                     # what else its service is told
     price: Price | None = None          # dollars for a million tokens, read and written, if you said
+    at: str = ""                        # the whole address of its service. Two can share a host
 
     def ask(self, text: str, wait: float = 600) -> Answer:
         """Its answer, or why there is none. Raises Refused where every other question would be turned down too."""
@@ -281,7 +282,7 @@ def model(name: str | None = None, *, api: str | None = None, key_from: str | No
     if key and where.scheme == "http" and not near(host):
         raise ValueError("the key would travel for everybody to read: use https")
     through = where.netloc if host in ("localhost", "127.0.0.1", "::1") else "own network" if near(host) else host
-    return Model(name, through, at_once or (1 if near(host) else 6), partial(of_api, url, key, key_from or "", more or {}, price), more or {}, price)
+    return Model(name, through, at_once or (1 if near(host) else 6), partial(of_api, url, key, key_from or "", more or {}, price), more or {}, price, url)
 
 
 def options(p: argparse.ArgumentParser) -> None:
