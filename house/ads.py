@@ -113,8 +113,11 @@ def _named(ads: Iterable[Mapping]) -> list[Mapping]:
 
 def _codes(ads: list[Mapping]) -> dict:
     """Each postcode as the rules know one, by its four digits. One of another form gets four digits that no other has: all that counts is whether two are the same.
-    So do 1012 AB and 1012 CD, where both are there. One alone is the same as 1012."""
-    plain = {p: re.sub(r"^[A-Z]{1,2}-(?=\d)|[^0-9A-Z]", "", str(p).strip().upper()) for p in dict.fromkeys(ad.get("postcode") for ad in ads) if p}     # B-2800 is 2800
+    So do 1012 AB and 1012 CD, where both are there. One alone is the same as 1012. B-2800 is 2800, but where L-2800 is there too they are three."""
+    found = {p: re.fullmatch(r"(?:([A-Z]{1,2})-(?=\d))?(.*)", str(p).strip().upper(), re.S) for p in dict.fromkeys(ad.get("postcode") for ad in ads) if p}
+    of = {p: (m[1] or "", re.sub(r"[^0-9A-Z]", "", m[2])) for p, m in found.items()}
+    lands = Counter(code for land, code in set(of.values()) if land)
+    plain = {p: f"{land}-{code}" if land and lands[code] > 1 else code for p, (land, code) in of.items()}
     letters = Counter(c[:4] for c in set(plain.values()) if re.fullmatch(r"\d{4}[A-Z]{2}", c))
     known = {c: c[:4] for c in plain.values() if re.fullmatch(r"\d{4}([A-Z]{2})?", c) and (len(c) == 4 or letters[c[:4]] == 1)}         # 2800, and 1012 AB
     free = (n for n in map("{:04d}".format, range(10_000)) if n not in known.values())

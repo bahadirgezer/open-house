@@ -67,7 +67,7 @@ def test_each_thing_in_a_sentence_has_its_own_terms(words, must):
     assert [(e.what, e.price) for e in its.extras if e.must] == must and its.to_pay == 350_000 + sum(price for _, price in must)
 
 
-@pytest.mark.parametrize("codes, homes", [(("1012 AB", "1012 CD"), 2), (("1012 AB", "1012ab"), 1), (("1012", "1012 AB"), 1), (("B-2800", "2800"), 1), (("LS1 4AP", "LS1 4AQ"), 2), (("LS1 4AP", "LS14AP"), 1)])
+@pytest.mark.parametrize("codes, homes", [(("1012 AB", "1012 CD"), 2), (("1012 AB", "1012ab"), 1), (("1012", "1012 AB"), 1), (("B-2800", "2800"), 1), (("B-2800", "L-2800"), 2), (("B-2800", "b-2800"), 1), (("LS1 4AP", "LS1 4AQ"), 2), (("LS1 4AP", "LS14AP"), 1)])
 def test_two_postcodes_that_differ_in_their_letters_are_two_places(codes, homes):
     ads = [{"id": site, "site": site, "postcode": code, "street": "Madeupstreet", "number": "5", "box": "1", "price": 300_000} for site, code in zip(("a", "b"), codes)]
     assert len(same_home(ads).homes) == homes
