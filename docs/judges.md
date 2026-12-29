@@ -4,6 +4,8 @@ A judge gives a home a verdict (**opportunity**, **maybe** or **no**), a score o
 
 In [The typing error](../examples/results/03-typing-error.json), the form gave the flat’s energy use as 45 kWh/m² a year. The text of the ad said 450. Both judges spotted the mistake and still said the flat was worth a visit for Lena and Tom. My [answer key](../examples/answer-key.toml#L100-L114) allowed **maybe** or **no**.
 
+House Hunt now uses the 450 in the text, which fits the label E, before the judges see the flat. The example keeps their original verdicts.
+
 ## What I tested
 
 ### The first comparison, on thirteen [made-up homes](../examples/README.md)
@@ -19,20 +21,27 @@ I ran each reader that uses a model five times on the whole set, with the same t
 
 Sonnet saw more of the faults when I gave it every ad in one question, but [House Hunt’s verdicts](../examples/results) matched the key more often.
 
-### My blind test on 37 real homes, 23 December 2026
+### The second comparison, on 89 other made-up homes
 
-I answered without seeing the verdicts and left out 14 more homes I was unsure about.
+In December 2026 I compared House Hunt with one prompt. In a single message it gets all ads and photos of a home, the wishes and [the notes on buying in Belgium](../config/context.md). The 89 homes and their answer key aren’t in this repository. A home counts as right when three things hold. The verdict is one the key allows, every fault that decides it is told, and nothing false is said.
 
-| What I checked | Homes |
-|---|---:|
-| How often did the alerts agree with me? | 25 of 37 |
-| How often would we have agreed if House Hunt had never sent an alert? | 23 of 37 |
-| Of the 14 homes I would visit, how many rang the phone? | 5 |
-| Of the 19 homes the screener left out or the judge scored under 65, how many would I visit? | None |
+| 89 homes, all marked together | House Hunt, original | House Hunt, after both changes | One prompt, Sonnet 5.6 | One prompt, Fable 5.2 |
+|---|---:|---:|---:|---:|
+| Everything right | 61% | 67% | 79% | 64% |
+| Verdict allowed by the key | 83% | 84% | 85% | 87% |
+| Every deciding fault told | 97% | 96% | 100% | 100% |
+| Nothing false said | 75% | 84% | 91% | 72% |
+| Planted faults told, of 100 | 70.5 | 71 | 88 | 85 |
+| Judging a home, list price | $0.36 | $0.33 | $0.07 | $0.22 |
 
-That’s no proof that the alerts are better than silence.
+On these homes one good prompt on Sonnet came out ahead of House Hunt’s judges, for about a fifth of the price. The models that marked the answers disagreed on some lines. With every such line held against the answer, the two can’t be told apart (House Hunt 61%, the prompt 58%). House Hunt had lost mostly by saying things that weren’t true, and it was changed in two steps:
 
-A larger comparison is running and I’ll publish the results here.
+1. The first judge got the prompt’s instructions, which say what to leave out as well as what to find. The second judge confirms or lowers, and no longer rewrites what the first one said. Code settles what the ads contradict ([the rules](../house/settle.py)). Read again, the homes came out no better.
+2. About half of the lines that were still false came from code and not from a judge. Some others asked for something that stood in an ad’s form, which the judge had never been given. So the code was mended (mostly [the rules for parking](../house/parking.py)), and the judge gets that part of the form. This is the version in the table. Two small mends came after the count: one on the page that shows how a home was worked out, and one to the sentence about a mistyped price, which the judge reads.
+
+The gain is 6 points, with a 95% interval from −4 to +15, so 89 homes can’t prove it. They are also the homes that had shown the faults. The table says how the changes did there, and not how House Hunt does on homes it has never met.
+
+Models wrote these 89 homes and marked the answers: Claude Opus and a model of OpenAI, with a second one of OpenAI where the two disagreed. [The whole comparison](https://bgezer.com/writing/house-hunt-system/#122-the-second-measurement) has the intervals, the disputed cases and what it can’t show.
 
 ## What is asked
 
