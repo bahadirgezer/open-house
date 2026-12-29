@@ -1,0 +1,59 @@
+# Open House in containers: the site, a proxy that gets the certificate for https, and a run every day (docs/deploy.md).
+#
+# In a file .env beside this one:
+#   ADDRESS=homes.example.org     the name of your site
+#   COMPOSE_PROFILES=run          for a run every day, once ../data/run.env and ../config/my.toml are there
+#
+# Only the proxy can be reached from outside. None of the three runs as root, and each writes in its own volumes alone.
+
+name: open-house
+
+x-closed: &closed
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  site:
+    <<: *closed
+    build: { context: .., dockerfile: deploy/Dockerfile, target: site }
+    volumes: ["site:/data"]
+    healthcheck:
+      test: [CMD, node, site/host/serve.mjs, check]
+      interval: 1m
+      timeout: 15s
+
+  proxy:
+    <<: *closed
+    build: { context: .., dockerfile: deploy/Dockerfile, target: proxy }
+    environment:
+      ADDRESS: ${ADDRESS:?put the name of your site in the file .env beside compose.yaml, as ADDRESS=homes.example.org}
+      SITE: site:8787
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["certificates:/data", "proxy:/config"]
+    depends_on: [site]
+
+  run:
+    <<: *closed
+    profiles: [run]
+    build: { context: .., dockerfile: deploy/Dockerfile, target: run }
+    # The run's token, and what signs Claude Code in. It asks the site inside this network, and not by way of its name.
+    env_file: [{ path: ../data/run.env, required: false }]
+    environment:
+      HOUSE_SITE: http://site:8787
+    volumes:
+      - run:/var/lib/open-house-run
+      - out:/opt/open-house/out
+      - { type: bind, source: ../config/my.toml, target: /opt/open-house/config/my.toml, read_only: true, bind: { create_host_path: false } }
+    depends_on: [site]
+
+volumes:
+  site:
+  certificates:
+  proxy:
+  run:
+  out:

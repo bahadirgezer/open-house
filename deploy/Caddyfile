@@ -1,0 +1,15 @@
+# The proxy in front of the site. It gets the certificate for https by itself, and renews it. compose.yaml puts the two names in.
+
+{
+	servers {
+		timeouts {
+			read_header 20s
+			read_body 2m
+		}
+	}
+}
+
+{$ADDRESS} {
+	encode zstd gzip
+	reverse_proxy {$SITE}
+}
