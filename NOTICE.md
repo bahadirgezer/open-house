@@ -28,7 +28,7 @@ The icons are drawn in the code. No font is included: a page uses the one of you
 
 ## What a running copy asks others for
 
-None of this is in the repository. What a map shows carries the credit of the second column on it: leave it there. Addresses are looked up and named here alone. Parcel outlines are drawn. For Flanders the credit has the words that its catalogue asks for ("Bron" is Dutch for source), as the licence wants.
+None of this is in the repository. What a map shows carries the credit of the second column on it: leave it there. Addresses are only looked up, so their registers are credited here alone. The outlines of plots are drawn on the map. For Flanders the credit has the words that its catalogue asks for ("Bron" is Dutch for source), as the licence wants.
 
 | What | Whose | Terms |
 |---|---|---|
