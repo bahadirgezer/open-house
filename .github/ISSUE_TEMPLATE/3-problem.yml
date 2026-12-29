@@ -1,0 +1,22 @@
+name: Something doesn't work or isn't clear
+description: In the program, the example or a text.
+body:
+  - type: markdown
+    attributes:
+      value: Everybody can read this. Leave out your address, passwords and tokens.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: For a command, what you typed and what it printed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: machine
+    attributes:
+      label: Your computer
+      placeholder: macOS 27, Node 24.1, uv 0.9

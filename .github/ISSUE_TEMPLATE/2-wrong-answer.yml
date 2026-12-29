@@ -1,0 +1,35 @@
+name: It judged a home wrong
+description: It missed something, raised a false alarm or gave the wrong verdict.
+title: "Wrong answer: "
+body:
+  - type: markdown
+    attributes:
+      value: Everybody can read this. Change the street, the names and the numbers of a real home first.
+  - type: textarea
+    id: ad
+    attributes:
+      label: What the ad said
+      description: The part that matters is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: wishes
+    attributes:
+      label: What you were looking for
+  - type: textarea
+    id: answer
+    attributes:
+      label: What it answered
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should have said, and why
+    validations:
+      required: true
+  - type: input
+    id: how
+    attributes:
+      label: How you used it, and with which model
+      placeholder: The skill in Claude Code, Claude Sonnet 5.6

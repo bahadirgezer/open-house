@@ -1,0 +1,37 @@
+name: Make it work where I live
+description: Notes on buying there, maps for the hours of sun, or a property site that allows reading.
+title: "Region: "
+body:
+  - type: input
+    id: region
+    attributes:
+      label: Which region?
+      placeholder: Utrecht, the Netherlands
+    validations:
+      required: true
+  - type: checkboxes
+    id: what
+    attributes:
+      label: What do you know of?
+      description: "docs/your-region.md says what each of them is for."
+      options:
+        - label: Rules for buying or renting there
+        - label: An open register of addresses
+        - label: Open outlines of buildings
+        - label: Open heights of roofs and trees
+        - label: A property site whose terms allow automated reading
+  - type: textarea
+    id: links
+    attributes:
+      label: Links and details
+      description: The official page of each, and its licence if you can find it.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Would you like to do it yourself?
+      options:
+        - "Yes"
+        - I can test it
+        - "No"

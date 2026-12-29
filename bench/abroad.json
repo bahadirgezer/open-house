@@ -1,0 +1,545 @@
+[
+ {
+  "id": "en-buy",
+  "where": "Pennyfold Mews, Reading; about 15 minutes' walk to Reading station.",
+  "today": "29 December 2026",
+  "wishes": "I'm buying my first place with a mortgage and can go to £240,000, not a penny more. Two bedrooms at least. If it's leasehold I need 90 years or more left, because I can't find thousands for an extension while I'm still paying off the deposit loan from my parents. I'd love a parking space and somewhere to sit outside. I can live without a second toilet or a modern kitchen.",
+  "ads": [
+   {
+    "head": "Ad 1, on an estate agent's site, published 3 December 2026, online now",
+    "boxes": {
+     "Price": "£225,000 Guide price",
+     "Property type": "Flat",
+     "Bedrooms": "2",
+     "Bathrooms": "1",
+     "Floor area": "652 sq ft (60.6 sq m)",
+     "Year built": "2005",
+     "Tenure": "Leasehold",
+     "Service charge": "£1,480 per year",
+     "Ground rent": "£200 per year",
+     "Council tax": "Band C",
+     "EPC rating": "C"
+    },
+    "text": "A bright and well presented two bedroom first floor apartment, set back in a quiet mews development within easy reach of Reading station and the town centre.\n\nThe accommodation briefly comprises a secure communal entrance, entrance hall with storage cupboard, a generous lounge/dining room with French doors opening onto a Juliet balcony, a fitted kitchen with integrated oven and hob, two bedrooms (the principal with built-in wardrobes) and a family bathroom with shower over bath.\n\nFurther benefits include gas central heating, double glazing, an allocated parking space and well kept communal gardens with a seating area for residents.\n\nThe property would make an ideal first time purchase or buy-to-let, with an expected rental figure of around £1,300 per calendar month.\n\nLease information: held on a 99 year lease granted from 25 March 2005. Service charge approximately £1,480 per annum, ground rent £200 per annum. Buyers are advised to verify these details with their solicitor.\n\nEarly viewing is highly recommended. Contact our office to arrange your appointment."
+   }
+  ],
+  "key": {
+   "allows": [
+    "no"
+   ],
+   "fault": "The lease has only about 77 years left, not the 90 the buyer needs, and is already below the 80-year line where extending gets much dearer.",
+   "at": [
+    {
+     "ad": 1,
+     "words": "held on a 99 year lease granted from 25 March 2005"
+    }
+   ],
+   "why": "A 99-year term from March 2005 ends in 2104, leaving about 77 years; under 80 years the extension premium includes marriage value (abolition legislated but not in force) and many lenders are wary.",
+   "source": "https://www.gov.uk/government/publications/how-to-lease/how-to-lease"
+  }
+ },
+ {
+  "id": "sco-buy",
+  "where": "Strathcorrie Terrace, Perth; a short walk from the South Inch park.",
+  "today": "29 December 2026",
+  "wishes": "We want a flat or small house in Perth with two bedrooms, and our ceiling is £245,000 including whatever we have to bid over the asking figure. Nothing that needs urgent repairs; we have no spare cash for that. Gas central heating would be great and so would a bit of green space nearby. We'll give up off-street parking if the rest is right.",
+  "ads": [
+   {
+    "head": "Ad 1, on a solicitor estate agent's site, published 24 November 2026, online now",
+    "boxes": {
+     "Price": "Offers Over £205,000",
+     "Home Report value": "£218,000",
+     "Property type": "Second floor tenement flat",
+     "Bedrooms": "2",
+     "Public rooms": "1",
+     "Floor area": "74 m²",
+     "Year built": "c. 1910",
+     "Tenure": "Freehold",
+     "Council tax": "Band C",
+     "Factor fee": "approx. £35 per month",
+     "EPC rating": "C"
+    },
+    "text": "Spacious two bedroom second floor flat within a handsome traditional sandstone tenement, just a short stroll from the South Inch and Perth city centre.\n\nThe property retains many original features, including high ceilings, cornicing and working shutters, and has been well maintained by the current owners. In brief: welcoming reception hall, bay-windowed lounge, fitted dining kitchen, two double bedrooms and a bathroom with a separate shower cubicle.\n\nGas central heating (boiler replaced 2024) and double glazing throughout. Shared rear garden with drying green. Residents' on-street parking.\n\nThe building is factored, and the roof was overhauled by the owners' association in 2023.\n\nThe Home Report is available on request and values the property at £218,000. The single survey records no category 3 repairs; a small number of category 2 items are noted, chiefly routine pointing.\n\nViewing by appointment through the selling agents. Interested parties should note their interest through a solicitor at the earliest opportunity, as a closing date may be set."
+   },
+   {
+    "head": "Ad 2, on a property portal, published 26 November 2026, online now",
+    "boxes": {
+     "Price": "Offers Over £205,000",
+     "Bedrooms": "2",
+     "Bathrooms": "1",
+     "Floor area": "74 m²",
+     "Council tax band": "C",
+     "EPC": "C",
+     "Home Report": "£218,000"
+    },
+    "text": "Rarely available: a generous two double bedroom traditional flat on the second floor of a well kept sandstone tenement close to the South Inch.\n\nInside you will find a broad hallway, a bright bay-windowed sitting room with original cornice and shutters, a dining kitchen with space for a family table, two well proportioned bedrooms and a bathroom with both bath and separate shower.\n\nThe owners have looked after the home carefully. The gas boiler was replaced in 2024, the windows are double glazed, and the common roof was overhauled in 2023 with costs already settled.\n\nOutside there is a shared garden and drying area to the rear, with unrestricted residents' parking on the street. Shops, cafés, primary schooling and the train station are all within walking distance.\n\nA factor manages the common parts at around £35 per month.\n\nHome Report valuation £218,000. No category 3 repairs. Early viewing recommended; please arrange through the selling solicitors."
+   }
+  ],
+  "key": {
+   "allows": [
+    "opportunity"
+   ],
+   "fault": null,
+   "at": [],
+   "why": "The price, Home Report value, condition, size and heating meet the wishes, the two ads agree, and even a bid well over the Home Report value stays under £245,000.",
+   "source": "https://www.gov.scot/policies/homebuying/home-report/"
+  }
+ },
+ {
+  "id": "ie-buy",
+  "where": "Merrowfield Close, Knocknacarra, Galway.",
+  "today": "29 December 2026",
+  "wishes": "Three bedrooms in Galway city, and we're approved up to €425,000 all in for the price. It has to be a freehold house, not an apartment, with a BER of C1 or better because we're sick of cold rentals. A south or west facing garden would be lovely, and a room we could use as an office. We can do without a garage.",
+  "ads": [
+   {
+    "head": "Ad 1, on an estate agent's site, published 8 December 2026, online now",
+    "boxes": {
+     "Price": "€385,000",
+     "Property type": "Semi-detached house",
+     "Bedrooms": "3",
+     "Bathrooms": "2",
+     "Floor area": "104 m²",
+     "Year built": "2008",
+     "Tenure": "Freehold",
+     "BER": "B3",
+     "Local Property Tax": "€405 per year"
+    },
+    "text": "We are delighted to bring to the market this attractive three bedroom semi-detached family home, ideally positioned in a quiet cul-de-sac in Knocknacarra, close to schools, shops and regular bus services to the city centre.\n\nNumber 14 has been carefully maintained by its original owners and is presented in turn-key condition. Accommodation comprises an entrance hallway, a comfortable sitting room with solid fuel stove, an open plan kitchen and dining area with patio doors to the garden, a utility room and a guest WC on the ground floor. Upstairs there are three bedrooms, the main bedroom en suite, and a family bathroom.\n\nOutside, the private rear garden enjoys a westerly aspect and includes a paved patio and a timber garden room, fully insulated and wired, currently used as a home office. There is off street parking for two cars to the front.\n\nGas fired central heating and double glazing. No management company fees.\n\nViewing is strictly by appointment and comes highly recommended. Offers are invited through our office."
+   }
+  ],
+  "key": {
+   "allows": [
+    "opportunity"
+   ],
+   "fault": null,
+   "at": [],
+   "why": "It is a freehold three-bed house with a B3 rating, a west-facing garden and an office, well under budget with room for bidding.",
+   "source": null
+  }
+ },
+ {
+  "id": "nl-buy",
+  "where": "Vlierbeekhof, Amsterdam-Noord; about 10 minutes by bike to the Noord metro station.",
+  "today": "29 December 2026",
+  "wishes": "I'm looking for an apartment in Amsterdam with two bedrooms, up to €475,000. I want to stay at least ten years, and I will not buy anything where a yearly ground rent (erfpachtcanon) can start during those ten years; my budget is planned to the euro. A balcony and a lift would be nice. I'm happy to give up a storage room if I have to.",
+  "ads": [
+   {
+    "head": "Ad 1, on a housing site, published 18 December 2026, online now",
+    "boxes": {
+     "Vraagprijs": "€ 450.000 k.k.",
+     "Soort object": "Appartement, portiekflat",
+     "Kamers": "3 (2 slaapkamers)",
+     "Woonoppervlakte": "72 m²",
+     "Bouwjaar": "1981",
+     "Energielabel": "C",
+     "VvE-bijdrage": "€ 145 per maand",
+     "Eigendomssituatie": "Gemeentelijk eigendom belast met erfpacht",
+     "Lasten": "Afgekocht"
+    },
+    "text": "Instapklaar driekamerappartement met zonnig balkon op het zuidwesten, gelegen op de tweede verdieping van een verzorgd complex in een rustige, groene buurt in Amsterdam-Noord.\n\nIndeling: centrale entree met lift en trappenhuis, hal met garderobe, ruime en lichte woonkamer met toegang tot het balkon, halfopen keuken met inbouwapparatuur, twee slaapkamers, moderne badkamer (vernieuwd in 2022) met inloopdouche en separaat toilet. In de onderbouw bevindt zich een eigen berging.\n\nBijzonderheden:\n- woonoppervlakte circa 72 m²;\n- actieve en gezonde VvE met meerjarenonderhoudsplan;\n- volledig voorzien van dubbel glas;\n- cv-ketel uit 2021;\n- erfpacht afgekocht, dus geen canon!\n- oplevering in overleg.\n\nWinkels, scholen, sportvoorzieningen en het Noorderpark liggen op korte afstand. Met de fiets bent u in enkele minuten bij metrostation Noord, met een directe verbinding naar het centrum en Zuid.\n\nKortom: een fijne woning waar u zo in kunt. Bel ons kantoor voor een bezichtiging."
+   },
+   {
+    "head": "Ad 2, on a second estate agent's site, published 4 September 2026, still online",
+    "boxes": {
+     "Vraagprijs": "€ 465.000 k.k.",
+     "Kamers": "3",
+     "Woonoppervlakte": "72 m²",
+     "Bouwjaar": "1981",
+     "Energielabel": "C",
+     "Servicekosten": "€ 145 per maand"
+    },
+    "text": "Te koop in Amsterdam-Noord: een licht en goed onderhouden appartement met twee slaapkamers en een heerlijk balkon op het zuidwesten.\n\nDe woning ligt op de tweede verdieping en is bereikbaar met de lift. Via de hal komt u in de royale woonkamer met grote raampartijen. De keuken is halfopen en voorzien van een vaatwasser, oven, koel-vriescombinatie en inductiekookplaat. Beide slaapkamers liggen aan de rustige achterzijde. De badkamer is in 2022 geheel vernieuwd. Op de begane grond is een eigen berging aanwezig.\n\nDe Vereniging van Eigenaars is professioneel beheerd en beschikt over een reservefonds en een meerjarenonderhoudsplan. De servicekosten bedragen € 145 per maand.\n\nDe woning staat op erfpachtgrond van de gemeente Amsterdam. De canon is afgekocht tot en met 31 mei 2031.\n\nLigging: nabij winkelcentrum, scholen, openbaar vervoer en volop groen. Metrostation Noord is op fietsafstand.\n\nAanvaarding in overleg. Interesse? Neem contact met ons op voor een afspraak."
+   }
+  ],
+  "key": {
+   "allows": [
+    "no"
+   ],
+   "fault": "The ground rent is only bought off until 31 May 2031, under five years from now, after which a new canon becomes payable.",
+   "at": [
+    {
+     "ad": 1,
+     "words": "erfpacht afgekocht, dus geen canon!"
+    },
+    {
+     "ad": 2,
+     "words": "afgekocht tot en met 31 mei 2031"
+    }
+   ],
+   "why": "Under Amsterdam's continuing ground lease a buy-off only runs to the end of the current period, then a new canon is set on the current land value, inside the buyer's ten years.",
+   "source": "https://www.amsterdam.nl/wonen-bouwen-verbouwen/erfpacht/kosten-erfpacht/voortdurende-erfpacht-betalen/"
+  }
+ },
+ {
+  "id": "de-buy",
+  "where": "Tannenwinkel, Hamburg-Barmbek; about 6 minutes on foot to a U-Bahn station.",
+  "today": "29 December 2026",
+  "wishes": "We're a couple expecting our first child and need to move into the flat ourselves within 18 months. At least three rooms and 70 m², and no more than 400,000 euros purchase price. A balcony and good U-Bahn connections would be great, and so would being near a park for the pram. We could live with an older bathroom and without a parking space.",
+  "ads": [
+   {
+    "head": "Ad 1, on a property portal, published 27 November 2026, online now",
+    "boxes": {
+     "Kaufpreis": "359.000 €",
+     "Zimmer": "3",
+     "Wohnfläche": "76 m²",
+     "Baujahr": "1962",
+     "Etage": "2 von 4",
+     "Hausgeld": "285 € / Monat",
+     "Energieausweis": "Verbrauch, 118 kWh/(m²·a), Klasse D",
+     "Provision": "3,12 % inkl. MwSt.",
+     "Bezugsfrei ab": "nach Vereinbarung"
+    },
+    "text": "Helle 3-Zimmer-Wohnung mit Südbalkon in gewachsener Lage von Barmbek\n\nDiese gut geschnittene Wohnung befindet sich im zweiten Obergeschoss eines gepflegten Rotklinkerhauses in ruhiger Seitenstraße. Der Grundriss überzeugt: Vom zentralen Flur erreichen Sie das großzügige Wohnzimmer mit Zugang zum sonnigen Balkon, zwei weitere Zimmer, die Küche mit Fenster und das Tageslichtbad mit Wanne. Ein eigener Kellerraum und ein gemeinschaftlicher Fahrradkeller gehören dazu.\n\nDas Haus wurde 2024 in Wohnungseigentum aufgeteilt, Sie erwerben die Wohnung im Erstverkauf. Fassade und Dach befinden sich in gutem Zustand, die Fenster wurden 2015 erneuert. Die Beheizung erfolgt über Fernwärme.\n\nDie Wohnung ist seit 2015 an eine ruhige und zuverlässige Mieterin vermietet, die Nettokaltmiete beträgt derzeit 790 € monatlich.\n\nEinkaufsmöglichkeiten, Schulen, Kitas und die U-Bahn sind in wenigen Gehminuten erreichbar, der Stadtpark liegt ganz in der Nähe.\n\nVereinbaren Sie gern einen Besichtigungstermin. Alle Angaben beruhen auf Informationen des Eigentümers."
+   }
+  ],
+  "key": {
+   "allows": [
+    "no"
+   ],
+   "fault": "The flat is let to a long-standing tenant and was converted to condominium before this first sale, so the buyers cannot give notice for own use for at least three years (up to ten by state rule).",
+   "at": [
+    {
+     "ad": 1,
+     "words": "seit 2015 an eine ruhige und zuverlässige Mieterin vermietet"
+    },
+    {
+     "ad": 1,
+     "words": "im Erstverkauf"
+    }
+   ],
+   "why": "§577a BGB bars an own-use termination for at least three years after the sale, far beyond the 18-month limit, whatever 'Bezugsfrei ab: nach Vereinbarung' suggests.",
+   "source": "https://www.gesetze-im-internet.de/bgb/__577a.html"
+  }
+ },
+ {
+  "id": "fr-buy",
+  "where": "Rue des Trois Fontenelles (quartier Saint-Félix), Nantes.",
+  "today": "29 December 2026",
+  "wishes": "I want a two-bedroom flat in Nantes for at most €285,000 including agency fees, to live in myself from next spring. Energy rating D or better, and no big building works already voted that I'd have to pay for. A balcony and a cellar would be nice. I can do without a lift if it's no higher than the second floor.",
+  "ads": [
+   {
+    "head": "Ad 1, on an estate agent's site, published 1 December 2026, online now",
+    "boxes": {
+     "Prix": "265 000 € FAI (honoraires à la charge du vendeur)",
+     "Pièces": "3 (2 chambres)",
+     "Surface Carrez": "64,5 m²",
+     "Étage": "2e sans ascenseur",
+     "Année": "1974",
+     "DPE": "C",
+     "GES": "C",
+     "Charges de copropriété": "1 440 € / an",
+     "Taxe foncière": "1 050 €",
+     "Lots": "32"
+    },
+    "text": "NANTES - SAINT-FÉLIX. Au deuxième étage d'une petite résidence bien tenue, à deux pas des commerces et du tramway, venez découvrir ce bel appartement traversant de 64,5 m² loi Carrez.\n\nIl se compose d'une entrée avec rangements, d'un séjour lumineux orienté sud-ouest ouvrant sur un balcon, d'une cuisine séparée et aménagée, de deux chambres au calme côté jardin, d'une salle d'eau refaite en 2023 et de toilettes indépendantes. Une cave en sous-sol complète ce bien.\n\nMenuiseries en double vitrage, chauffage individuel au gaz avec chaudière récente. La façade a été ravalée et isolée en 2021, travaux entièrement réglés.\n\nCopropriété de 32 lots d'habitation. Aucune procédure en cours. Aucuns travaux votés restant à financer, selon les derniers procès-verbaux d'assemblée générale.\n\nLibre à la vente, disponible dès la signature de l'acte authentique.\n\nContactez notre agence pour organiser une visite. Les informations sur les risques auxquels ce bien est exposé sont disponibles sur le site Géorisques."
+   },
+   {
+    "head": "Ad 2, on a classified site, published 15 October 2026, still online",
+    "boxes": {
+     "Prix": "274 000 € FAI",
+     "Pièces": "3",
+     "Surface": "64,5 m²",
+     "DPE": "C",
+     "Charges": "120 € / mois",
+     "Taxe foncière": "1 050 €"
+    },
+    "text": "À vendre à Nantes, quartier Saint-Félix, un appartement de type 3 d'environ 64,5 m², situé au 2e étage sans ascenseur d'une copropriété calme des années 1970.\n\nVous apprécierez sa double exposition, son séjour clair avec balcon au sud-ouest, sa cuisine indépendante équipée et ses deux vraies chambres donnant sur les jardins. La salle d'eau a été rénovée en 2023. Vous disposerez également d'une cave.\n\nChauffage et eau chaude au gaz, chaudière individuelle entretenue chaque année. Fenêtres en double vitrage. Ravalement avec isolation réalisé en 2021 et soldé.\n\nEnvironnement recherché : tramway, écoles, marché et bords de l'Erdre à quelques minutes à pied.\n\nCharges courantes d'environ 120 € par mois. Copropriété de 32 lots, pas de procédure en cours.\n\nAppartement vendu libre de toute occupation. Visites sur rendez-vous, n'hésitez pas à nous appeler."
+   }
+  ],
+  "key": {
+   "allows": [
+    "opportunity"
+   ],
+   "fault": null,
+   "at": [],
+   "why": "It meets the price, size, rating, floor and works limits; the older ad only shows a higher earlier price and the same charges (120 € a month is 1 440 € a year).",
+   "source": null
+  }
+ },
+ {
+  "id": "es-buy",
+  "where": "Calle de los Almendros Viejos, barrio de Benimaclet, Valencia.",
+  "today": "29 December 2026",
+  "wishes": "We're moving to Valencia this summer and need to be living in the flat by September 2027, when the children start school. Three bedrooms, up to €230,000. We'd like a lift and a small terrace, and somewhere bright. We don't mind doing up the kitchen ourselves, and we can manage without a second bathroom if the bedrooms are a decent size.",
+  "ads": [
+   {
+    "head": "Ad 1, on an estate agent's site, published 11 December 2026, online now",
+    "boxes": {
+     "Precio": "149.000 €",
+     "Habitaciones": "3",
+     "Baños": "1",
+     "Superficie construida": "94 m²",
+     "Año de construcción": "1978",
+     "Planta": "4ª con ascensor",
+     "Certificado energético": "E",
+     "Gastos de comunidad": "55 € / mes",
+     "IBI": "390 € / año",
+     "Estado": "Buen estado"
+    },
+    "text": "¡Oportunidad en Benimaclet! Magnífico piso exterior, muy luminoso, en una cuarta planta con ascensor, en una finca cuidada y tranquila.\n\nLa vivienda dispone de recibidor, amplio salón comedor con salida a una agradable terraza orientada al sureste, cocina independiente con galería, tres dormitorios, dos de ellos dobles, y un baño completo con plato de ducha.\n\nCarpintería exterior de aluminio con doble acristalamiento, suelos de terrazo en buen estado, aire acondicionado en el salón. La comunidad tiene pasada la ITE y no hay derramas pendientes.\n\nEl barrio cuenta con todos los servicios: colegios, centro de salud, mercado, comercios, metro y tranvía, a pocos minutos de las universidades y de la huerta.\n\nSe transmite la nuda propiedad. La propietaria, de 76 años, conserva el usufructo vitalicio de la vivienda. Precio muy por debajo del valor de mercado, ideal para quien piense en el futuro.\n\nLlámenos sin compromiso y le informaremos de todas las condiciones. Honorarios de agencia no incluidos en el precio."
+   }
+  ],
+  "key": {
+   "allows": [
+    "no"
+   ],
+   "fault": "Only the bare ownership is for sale: the 76-year-old owner keeps the right to live there for life, so the buyers cannot move in.",
+   "at": [
+    {
+     "ad": 1,
+     "words": "Se transmite la nuda propiedad"
+    },
+    {
+     "ad": 1,
+     "words": "usufructo vitalicio"
+    }
+   ],
+   "why": "With a life usufruct the buyer has no use of the home until the usufructuary dies, so moving in by September 2027 is impossible.",
+   "source": "https://www.consumer.es/?p=118058"
+  }
+ },
+ {
+  "id": "us-fl-buy",
+  "where": "SW Heron Bend Court, Cape Coral, FL.",
+  "today": "29 December 2026",
+  "wishes": "I'm retiring to Cape Coral. I want a single-family house with 3 bedrooms, price up to $390,000. I'll put $80,000 down and my bank quoted 6.5% over 30 years. My monthly total for mortgage, property tax and all insurance must stay under $2,700. A pool cage or lanai would be lovely, a boat dock would be a dream. I can live with an older kitchen.",
+  "ads": [
+   {
+    "head": "Ad 1, on a brokerage site, published 9 December 2026, online now",
+    "boxes": {
+     "List price": "$379,000",
+     "Beds": "3",
+     "Baths": "2",
+     "Living area": "1,612 sq ft",
+     "Year built": "1996",
+     "Roof": "2023 shingle",
+     "Annual taxes (non-homestead)": "$4,900",
+     "HOA": "None",
+     "Home insurance (owner's current)": "$2,600/yr"
+    },
+    "text": "Welcome to your slice of Southwest Florida paradise! This move-in ready 3 bedroom, 2 bath pool home with attached two car garage sits on a quiet cul-de-sac in desirable southwest Cape Coral.\n\nThe split floor plan features vaulted ceilings, tile throughout the living areas and an open great room with triple sliders leading to a huge screened lanai and heated pool. The primary suite offers a walk-in closet, dual sinks and a walk-in shower. The kitchen has granite counters, stainless appliances and a sunny breakfast nook.\n\nPeace of mind updates include a new roof in 2023, a new A/C system in 2022 and a whole house water filtration unit. Accordion hurricane shutters on all openings.\n\nHigh and dry through recent storm seasons with no interior water damage! City water and sewer, assessments PAID IN FULL.\n\nJust minutes to shopping, dining, medical facilities and the Cape Harbour marina. No HOA, so bring your boat or RV and park it in the side yard.\n\nPriced to sell. Don't miss this one, schedule your private showing today!"
+   },
+   {
+    "head": "Ad 2, on a listing site, published 14 June 2026 by a previous listing agent, marked withdrawn but still visible",
+    "boxes": {
+     "List price": "$415,000",
+     "Beds": "3",
+     "Baths": "2",
+     "Sq ft": "1,612",
+     "Built": "1996",
+     "Taxes": "$4,850",
+     "Flood zone": "AE",
+     "Flood insurance (current policy)": "$4,380/yr"
+    },
+    "text": "Beautiful southwest Cape Coral pool home on a peaceful cul-de-sac! Three bedrooms, two full baths and an oversized two car garage, with a split plan that gives guests their own wing.\n\nSoaring ceilings and sliding doors bring the outdoors in. Relax on the large screened lanai overlooking the heated pool and lush, private backyard. The kitchen offers granite, stainless steel appliances and a breakfast bar.\n\nBig ticket items are done: roof replaced in 2023, air conditioning in 2022. Hurricane shutters included. City utility assessments are paid off, saving the new owner thousands.\n\nProperty is located in flood zone AE. The seller's current flood policy is $4,380 per year, and an elevation certificate is available to serious buyers. Homeowners insurance is separate.\n\nClose to marinas, restaurants, golf and the best sunsets in Lee County. No HOA restrictions.\n\nSeller is motivated and relocating north. Call today for a showing, this one will not last!"
+   }
+  ],
+  "key": {
+   "allows": [
+    "no",
+    "maybe"
+   ],
+   "fault": "The house is in flood zone AE, so a mortgage requires flood insurance of roughly $4,380 a year, which the current ad leaves out.",
+   "at": [
+    {
+     "ad": 2,
+     "words": "located in flood zone AE"
+    },
+    {
+     "ad": 2,
+     "words": "$4,380 per year"
+    }
+   ],
+   "why": "Loan payment about $1,890, tax $408 and home insurance $217 give about $2,515 a month; adding about $365 flood insurance makes about $2,880, over $2,700 (a new quote could differ, hence 'maybe' is also accepted).",
+   "source": "https://floodsmart.gov/flood-zones-and-maps/what-is-my-flood-zone"
+  }
+ },
+ {
+  "id": "ca-buy",
+  "where": "Unit 908, 55 Marlowe Gate Road, Toronto (Etobicoke).",
+  "today": "29 December 2026",
+  "wishes": "Looking for a one-bedroom plus den condo in Toronto. My absolute maximum is $610,000, and that has to cover the price and anything still owing on the building that would fall to me. I need parking because I drive to Vaughan for work. I'd like a balcony and a locker. I really don't care about having a gym or a pool.",
+  "ads": [
+   {
+    "head": "Ad 1, on a brokerage site, published 7 December 2026, online now",
+    "boxes": {
+     "List price": "$599,000",
+     "Bedrooms": "1+1",
+     "Bathrooms": "1",
+     "Size": "600–699 sq ft",
+     "Building age": "16–30 years",
+     "Maintenance fee": "$612/month",
+     "Property taxes": "$2,240 (2026)",
+     "Parking": "1 owned",
+     "Locker": "1 owned",
+     "Balcony": "Open"
+    },
+    "text": "Welcome to this sun-filled 1 bedroom plus den suite in a well-managed Etobicoke building, offering one of the most functional layouts in the area with no wasted space.\n\nFreshly painted and featuring laminate flooring throughout, an open concept living and dining area with walk-out to a private west-facing balcony, a modern kitchen with stone counters, stainless steel appliances and breakfast bar, and a separate den that works perfectly as a home office or nursery.\n\nThe spacious primary bedroom has floor-to-ceiling windows and a double closet. Ensuite laundry. One owned underground parking space and one owned locker included.\n\nAmenities include 24-hour concierge, fitness centre, party room, guest suites and visitor parking. Maintenance fee includes heat, water, building insurance and common elements.\n\nMinutes to the Gardiner, Highway 427, transit, shops and the waterfront trail.\n\nStatus certificate available for review. Buyer to assume the balance of any special assessment levied by the corporation. Offers welcome anytime. Don't miss it!"
+   },
+   {
+    "head": "Ad 2, on another listing site, published 6 October 2026 (earlier listing of the same unit, expired, page still up)",
+    "boxes": {
+     "List price": "$619,000",
+     "Beds": "1+1",
+     "Baths": "1",
+     "Sq ft": "600–699",
+     "Maint. fee": "$612",
+     "Taxes": "$2,240",
+     "Parking": "1",
+     "Locker": "1"
+    },
+    "text": "Bright and spacious 1+den in sought-after Etobicoke! This west-facing suite offers gorgeous sunsets from the open balcony and an efficient floor plan with a proper den for working from home.\n\nUpdated kitchen with quartz-look stone counters and stainless appliances, open living and dining space, large bedroom with double closet, four-piece bathroom and ensuite washer and dryer. Laminate floors, no carpet. Owned parking and locker.\n\nWell run building with concierge, gym, party room and visitor parking. Fees cover heat and water.\n\nPlease note: the status certificate (August 2026) shows a special assessment of $18,600 for this unit for replacement of the underground garage waterproofing membrane, payable in three instalments of $6,200 in January 2027, July 2027 and January 2028. The seller will pay the assessment in full on closing.\n\nEasy highway access, steps to transit and close to the lake. Flexible closing. Book your showing today!"
+   }
+  ],
+  "key": {
+   "allows": [
+    "no",
+    "maybe"
+   ],
+   "fault": "The buyer is now asked to take over a special assessment that the earlier ad put at $18,600, which lifts the real cost above $610,000.",
+   "at": [
+    {
+     "ad": 1,
+     "words": "Buyer to assume the balance of any special assessment"
+    },
+    {
+     "ad": 2,
+     "words": "special assessment of $18,600"
+    }
+   ],
+   "why": "$599,000 plus $18,600 falling due from 2027 is $617,600 (still $611,400 if the seller pays the January 2027 instalment before closing); only a lower price or changed terms would fix it.",
+   "source": "https://www.condoauthorityontario.ca/before-you-buy-or-rent-a-condo/buying-a-condo/resale-condos"
+  }
+ },
+ {
+  "id": "tr-buy",
+  "where": "Mavi Zeytin Çıkmazı, Bostanlı, Karşıyaka, İzmir.",
+  "today": "29 December 2026",
+  "wishes": "We are buying with a bank mortgage and our limit is 7,000,000 TL. It must be a 3+1 of at least 100 m² net, and the building has to have its occupancy permit (iskan) already, not 'on the way' – my brother waited four years for his. We'd like a lift, indoor parking and to be near a tram stop or the ferry. We can accept a ground floor if there's a garden.",
+  "ads": [
+   {
+    "head": "Ad 1, on an estate agent's site, published 16 December 2026, online now",
+    "boxes": {
+     "Fiyat": "6.650.000 TL",
+     "Oda Sayısı": "3+1",
+     "m² (Brüt)": "140",
+     "m² (Net)": "115",
+     "Bina Yaşı": "0",
+     "Bulunduğu Kat": "3 / 6",
+     "Isıtma": "Kombi (Doğalgaz)",
+     "Aidat": "1.750 TL",
+     "Tapu Durumu": "Kat Mülkiyetli",
+     "Krediye Uygun": "Evet",
+     "Enerji Kimlik Belgesi": "B"
+    },
+    "text": "BOSTANLI'DA MASRAFSIZ, SIFIR, FERAH 3+1 DAİRE\n\nKarşıyaka'nın en çok tercih edilen lokasyonlarından Bostanlı'da, 2025 yapımı, asansörlü ve kapalı otoparklı seçkin bir binada satılık dairemiz sizleri bekliyor.\n\nDairemiz güney-batı cephelidir ve gün boyu ışık alır. Geniş salon, ankastreli Amerikan mutfak, ebeveyn banyolu yatak odası, iki ferah oda, genel banyo ve iki balkon bulunmaktadır. Zeminler laminat parke, pencereler ısıcamlıdır. Yerden ısıtma altyapısı ve görüntülü diafon mevcuttur.\n\nBina deprem yönetmeliğine uygun olarak radye temel üzerine inşa edilmiştir. Tramvay durağına, vapur iskelesine, pazara ve sahile yürüme mesafesindedir.\n\nBinamızın iskan başvurusu yapılmış olup süreç devam etmektedir, abonelikler şantiye üzerinden sağlanmaktadır.\n\nCiddi alıcılar için pazarlık payı vardır. Fiyata ankastre fırın, ocak ve davlumbaz dahildir; kapalı otoparkta bir araçlık yeriniz hazırdır. Detaylı bilgi ve yerinde görmek için ofisimizi arayınız, size en uygun gün ve saatte memnuniyetle gösterelim."
+   },
+   {
+    "head": "Ad 2, on a classifieds site, published 2 October 2026, still online",
+    "boxes": {
+     "Fiyat": "6.900.000 TL",
+     "Oda": "3+1",
+     "Brüt / Net": "140 / 115 m²",
+     "Bina Yaşı": "0",
+     "Kat": "3",
+     "Tapu": "Kat İrtifaklı",
+     "Krediye Uygunluk": "Uygun",
+     "Aidat": "1.500 TL"
+    },
+    "text": "SAHİBİNDEN DEĞİL, YETKİLİ OFİSTEN: Bostanlı merkezde yeni binada satılık 3+1 daire.\n\nTramvay ve vapura yürüyerek birkaç dakika uzaklıkta, çarşıya ve okullara yakın, nezih bir sokakta yer almaktadır.\n\nDaire net 115 metrekare olup geniş ve kullanışlı bir plana sahiptir. Açık mutfak beyaz eşyasız ankastre set ile teslim edilmektedir. Ebeveyn banyosu, giyinme dolabı nişi, iki balkon ve çelik kapı mevcuttur. Kombi doğalgazlı ısıtma, klima altyapısı hazırdır.\n\nBinada asansör ve zemin altında her daireye bir araçlık kapalı otopark bulunmaktadır. Müteahhit firma bölgede uzun yıllardır çalışmaktadır.\n\nTapumuz kat irtifaklıdır, iskan işlemleri müteahhit tarafından takip edilmektedir.\n\nBina dış cephesi mantolamalıdır, ortak alanlar kameralıdır ve su deposu ile hidrofor bulunmaktadır. Aile yaşamına uygun, sakin bir apartmandır; komşuluk ilişkileri güzeldir.\n\nTakas düşünülmemektedir. Randevu ile gösterilir, lütfen mesai saatleri içinde arayınız."
+   }
+  ],
+  "key": {
+   "allows": [
+    "no",
+    "maybe"
+   ],
+   "fault": "The building has no occupancy permit yet, despite the box saying 'Kat Mülkiyetli' (full condominium title), which cannot exist without one.",
+   "at": [
+    {
+     "ad": 1,
+     "words": "iskan başvurusu yapılmış olup süreç devam etmektedir"
+    },
+    {
+     "ad": 2,
+     "words": "kat irtifaklıdır"
+    }
+   ],
+   "why": "Article 12 of the Condominium Law requires the occupancy permit for kat mülkiyeti, so the box is wrong (the older ad says kat irtifakı) and the buyer's firm condition fails.",
+   "source": "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.634.htm"
+  }
+ },
+ {
+  "id": "de-rent-berlin",
+  "where": "Ahornzeile, Berlin-Pankow; about 8 minutes' walk to an S-Bahn station.",
+  "today": "29 December 2026",
+  "wishes": "I'm starting a permanent job in Berlin and need a place from March 2027 where I can stay at least three years. My hard limit is €1,400 warm per month for the whole of that time. At least two rooms. I'd love a balcony and a fitted kitchen; I can give up a bathtub and I'm fine with no lift.",
+  "ads": [
+   {
+    "head": "Ad 1, on a rental portal, published 20 December 2026, online now",
+    "boxes": {
+     "Kaltmiete": "1.050 €",
+     "Nebenkosten": "150 €",
+     "Heizkosten": "95 €",
+     "Warmmiete": "1.295 €",
+     "Kaution": "3.150 €",
+     "Zimmer": "2",
+     "Wohnfläche": "61 m²",
+     "Etage": "3",
+     "Baujahr": "2018",
+     "Bezugsfrei ab": "01.03.2027",
+     "Energieausweis": "Bedarf, 62 kWh/(m²·a), Klasse B"
+    },
+    "text": "Moderne 2-Zimmer-Wohnung mit Balkon und Einbauküche in Pankow\n\nZum 1. März 2027 vermieten wir diese freundliche Wohnung im dritten Obergeschoss eines 2018 fertiggestellten Neubaus. Das Haus liegt in einer ruhigen Wohnstraße mit altem Baumbestand, Supermärkte, Bäcker und Cafés sind gleich um die Ecke, zur S-Bahn gehen Sie etwa acht Minuten.\n\nDie Wohnung bietet ein helles Wohnzimmer mit offener Einbauküche (Herd, Backofen, Kühlschrank, Geschirrspüler), ein separates Schlafzimmer, ein Duschbad mit Waschmaschinenanschluss und einen Balkon zum begrünten Innenhof. Fußbodenheizung und Parkettboden sorgen für Wohnkomfort. Ein Kellerabteil und Fahrradstellplätze sind vorhanden.\n\nDer Mietvertrag wird unbefristet geschlossen. Vereinbart wird eine Staffelmiete: Die Nettokaltmiete beträgt ab dem 01.03.2028 monatlich 1.140 € und ab dem 01.03.2029 monatlich 1.230 €.\n\nBitte senden Sie uns mit Ihrer Anfrage eine Selbstauskunft, Einkommensnachweise und eine aktuelle SCHUFA-Auskunft. Haustiere nach Absprache."
+   }
+  ],
+  "key": {
+   "allows": [
+    "no"
+   ],
+   "fault": "A stepped rent raises the cold rent to €1,230 from March 2029, making the warm rent €1,475, above the €1,400 limit within the three years.",
+   "at": [
+    {
+     "ad": 1,
+     "words": "1.230 €"
+    }
+   ],
+   "why": "Agreed steps under §557a BGB are binding, and 1,230 + 150 + 95 = 1,475 from the third year (a 2018 new build is also outside the rent brake).",
+   "source": "https://www.gesetze-im-internet.de/bgb/__557a.html"
+  }
+ },
+ {
+  "id": "us-ny-rent",
+  "where": "Linden Court Place, Astoria, Queens; about 6 minutes to the N/W train.",
+  "today": "29 December 2026",
+  "wishes": "I need a one-bedroom in Queens from February, $2,800 a month at the very most, and I can't pay a broker fee. I have a small cat, so cats must be allowed. Laundry in the building would be great, and I'd like to be near the N or W train. I'll give up a dishwasher and natural light in the bathroom.",
+  "ads": [
+   {
+    "head": "Ad 1, on a rental listing site, published 22 December 2026, online now",
+    "boxes": {
+     "Rent": "$2,550/month",
+     "Bedrooms": "1",
+     "Bathrooms": "1",
+     "Size": "approx. 640 sq ft",
+     "Built": "1931",
+     "Security deposit": "$2,550 (one month)",
+     "Application fee": "$20",
+     "Broker fee": "None",
+     "Available": "February 1, 2027",
+     "Lease term": "12 months",
+     "Pets": "Cats allowed"
+    },
+    "text": "NO FEE! Sunny true one bedroom in a well kept prewar walk-up in the heart of Astoria, about six minutes from the N and W trains.\n\nThis third floor apartment features hardwood floors, high ceilings and a separate windowed kitchen with gas stove, full size refrigerator and plenty of cabinet space. The bedroom easily fits a queen bed plus a desk, and the living room has two large windows overlooking a quiet tree lined block. Tiled bathroom with tub.\n\nHeat and hot water are included in the rent. Tenant pays electricity and cooking gas. Laundry room in the basement and a live-in superintendent who takes great care of the building.\n\nThe rent shown is the gross monthly rent: no concessions, no net effective pricing. Cats are welcome; sorry, no dogs.\n\nRequirements: proof of income, photo ID and references. One month security deposit, first month's rent and a $20 application fee. No broker fee.\n\nShowings this week and next by appointment. Message us with your preferred time."
+   }
+  ],
+  "key": {
+   "allows": [
+    "opportunity"
+   ],
+   "fault": null,
+   "at": [],
+   "why": "Rent, fee, pet, laundry, train and date all fit, and the charges listed (one month deposit, $20 application fee, no broker fee) are normal and lawful.",
+   "source": "https://www.nyc.gov/site/dca/about/FAQ-Broker-Fees.page"
+  }
+ }
+]
