@@ -1,15 +1,28 @@
-# House Hunt
+# Open House
 
-I spent six weeks building House Hunt to find a home to buy in Flanders or Brussels. It collects property ads and works out which ones describe the same home. When ads disagree, House Hunt works out where it can which facts to use, and shows why. AI judges check the home against your wishes, and the site can alert you by phone.
+**Open House uses AI to score homes for sale or rent against your own wishes.** It reads the ads and photos of a house or a flat and compares them with each other and with your wishes. The answer is *opportunity*, *maybe* or *no*, with a score out of 100, the reason and what to ask the agent.
 
-[Look at the fifteen example homes online](https://open-house.bgezer.com). None is for sale: thirteen are made up, and two are made after real flats with their details changed. Start with the bright flat. All you need is a browser.
+**[Make a prompt to grade a home](https://open-house.bgezer.com/grade-a-home)** · **[See fifteen homes graded](https://open-house.bgezer.com)** · **[Rank your own list](#rank-your-own-list)**
 
-I wrote about [why I built House Hunt](https://bgezer.com/writing/bright/) and [how I designed it](https://bgezer.com/writing/house-hunt-system/).
+[![Three home buyers with the homes that fit each of them best and worst, out of fifteen. Each home has a score out of 100, a verdict and a red flag.](docs/pictures/homes-ranked.png)](https://open-house.bgezer.com)
 
-| | |
-|---|---|
-| ![The sunny flat’s ads disagree on parking, the tenant and the energy label](docs/pictures/what-does-not-agree.jpg) | ![The bright flat’s living room in the shade at 12:30 on 21 December](docs/pictures/sun-in-december.jpg) |
-| **The sunny flat.** One of the three ads says the garage is optional. An older ad says you must buy it for €28,000. | **The bright flat.** The asking price stayed at €342,000. Nine days after the first ad appeared, the €19,000 parking space became compulsory. That brought the total to €361,000. The living room gets no direct sunlight in December. |
+It is for home buyers and renters in any country, with ads in any language that your AI model reads. You can use it as a prompt for any AI chat, a skill for Claude Code, Codex and other agents, one command for a list of homes, or Python code. I tested the prompt with Claude Sonnet 5.6 on 101 made-up homes whose right answer was written down first. The verdict was right for 73 of 89 in Belgium. For twelve abroad, asked five times each on 29 December 2026, it was right 60 times out of 60. On three of those twelve, *no* and *maybe* both count as right. [See what it got wrong](plugins/open-house/README.md#has-it-been-tested). Open House is open source under the [MIT licence](LICENSE), and I look after it myself.
+
+## Would you visit at €361,000?
+
+The price of [the bright flat](https://open-house.bgezer.com/p/p_5afcdde156b0d740/trail) stayed at €342,000. Nine days after the first ad, its €19,000 parking space became compulsory, so it costs €361,000. Here is that flat, graded for three buyers:
+
+| Home buyer | Score | What decided it |
+|---|---|---|
+| [Lena and Tom](examples/wishes.md) | **78, opportunity** | Two bedrooms, a kilometre to the station, and parking within their €380,000 |
+| [Robin](examples/searches/robin/wishes.md) | **48, maybe** | It uses 387 kWh/m² a year and costs €31,000 more than Robin hoped to pay |
+| [Nele and Wout](examples/searches/nele-and-wout/wishes.md) | **14, no** | They want a house. A flat only counts for them under €300,000 |
+
+The flat is made after a real one, with its details changed. The buyers are made up, and the verdicts are what the program gave. I built it for my own search in Belgium, where [in one week](docs/how-it-works.md#one-real-week) 249 ads became 122 homes and five alerts on my phone.
+
+## What happens to a home
+
+To grade one home that you found yourself, an AI chat needs its ad, its photos and your wishes: [Grade a home](#grade-a-home). A daily search takes more steps to get from the ads to your phone:
 
 ```mermaid
 flowchart TD
@@ -24,34 +37,123 @@ flowchart TD
   text --> j1[First judge]
   photos --> j1
   wishes[Your wishes] --> j1
-  j1 -->|opportunity| j2[Second judge]
-  j2 --> site[Site] -->|if the home meets the alert rules| phone[Your phone]
+  j1 -->|opportunity| j2[Second judge<br/>checks it all again]
+  j2 -->|if alerts are on and the home meets their rules| phone[Your phone]
   sides --> page[The home's page]
   j1 --> page
   j2 --> page
 ```
 
-In a daily search, most homes are judged before the photos are sorted by room. A home’s page shows the hours of possible direct sunlight where they are known. They ignore clouds, and the judges never see them.
+[How it works](docs/how-it-works.md) explains each of them.
 
-| The example | |
-|---|---|
-| **What goes in** | 15 homes, 19 ads and 103 photos |
-| **What comes out** | A verdict on each home and a list of 140 rooms and spaces. The photos show 71. The other 69 come from the text of the ads. House Hunt gives a direction for 48 of the 140. |
-| **What it takes** | Lena and Tom’s 15 homes took 71 model calls, worth $6 at list price. The other two searches and follow-ups added 43 calls. |
+## Pick what you need
 
-House Hunt works only in Flanders and Brussels. I don’t run searches for other people, so you or someone you know will need to set it up for your own search.
+| | What you get | Where it works | What you need |
+|---|---|---|---|
+| **[Grade a home](#grade-a-home)** | A verdict on any listing you find, to buy or to rent | Anywhere | Any AI chat, or an agent such as Claude Code or Codex |
+| **[Rank your own list](#rank-your-own-list)** | Every home in your JSON or CSV file graded and put in order, with the reason for each | Anywhere | uv, and Claude Code, signed in. Or another model |
+| **[Python](#python)** | One part in your own code: what must be bought with a home (`house.ads.cost`), which ads are of one home, the hours of sun on a building, or a hook that keeps a Claude Code agent to the files you name (`house.leash`) | Anywhere. Prices are read in Dutch, French and English, in euros | Python 3.11 or later |
+| **[Look](#look)** | Fifteen example homes, and how each verdict was worked out | [Online](https://open-house.bgezer.com), or on your computer | A browser |
+| **[Run](#run)** | One home for sale through every step, on a page of its own | Anywhere. The hours of sun are for Flanders and Brussels | macOS or Linux, uv, Node, and Claude Code, signed in |
+| **[Hunt](#hunt)** | A daily search of the property sites you choose, on a site that you host yourself. In the cloud, also alerts on your phone | Flanders and Brussels | On your computer: what Run needs. In the cloud: a paid Claude plan, GitHub, and Cloudflare at $5 a month. [Other places](docs/deploy.md) |
 
-| | What you get | What you need |
-|---|---|---|
-| **[Look](#look)** | The fifteen homes and three searches | A browser for the online example, or Node to run it locally |
-| **[Run](#run)** | A verdict on one home from ads you copy yourself | uv and Claude Code, signed in. Your ads, photos and wishes go to Claude. |
-| **[Hunt](#hunt)** | A daily search of the [property sites you choose](docs/sources.md) and alerts on your phone | A paid Claude plan, GitHub, Cloudflare at $5 a month and a phone |
+[Bring it to your region](docs/your-region.md) says what the sun and the daily search need where you live. For AI agents, [AGENTS.md](AGENTS.md) has the same choices with their commands.
 
-See [how it works](docs/how-it-works.md) and [what the judges missed](docs/judges.md).
+## Grade a home
+
+**In your browser:** paste the ad [on this page](https://open-house.bgezer.com/grade-a-home) and take the prompt to ChatGPT, Claude or another AI chat. [Grade a home with any AI](docs/any-ai.md) has the way for each app, and how well four models did.
+
+**In Claude Code,** type this line:
+
+```text
+/plugin install open-house --marketplace bahadirgezer/open-house
+```
+
+**For Codex,** type these two in a terminal:
+
+```bash
+codex plugin marketplace add bahadirgezer/open-house
+codex plugin add open-house@open-house
+```
+
+Then start a new session and name the skill: "Use house-hunting. Is this home one for us?"
+
+**For Grok Build, which was Cursor until November, and [many other agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md):**
+
+```bash
+npx skills add bahadirgezer/open-house --skill house-hunting
+```
+
+**On ChatGPT's website,** if Plugins offers **Add ZIP file**, choose `open-house-plugin.zip` from [the latest release](https://github.com/bahadirgezer/open-house/releases/latest).
+
+Then paste the ad, add the photos and say what you are looking for. The skill can also rank several homes. The page in your browser makes a prompt for one home at a time. What you give it goes to the AI that you use. It is all [one prompt](plugins/open-house/skills/house-hunting/prompt.md), which you can also build into something of your own.
+
+This is from its answer about a made-up flat in Valencia, for a family that has to move in by September 2027:
+
+> **No, 3.** You couldn't live there by September 2027: the sale is bare ownership, and the owner, 76, keeps the right to use the flat for life.
+>
+> **Doesn't add up**
+> - "Se transmite la nuda propiedad… conserva el usufructo vitalicio" (ad 1, near the end): you would own the flat on paper, but could neither move in nor let it until that right ends, normally at the owner's death.
+
+## Rank your own list
+
+One command grades every home in a JSON or CSV file and puts them in order. You need [uv](https://docs.astral.sh/uv/), and [Claude Code](https://code.claude.com/docs/en/setup), signed in. This tries it on five made-up homes:
+
+```bash
+curl -o five-homes.json https://raw.githubusercontent.com/bahadirgezer/open-house/main/examples/listings.json
+uvx --from "open-house @ git+https://github.com/bahadirgezer/open-house" \
+  open-house rank five-homes.json \
+  --must "Two bedrooms, to live in ourselves" \
+  --must "At most €350,000 with everything we have to buy" \
+  --prefer "Outside space"
+```
+
+It took 15 seconds and $0.11 at list price. It prints the reason for every home. Here I kept one of them:
+
+```text
+ 90  opportunity  Station flat
+ 84  opportunity  Top-floor flat
+ 42  maybe        Garage flat
+ 25  no           Bright flat
+     The flat costs €361,000 with the parking space you are obliged to buy, which is
+     €11,000 over your €350,000 limit.
+  5  no           Garden flat
+```
+
+[Your own file, other models, and the same in Python](docs/parts.md#score-and-rank-your-listings).
+
+## Python
+
+This works out what the bright flat costs from the words of its ad, before and after they changed:
+
+```python
+from house.ads import cost
+
+# "A parking space in the basement can be bought as an option."
+before = "Een staanplaats in de kelderverdieping kan in optie bijgekocht worden (€ 19.000)."
+# "Buying a parking space in the basement is compulsory."
+after = "De aankoop van een staanplaats in de kelderverdieping is verplicht (€ 19.000)."
+
+print(cost(342000, before).to_pay)
+print(cost(342000, after).to_pay)
+```
+
+```text
+342000
+361000
+```
+
+It uses no AI model, no key and no network. It goes by patterns in the words, so it can miss a sentence. To install it:
+
+```bash
+pip install "open-house @ git+https://github.com/bahadirgezer/open-house"
+```
+
+[Score and rank property listings in Python](docs/parts.md) has an example of every part, such as which ads are of one home, and the hours of sun on any building on earth. You can also [rank the example homes](examples/README.md#rank-the-homes-in-python) by their saved scores.
 
 ## Look
 
-[Open the example online](https://open-house.bgezer.com) or run it on your computer with these commands.
+[Open the example online](https://open-house.bgezer.com), or run it on your own computer:
 
 ```bash
 git clone https://github.com/bahadirgezer/open-house
@@ -59,35 +161,29 @@ cd open-house
 node look.mjs
 ```
 
-You need [Node](https://nodejs.org) 22 (22.18 or later) or 24. Open the address it prints. Nothing leaves your computer. Changes are lost when you stop it with Ctrl-C.
+You need [Node](https://nodejs.org) 22 (22.18 or later) or 24, and no account. Open the address it prints. Nothing leaves your computer, and what you change is gone when you stop it with Ctrl-C.
 
-Try **Garage** in **All homes**. It includes indoor spaces and those whose location is unclear, and shows when a space costs extra.
+Thirteen of the homes are made up, and two are made after real flats with their details changed. None is for sale.
 
-The price in **All homes** includes the extras that you must buy with the home, as far as House Hunt recognises them in the ads. If none of them is a parking space, it also includes an optional garage, or a space that could be one. The line below shows how the amounts add up.
+| | |
+|---|---|
+| <img src="docs/pictures/what-does-not-agree.jpg" width="260" alt="The sunny flat’s ads disagree on parking, the tenant and the energy label"> | <img src="docs/pictures/sun-in-december.jpg" width="260" alt="The bright flat’s living room in the shade at 12:30 on 21 December"> |
+| **The sunny flat.** One ad says that the garage is optional. An older one says you must buy it for €28,000. | **The bright flat.** Its living room gets no direct sun in December. |
 
-On the bright flat’s page, look in its history for the words of the ad before and after the change. Open **How it was worked out** to see which facts count. Look keeps the original verdicts and shows how House Hunt settles disagreements today.
-
-The same fifteen homes were judged for three searches, to show how much the wishes matter:
-
-| | Who they are | What they look for |
-|---|---|---|
-| **Lena and Tom** | A couple with a baby coming | A home near a station, with a place for the car |
-| **Robin** | One person, who takes the train | A finished home that uses little energy |
-| **Nele and Wout** | Two children and a car | A house with a garden, in a quiet street |
-
-One house with a garden is 4.7 km from the station. Lena and Tom set a limit of 4 km, so their search would have dropped it before judging. Nele and Wout’s judges ranked it first. You can read what the judges wrote about every home for every search in [this table](examples/README.md#three-searches-over-the-same-homes).
+[This table](examples/README.md#three-searches-over-the-same-homes) has what the judges wrote about every home, for each of the three buyers.
 
 ## Run
 
-This takes one home through the reading, the sun and the judges, on your own computer. You need macOS or Linux, [uv](https://docs.astral.sh/uv/), and [Claude Code](https://code.claude.com/docs/en/setup), signed in. To see the result you need Node, as for Look.
+This takes one home for sale through every step on your own computer: the ads, the photos, the sun and the judges. You need macOS or Linux, [uv](https://docs.astral.sh/uv/), [Claude Code](https://code.claude.com/docs/en/setup) (signed in), and Node as for Look.
 
-Try an example home first, in the folder `open-house`:
+In the `open-house` folder, try this example. The first command starts immediately and usually costs $0.20 to $0.75 at list price.
 
 ```bash
 uv run python -m house try examples/02-honest-one
+node look.mjs out/try
 ```
 
-It tells you the likely cost before it starts, and takes a few minutes. You get a verdict. Where the photos and maps give enough clues, you also get an estimate of which way a room faces.
+After one to three minutes there is a verdict, and the second command shows it on a page.
 
 For a home of your own, this makes the files to fill in:
 
@@ -95,34 +191,34 @@ For a home of your own, this makes the files to fill in:
 uv run python -m house try --new my-homes/first
 ```
 
-```text
-my-homes/
-  wishes.md            what you want, in your own words
-  hunt.toml            the places that matter to you
-  first/ad.toml        the home, and each of its ads
-  first/photos/        the ad's photos: 01.jpg, 02.jpg ...
-```
+Write your wishes in `my-homes/wishes.md`. Fill in `my-homes/first/ad.toml`, including the country if outside Belgium. Put photos in `my-homes/first/photos/` and places that matter to you in `my-homes/hunt.toml`. Then run the two commands above, with `my-homes/first` in place of the example.
 
-You have to write something in `wishes.md`, because the judges go by it. In `ad.toml`, give the street and house number if you know them. Without an address, Run cannot identify the building, estimate sunlight or calculate distances to your places. If the home is advertised twice, put both ads in. Then run these commands.
+**Outside Belgium,** look at a made-up flat in Porto first, with two ads in Portuguese. `node look.mjs examples/elsewhere/porto` shows what came of it and asks no model.
 
-```bash
-uv run python -m house try my-homes/first
-node look.mjs out/try
-```
-
-The second command shows the home on the same pages as the example. Add `--maps` to it to see the map around the home.
-
-For a home that scores 65 or more, **Things to check** can show up to five things to ask the agent or look at on a visit. Each comes with the words of the ad or a photo that prompted it.
-
-- **What leaves your computer.** The ads, photos and wishes go to Claude. The address goes to the official address register of Flanders or Brussels, and the program asks the map services about that spot. With `--maps`, the services also see which part of the map you look at; the command lists them.
-- **Who pays.** It counts towards the plan that Claude Code is signed in with. Add `--key` to bill the key in `ANTHROPIC_API_KEY` instead. Nobody has tried a whole home that way yet.
-- **No property site is asked for anything.** You copy the ad yourself.
+- **What leaves your computer.** The ads, photos and wishes go to Claude. For a home in Flanders or Brussels, the address goes to the official address register, and the map services are asked about that spot. If you add `--maps` to the second command, they also see which part of the map you look at. No property site is asked for anything: you copy the ad yourself.
+- **Who pays.** If Claude Code is signed in with a Claude plan, it counts towards the plan. If it is signed in with an API account, that account is billed. Add `--key` to bill the key in `ANTHROPIC_API_KEY` instead. Nobody has tried a whole home that way yet.
+- **The hours of sun** need a street and number in Flanders or Brussels. They stand beside the verdict and don't change it, since the judges don't see them. For a building anywhere else you can [work them out in Python](docs/parts.md#hours-of-sun).
 
 ## Hunt
 
-Hunt collects ads every day and shows the homes on your own site.
+Hunt looks at the property sites you choose every day, for homes in Flanders and Brussels. It judges the new ones and shows them on a site of your own. You host it yourself, as I don't run searches for other people. For another region, [this is what it takes](docs/your-region.md).
 
-A day’s run can use more of your Claude plan than the example. It has 90 slots for assessments and 27 for final calls. Two readers check photos for up to 20 homes. A third can check disagreements. Estimating room directions for up to 20 homes takes more calls, as do retries and second assessments of borderline cases. The session also reads its context again at each step.
+Try the daily search on your own computer, without Cloudflare or GitHub. It needs what Run needs. In the folder `open-house`:
+
+```bash
+uv run python -m house setup --local --example
+uv run python -m house run
+```
+
+The first command makes the site, puts two made-up homes in it and shows its address and password. The second lets the judges see the homes. It takes about two minutes and counts towards your Claude plan, for some $0.55 at list price.
+
+Once you have [your own search](docs/hunt.md#your-own-search) in it, this lets your computer search every day:
+
+```bash
+uv run python -m house daily --at 8:00
+```
+
+For alerts on your phone, and a search that goes on while your computer is off, I use a scheduled task in Claude and a site on Cloudflare:
 
 ```mermaid
 flowchart LR
@@ -141,47 +237,28 @@ flowchart LR
   phone -->|your wishes and answers| worker
 ```
 
-You can try a run on your computer with two made-up homes and no Cloudflare account. The run is then a Claude Code session in your terminal, and the site and its database run beside it.
+[Hunt, step by step](docs/hunt.md) has both ways, and a sentence that lets your AI agent do it. [Where to run it](docs/deploy.md) has the others, such as a small Linux machine with Docker, at home or at AWS, Google Cloud or Azure, with what each costs.
 
-[Hunt, step by step](docs/hunt.md) has both. In short, for the real one: make a private repository, let `house setup` make the site, write your search and your wishes, switch on the property sites you want, make the scheduled task, and add the site to your phone. Then answer "Teach it your taste" for a few homes and choose **Done, turn pushes on**. Your phone stays silent until you have done that.
+- **Property sites.** All [readers](docs/sources.md) are off until you switch one on. Check the site's terms first.
+- **Your Claude plan.** A day's run can use more of it than one home does: [what a day takes](docs/how-it-works.md#what-a-day-takes).
+- **What has been tried.** On a Mac I tested the trial from scratch, and saw a run begin by itself at the time that was set. I haven't let it go on for days. I also made and removed a site on a Cloudflare account that I already had. I haven't tested the cloud setup on a new account, its scheduled task or the alerts on a phone.
 
-I tested the local setup from scratch and created and removed a site on an existing Cloudflare account, but I haven’t tested the [full cloud setup](docs/hunt.md#in-the-cloud) on a new account.
+## How it works, and what it misses
 
-The readers for the [property sites](docs/sources.md) are off by default. Check each site’s terms before you switch it on.
+[How it works](docs/how-it-works.md) follows a home from its ads to your phone. [How the judges are measured](docs/judges.md) has the tests and the mistakes. On 89 made-up homes an earlier prompt got 79% fully right and Open House's judges got 67%.
 
-What there is depends on the region:
+I wrote about [why I built Open House](https://bgezer.com/writing/bright/), [how I designed it](https://bgezer.com/writing/open-house-system/) and [whether one prompt can replace it](https://bgezer.com/writing/six-weeks/).
 
-| | Flanders | Brussels |
-|---|---|---|
-| Collecting ads, and judging | Yes | Yes |
-| Estimates of sunlight and room directions | Yes | Yes |
-| Road noise | Yes, map of 2021 | Yes, map of 2016 |
-| Flooding by rain | Yes | No map |
-| The plot of land | Yes | No map |
+## Questions and changes
 
-## Tests
+This is one person's project. I read every issue, and an answer may take days.
 
-There are more than 4,000, for the program and the site.
+- **Something is wrong, or not clear?** [Open an issue](https://github.com/bahadirgezer/open-house/issues). Everybody can read it, so leave out your address, your passwords and your tokens.
+- **You found a hole, or something private in here?** Please don't open an issue. [SECURITY.md](SECURITY.md) says where to write.
+- **You want to add something?** [A first change](CONTRIBUTING.md#a-first-change-in-half-an-hour) takes half an hour. [Notes on buying or renting](CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) in your country take no code. The release notes name everybody who contributes.
 
-```bash
-uv run pytest -q
-(cd site && corepack pnpm install --frozen-lockfile && corepack pnpm test)
-```
-
-Some tests run only in the author's private copy, because they stand on real pages and real homes: how the readers read, how a wrong address is mended, what the map services answer.
-
-## History
-
-The commits here were replayed from a private repository, file by file, each at the bytes of the release. A commit's date is not when its content was finished: for most files it is the day they were first written, and they hold what they held at the release. A commit in the middle is not expected to run; only a release is.
-
-## Questions, changes and mistakes
-
-This is one person's project. Nothing is promised: no support, no answer by a certain day.
-
-- **Something is wrong, or not clear?** [Open an issue](https://github.com/bahadirgezer/open-house/issues). Leave out your own address, your passwords and your tokens: everybody can read an issue.
-- **You found something private in here?** Open an issue that names the file and the line, and do not repeat what it says.
-- **You have a change?** It is taken over by hand into the private repository, and comes out with the next release, with your name in the message.
+The commits here were replayed from a private repository, and only a release is expected to run. [More on the history](CONTRIBUTING.md#the-history).
 
 ## Licence
 
-© 2026 Bahadir Gezer. **[MIT](LICENSE) covers the code and the made-up ads, wishes and streets.** The exceptions are listed in [NOTICE.md](NOTICE.md). One of them matters if you use the site for business: the satellite picture is for non-commercial use only.
+© 2026 Bahadir Gezer. [MIT](LICENSE) covers the code and the made-up ads, wishes and streets. [NOTICE.md](NOTICE.md) lists the exceptions. One matters if you use the site for business: the satellite picture is for non-commercial use only.
