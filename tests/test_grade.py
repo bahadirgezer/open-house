@@ -8,9 +8,10 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -186,7 +187,11 @@ def test_wishes_in_another_language_are_answered_in_it():
     ({"price": 342000, "parking": "verplicht", "price per m2": 4500, "text": "TL-verlichting, € 95 per maand"}, (342000, [])),
     ({"price": "€ 342.000", "text": "<p>De woning is te koop met een tuin.<br/>Verplicht bij te kopen: parking &euro;&nbsp;19.000.</p>"}, (361000, ["the parking space for €19,000"])),
     ({"price": "€342,000.00", "currency": "EUR", "text": "Parking space in the basement: €19,000."}, (342000, [])),
-    ({"price": 342000, "ads": [{"text": "The parking space must be bought with the flat for €19,000."}, {"text": "The furniture must be bought for €9,000."}]}, (361000, ["the parking space for €19,000"])),
+    ({"price": 342000, "ads": [{"text": "The parking space must be bought with the flat for €19,000."}, {"text": "The furniture must be bought for €9,000."}]}, (370000, ["the parking space for €19,000", "the furniture for €9,000"])),
+    ({"price": 342000, "description": "The garage is mandatory for €19,000.", "ads": ["Nice flat"]}, (361000, ["the parking space for €19,000"])),
+    ({"price": 342000, "ads": ["Nice flat", {"text": "The garage is mandatory for €19,000."}]}, (361000, ["the parking space for €19,000"])),
+    ({"price": 342000, "description": "The garage is mandatory for €19,000.", "ads": ["The garage is mandatory for €19,000."]}, (361000, ["the parking space for €19,000"])),
+    ({"price": 342000, "description": "The garage is mandatory for €19,000.", "ads": ["The garage is mandatory for €25,000."]}, (None, [])),
     ({"price": "£342,000", "text": "The parking space must be bought with the flat for £19,000."}, (None, [])),
     ({"price": 342000, "currency": "USD", "text": "The parking space must be bought with the flat for €19,000."}, (None, [])),
     ({"price": 342000, "text": "The parking space must be bought with the flat for 19,000 USD, about €17,000."}, (None, [])),
@@ -240,6 +245,20 @@ def test_every_file_of_notes_can_be_found_and_goes_along(claude):
 
 # ------------------------------------------------------------ nothing is asked twice
 
+def test_answers_are_used_for_thirty_days_and_older_ones_are_asked_again(run, claude, tmp_path):
+    assert run(FIVE[:2])[0] == 0 and len(claude()) == 2
+    kept = tmp_path / "listings.answers.jsonl"
+    rows = [json.loads(line) for line in kept.read_text().splitlines()]
+    for row in rows:
+        row["asked"] = (date.today() - timedelta(days=30 if row["home"] == "Bright flat" else 31)).isoformat()
+    kept.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    end, shown, said = run(FIVE[:2])
+    assert end == 0 and shown.count("(row ") == 2 and [x["home"] for x in claude()] == ["Station flat"]
+    plan = next(line for line in said.splitlines() if "Asking" in line)
+    assert "about 1 home." in plan and "Keeping 1 of 2" in plan and "older than 30 days" in plan
+    assert len(grade.rank(FIVE[:2], must=MUST, prefer=PREFER, keep=kept)) == 2 and not claude()
+
+
 def test_tomorrow_with_five_new_listings_five_are_asked(claude, tmp_path, monkeypatch):
     claude({"": "**Maybe, 50.** x"})
     keep, ten = tmp_path / "kept.jsonl", [{"title": f"Flat {n}", "text": "A flat."} for n in range(10)]
@@ -249,10 +268,10 @@ def test_tomorrow_with_five_new_listings_five_are_asked(claude, tmp_path, monkey
     class Tomorrow(date):
         @classmethod
         def today(cls):
-            return date(2031, 1, 2)
+            return date.today() + timedelta(days=1)
     monkeypatch.setattr(grade, "date", Tomorrow)
     homes = grade.rank(ten[5:] + ten[:5], must=MUST, keep=keep)
-    assert sorted(x["home"] for x in claude()) == [f"Flat {n}" for n in range(5, 10)] and {h.asked for h in homes if h.row <= 5} == {"2031-01-02"} != {h.asked for h in homes if h.row > 5}
+    assert sorted(x["home"] for x in claude()) == [f"Flat {n}" for n in range(5, 10)] and {h.asked for h in homes if h.row <= 5} == {Tomorrow.today().isoformat()} != {h.asked for h in homes if h.row > 5}
     grade.rank([ten[0] | {"id": 99, "photos": ["https://x.test/1.jpg"]}], must=MUST, keep=keep)
     assert not claude(), "its number and its photos are not sent"
     grade.rank([ten[0] | {"price": 1}], must=MUST, keep=keep)
@@ -308,14 +327,15 @@ def test_the_command_says_what_it_understood_what_it_costs_and_each_answer_and_t
      A tenant stays.
 """
     lines = said.splitlines()
-    assert lines[:5] == ['listings.json: 5 listings. "home" names the home. "price" holds the price.', "Our notes on Belgium go with 4 of them.", "Asking claude-sonnet-5-6 through Claude Code about 5 homes.",
-                         "It takes $0.08 to $0.16 at list price, and about 15 seconds.", "Answers are kept in listings.answers.jsonl. A home that has one isn't asked again."]
-    assert sorted(line[11:] for line in lines[5:10]) == ["  5  no           Garden flat", " 14  no           Bright flat", " 52  maybe        Garage flat", " 79  opportunity  Top-floor flat",
-                                                       " 88  opportunity  Station flat"] and lines[5].startswith("    [1/5]  ")
+    assert lines[:4] == ['listings.json: 5 listings. "home" names the home. "price" holds the price.', "Our notes on Belgium go with 4 of them.",
+                         "Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in listings.answers.jsonl. We ask again when an answer is older than 30 days.",
+                         "It takes $0.08 to $0.16 at list price, and about 15 seconds."]
+    assert sorted(line[11:] for line in lines[4:9]) == ["  5  no           Garden flat", " 14  no           Bright flat", " 52  maybe        Garage flat", " 79  opportunity  Top-floor flat",
+                                                       " 88  opportunity  Station flat"] and lines[4].startswith("    [1/5]  ")
     assert "$0.08 at list price for 5 answers." in lines
     assert run([{k: v for k, v in x.items() if k != "id"} for x in FIVE])[1].startswith(" 88  opportunity  Station flat  (row 2)\n     Everything fits.\n")
     assert len(claude()) == 5 and run(FIVE)[:2] == (0, shown) and not claude(), "the second time nobody is asked"
-    assert "5 of 5 have an answer in listings.answers.jsonl already. With --again they are asked anew." in run(FIVE)[2] and run(FIVE, "--again")[1] == shown and len(claude()) == 5
+    assert "Keeping 5 of 5 answers in listings.answers.jsonl." in run(FIVE)[2] and run(FIVE, "--again")[1] == shown and len(claude()) == 5
 
 
 def test_a_few_can_be_tried_and_the_question_can_be_read_without_asking(run, claude, tmp_path):
@@ -337,6 +357,57 @@ def test_every_home_can_be_read_on_in_a_file(run, claude, tmp_path):
     rows = list(csv.DictReader(io.StringIO((tmp_path / "ranked.csv").read_text(encoding="utf-8-sig"), newline="")))
     assert [(x["row"], x["verdict"], x["score"]) for x in rows] == [(str(x["row"]), x["verdict"] or "", "" if x["score"] is None else str(x["score"])) for x in its]
     assert (rows[2]["name"], rows[2]["id"], rows[2]["why"]) == ("'=HYPERLINK(1)", "'@x", "'-5 degrees.") and rows[0]["ask"] == "When can we move in?\nIs there a lift?" and rows[0]["answer"] == SAID["Station flat"]
+
+
+def test_an_id_with_several_parts_fits_in_one_cell(run, claude, tmp_path):
+    ids = [[1, 2], {"block": "B", "flat": [3, 4]}, ["a", "b"], [], {}]
+    out = tmp_path / "ranked.csv"
+    out.write_text("before")
+    assert run([x | {"id": i} for x, i in zip(FIVE, ids)], "--out", str(out))[0] == 0
+    with out.open(encoding="utf-8-sig", newline="") as f:
+        assert {int(x["row"]): json.loads(x["id"]) for x in csv.DictReader(f)} == dict(enumerate(ids, 1))
+
+
+def test_an_id_that_cannot_be_written_stops_the_command_before_it_asks(run, claude, tmp_path):
+    out = tmp_path / "ranked.json"
+    out.write_text("before")
+    end, _, said = run([FIVE[0], FIVE[1] | {"id": ["\ud83d"]}], "--out", str(out))
+    assert end == 2 and "row 2" in said and not claude() and out.read_text() == "before"
+
+
+@pytest.mark.parametrize("name", ["ranked.csv", "ranked.json"])
+def test_a_file_that_cannot_be_put_in_place_leaves_the_previous_one_whole(run, claude, tmp_path, monkeypatch, name):
+    assert run(FIVE[:1])[0] == 0
+    out, replace = tmp_path / name, Path.replace
+    if not out.exists():
+        out.write_text("before")
+    before, files = out.read_bytes(), set(tmp_path.iterdir())
+
+    def full(draft, final):
+        if final == out:
+            assert draft.parent == final.parent and draft != final
+            raise OSError("no space left")
+        return replace(draft, final)
+
+    monkeypatch.setattr(Path, "replace", full)
+    end, _, said = run(FIVE[:2], "--out", str(out))
+    assert end and "no space left" in said and out.read_bytes() == before and set(tmp_path.iterdir()) == files
+
+
+def test_the_answers_stay_locked_after_each_one_is_kept(claude, tmp_path):
+    path = tmp_path / "kept.jsonl"
+    path.touch()
+    original = path.stat()
+    seen = []
+
+    def alongside(home):
+        seen.append(home)
+        assert path.stat().st_ino == original.st_ino and len(grade.kept(path)) == len(seen)
+        with pytest.raises(ask.Refused, match="Another command"):
+            grade.rank(FIVE[:1], must=MUST, keep=path)
+
+    grade.rank(FIVE[:2], must=MUST, keep=path, each=alongside)
+    assert len(claude()) == len(grade.kept(path)) == 2
 
 
 def test_what_a_stranger_wrote_steers_no_terminal(run, claude):
@@ -459,6 +530,23 @@ def test_a_link_to_a_photo_that_stands_in_the_words_is_left_out(words, sent):
     assert grade._words(words) == sent
 
 
+def test_marks_belong_to_the_address_and_only_links_lose_their_query():
+    words = "Apt.#3 unit/#4B St.#4, and/or? 50%? a/b?key=1"
+    assert grade._words(words) == words
+    assert grade._words("www.x.org?visit=1 x.org/ad#private https://x/ad?visit=1") == "www.x.org x.org/ad https://x/ad"
+    assert "key=1" not in grade._words("x.org/ad?key=1")
+    assert "private" not in grade._words("https%253A%252F%252Fx.org%252Fad%253Fvisit=private")
+
+
+def test_a_link_can_hold_a_key_under_any_name(claude):
+    grade.rank([{"url": "https://homes.test/ad?shareKey=DEMO", "text": "See //homes.test/ad#DEMO here.",
+                 "ads": [{"text": "A flat. homes.test/ad?ticket=DEMO"}, {"agent": {"site": "https://x.test/a%253Finvite=DEMO"}}],
+                 "https://x.test/map?view=DEMO": "Nearby"}], must=MUST)
+    (its,) = claude()
+    assert "DEMO" not in its["text"] and its["home"] == "https://homes.test/ad"
+    assert "See //homes.test/ad here." in its["text"] and "A flat." in its["text"]
+
+
 def test_a_page_that_was_copied_is_read_without_its_pictures_and_its_code():
     assert grade._words('<div><img src="https://cdn.test/photos/54321"><h2>Flat</h2><script>var a = "x";</script><section>Two bedrooms</section></div>') == "Flat\nTwo bedrooms"
 
@@ -496,18 +584,82 @@ def test_what_is_wrong_is_said_before_anybody_is_asked(run, claude, tmp_path, mo
     assert end == 2 and says in said and "Traceback" not in said and not shown and not claude()
 
 
-def test_an_empty_row_is_no_question_and_keeps_its_number(run, claude, tmp_path):
-    (tmp_path / "a.csv").write_text("ID;home;price\n1;Bright flat;342000\n;;\n3;Station flat;1;more of it\n", encoding="utf-8")
-    end, shown, said = run(tmp_path / "a.csv")
-    assert end == 1 and "about 2 homes" in said and shown.endswith("\n  –  no answer    Listing 2  (row 2)\n     there is nothing in this listing\n")
-    asks = {x["home"]: x["text"] for x in claude()}
-    assert set(asks) == {"Bright flat", "Station flat"} and "more: more of it" in asks["Station flat"] and "ID" not in asks["Station flat"].split("<ads>")[1].split("</ads>")[0]
-    assert " 88  opportunity  Station flat  (row 3, id 3)\n" in shown
+@pytest.mark.parametrize("bad", [{"error": "limit reached"}, {"status": "login required"}, {"id": 3}, {}, {"text": " ", "price": None}, {"photos": ["https://img.test/1.jpg"]},
+                                  {"data": {"error": "no credit"}}, {"ads": [{"status": "login required"}]}, {"id": {"name": "A"}}, {"error": {"title": "Bad request"}}])
+def test_a_row_that_says_nothing_about_a_home_stops_the_whole_list(run, claude, bad):
+    rows = [FIVE[0], bad]
+    end, shown, said = run(rows, "--first", "1")
+    assert end == 2 and "row 2" in said and "Nothing was asked" in said and not shown and not claude()
+    with pytest.raises(ValueError, match="row 2"):
+        grade.rank(rows, must=MUST)
+    assert not claude()
+
+
+def test_one_fact_about_a_home_will_do(run, claude):
+    claude({"": "**Maybe, 50.** Ask."})
+    rows = [{"city": "Leeds"}, {"price": 1000}, {"living_m2": 86}, {"ads": ["A flat."]}, {"details": {"bedrooms": 2}}, {"ad": "Loft"}]
+    rows += [{"bed": 2, "bath": 1}, {"beds": 3}, {"kamer": "drie"}, {"surface": 80}, {"huur": 900}, {"lift": False}]
+    assert run(rows)[0] == 0 and len(claude()) == len(rows)
+
+
+@pytest.mark.parametrize("link", ["https://x.org/ad?key=1", "www.x.org", "x.org/ad"])
+def test_a_link_alone_needs_the_words_of_the_ad(run, claude, link):
+    end, shown, said = run([FIVE[0], {"id": 2, "ads": [link]}], "--first", "1")
+    assert end == 2 and "row 2" in said and "doesn't open links" in said and "text" in said and not shown and not claude()
+
+
+@pytest.mark.parametrize("bad", ['2;"Station flat;335000', '2;;'])
+def test_a_bad_csv_row_is_named_before_anything_is_sent(run, claude, tmp_path, bad):
+    file = tmp_path / "a.csv"
+    file.write_text(f"ID;home;price\n1;Bright flat;342000\n;;\n{bad}\n3;Garage flat;338000\n", encoding="utf-8")
+    end, shown, said = run(file, "--first", "1")
+    assert end == 2 and "row 3" in said and "Nothing was asked" in said and not shown and not claude()
+
+
+def test_a_spreadsheet_keeps_the_row_numbers_and_counts_only_homes(run, claude, tmp_path):
+    file = tmp_path / "a.csv"
+    file.write_text(",home,price,\n\n0,Bright flat,342000,\n,,,\n1,Station flat,335000,\n\n", encoding="utf-8")
+    end, shown, said = run(file)
+    assert end == 0 and "Bright flat  (row 2)" in shown and "Station flat  (row 4)" in shown
+    assert "2 listings." in said and "skipped 3 empty rows" in said.lower()
+    sent = claude()
+    assert len(sent) == 2 and all("more:" not in x["text"] for x in sent)
+    first = run(file, "--first", "1")[1]
+    assert first.count("(row ") == 1 and "(row 2)" in first
+    assert {h.row for h in grade.rank(grade.read(file), must=MUST)} == {2, 4}
+
+
+def test_a_csv_keeps_unnamed_values_repeated_columns_and_extra_fields(tmp_path):
+    file = tmp_path / "a.csv"
+    file.write_text('home,price,price,\n"sunny" flat,10,20,garden\nLoft,5\n', encoding="utf-8")
+    first, last = grade.read(file)
+    assert first == {"home": "sunny flat", "price": "10", "price 2": "20", "more": "garden"}
+    assert last["home"] == "Loft" and not last.get("price 2") and not last.get("more")
+    file.write_text("home,price\nLoft,5,lift,terrace\n", encoding="utf-8")
+    assert grade.read(file) == [{"home": "Loft", "price": "5", "more": ["lift", "terrace"]}]
 
 
 def test_the_listings_are_never_written_over(run, claude, tmp_path):
     end, _, said = run(FIVE, "--out", str(tmp_path / "listings.json"))
     assert end == 2 and "write over your listings" in said and json.loads((tmp_path / "listings.json").read_text(encoding="utf-8")) == FIVE and not claude()
+
+
+@pytest.mark.parametrize("option", ["--wishes", "--notes"])
+@pytest.mark.parametrize("which", ["ranked.json", "listings.answers.jsonl"])
+def test_neither_the_list_nor_the_kept_answers_can_replace_what_was_read(run, claude, tmp_path, option, which):
+    source = tmp_path / "mine.json"
+    source.write_text("Two bedrooms.")
+    (tmp_path / which).hardlink_to(source)
+    end, _, said = run(FIVE, "--out", str(tmp_path / "ranked.json"), option, str(source), wishes=[] if option == "--wishes" else TYPED)
+    assert end == 2 and f"write over your {option[2:]}" in said and not claude() and source.read_text() == "Two bedrooms."
+
+
+def test_the_list_and_the_answers_need_two_files_even_in_python(claude, tmp_path):
+    path = tmp_path / "mine.json"
+    path.write_text(json.dumps(FIVE))
+    with pytest.raises(ValueError, match="write over your listings"):
+        grade.rank(path, must=MUST, keep=path, again=True)
+    assert not claude() and json.loads(path.read_text()) == FIVE
 
 
 def test_without_the_program_one_sentence_says_what_to_do(run, tmp_path, monkeypatch):
@@ -605,7 +757,7 @@ def test_where_nothing_can_be_kept_nobody_is_asked_and_what_is_there_can_be_read
     assert run(FIVE[:2])[0] == 0 and len(claude()) == 2
     kept.chmod(0o444)
     end, shown, said = run(FIVE[:2])
-    assert end == 0 and shown.count("(row ") == 2 and "2 of 2 have an answer" in said
+    assert end == 0 and shown.count("(row ") == 2 and "Keeping 2 of 2 answers" in said
     end, shown, said = run(FIVE)
     assert end == 2 and not shown and "The answers can't be kept, so nothing was asked: " in said
     with pytest.raises(OSError, match="can't be kept"):
@@ -620,7 +772,7 @@ def test_it_promises_that_nobody_is_asked_again_only_where_that_is_so(run, claud
     claude({"Station flat": SAID["Station flat"], "Garage flat": "**Opportunity, 12.** Too dear."})
     assert ends("--out", str(tmp_path / "a.csv")) == "The next time it asks again about the one home without a verdict." and len(claude()) == 2
     claude(SAID)
-    assert ends(listings=[*FIVE[:3], {}]) == "To read the whole answers, add --out ranked.json. Nobody is asked again." and len(claude()) == 1, "nobody is ever asked about a listing with nothing in it"
+    assert ends() == "To read the whole answers, add --out ranked.json. Nobody is asked again." and len(claude()) == 1
     assert ends("--out", str(tmp_path / "a.csv")).startswith("Every home with its whole answer is in ") and not claude()
     assert ends("--again") == "To read the whole answers, add --out ranked.json and leave --again out. Nobody is asked again." and len(claude()) == 3
     claude({"": {"fault": "busy"}})
@@ -684,6 +836,38 @@ def test_a_cost_that_the_service_does_not_say_is_unknown_and_not_nothing(run, tm
     assert sorted(json.loads(line)["dollars"] or 0 for line in (tmp_path / "listings.answers.jsonl").read_text(encoding="utf-8").splitlines()) == [0, 0, 0.008]
 
 
+def test_an_answer_cut_off_after_the_score_is_paid_for_but_never_kept(run, tmp_path, monkeypatch):
+    cut = {"choices": [{"message": {"content": "**Opportunity, 90.** The ho"}, "finish_reason": "length"}], "usage": {"cost": 0.05}}
+    monkeypatch.setattr(ask, "post", lambda *args: (200, {}, json.dumps(cut).encode()))
+    end, shown, said = run(FIVE, "--api", "http://localhost", "--model", "m")
+    assert end == 1 and "cut off" in shown and "opportunity" not in shown and not grade.kept(tmp_path / "listings.answers.jsonl")
+    assert "$0.15 at list price for 3 answers." in said and shown.count("not asked") == 2
+    assert "three" in said and "in a row" in said
+
+
+def test_a_verdict_starts_the_count_again_and_only_it_is_kept(run, tmp_path, monkeypatch):
+    cut = json.dumps({"choices": [{"message": {"content": "Maybe"}, "finish_reason": "length"}]})
+    answers = iter([cut, chat(""), chat("**Maybe, 60.** Fits."), chat("I like it."), chat("")])
+    monkeypatch.setattr(ask, "post", lambda *args: (200, {}, next(answers).encode()))
+    end, shown, said = run(FIVE, "--api", "http://localhost", "--model", "m")
+    assert end == 1 and "Fits." in shown and "not asked" not in shown and "Nothing more" not in said
+    assert len(grade.kept(tmp_path / "listings.answers.jsonl")) == 1
+
+
+def test_an_unreadable_reply_does_not_block_the_next_home(run, monkeypatch):
+    replies = iter(["not an answer", chat("**Maybe, 60.** Fits.")])
+    monkeypatch.setattr(ask, "post", lambda *args: (200, {}, next(replies).encode()))
+    end, shown, said = run(FIVE[:2], "--api", "http://localhost", "--model", "m")
+    assert end == 1 and "something else" in shown and "Fits." in shown and "Nothing more" not in said
+
+
+def test_three_answers_without_a_verdict_stop_the_list(run, monkeypatch):
+    replies = iter([chat(""), chat("I like it."), chat("Another form")])
+    monkeypatch.setattr(ask, "post", lambda *args: (200, {}, next(replies).encode()))
+    end, shown, said = run(FIVE, "--api", "http://localhost", "--model", "m")
+    assert end == 1 and shown.count("not asked") == 2 and "three" in said and "in a row" in said
+
+
 def test_an_answer_that_was_cut_off_is_in_the_cost(run):
     cut = {"choices": [{"message": {"content": "Let me think"}, "finish_reason": "length"}], "usage": {"prompt_tokens": 3000, "completion_tokens": 4400}}
     sent = iter([chat("**Maybe, 60.** x"), json.dumps(cut)])
@@ -693,8 +877,8 @@ def test_an_answer_that_was_cut_off_is_in_the_cost(run):
 
 
 def test_what_was_spent_is_said_also_when_the_service_then_refuses(run):
-    cut = json.dumps({"choices": [{"message": {"content": "Let me think"}, "finish_reason": "length"}], "usage": {"prompt_tokens": 3000, "completion_tokens": 4400}})
-    sent = iter([(200, cut), (402, '{"error": {"message": "No credit"}}')])
+    no_verdict = chat("I like it.", usage={"prompt_tokens": 3000, "completion_tokens": 4400})
+    sent = iter([(200, no_verdict), (402, '{"error": {"message": "No credit"}}')])
     with server(lambda to, asked: send(to, *next(sent))) as (url, _):
         end, _, said = run(FIVE[:2], "--api", url, "--model", "m", "--price", "2", "10")
     assert end == 1 and "No home was graded." in said and "$0.05 at list price for 1 answer." in said
@@ -738,6 +922,41 @@ def test_a_key_that_nobody_named_for_an_address_goes_to_none(run, monkeypatch):
         assert ask.model("m", api=far).of.args[1] == ask.model("m", api=far.replace("http:", "https:")).of.args[1] == ""
         fails.clear()
         assert run(FIVE[:1], "--api", far, "--model", "m")[0] == 0 and "Authorization" not in came[0][1]
+
+
+@pytest.mark.parametrize("good", [0, 1])
+@pytest.mark.parametrize("failure", [ConnectionResetError(), TimeoutError(), (408, {}, b"too late"), (200, {}, b'{"error": "service unavailable"}')])
+def test_nothing_more_is_sent_after_a_question_that_may_have_cost_money(run, tmp_path, monkeypatch, good, failure):
+    sent = []
+
+    def post(url, key, body, until):
+        sent.append(body)
+        if len(sent) <= good:
+            return 200, {}, chat("**Maybe, 60.** Fits.").encode()
+        if isinstance(failure, Exception):
+            raise failure
+        return failure
+
+    monkeypatch.setattr(ask, "post", post)
+    end, shown, said = run(FIVE, "--api", "http://localhost", "--model", "m")
+    assert end == 1 and len(sent) == good + 1 and said.count("Nothing more was asked") == 1
+    assert shown.count("not asked") == 4 - good and shown.count("Fits.") == len(grade.kept(tmp_path / "listings.answers.jsonl")) == good
+
+
+def test_a_question_waiting_for_another_try_stops_too(monkeypatch):
+    busy, sent = threading.Event(), []
+
+    def post(url, key, body, until):
+        sent.append(body)
+        if b"Bright flat" in body:
+            busy.set()
+            return 429, {"Retry-After": "1"}, b"busy"
+        assert busy.wait(2)
+        raise ConnectionResetError
+
+    monkeypatch.setattr(ask, "post", post)
+    homes = grade.rank(FIVE[:2], must=MUST, api="https://model.test", model="m")
+    assert len(sent) == 2 and all(h.fault for h in homes)
 
 
 def test_a_fault_of_the_server_stops_it_and_what_came_before_stays(run, tmp_path):

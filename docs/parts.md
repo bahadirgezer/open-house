@@ -39,9 +39,8 @@ uvx open-house rank five-homes.json \
 ```text
 five-homes.json: 5 listings. "home" names the home. "price" holds the price.
 Our notes on Belgium go with 4 of them.
-Asking claude-sonnet-5-6 through Claude Code about 5 homes.
+Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in five-homes.answers.jsonl. We ask again when an answer is older than 30 days.
 It takes $0.08 to $0.16 at list price, and about 15 seconds.
-Answers are kept in five-homes.answers.jsonl. A home that has one isn't asked again.
     [1/5]    5  no           Garden flat
     [2/5]   25  no           Bright flat
     [3/5]   84  opportunity  Top-floor flat
@@ -113,7 +112,7 @@ print(homes[3].answer)
 - Energy use is high at 387 kWh/m² a year, label D on the Flemish scale and close to E, although this figure brings no legal duty to renovate.
 ```
 
-**Your own file** is a JSON list of objects or a CSV file, with the fields you have. The list may also stand inside an object, under a name such as `listings`, `homes` or `results`, and there it may be an object with one home for each name. If the command can’t tell a list of homes from one home, or if a row isn’t a home, it says so and asks nobody. In Python, `rank` also takes a list of dicts or a pandas DataFrame. The model gets every field as `name: value`, so you don’t have to rename any. These names mean something:
+**Your own file** is a JSON list of objects or a CSV file, with the fields you have. The list may also stand inside an object, under a name such as `listings`, `homes` or `results`, and there it may be an object with one home for each name. The command skips empty CSV rows and keeps the original row numbers, counting from one after the header. If it can’t read a row or finds only an ID, links or a service message, it names the row and asks nobody. Give it the text of the ad or a fact about the home, such as the rent or the number of bedrooms. It also stops if it can’t tell a list of homes from one home. In Python, `rank` also takes a list of dicts or a pandas DataFrame. The model gets every field as `name: value`, so you don’t have to rename any. These names mean something:
 
 - The home’s name comes from the first of `home`, `name`, `title`, `address` and `url` that is there.
 - `ads` holds several ads of one home, the current one first. An older ad may name a cost that the new one leaves out.
@@ -124,13 +123,13 @@ print(homes[3].answer)
 
 **What it costs:** it says how many homes it will ask about and roughly what that costs, before it asks. These five took $0.07 to $0.11 at list price. With a Claude plan they count towards the plan. `--first 5` asks about the first five homes only. `--show` prints what the model would get about the first one, and asks nobody.
 
-**A home that has its answer isn’t asked about again.** The answers are kept beside your file, here in `five-homes.answers.jsonl`. If you add five listings tomorrow, it asks about those five, and about any home that got no answer today. The last line says how many those are. A new price or another wish is a new question. `--again` asks about every home again. While one command is at work on a list, a second one asks nobody. In Python the answers are only kept if you say where, with `keep="listings.answers.jsonl"`.
+**Answers up to 30 days old are used again.** The command keeps them beside your file, here in `five-homes.answers.jsonl`. It asks again when the answer is older. If you add five listings tomorrow, it asks about those five, and about any home that got no answer today. The last line says how many those are. A new price or another wish is a new question. `--again` asks about every home again. While one command is at work on a list, a second one asks nobody. In Python the answers are only kept if you say where, with `keep="listings.answers.jsonl"`.
 
 **The whole answers:** `--out ranked.json` or `--out ranked.csv` writes every home with its verdict, its score, the reason, the questions and all that the model said. A home without an answer stands last, with the reason and no score.
 
 **Another model:** `--model claude-opus-5-6`, or `--api` for any service or program that speaks OpenAI’s chat interface, also on your own computer. [This page](any-ai.md#test-your-own-model) has the addresses. I have used this command with Claude only.
 
-- **What it costs:** the command doesn’t know the price of another model. It says how many tokens it sends. With `--price 2 10`, the dollars for a million tokens read and written, it also says what they cost, before it asks. If the service doesn’t say how many tokens an answer took, its cost is unknown. If the service breaks down over a question, the command stops, since you may have paid for that one.
+- **What it costs:** the command doesn’t know the price of another model. It says how many tokens it sends. With `--price 2 10`, the dollars for a million tokens read and written, it also says what they cost, before it asks. If the service doesn’t say how many tokens an answer took, its cost is unknown. The command stops sending questions as soon as the service fails, the connection breaks or the wait expires, but if an answer is cut off, empty or in another form, it goes on until three answers in a row give no verdict.
 - **Your key** is read from the environment variable that you name, for instance with `--key-from API_KEY`. Without that no key is sent. The key is taken out of whatever comes back.
 - **In Python** these are `model="claude-opus-5-6"`, `api="http://localhost:11434/v1"`, `price=(2, 10)` and `key_from="API_KEY"`.
 

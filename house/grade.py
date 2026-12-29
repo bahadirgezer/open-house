@@ -30,6 +30,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 import textwrap
 import threading
 import unicodedata
@@ -40,6 +41,7 @@ from contextlib import contextmanager, nullcontext, suppress
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
 from functools import lru_cache
+from itertools import chain
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 from urllib.parse import unquote
@@ -57,7 +59,8 @@ PRICES = ("price", "askingprice", "saleprice", "listprice", "priceeur", "vraagpr
 CURRENCIES = ("currency", "pricecurrency", "currencycode", "valuta", "munt", "devise", "monnaie", "wahrung", "waehrung", "moneda")
 COUNTRIES = ("country", "countrycode", "addresscountry", "pays", "pais", "paese")
 PICTURES = re.compile(r"photo|image|picture|foto|\bimg|thumbnail|bild|afbeelding|gallery|media", re.I)
-LINK, PICTURE = re.compile(r"(?:https?:)?//\S+|data:image/\S+", re.I), re.compile(r"(?:https?:)?//\S+\.(?:jpe?g|png|webp|gif|avif|heic)(?:[?#]\S*)?|data:image/\S+", re.I)
+LINK = re.compile(r"(?:\b[a-z][\w+.-]*:)?//\S+|\bwww\.\S+|\b(?:[\w-]+\.)+[a-z]{2,63}(?::\d+)?/\S*|data:image/\S+", re.I)
+PICTURE = re.compile(r"(?:https?:)?//\S+\.(?:jpe?g|png|webp|gif|avif|heic)(?:[?#]\S*)?|data:image/\S+", re.I)
 # What a list of homes is called, in JSON that people and sites write. And what one home has several of.
 LISTS = frozenset("listings homes houses flats apartments results searchresults hits woningen huizen panden appartementen resultaten zoekresultaten annonces biens logements appartements maisons "
                   "resultats immobilien wohnungen ergebnisse inmuebles viviendas pisos resultados immobili annunci risultati".split())
@@ -108,7 +111,7 @@ class Question(NamedTuple):
     row: int
     listing: Mapping
     name: str
-    text: str                   # what the model gets. Nothing, where the listing has nothing in it
+    text: str                   # what the model gets
     key: str                    # the same for the same question to the same model, on whatever day
 
 
@@ -122,10 +125,17 @@ def _called(name: object) -> str:
 TAG, ENDS = re.compile(r"<(script|style)\b.*?</\1\s*>|</?(?:a|article|aside|b|blockquote|br|button|div|dd|dl|dt|em|figcaption|figure|font|footer|h[1-6]|header|hr|i|iframe|img|label|li|main|nav|ol|p|picture|section|small|source|span|strong|svg|table|tbody|td|th|thead|tr|u|ul|video)\b[^<>]*>", re.I | re.S), re.compile(r"<br\b[^<>]*>|</(?:div|h[1-6]|li|p|tr)>", re.I)
 
 
+def _decoded(word: str) -> str:
+    for _ in range(5):
+        if "%" not in word:
+            break
+        word = unquote(word)            # "%2573ig" is "sig"
+    return word
+
+
 def _signed(word: str) -> bool:
     """Whether a word is a link that looks signed: with a name and a password in it, with a value that is called a key, a token or the like, or with one that is as long and as mixed as those are."""
-    for _ in range(5):
-        word = unquote(word)            # "%73ig" is "sig"
+    word = _decoded(word)
     way, *values = re.split(r"[?#&;]", word)
     if "//" not in way and not re.search(r"\?\S*=", word):
         return False
@@ -134,8 +144,15 @@ def _signed(word: str) -> bool:
 
 
 def _kept(word: str) -> str:
-    """A word as the model gets it: without a link to a photo, and nothing of one that looks signed."""
-    return "" if _signed(word) else PICTURE.sub("", word)
+    """Leave out photos and signed links. Even a short key can go by any name in a query or a fragment."""
+    if not LINK.search(_decoded(word)):
+        return word
+    if _signed(word):
+        return ""
+    word = PICTURE.sub("", word)
+    if re.fullmatch(r"[^?#%]+\?page=\d+", word):
+        return word
+    return re.split(r"[?#]|%(?:25)*(?:3f|23)", word, maxsplit=1, flags=re.I)[0]
 
 
 def _words(text: str) -> str:
@@ -143,7 +160,7 @@ def _words(text: str) -> str:
     if TAG.search(text):
         text = re.sub(r"[ \t]*\n[ \t\n]*", "\n", TAG.sub(" ", ENDS.sub("\n", text)))
     text = re.sub(r"&(?:#\d+|#x[\da-f]+|[a-z]\w*);", lambda m: html.unescape(m[0]), text, flags=re.I).strip()
-    if "//" in text or "?" in text:
+    if "//" in text or any(c in text for c in "?#%"):
         text = re.sub(r"\S+", lambda m: _kept(m[0]), text).strip()
     return text.encode("utf-8", "replace").decode("utf-8")          # half a sign is left where a text was cut in the middle of an emoji
 
@@ -177,7 +194,7 @@ def _is_pictures(name: object, value: object) -> bool:
 
 def _fields(listing: Mapping) -> dict[str, str]:
     """What is in a listing, or in an object in it, but for its number, its photos and what is empty."""
-    return {" ".join(str(k).split()): said for k, v in listing.items() if _called(k) != "id" and not _is_pictures(k, v) and (said := _said(v))}
+    return {" ".join(_words(str(k)).split()): said for k, v in listing.items() if _called(k) != "id" and not _is_pictures(k, v) and (said := _said(v))}
 
 
 def _lines(fields: Mapping[str, str]) -> str:
@@ -269,11 +286,11 @@ ON = re.compile(rf"(?:{MONEY})?\s*(?:[-–—]{MONEY}?\s*(?:\d{{1,3}}(?:[.,'’ 
 THINGS = {"parking": "the parking space", "storage": "the store room", "furniture": "the furniture"}
 
 
-def _euros(listing: Mapping) -> int | None:
+def _euros(ads: list[Mapping], every: str) -> int | None:
     """The asking price, where it is one amount and in euros. With a second number beside it, or a word such as "from", it isn't."""
-    name, value = _find(listing, PRICES)
-    said, currency = _said(value), _said(_find(listing, CURRENCIES)[1])
-    every = " ".join(v for fields in (listing, _ads(listing)[0]) for k, v in _fields(fields).items() if k != "ads")
+    first = lambda names: next((pair for ad in ads if (pair := _find(ad, names))[0]), ("", None))
+    name, value = first(PRICES)
+    said, currency = _said(value), _said(first(CURRENCIES)[1])
     if currency:
         euros = bool(EURO.fullmatch(currency))
     elif EURO.search(f"{name} {said}") or _called(name).endswith("eur"):
@@ -314,7 +331,12 @@ def _one_price(price: int, extras: Sequence, words: str) -> bool:
 
 def to_pay(listing: Mapping) -> tuple[int | None, list[str]]:
     """What a home costs with what has to be bought along with it, and what that is. None where one of the prices isn't one amount in euros, or the ad isn't in Dutch, French or English."""
-    price, words = _euros(listing), "\n\n".join(f"{k}: {v}" for k, v in _fields(_ads(listing)[0]).items() if re.search(r"[^\W\d_]", v))
+    ads = _ads(listing)
+    if ads[0] is not listing:
+        ads.insert(0, {k: v for k, v in listing.items() if k != "ads"})
+    fields = dict.fromkeys((k, v) for ad in ads for k, v in _fields(ad).items())
+    price = _euros(ads, " ".join(v for _, v in fields))
+    words = "\n\n".join(f"{k}: {v}" for k, v in fields if re.search(r"[^\W\d_]", v))
     seen = Counter(re.findall(r"[^\W\d]+", words.lower()))
     if price is None or max(READS, key=lambda language: sum(seen[w] for w in READS[language].split())) not in ("Dutch", "French", "English"):
         return None, []
@@ -350,9 +372,14 @@ def _parts(answer: str) -> tuple[str, list[str]]:
     return " ".join(why.split()), points
 
 
+def _id(listing: Mapping) -> object:
+    """The number or object to give back, exactly as it came."""
+    return next((v for fields in (listing, _ads(listing)[0]) for k, v in fields.items() if _called(k) == "id" and v not in (None, "")), None)
+
+
 def _home(q: Question, model: asking.Model, answer: str, fault: str = "", asked: str = "") -> Home:
     euros, must_buy = to_pay(q.listing)
-    home = Home(q.row, _find(q.listing, ("id",))[1], q.name, to_pay=euros, must_buy=must_buy, answer=(answer := clean(answer)), model=model.name, asked=asked)
+    home = Home(q.row, _id(q.listing), q.name, to_pay=euros, must_buy=must_buy, answer=(answer := clean(answer)), model=model.name, asked=asked)
     if (said := asking.verdict(answer)) is None:
         return replace(home, fault=fault or ("this answer isn't counted as a verdict. It has to begin with Opportunity, Maybe or No and a score that goes with that word, in one of the languages that we know"
                                              if answer.strip() else "the answer is empty"))
@@ -362,28 +389,46 @@ def _home(q: Question, model: asking.Model, answer: str, fault: str = "", asked:
 
 # ------------------------------------------------------------ asking
 
-def questions(listings: Iterable[Mapping | str], wishes: str, model: asking.Model, notes: str | None = None) -> list[Question]:
+def _about(value: object) -> bool:
+    """What remains after leaving out identifiers, service messages and links."""
+    if isinstance(value, Mapping):
+        return any(_about(v) for k, v in value.items() if _called(k) not in ("id", "status", "error", "errors", "message", "code", "reason", "url", "link"))
+    if isinstance(value, (list, tuple)):
+        return any(map(_about, value))
+    return bool(re.search(r"\w", LINK.sub("", _said(value))))
+
+
+def questions(listings: Iterable[Mapping | str], wishes: str, model: asking.Model, notes: str | None = None, first: int | None = None) -> list[Question]:
     """What the model is asked about each listing. `notes`: a text that goes with every home in place of the skill's own, "" for none."""
     today, out = date.today(), []
-    for row, listing in enumerate(listings, 1):
+    rows = zip(listings.numbers, listings) if isinstance(listings, _Sheet) else enumerate(listings, 1)
+    for row, listing in rows:
         listing = {"text": listing} if isinstance(listing, str) else listing
         if not isinstance(listing, Mapping):
             raise ValueError(f"listing {row} isn't an object with fields")
-        there, name = any(map(_fields, _ads(listing))), plain(_name(listing), 120) or f"Listing {row}"
+        if not _about(listing):
+            hint = " This command doesn't open links. Give it the ad text or facts such as price or size." if any(map(LINK.search, _leaves(listing))) else ""
+            raise ValueError(f"row {row} says nothing about a home.{hint} Nothing was asked")
+        if first is not None and len(out) >= first:
+            continue
+        name = plain(_name(listing), 120) or f"Listing {row}"
         about = notes if notes is not None else (SKILL / "notes" / f"{its}.md").read_text(encoding="utf-8") if (its := country(listing)) else ""
         same = json.dumps([model.at or model.through, model.name, model.more, asking.SYSTEM, message(listing, wishes, about)], sort_keys=True, ensure_ascii=False)
-        out.append(Question(row, listing, name, message(listing, wishes, about, f"{today.day} {today:%B %Y}") if there else "", hashlib.sha256(same.encode()).hexdigest()))
+        out.append(Question(row, listing, name, message(listing, wishes, about, f"{today.day} {today:%B %Y}"), hashlib.sha256(same.encode()).hexdigest()))
     return out
 
 
 def kept(path: Path, since: int = 0) -> dict[str, dict]:
-    """The answers in a file of kept ones, by their questions, from that byte on. The last one of a question counts. A line that broke off, when the computer did, is passed over."""
+    """The answers up to 30 days old, by their questions, from that byte on. The last one of a question counts. A line that broke off, when the computer did, is passed over."""
+    today = date.today()
     out, begins = {}, '{"key": "'
     for line in path.read_bytes()[since:].decode("utf-8", "replace").split("\n") if path.exists() else []:
         try:
             its = json.loads(line) if line.startswith(begins) else {} if not begins.startswith(line.strip()) else None
             if its is not None and (key := its["key"]) and asking.verdict(str(its["answer"])):
-                out[key] = {"answer": str(its["answer"]), "asked": str(its["asked"])}
+                asked = str(its["asked"])
+                if 0 <= (today - date.fromisoformat(asked)).days <= 30:
+                    out[key] = {"answer": str(its["answer"]), "asked": asked}
         except KeyError:
             raise ValueError(f"{path} has something else in it than the answers that this program keeps") from None
         except ValueError:
@@ -403,14 +448,28 @@ def _lock(f: BinaryIO) -> None:
 
 
 @contextmanager
-def _alone(path: Path) -> Iterator[str]:
+def _draft(path: Path) -> Iterator[Path]:
+    """A private file beside its destination, taken away if it never got there."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, suffix=path.suffix, delete=False) as f:
+        draft = Path(f.name)
+    try:
+        yield draft
+    finally:
+        draft.unlink(missing_ok=True)
+
+
+@contextmanager
+def _alone(path: Path) -> Iterator[tuple[BinaryIO | None, str]]:
     """Holds the file of the answers from before it is read until the last one is in it, so that no two commands pay for the same home. The hold ends with the program, however that ends.
     Without it nobody is asked. Gives the reason where nothing can be written in the file: then the answers that are there can still be read."""
+    if path == Path(os.devnull):
+        yield None, ""
+        return
     ours = not path.exists()
     try:
-        f = path.open("ab")
+        f = path.open("a+b")
     except OSError as why:
-        yield plain(why)
+        yield None, plain(why)
         return
 
     def tidy() -> None:
@@ -429,41 +488,53 @@ def _alone(path: Path) -> Iterator[str]:
         if not path.exists() or not os.path.samestat(os.fstat(f.fileno()), path.stat()):
             raise Refused(busy)         # that one ended a moment ago, and took the empty file away
         try:
-            yield ""
+            yield f, ""
         finally:
             tidy()
 
 
-def _keep(path: Path, q: Question, model: asking.Model, said: asking.Answer) -> None:
+def _keep(save: BinaryIO, q: Question, model: asking.Model, said: asking.Answer) -> None:
     its = {"key": q.key, "home": q.name, "model": model.name, "through": model.through, "asked": date.today().isoformat(), "dollars": said.dollars, "took": said.took or None, "wrote": said.wrote or None,
            "seconds": round(said.seconds, 1), "answer": said.words}
-    with path.open("ab+") as f:
-        if f.seek(0, os.SEEK_END) and (f.seek(-1, os.SEEK_END), f.read(1))[1] != b"\n":
-            f.write(b"\n")                      # the last time, the computer went off in the middle of a line
-        f.write((json.dumps(its, ensure_ascii=False) + "\n").encode())
+    if save.seek(0, os.SEEK_END):
+        save.seek(-1, os.SEEK_END)
+        if save.read(1) != b"\n":
+            save.write(b"\n")          # a previous run broke off in the middle of a line
+    save.write((json.dumps(its, ensure_ascii=False) + "\n").encode())
+    save.flush()
 
 
-def answers(qs: Sequence[Question], model: asking.Model, before: Mapping[str, dict], keep: Path | None, wait: float) -> Iterator[tuple[Home, asking.Answer | None]]:
+def answers(qs: Sequence[Question], model: asking.Model, before: Mapping[str, dict], keep: BinaryIO | None, wait: float, warn: Callable[[str], None] | None = None) -> Iterator[tuple[Home, asking.Answer | None]]:
     """Each home as its answer comes, with that answer, or with None where there was one already. What is there twice is asked once.
-    Where every question would be turned down no other is asked. Raises Refused if no home has an answer then."""
+    A service failure or three replies in a row without a verdict stop new questions. Raises Refused if the service refuses every question."""
     ask: dict[str, list[Question]] = {}
     for q in qs:
         if its := before.get(q.key):
             yield _home(q, model, its["answer"], asked=its["asked"]), None
-        elif not q.text:
-            yield _home(q, model, "", "there is nothing in this listing"), None
         else:
             ask.setdefault(q.key, []).append(q)
-    good, refused, left, over = any(q.key in before for q in qs), "", [], threading.Event()
+    good, refused, left = any(q.key in before for q in qs), "", []
+    over, lock, misses = threading.Event(), threading.Lock(), 0
 
     def put(text: str) -> asking.Answer:
+        nonlocal misses
         if over.is_set():
             raise CancelledError
         try:
-            return model.ask(text, wait)
+            said = model.ask(text, wait, over)
         except Refused:
-            over.set()                  # here, before this thread takes the next one
+            over.set()
             raise
+        # Count replies as they come, before this worker can take another question.
+        with lock:
+            misses = 0 if asking.verdict(said.words) else misses + 1
+            failed = said.fault and not said.bad_reply
+            if not over.is_set() and (failed or misses == 3):
+                over.set()
+                if warn:
+                    warn("Nothing more was asked because " + ("the question that failed may have cost money." if failed else "three answers in a row gave no verdict."))
+        return said
+
     pool = ThreadPoolExecutor(model.at_once)
     try:
         coming = {pool.submit(put, its[0].text): its for its in ask.values()}
@@ -484,14 +555,21 @@ def answers(qs: Sequence[Question], model: asking.Model, before: Mapping[str, di
                 yield _home(q, model, said.words, said.fault, date.today().isoformat()), None if n else said
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
-    if left and not good:
+    if refused and not good:
         raise Refused(refused)
     for q, why in left:
-        yield _home(q, model, "", why or f"not asked: {refused}"), None
+        yield _home(q, model, "", why or (f"not asked: {refused}" if refused else "not asked")), None
 
 
 def _place(home: Home) -> tuple:
     return (ORDER.index(home.verdict) if home.verdict else len(ORDER), -(home.score or 0), home.row)
+
+
+def _separate(path: Path, **inputs: Path | None) -> None:
+    """Two names, even in different folders, can point to the same file."""
+    for name, source in inputs.items():
+        if source and (path.resolve() == source.resolve() or path.exists() and source.exists() and path.samefile(source)):
+            raise ValueError(f"{path.name} would write over your {name}")
 
 
 def rank(listings: Iterable[Mapping | str] | str | Path, must: Iterable[str] | str = (), prefer: Iterable[str] | str = (), *, wishes: str = "", model: str | None = None, api: str | None = None,
@@ -502,7 +580,7 @@ def rank(listings: Iterable[Mapping | str] | str | Path, must: Iterable[str] | s
     must, prefer    the limits and the hopes, each a text or a list of them. Or `wishes`: all of it in your own words
     model           Claude Sonnet 5.6 through Claude Code if you don't say. `api`, `key_from`, `price` and `more` are for others: house/ask.py
     notes           a text on buying or renting there that goes with every home, in place of the skill's own
-    keep            a file where the answers are kept, so that no home that has one is asked about again. `again` asks all the same. One call at a time can use a file
+    keep            a file of answers to use for up to 30 days. `again` asks all the same. One call at a time can use a file
     wait            how many seconds an answer may take
     each            is called with each home as its answer comes
 
@@ -513,17 +591,21 @@ def rank(listings: Iterable[Mapping | str] | str | Path, must: Iterable[str] | s
     if hasattr(listings, "to_dict") and hasattr(listings, "columns"):       # a DataFrame
         listings = listings.to_dict("records")
     if isinstance(listings, (str, Path)):
+        if keep:
+            _separate(Path(keep), listings=Path(listings))
         listings = read(Path(listings))
     elif isinstance(listings, Mapping):
         listings = _pages(_unwrapped(dict(listings), "what you gave"), "what you gave")
-    else:
+    elif not isinstance(listings, _Sheet):
         listings = _pages(its := list(listings), "what you gave", len(its) == 1)
     qs, path, homes = questions(listings, wishes, who, notes), Path(keep) if keep else None, []
-    with _alone(path) if path else nullcontext("") as shut:
-        before = kept(path) if path and not again else {}
-        if shut and any(q.text and q.key not in before for q in qs):
+    with _alone(path) if path else nullcontext((None, "")) as (save, shut):
+        before = kept(path) if path else {}
+        if again:
+            before = {}
+        if shut and any(q.key not in before for q in qs):
             raise OSError(f"the answers can't be kept, so nothing was asked: {shut}")
-        for home, _ in answers(qs, who, before, path, wait):
+        for home, _ in answers(qs, who, before, save, wait):
             homes.append(home)
             if each:
                 each(home)
@@ -665,6 +747,50 @@ def _pages(its: list, name: str, sure: bool = False) -> list:
     return its
 
 
+class _Sheet(list[dict]):
+    """CSV data rows numbered from one, leaving gaps for empty rows."""
+
+    def __init__(self, rows: list[list[str]]):
+        self.numbers = [n for n, row in enumerate(rows, 1) if any(cell.strip() for cell in row)]
+        self.skipped = len(rows) - len(self.numbers)
+        super().__init__({} for _ in self.numbers)
+
+
+def _sheet(text: str, delimiter: str, name: str) -> _Sheet:
+    csv.field_size_limit(10_000_000)
+    # A final blank record disappears only if an open quote swallowed it. Strict mode also rejects '"sunny" flat'.
+    rows = []
+    try:
+        rows.extend(csv.reader(chain(io.StringIO(text, newline=""), [""]), delimiter=delimiter))
+        if rows.pop():
+            raise csv.Error("unclosed quote")
+    except csv.Error as why:
+        raise ValueError(f"{name}: row {max(1, len(rows))} can't be read: {why}. Nothing was asked") from None
+    header = rows.pop(0) if rows else []
+    out = _Sheet(rows)
+    data = [rows[n - 1] for n in out.numbers]
+    names = set()
+    for i, label in enumerate([*header, ""]):          # the last takes whatever ran past the header
+        if i == len(header):
+            values = [row[i:] for row in data]
+        else:
+            values = [row[i] if i < len(row) else "" for row in data]
+        if not label.strip():
+            # pandas often writes its zero-based row index in an unnamed column.
+            if not any(values) or any(all(v == str(n) for n, v in enumerate(values, start)) for start in (0, 1)):
+                continue
+            label = "more"
+        key, count = label, 1
+        while key in names:
+            count += 1
+            key = f"{label} {count}"
+        names.add(key)
+        for listing, value in zip(out, values):
+            if value or label != "more":
+                listing[key] = value
+    return out
+
+
 def read(path: Path) -> list[dict]:
     """The listings in a file: JSON (a list of objects, an object that holds one such list, or an object a line) or CSV."""
     raw = path.read_bytes()
@@ -675,9 +801,7 @@ def read(path: Path) -> list[dict]:
     if path.suffix.lower() in (".csv", ".tsv", ".txt"):
         its = re.match(r"sep=(.)\r?\n", text, re.I)      # Excel's own first line
         text = text[its.end():] if its else text
-        csv.field_size_limit(10_000_000)
-        rows = csv.DictReader(io.StringIO(text, newline=""), delimiter=its[1] if its else max(",;\t", key=text.partition("\n")[0].count))
-        return [{k or "more": v for k, v in row.items()} for row in rows]
+        return _sheet(text, its[1] if its else max(",;\t", key=text.partition("\n")[0].count), path.name)
     try:
         its = json.loads(text)
     except ValueError as why:
@@ -700,6 +824,8 @@ def _understood(path: Path, listings: list[dict]) -> list[str]:
     unnamed, unpriced = names.pop("", 0), prices.pop("", 0)
     name, price = (" or ".join(f'"{called}"' for called, _ in its.most_common(3)) for its in (names, prices))
     out = [f"{path.name}: {n} listing{'s' * (n != 1)}."]
+    if isinstance(listings, _Sheet) and listings.skipped:
+        out.append(f"Skipped {listings.skipped} empty row{'s' * (listings.skipped != 1)}.")
     out.append(f"{name} names the home{f', and {unnamed} have no name' * bool(unnamed)}." if name else "No field names the home, so they are called Listing 1 and so on.")
     out.append(f"{price} holds the price{f', and {unpriced} have none' * bool(unpriced)}." if price else "No field that I know holds the price.")
     out = [" ".join(out)]
@@ -760,6 +886,9 @@ def _write(path: Path, homes: list[Home]) -> None:
     if path.suffix.lower() == ".json":
         path.write_text(json.dumps(rows, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
         return
+    for row in rows:
+        if isinstance(row["id"], (list, dict)):
+            row["id"] = json.dumps(row["id"], ensure_ascii=False)
     # A cell that begins like a formula would be worked out by a spreadsheet, and the ads are strangers' text.
     safe = lambda v: "" if v is None else "\n".join(v) if isinstance(v, list) else v
     guard = lambda v: f"'{v}" if isinstance(v, str) and v[:1] in tuple("=+-@\t\r") else v
@@ -798,34 +927,43 @@ def main(argv: list[str] | None = None) -> int:
         p.error("--first is 1 or more")
     if a.out and (a.out.suffix.lower() not in (".json", ".csv") or not a.out.parent.is_dir()):
         p.error("--out is a .json or .csv file in a folder that is there")
-    if a.out and a.out.exists() and a.file.exists() and a.out.samefile(a.file):
-        p.error("--out would write over your listings")
-    if a.out and (a.out.is_dir() or not os.access(a.out if a.out.exists() else a.out.parent, os.W_OK)):
+    if a.out and a.out.exists() and (not a.out.is_file() or not os.access(a.out, os.W_OK)):
         p.error(f"{plain(a.out)} can't be written")
     who, path = asking.chosen(p, a), a.file.with_name(f"{a.file.stem}.answers.jsonl")
     try:
+        note = Path(a.notes) if a.notes is not None and a.notes != "none" else None
+        inputs = dict(listings=a.file, wishes=a.wishes, notes=note)
+        _separate(path, **inputs)
+        if a.out:
+            _separate(a.out, answers=path, **inputs)
         listings = read(a.file)
         wishes = a.wishes.read_text(encoding="utf-8").strip() if a.wishes else wanted(a.must, a.prefer)
-        notes = None if a.notes is None else "" if a.notes == "none" else Path(a.notes).read_text(encoding="utf-8")
+        notes = note.read_text(encoding="utf-8") if note else "" if a.notes == "none" else None
+        if not listings or not wishes:
+            p.error(f"there is nothing in {(a.wishes if listings and a.wishes else a.file).name}")
+        qs = questions(listings, wishes, who, notes, a.first)
     except FileNotFoundError as why:
         p.error(f"there is no file {plain(why.filename)}")
     except (OSError, ValueError) as why:
         p.error(plain(why, 600))
-    if not listings or not wishes:
-        p.error(f"there is nothing in {(a.wishes if listings and a.wishes else a.file).name}")
-    qs = questions(listings[:a.first], wishes, who, notes)
     if a.show:
         print(clean(qs[0].text))
         return 0
+    if a.out:
+        for q in qs:
+            try:
+                json.dumps(_id(q.listing), ensure_ascii=False, allow_nan=False).encode()
+            except ValueError:
+                p.error(f"the id in row {q.row} can't be written to {plain(a.out)}")
     try:
-        with _alone(path) as shut:
+        with _draft(a.out) if a.out else nullcontext() as draft, _alone(path) as (save, shut):
             try:
                 before = kept(path)
             except (OSError, ValueError) as why:
                 p.error(plain(why, 600))
-            end = _run(a, who, qs, listings, before if not a.again else {}, path, shut)
-    except Refused as why:
-        print(why, file=sys.stderr)
+            end = _run(a, who, qs, listings, before if not a.again else {}, path, save, shut, draft)
+    except (OSError, ValueError, csv.Error, Refused) as why:
+        print(plain(why), file=sys.stderr)
         return 2
     if end == STOPPED:
         sys.stdout.flush()
@@ -844,23 +982,23 @@ def _bill(spent: list[asking.Answer]) -> Iterator[str]:
                                                              else "the service didn't say how many tokens it took.")
 
 
-def _run(a: argparse.Namespace, who: asking.Model, qs: list[Question], listings: list[dict], before: dict[str, dict], path: Path, shut: str) -> int:
+def _run(a: argparse.Namespace, who: asking.Model, qs: list[Question], listings: list[dict], before: dict[str, dict], path: Path, save: BinaryIO | None, shut: str, draft: Path | None) -> int:
     """Asks, and says what it does while it does it. What is said goes to stderr, and the sorted list alone to stdout. `shut` is why no answer can be kept, if none can."""
     say = lambda *words: print(*words, file=sys.stderr, flush=True)
     for line in _understood(a.file, listings):
         say(line)
-    ask, since = list({q.key: q for q in qs if q.text and q.key not in before}.values()), path.stat().st_size if path.exists() else 0
-    if had := sum(q.key in before for q in qs):
-        say(f"{had} of {len(qs)} {'have an answer' if had > 1 else 'has an answer'} in {path.name} already. With --again they are asked anew.")
+    ask, since = list({q.key: q for q in qs if q.key not in before}.values()), path.stat().st_size if path.exists() else 0
+    had = sum(q.key in before for q in qs)
+    kept_now = f"Keeping {had} of {len(qs)} answers in {path.name}. We ask again when an answer is older than 30 days."
     if ask and shut:
         say(f"The answers can't be kept, so nothing was asked: {shut}")
         return 2
     if ask:
-        say(f"Asking {plain(who.name, 80)} through {plain(who.through, 80)} about {len(ask)} home{'s' * (len(ask) != 1)}.")
+        say(f"Asking {plain(who.name, 80)} through {plain(who.through, 80)} about {len(ask)} home{'s' * (len(ask) != 1)}. {kept_now}")
         say(_estimate(ask, who))
-        if not had:
-            say(f"Answers are kept in {path.name}. A home that has one isn't asked again.")
-    homes, spent, done, stopped, came = [], [], 0, False, answers(qs, who, before, path, a.wait)
+    else:
+        say(f"{kept_now} With --again every home is asked about anew.")
+    homes, spent, done, stopped, came = [], [], 0, False, answers(qs, who, before, save, a.wait, say)
     try:
         for home, said in came:
             homes.append(home)
@@ -883,10 +1021,11 @@ def _run(a: argparse.Namespace, who: asking.Model, qs: list[Question], listings:
     for line in _bill(spent):
         say(line)
     have, bare = kept(path), {h.row for h in homes if not h.verdict}            # what the file holds is what the next command goes by
-    left = len({q.key for q in qs if q.text} - have.keys())
+    left = len({q.key for q in qs} - have.keys())
     those = f"about the {left} homes without a verdict" if left > 1 else "about the one home without a verdict"
-    if a.out:
-        _write(a.out, homes)
+    if draft:
+        _write(draft, homes)
+        draft.replace(a.out)
         say(f"Every home with its whole answer is in {a.out}")
     elif any(h.verdict for h in homes):
         say(f"To read the whole answers, add --out ranked.json{' and leave --again out' * a.again}. {f'That asks again {those}' if left else 'Nobody is asked again'}.")

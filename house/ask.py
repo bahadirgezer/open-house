@@ -19,6 +19,7 @@ import re
 import ssl
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -27,6 +28,8 @@ from email.message import Message
 from functools import partial
 from typing import NamedTuple
 from urllib.parse import urlsplit
+
+from house import agents
 
 HOME = "https://github.com/bahadirgezer/open-house"          # said with every question to a service, and where a command says where to read on
 CLAUDE = "claude-sonnet-5-6"          # who is asked when you name nobody
@@ -50,7 +53,8 @@ class Answer(NamedTuple):
     took: int = 0                       # tokens read. 0: it didn't say
     wrote: int = 0                      # tokens written, thinking and all. 0: it didn't say
     seconds: float = 0.0
-    fault: str = ""                     # why there is no answer
+    fault: str = ""                     # why there is no usable answer
+    bad_reply: bool = False             # the answer was cut off or unreadable, but the service replied
 
 
 class Refused(Exception):
@@ -78,12 +82,18 @@ def plain(text: object, most: int = 300) -> str:
     return "".join(c for c in " ".join(str(text).split()) if c.isprintable())[:most]
 
 
+def _cut(answer: Answer) -> Answer:
+    """Keep the bill even if the answer broke off after a perfectly good score."""
+    where = "" if verdict(answer.words) else " before the verdict"
+    return answer._replace(words="", bad_reply=True, fault=f"the answer was cut off{where}: give the model room for more tokens")
+
+
 def of_claude(model: str, text: str, wait: float) -> Answer:
     """From a model without tools or memory. The empty folder and the empty list of settings also keep the CLAUDE.md of whoever runs this away from it."""
     began = time.monotonic()
     with tempfile.TemporaryDirectory() as empty:
         done = subprocess.run(["claude", "-p", "--model", model, "--system-prompt", SYSTEM, "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
-                               "--output-format", "json"], input=text, cwd=empty, capture_output=True, text=True, encoding="utf-8", timeout=wait)
+                               "--output-format", "json"], input=text, cwd=empty, env=agents.environment(), capture_output=True, text=True, encoding="utf-8", timeout=wait)
     try:
         said = dict(json.loads(done.stdout))
     except (ValueError, TypeError):
@@ -94,8 +104,9 @@ def of_claude(model: str, text: str, wait: float) -> Answer:
             raise Refused(f"Claude Code says: {fault}")
         return Answer(dollars=said.get("total_cost_usd"), fault=fault)
     used = said.get("usage") or {}
-    return Answer(str(said["result"]), said.get("total_cost_usd"), sum(used.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
-                  used.get("output_tokens") or 0, time.monotonic() - began)
+    answer = Answer(str(said["result"]), said.get("total_cost_usd"), sum(used.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
+                    used.get("output_tokens") or 0, time.monotonic() - began)
+    return _cut(answer) if said.get("stop_reason") == "max_tokens" else answer
 
 
 def dollars(took: int, wrote: int, price: Price | None) -> float | None:
@@ -173,21 +184,25 @@ def of_chat(sent: bytes, price: Price | None) -> Answer:
     """The answer in what the chat interface sends back."""
     try:
         said = json.loads(sent)
+        if isinstance(said, dict) and said.get("error"):
+            return Answer(fault=f"it sent something else than an answer: {its_error(sent)}")
         choice, used = said["choices"][0], said.get("usage") or {}
         words = choice["message"].get("content") or ""
         if isinstance(words, list):             # Mistral's thinking models send their thoughts and their answer as parts
             words = "".join(part["text"] for part in words if part.get("type") == "text")
+        if not isinstance(words, str):
+            raise TypeError
         took = int(used.get("prompt_tokens") or 0)
         wrote = max(int(used.get("completion_tokens") or 0), int(used.get("total_tokens") or 0) - took)
         cost = float(used["cost"]) if used.get("cost") is not None else dollars(took, wrote, price) if took and wrote > 0 else None       # OpenRouter says what it took. Some say nothing
     except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError):
-        return Answer(fault=f"it sent something else than an answer: {its_error(sent)}")
-    if verdict(words) is None and choice.get("finish_reason") == "length":
-        return Answer("", cost, took, wrote, fault="the answer was cut off before the verdict: give the model room for more tokens")
-    return Answer(words, cost, took, wrote)
+        return Answer(bad_reply=True, fault=f"it sent something else than an answer: {its_error(sent)}")
+    answer = Answer(words, cost, took, wrote)
+    return _cut(answer) if choice.get("finish_reason") in ("length", "max_tokens") else answer
 
 
-def of_api(url: str, key: str, key_from: str, more: dict, price: Price | None, model: str, text: str, wait: float, pauses: tuple[float, ...] = (5, 15, 45)) -> Answer:
+def of_api(url: str, key: str, key_from: str, more: dict, price: Price | None, model: str, text: str, wait: float, pauses: tuple[float, ...] = (5, 15, 45),
+           over: threading.Event | None = None) -> Answer:
     """From any service or program that speaks OpenAI's chat interface. It is asked again, three times at most, where the question never reached it, or where it had too many (429).
     After anything else it isn't: the answer can have been made, and paid for. The key is taken out of all that comes back."""
     host = urlsplit(url).hostname
@@ -225,7 +240,10 @@ def of_api(url: str, key: str, key_from: str, more: dict, price: Price | None, m
             if pause is not None and (head.get("Retry-After") or "").isdecimal():
                 pause = min(float(head["Retry-After"]), 120)
         if pause is not None:
-            time.sleep(pause)
+            if over is None:
+                time.sleep(pause)
+            elif over.wait(pause):
+                break
     return Answer(fault=fault)
 
 
@@ -242,15 +260,15 @@ class Model(NamedTuple):
     name: str
     through: str                        # "Claude Code", or where the service is
     at_once: int                        # how many questions it gets at the same time
-    of: Callable[[str, str, float], Answer]
+    of: Callable[..., Answer]
     more: dict = {}                     # what else its service is told
     price: Price | None = None          # dollars for a million tokens, read and written, if you said
     at: str = ""                        # the whole address of its service. Two can share a host
 
-    def ask(self, text: str, wait: float = 600) -> Answer:
+    def ask(self, text: str, wait: float = 600, over: threading.Event | None = None) -> Answer:
         """Its answer, or why there is none. Raises Refused where every other question would be turned down too."""
         try:
-            said = self.of(self.name, text, wait)
+            said = self.of(self.name, text, wait, over=over) if self.at else self.of(self.name, text, wait)
             return said._replace(words=clean(said.words))
         except subprocess.TimeoutExpired:
             return Answer(fault=f"none within {wait:g} seconds")
