@@ -10,6 +10,8 @@ out/
 # What the skill keeps when it works in this folder: your wishes and its answers. Never commit them.
 /wishes.md
 /homes/
+# The answers that rank keeps beside your listings.
+*.answers.jsonl
 node_modules
 .wrangler/
 worker-configuration.d.ts
