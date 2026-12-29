@@ -6,6 +6,7 @@ import { basename } from 'node:path';
 import { exampleOf, twoSites } from '../../bench/example-answer.mjs';
 import { fill, HUNT, results, rows, searches } from '../../bench/example-load.mjs';
 import { serverOf } from '../../bench/example-site.mjs';
+import { BOXES } from '../../bench/how-page.mjs';
 import { picture, square } from '../../bench/example-streets.mjs';
 import { near } from '../../bench/example-town.mjs';
 import { ranks } from '../../bench/ranked.mjs';
@@ -76,6 +77,19 @@ test('the first page ranks the homes in each buyer’s search: the scores and re
     const shown = [...lists[n]!.html.matchAll(/<li[^>]*><a href="([^"]+)"><img [^>]*><span class="t (\w+)"><b>(\d+)<\/b> \w+<\/span> <span class="n">(\w+)<\/span> <span class="m">(?:House|Flat), \d+ m², €([\d,]+)<\/span> <small(?: class="flag"><i aria-hidden="true">!<\/i><span>|>)([^<]+)</g)].map((m) => m.slice(1));
     assert.deepEqual(shown.map((s) => [...s.slice(0, 4), Number(s[4]!.replaceAll(',', ''))]), [0, 1, ranked.length - 1].map((i, at) => [`/p/${ranked[i]!.id}${c}`, ranked[i]!.tier, String(ranked[i]!.score), ['1st', '2nd', 'Last'][at], ranked[i]!.pays]));
     for (const [i, [at, , score, , , flag]] of shown.entries()) { const r = ranked[i === 2 ? ranked.length - 1 : i]!; assert.equal(flag!.replaceAll('&#39;', "'"), JSON.parse(r.flags)[0] ?? 'No red flags'); assert.ok((await page(at!)).includes(`<span>${score} of 100 from `), `${at} says another score`); }
+  }
+});
+
+test('each box of the picture of how it works leads to that step for the bright flat', async () => {
+  // What stands there: on the page of an ad and of the flat from its beginning, on the way it was worked out from the step on.
+  const there: Record<string, RegExp> = { a1: /^ ?An ad on Site A The site does not exist/, a3: /^ ?An ad on Site A This ad was taken down\./, home: /^Find out which ads are one home .* 2 ads are one home\./, text: /^What does not agree .* Parking/,
+    photos: /^Read the photos, room by room /, maps: /Garenspoelstraat 46 Aerial Map Area/, wishes: /Guidance .* What Lena and Tom are looking for/, sides: /^Count the hours of sun /, j1: /^Judge it against what you want .* Opportunity, 81/,
+    j2: /^Check it, before it may ring .* Opportunity, 78/, phone: /^Ring the phone .* Opportunity: 2 bed in Mechelen/, page: /Garenspoelstraat 46 € 361\.000/ };
+  const boxes = (BOXES as Array<Array<[string, number, string, string]>>).flat(); assert.deepEqual(boxes.map(([name]) => name).sort(), Object.keys(there).sort());
+  for (const [name, , says, to] of boxes) {
+    const [path, step] = to.split('#') as [string, string?], html = await page(path), at = html.search(step ? new RegExp(` id="${step}"[^>]*>`) : /<main/);
+    assert.ok(at > 0, `${says}: ${to} is not on that page`); assert.ok(path === '/guidance' || path.startsWith(flat) || html.includes(`href="${flat}"`), `${says}: ${to} is not of the bright flat`);
+    assert.match(words(html.slice(at).replace(/^[^>]*>/, '').replace(/<(script|style|svg|i)\b[^]*?<\/\1>/g, ' ').replaceAll('<', ' <')).trim().slice(0, 700), there[name]!, `${says}: ${to}`);
   }
 });
 
