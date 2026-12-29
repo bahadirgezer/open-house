@@ -1,12 +1,14 @@
-"""Two ZIP files of the skill, for the AI apps that take one: docs/any-ai.md says which takes which.
+"""Three ZIP files, for the AI apps and directories that take one: docs/any-ai.md says which app takes which.
 
     python3 bench/pack.py [DIR]
+    python3 bench/pack.py --questions    # rebuild mcp/questions.md from mcp/review.json
 
-open-house-skill.zip  the skill alone, in one folder: for "upload a skill"
-open-house-plugin.zip    the plugin as OpenAI's apps take it, in one folder: for "upload a plugin", and for their directory
+open-house-skill.zip    the skill alone, in one folder: for "upload a skill"
+open-house-plugin.zip   the plugin as OpenAI's apps take it, in one folder: for "upload a plugin"
+open-house-server.zip   the address of the server in mcp/, with the texts and the test questions that OpenAI's directory asks for. That directory takes no plugin that is only a skill
 
-Both are made from plugins/open-house/, and nothing in them is written by hand twice. In place of Claude's own file the plugin gets the one that OpenAI's apps read, .codex-plugin/plugin.json, with
-the texts of LISTING, whose limits are those of https://developers.openai.com/plugins/deploy/submission.md on 29 December 2026."""
+All are made from plugins/open-house/ and mcp/, and nothing in them is written by hand twice. In place of Claude's own file the last two get the one that OpenAI's apps read,
+.codex-plugin/plugin.json, with the texts of LISTING or SERVED, whose limits are those of https://developers.openai.com/plugins/deploy/submission.md on 29 December 2026."""
 
 from __future__ import annotations
 
@@ -19,23 +21,41 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "open-house"
 SKILL = PLUGIN / "skills" / "open-house"
 LICENCE = next(f for f in (ROOT / "public" / "files" / "LICENSE", ROOT / "LICENSE") if f.exists())
+OPENING = "Paste a listing and your budget to catch costs like compulsory parking before you book a viewing."
 LISTING = {
     "displayName": "Open House",
     "shortDescription": "Is this home worth a visit?",
-    "longDescription": "I wrote Open House while looking for a home. Give it a listing and say what you want to buy or rent.\n\n"
-    "If you give it several homes, it grades each one separately against the same wishes before it ranks them in a table. You can also give it two ads for the same home. It points out where they "
-    "disagree and what to ask the agent.\n\n"
-    "It doesn't search property sites and can't check whether the seller is telling the truth. It has notes on buying in Belgium. Elsewhere it relies on what the model knows, so check any rule that "
-    "decides for you. It can't replace a survey or legal advice.\n\n"
-    "In a working folder it offers to keep your wishes in wishes.md and its answers in homes/. What you share goes to your AI provider, on that provider's terms.",
+    "longDescription": OPENING + "\n\n"
+    "Give your assistant the ad, any photos and your wishes. It checks each home against your limits, tells you what to ask the agent and puts your shortlist in order. "
+    "An older ad for the same home can show what changed.\n\n"
+    "It can’t search property sites, verify a listing or replace a visit, a survey or a lawyer.\n\n"
+    "Your AI provider handles what you share. In a working folder your assistant can offer to save your wishes and answers.",
     "category": "Productivity",
     "capabilities": [],
     "websiteURL": "https://open-house.bgezer.com",
     "supportURL": "https://github.com/bahadirgezer/open-house/issues",
-    "defaultPrompt": ["Is this home worth a visit? Here's the ad and what we're looking for.", "These are two ads for the same flat. What doesn't agree?", "Which of these homes should we go and see first?"],
+    "defaultPrompt": ["Does this home fit my budget once I add what I have to buy with it?", "These are two ads for the same home. What changed?", "Which of these three should I see first?"],
+    # The blue of our pages by day and by night (bench/open-page.mjs), and the icon the other way round for a dark screen.
+    "brandColor": "#1f5fbf",
+    "brandColorDark": "#7eaaf2",
     "composerIcon": "./assets/icon.png",
+    "composerIconDark": "./assets/icon-dark.png",
     "logo": "./assets/icon.png",
+    "logoDark": "./assets/icon-dark.png",
 }
+MCP = ROOT / "mcp"
+SERVER = "https://mcp.open-house.bgezer.com"
+SERVED = LISTING | {
+    "longDescription": OPENING + "\n\n"
+    "Open House adds required extras to the price or rent and checks the total against your firm limit. It shows what you might owe if a bill falls to you. "
+    "Compare up to three homes on a card. Add an older ad for the same home to see what changed.\n\n"
+    "It can’t search property sites, verify a listing or replace a visit, a survey or a lawyer.\n\n"
+    "For a card, your chat shares its text and scores, costs and any matching firm limit with Open House. Open House keeps no copy. Say “text only” to skip the card.",
+    "supportURL": f"{SERVER}/",
+    "privacyPolicyURL": f"{SERVER}/privacy",
+    "termsOfServiceURL": f"{SERVER}/terms",
+}
+NOTES = "First version. It adds up listing costs, checks a firm limit and compares up to three homes on a card. No sign-in."
 
 
 def skill() -> dict[str, bytes]:
@@ -45,12 +65,43 @@ def skill() -> dict[str, bytes]:
 
 
 def plugin() -> dict[str, bytes]:
-    its, icon = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")), (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
-    files = {f.relative_to(PLUGIN).as_posix(): f.read_bytes() for f in sorted(PLUGIN.rglob("*")) if f.is_file() and f.name != ".DS_Store" and f.parent.name != ".claude-plugin"}
-    ours = {k: its[k] for k in ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")}
-    ours |= {"skills": "./skills/", "interface": LISTING | {"developerName": its["author"]["name"]}}
-    files |= {".codex-plugin/plugin.json": (json.dumps(ours, indent=2, ensure_ascii=False) + "\n").encode(), "assets/icon.png": icon, "LICENSE.txt": LICENCE.read_bytes()}
-    return {f"{its['name']}/{name}": files[name] for name in sorted(files)}
+    return _for_openai({"skills": "./skills/", "interface": LISTING}, {f.relative_to(PLUGIN).as_posix(): f.read_bytes() for f in sorted(PLUGIN.rglob("*"))
+                                                                             if f.is_file() and f.name != ".DS_Store" and f.parent.name != ".claude-plugin"})
+
+
+def questions(cases: dict) -> str:
+    """Only the five examples about homes belong on the reader's page."""
+    blocks = ["<!-- Generated from mcp/review.json by python3 bench/pack.py --questions -->",
+              "# Five questions to try",
+              "Copy an example into your chat. The homes are made up. Scores may vary. Add “text only” to skip the card."]
+    for n, case in enumerate(cases["positive"], 1):
+        blocks.extend([f"### {n}. {case['description'].rstrip('.')}", f"```text\n{case['prompt']}\n```", "**What to expect**", case["expected_behavior"]])
+    return "\n\n".join(blocks) + "\n"
+
+
+def server() -> dict[str, bytes]:
+    """The skill isn't in it: the server gives the same words by itself. The questions for the reviewer are those of mcp/review.json: five that work, and three in which it has nothing to do."""
+    cases = json.loads((MCP / "review.json").read_text(encoding="utf-8"))
+    if new := [case["description"] for case in cases["positive"] + cases["negative"] if not case["expected_behavior"]]:
+        raise SystemExit(f"Put each of these to an assistant first, and write what came into mcp/review.json: {'; '.join(new)}")
+    ours = {"homepage": "https://github.com/bahadirgezer/open-house/tree/main/mcp", "mcpServers": "./.mcp.json", "interface": SERVED,
+            "extensions": {"com.openai": {"review": {"test_cases": cases, "commerce": False}, "publication": {"release_notes": NOTES}}}}
+    where = {"mcpServers": {"open-house": {"url": f"{SERVER}/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}}}
+    return _for_openai(ours, {".mcp.json": _json(where)})
+
+
+def _for_openai(its: dict, files: dict[str, bytes]) -> dict[str, bytes]:
+    """These files in one folder, with the manifest that OpenAI's apps read: Claude's own, and what is only `its`."""
+    claudes = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_bytes())
+    said = {k: claudes[k] for k in ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")} | its
+    said["interface"] = said["interface"] | {"developerName": claudes["author"]["name"]}
+    files = files | {".codex-plugin/plugin.json": _json(said), "assets/icon.png": (PLUGIN / ".claude-plugin/icon.png").read_bytes(),
+                     "assets/icon-dark.png": (MCP / "icon-dark.png").read_bytes(), "LICENSE.txt": LICENCE.read_bytes()}
+    return {f"{claudes['name']}/{name}": files[name] for name in sorted(files)}
+
+
+def _json(what: dict) -> bytes:
+    return (json.dumps(what, indent=2, ensure_ascii=False) + "\n").encode()
 
 
 def pack(to: Path, files: dict[str, bytes]) -> None:
@@ -63,9 +114,13 @@ def pack(to: Path, files: dict[str, bytes]) -> None:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--questions"]:
+        cases = json.loads((MCP / "review.json").read_text(encoding="utf-8"))
+        (MCP / "questions.md").write_text(questions(cases), encoding="utf-8")
+        return
     to = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     to.mkdir(parents=True, exist_ok=True)
-    for name, files in (("open-house-skill.zip", skill()), ("open-house-plugin.zip", plugin())):
+    for name, files in (("open-house-skill.zip", skill()), ("open-house-plugin.zip", plugin()), ("open-house-server.zip", server())):
         pack(to / name, files)
         print(f"{to / name}: {len(files)} files, {(to / name).stat().st_size:,} bytes")
 

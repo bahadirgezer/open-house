@@ -1,0 +1,69 @@
+# Open House in your AI chat
+
+Paste a listing and say what you need. Open House checks the costs against your budget and helps you decide whether to visit.
+
+This made-up Toronto condo costs $599,000. Your $610,000 limit leaves $11,000 for garage repairs. The older ad lists three payments of $6,200 and says the seller will pay all $18,600. The new ad says the buyer takes over any balance. You can cover one payment. Two would put you $1,400 over.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/toronto-dark.png">
+  <img src="pictures/toronto-light.png" width="680" alt="Toronto condo. Maybe. Only the older ad says the seller pays. With $11,000 left, you can cover one of three $6,200 payments. All three would bring the total to $617,600, or $7,600 over. Ask “How much of the garage repair bill would I owe after closing?”">
+</picture>
+
+On a phone, or just to try it: [check a home on this page](https://open-house.bgezer.com/grade-a-home), without adding anything.
+
+## Add it
+
+Copy this address
+
+```text
+https://mcp.open-house.bgezer.com/mcp
+```
+
+### Claude
+
+1. On the web or desktop, open [Connectors](https://claude.ai/customize/connectors).
+2. Choose **+ Add**, then **Add custom connector**.
+3. Name it **Open House**, paste the address and choose **Add**.
+
+[Claude’s instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
+
+### ChatGPT
+
+1. On the web, open **Plugins**.
+2. Choose the **plus button**, then **Add custom MCP server**.
+3. Name it **Open House**, paste the address and choose **no sign-in**.
+4. Save it and start a new chat with Open House enabled.
+
+[ChatGPT’s instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+
+### Claude Code
+
+To use Open House in every project, run
+
+`claude mcp add --scope user --transport http open-house https://mcp.open-house.bgezer.com/mcp`
+
+### Codex
+
+`codex mcp add open-house --url https://mcp.open-house.bgezer.com/mcp`
+
+## Try a made-up listing
+
+```text
+Use Open House. We need two bedrooms in Portland and can pay at most $400,000 including parking. Should we visit?
+
+Portland townhouse, $389,000. Two bedrooms. You must buy the garage for another $24,000.
+```
+
+Expect **No**. The total is $413,000, or $13,000 over your limit. [Five more examples](questions.md)
+
+## What your chat shares
+
+Your chat sends Open House the country for [local notes](../plugins/open-house/skills/open-house/notes). For a card it also sends the text, scores, costs and any firm limit covering those costs. Say **“text only”** to skip the card. In a terminal or code editor you get the answer in text.
+
+Open House keeps no copy. Your chat provider may keep the conversation.
+
+Compare up to three homes on a card. **Copy question** copies the question exactly as shown. **Draft message** asks your chat for a draft. Before sending either, check the prices and remove anything you want to keep private, including your budget.
+
+Open House can’t verify a listing or replace a visit, a survey or a lawyer.
+
+[Privacy](https://mcp.open-house.bgezer.com/privacy) · [Terms](https://mcp.open-house.bgezer.com/terms) · [How I tested the guide](../docs/tests.md) · [Run your own](run-your-own.md)
