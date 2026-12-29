@@ -50,7 +50,8 @@ def on_top(text: str | None, box: int | None = None) -> list[dict]:
                 continue                                    # "sold with the furniture (worth €9,000)": it comes with the home
             if what in ("store", "furniture") and ELSE_PRICE[0] <= n <= ELSE_PRICE[1] and not any(t["what"] == what for t in out):
                 out.append({"what": what, "kind": None, "price": n, "must": True})
-    return sorted(({**t, "held": True} if parking.held(text, box, t["price"]) else t for t in out), key=lambda t: WHAT.index(t["what"]))
+    within = parking.within(text, box)
+    return sorted(({**t, "held": True} if t["price"] in within or parking.held(text, box, t["price"]) else t for t in out), key=lambda t: WHAT.index(t["what"]))
 
 
 TYPED = 0.8                         # a box under this share of another ad's may be a slip of the keyboard: two ads of one home differ by far less
