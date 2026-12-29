@@ -11,7 +11,7 @@ import robin from '../examples/searches/robin/results/14-bright-flat.json' with 
 import { rewrite, wordsOf } from '../site/worker/lib/ad-words.ts';
 import { esc, TIER_LABEL } from '../site/worker/lib/html.ts';
 import { OWNER_HUNT } from '../site/worker/people.ts';
-import { CODE, command, euros, GRADE, maker, openPage, policyOf, SAID, STORY, ways } from './open-page.mjs';
+import { CODE, command, euros, GRADE, HOW, maker, openPage, policyOf, SAID, STORY, ways } from './open-page.mjs';
 import { RANKED, ranking } from './ranked.mjs';
 
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], NTH = ['ground', 'first', 'second', 'third', 'fourth', 'fifth'];
@@ -33,7 +33,7 @@ function version(at, words, said) {
 const before = version(oldest.first_seen, change.old, went[0]), after = version(change.at, text, came[0]);
 /** What is real of it (examples/README.md). */
 const MADE = 'The flat is made after a real one, with its details changed. The buyers are made up.';
-export const flat = { id: ID, before, after, changed: day(after.at), days: COUNT[Math.round((after.at - before.at) / 864e5)], photo: `/photos/${ads.at(-1).source_id}/1.jpg` };
+export const flat = { id: ID, before, after, changed: day(after.at), days: COUNT[Math.round((after.at - before.at) / 864e5)], photo: `/photos/${ads.at(-1).source_id}/1.jpg`, ads: ads.map((l) => `/ads/${l.source_id}`) };
 
 // ---------------------------------------------------------------- the buyers
 
@@ -72,7 +72,7 @@ export const answers = (buyers) => Object.entries(buyers).map(([hunt, { who, hou
 /** On a phone it stands above the list. On a computer it stands where a home opens, until one is chosen. */
 export const FIRST = `<style>
 .eg-first{--side:16px;container-type:inline-size;padding:20px var(--side) 22px;border-bottom:1px solid var(--line);font-size:1rem}body.detail-open .eg-first{display:none}.eg-first a{color:var(--blue)}.eg-first p{line-height:1.45;text-wrap:pretty}
-.eg-first h1{font-size:1.75rem;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.eg-first h1+p{margin-top:8px}.eg-first h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.eg-first h1{font-size:1.75rem;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.eg-first h1+p{margin-top:8px}.eg-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:14px}.eg-first .eg-go a{display:inline-flex;align-items:center;min-height:44px}.eg-first .eg-do{padding:4px 20px;border-radius:999px;background:var(--blue);color:var(--bg);font-weight:600}.eg-first h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
 .eg-flat{margin-top:20px}.eg-flat img{float:right;width:112px;height:84px;margin:2px 0 6px 12px;object-fit:cover;border-radius:10px}.eg-flat p{margin-top:4px}
 .eg-three{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;clear:both}.eg-three a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;height:100%;box-sizing:border-box;padding:11px 14px 12px;border-radius:14px;background:var(--wash)}
 .eg-three b{font-weight:600;color:var(--ink)}.eg-three small{flex:1 0 100%;font-size:.9375rem;line-height:1.35;color:var(--soft)}
@@ -95,13 +95,14 @@ ${RANKED}</style>`;
 export function firstScreen(buyers, repo = '', here = false, rows = []) {
   const all = answers(buyers);
   return `<section class="eg-first" aria-labelledby="eg-first"><div><h1 id="eg-first">AI that scores homes against what you want</h1>
-<p>Open House is open-source software. It reads a property listing and its photos, finds the red flags, and answers opportunity, maybe or no with a score out of 100.</p>
+<p>Open House is open-source software. It reads a property listing and its photos, finds the red flags, and answers opportunity, maybe or no with a score out of 100.</p>${repo ? `
+<p class="eg-go"><a class="eg-do" href="${GRADE}">Check a home you found</a> <a href="${HOW}">How it works, in one picture</a></p>` : ''}
 <div class="eg-flat"><img src="${flat.photo}" width="1200" height="800" alt="The living room of the flat"><h2>Would you visit this flat at ${euros(after.pays)}?</h2>
 <p>The asking price stayed at ${euros(after.asks)}. ${capital(flat.days)} days after the listing appeared, its ${euros(after.parking)} parking space became compulsory. <a href="/p/${ID}/trail">See the words that changed</a></p>
 <ul class="eg-words">${[before, after].map((v) => `<li><small>${day(v.at)}</small> “${esc(v.english)}” <small lang="nl">${esc(v.said)}</small></li>`).join('')}</ul></div>
 <ul class="eg-three">${all.map((a) => `<li><a href="${a.page}"><b>${a.who}</b> <span class="t ${a.tier}">${a.word} ${a.score}</span> <small>${a.decided}</small></a></li>`).join('')}</ul>
-<p class="eg-both"><a href="${STORY}">What each of them wants, side by side</a><small>${MADE} The scores are what the AI gave.</small></p>
-${repo ? `<nav class="eg-doors" aria-label="Use Open House yourself"><a href="${GRADE}">Grade a home you found</a><a href="${CODE}">Rank your own list</a><a href="${esc(repo)}">The code</a></nav>`
+<p class="eg-both"><a href="${STORY}">What each of them wants, side by side</a><small>${MADE}</small></p>
+${repo ? `<nav class="eg-doors" aria-label="Use Open House yourself"><a href="${CODE}">Rank your own list</a><a href="${esc(repo)}">The code</a></nav>`
     : here ? '<p class="eg-doors">To grade a home of your own, run <code>uv run python -m house try --new my-homes/first</code>. README.md says how it goes on. The parts that you can use in Python stand in docs/parts.md.</p>' : ''}
 ${rows.length ? ranking(buyers, LOOKS, rows) : ''}</div></section>`;
 }
@@ -142,7 +143,7 @@ export const printed = `${before.pays}\n${after.pays}`;
 
 /** How to do it with a listing of one's own. Where the code has no address yet, there is nothing to send anybody to. `here`: the page is shown by Look, on somebody's own computer, where the code lies beside it. */
 const yourself = (all, repo, here) => (!repo && !here ? '' : `<h2>Do the same with a listing you found</h2>
-<ul class="do">${repo ? `<li><h3>In your browser</h3><p><a href="${GRADE}">Paste the listing and say what you want.</a> Copy the prompt into ChatGPT, Claude or another AI chat and add the photos. It works for homes to buy or to rent, in any country, and there is nothing to install.</p></li>
+<ul class="do">${repo ? `<li><h3>In your browser</h3><p><a href="${GRADE}">Paste the listing and say what you want.</a> Then ask ChatGPT or Claude. It works for homes to buy or to rent, in any country, and there is nothing to install.</p></li>
 <li><h3>With an AI agent</h3><p>Install the skill once. Then paste the listing into it, and ask whether this home is one for you. In Claude Code:</p>${command(`/plugin install open-house --marketplace ${repo.replace('https://github.com/', '')}`)}<p>In Codex, Grok Build and other agents:</p>${command(`npx skills add ${repo.replace('https://github.com/', '')} --skill open-house`)}</li>`
     : `<li><h3>With a home of your own</h3><p>This makes the files to fill in:</p>${command('uv run python -m house try --new my-homes/first')}<p>The file README.md, beside look.mjs, says under “Run” what it needs and how it goes on.</p></li>`}
 <li><h3>In Python</h3><p>These lines work out what you pay from the two sentences above:</p><pre>${esc(python)}</pre><p>They print:</p><pre>${printed}</pre><p>This part reads listings in Dutch, French and English, with prices in euros. ${repo ? `<a href="${CODE}">How to install it, and the other parts</a>` : 'The file docs/parts.md has the other parts.'}</p></li>
