@@ -1,25 +1,23 @@
 # Grade a home with any AI
 
-**Without installing anything:** paste the listing [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy what comes out into your AI chat. Then add the photos. The page sends nothing. Your AI gets everything you entered.
+**Without installing anything:** paste the listing [on this page](https://open-house.bgezer.com/grade-a-home), say what you are looking for, and press **Send to ChatGPT**, or **Copy and open Claude** and paste it there. You can add the photos in the chat. ChatGPT needed no account when I tried it. For any other AI, press **Copy the text instead** and paste it there. What you enter goes to the AI that you ask, and I don't see it.
 
 Many apps also take it as a skill: you install it once, and after that you only give it the listing. Find your app below, then see [how well each model does](#how-well-each-model-does).
 
-I tried Claude Code and Codex. The other rows come from the apps' own pages, read on 29 December 2026, and I haven't clicked through them in an account.
+I tried Claude Code, Codex, OpenClaw's installer and Kimi's website. The other rows come from the apps' own pages, read on 29 December 2026, and I haven't clicked through them in an account.
 
 ## In a chat
 
 | App | How | Does it read photos? | Does it train on your chats? |
 |---|---|---|---|
-| **[Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)**, web and desktop, on every plan | **Customize > Plugins > Add > Add marketplace > Add from a repository**, type `bahadirgezer/open-house`, then add Open House. You can also [upload the skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude) as a [ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip) | [Yes](https://support.claude.com/en/articles/8241126-upload-files-to-claude) | [If you allow it](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training) |
-| **[ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)** on the web | **Plugins > Add ZIP file**, where your account offers it, with [the plugin's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-plugin.zip). If it doesn't, use the prompt | [Yes](https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq) | [On personal plans, unless you switch it off. Off by default for Business, Enterprise and Edu.](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance) |
+| **[Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)**, web and desktop, on every plan | Open [its page in Claude's directory](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) and press **Add**. You can also [upload the skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude) as a [ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip) | [Yes](https://support.claude.com/en/articles/8241126-upload-files-to-claude) | [If you allow it](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training) |
+| **[ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)** on the web | **Plugins > Add > Upload plugin archive**, where your account offers it, with [the plugin's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-plugin.zip). If it doesn't, use the prompt | [Yes](https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq) | [On personal plans, unless you switch it off. Off by default for Business, Enterprise and Edu.](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance) |
 | **[Gemini](https://support.google.com/gemini/answer/17094296)**, web, phone and Mac | **Skills > Create > Upload**, with [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip), or [SKILL.md](../plugins/open-house/skills/open-house/SKILL.md) alone. You have to be 18 and signed in | [Yes](https://support.google.com/gemini/answer/14903178) | [Unless you switch it off](https://support.google.com/gemini/answer/13594961). People read some of the chats |
-| **[Kimi](https://www.kimi.ai/features/skills)**, web, phone and desktop | Paste [the skill's address](https://github.com/bahadirgezer/open-house/tree/main/plugins/open-house/skills/open-house) in a chat and ask Kimi to install it | [Its models do](https://www.kimi.com/code/docs/en/) | Not checked |
+| **[Kimi](https://www.kimi.ai/features/skills)**, on the web | **Plugins > Skills > Customize > Create with Kimi > Create**. Attach [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip), ask Kimi to add the skill exactly as it is, and press **Add to my skills** under its answer. That takes some of your credits | [Its models do](https://www.kimi.com/code/docs/en/) | Not checked |
 | **[Microsoft Copilot](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot)**, only with Premium | **Home > Agents > More agents > Add > Upload skill**, with the file [SKILL.md](../plugins/open-house/skills/open-house/SKILL.md) alone | Not checked | Not checked |
 | **[Vibe](https://docs.mistral.ai/vibe/work/web/skills)**, formerly Le Chat | **Context > Skills > New Skill**, and paste what stands in [SKILL.md](../plugins/open-house/skills/open-house/SKILL.md) | Not checked | [Unless you switch it off](https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models) |
 | **DeepSeek** | The prompt. I found no skills in its chat | [Its model does](https://api-docs.deepseek.com/guides/vision) | [Unless you ask them not to](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html). It keeps your data in China |
 | **Qwen**, and every other chat | The prompt | [Qwen's models do](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Not checked |
-
-Custom GPTs are no way in any more. OpenAI [ended them](https://help.openai.com/en/articles/8554397-creating-and-editing-gpts) for nearly everybody on 11 December 2026.
 
 ## In an agent on your computer
 
@@ -27,6 +25,7 @@ Custom GPTs are no way in any more. OpenAI [ended them](https://help.openai.com/
 |---|---|
 | **Claude Code** | `/plugin install open-house --marketplace bahadirgezer/open-house` |
 | **Codex** | `codex plugin marketplace add bahadirgezer/open-house`<br>`codex plugin add open-house@open-house` |
+| **[OpenClaw](https://docs.openclaw.ai)** | `npx clawhub install @bahadirgezer/open-house`, or the button on [its page at ClawHub](https://clawhub.ai/bahadirgezer/skills/open-house) |
 | **[Grok Build](https://docs.grok.com/build/agents-window/skills)** (until November: Cursor), **[GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills)**, **[Antigravity](https://antigravity.google/docs/skills)**, **[Kimi Code](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)**, **[Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)**, **[Vibe](https://docs.mistral.ai/vibe/code/cli/skills)**, **[OpenCode](https://opencode.ai/docs/skills/)**, **[Goose](https://goose-docs.ai/docs/guides/context-engineering/using-skills)**, **[Cline](https://docs.cline.bot/customization/skills)** and [many more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) | `npx skills add bahadirgezer/open-house --skill open-house` |
 
 - **Without Node,** unpack [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip) into the folder `~/.agents/skills/`. The agents named in the last row read it, by their own pages. Only Cline's names another folder, `~/.cline/skills/`.
@@ -35,7 +34,7 @@ Custom GPTs are no way in any more. OpenAI [ended them](https://help.openai.com/
 
 ## With a model on your own computer
 
-- **[Open WebUI](https://docs.openwebui.com/features/skills/)** takes the skill: **Workspace > Skills**, then **Import** in the menu beside **Create**, with [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip).
+- **[Open WebUI](https://docs.openwebui.com/features/skills/)** takes the skill: **Workspace > Skills**, then **Import** in the menu beside **Create**, with [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip). Or press **Get skill** on [its page in their community](https://openwebui.com/posts/fccbd9d8-8509-4259-87db-b70422d1f36f).
 - **[Ollama](https://docs.ollama.com)** and **[LM Studio](https://lmstudio.ai/docs/app)** take the prompt.
 
 Pick a model that reads images, such as `gemma4` or `qwen3.5` in Ollama, or leave the photos out. Then give it room. With less than 24 GB of graphics memory, Ollama [gives a model 4,000 tokens](https://docs.ollama.com/context-length) for the question and the answer together. That is too few: a short listing without photos already takes about 2,500, and a model that thinks before it answers can write 5,000 more. Move the slider in Ollama's settings, or start it with `OLLAMA_CONTEXT_LENGTH=32000 ollama serve`.
@@ -59,9 +58,7 @@ The script checks only the verdict. On three of the twelve homes both *no* and *
 
 The costs are list prices. With a Claude or ChatGPT plan the questions count towards the plan. For `gpt-6.3-astra` most of the cost is the instructions that Codex puts before each question. The script below no longer asks through Codex, because Codex can read files on your computer while it answers. So you can't repeat that row with it.
 
-**What this doesn't show.** Twelve homes are few, and their faults stand in the words. In a separate test on 89 made-up homes in Belgium with photos, Sonnet's verdict was right [73 times](../plugins/open-house/README.md#has-it-been-tested). An earlier test of the twelve gave Sonnet 59 of 60. Claude Code then also showed it the notes I keep for my own projects, and the test now leaves such notes out.
-
-**Not asked yet:** DeepSeek, Kimi, GLM, Qwen, Mistral and Gemma. Each needs an account, a key or a strong computer.
+**What this doesn't show.** Twelve homes are few, and their faults stand in the words. In a separate test on 89 made-up homes in Belgium with photos, Sonnet's verdict was right [73 times](tests.md). An earlier test of the twelve gave Sonnet 59 of 60. Claude Code then also showed it the notes I keep for my own projects, and the test now leaves such notes out.
 
 ## Test your own model
 
