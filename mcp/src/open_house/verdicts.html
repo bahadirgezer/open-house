@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open House · Verdicts</title>
+<style>
+  * { box-sizing: border-box }
+  html, body { margin: 0; background: transparent }
+  main { overflow-y: auto }
+  body {
+    container-type: inline-size;
+    color: var(--color-text-primary, light-dark(#14181f, #e9ebef));
+    font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-size: var(--font-text-md-size, 1rem);
+    line-height: var(--font-text-md-line-height, 1.4);
+    font-weight: var(--font-weight-normal, 400);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  article {
+    position: relative;
+    --ink: var(--color-text-primary, light-dark(#14181f, #e9ebef));
+    --soft: var(--color-text-secondary, light-dark(#5d6673, #a5adb9));
+    --hairline: var(--color-border-tertiary, light-dark(#e7e9ed, #3a4049));
+    --edge: var(--color-border-secondary, light-dark(#dce0e6, #3a4049));
+    --focus: var(--color-ring-info, light-dark(#1f5fbf, #7eaaf2));
+    --strong: var(--font-weight-semibold, 600);
+    --small: var(--font-text-sm-size, .875rem);
+    --pad: clamp(16px, 5.13cqi, 24px);
+    color: var(--ink);
+    background: var(--color-background-primary, light-dark(#fff, #1a1d23));
+    border: var(--border-width-regular, 1px) solid var(--edge);
+    border-radius: var(--border-radius-xl, 18px);
+    padding: var(--pad);
+    overflow-wrap: anywhere;
+  }
+  p, h2, h3, ol { margin: 0; padding: 0 }
+  h2 {
+    font-size: var(--font-heading-xl-size, 1.5rem);
+    line-height: var(--font-heading-xl-line-height, 1.25);
+    font-weight: var(--strong);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  header, .split, .payments {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .home { text-wrap: balance }
+  .home, .grade { font-weight: var(--strong); letter-spacing: -.012em }
+  .grade { display: inline-flex; flex-wrap: wrap; gap: .38em; align-items: baseline; color: var(--soft) }
+  .grade > span { white-space: nowrap }
+  .yes { color: var(--color-text-success, light-dark(#167a48, #58c78f)) }
+  .maybe { color: var(--color-text-warning, light-dark(#9a5b00, #e3ab52)) }
+  .outof {
+    font-size: var(--small);
+    color: var(--soft);
+    font-weight: var(--font-weight-normal, 400);
+    margin-inline-start: .08em;
+  }
+  header + h2 { margin-top: 12px }
+  .detail { color: var(--soft); margin-top: 4px; text-wrap: balance }
+  .ask {
+    border-top: 1px solid var(--hairline);
+    margin-top: 18px;
+    padding-top: 16px;
+    display: grid;
+    gap: 4px;
+  }
+  h3 { font: inherit; font-size: var(--small); color: var(--soft) }
+  .question, .prompt { user-select: all; -webkit-user-select: all }
+  ::selection { color: light-dark(#14181f, #fff); background: light-dark(#c6e0ff, #235089) }
+  ol { list-style: none }
+  li { padding-block: 12px }
+  li:first-child { padding-top: 0 }
+  li + li { border-top: 1px solid var(--hairline) }
+  li:last-child { padding-bottom: 0 }
+  li p { margin-top: 4px }
+  li .question, .level { color: var(--soft) }
+  .level { font-size: var(--small) }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  button {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: 1 0 auto;
+    min-width: 44px;
+    min-height: 46px;
+    max-width: 100%;
+    padding: 9px 16px;
+    border-radius: var(--border-radius-xl, 12px);
+    border: 1px solid transparent;
+    color: var(--color-text-inverse, light-dark(#fff, #14181f));
+    background: var(--color-background-inverse, light-dark(#14181f, #e9ebef));
+    font: inherit;
+    font-weight: var(--strong);
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+  }
+  /* Keep the original label's space while a button reports progress. */
+  button::before, button span { grid-area: 1 / 1 }
+  button::before { content: attr(data-label); visibility: hidden }
+  button:disabled { cursor: progress }
+  button + button { color: var(--ink); background: transparent; border-color: var(--edge) }
+  button:focus-visible, .prompt:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+  @media (hover: hover) {
+    button:hover { opacity: .85 }
+    button + button:hover { background: var(--color-background-secondary, light-dark(#f5f6f8, #262a31)) }
+  }
+  button:active { opacity: .72 }
+  .status:not(:empty) { font-size: var(--small); color: var(--soft); margin-top: 12px }
+  .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  @container (min-width: 30em) {
+    button { flex: 0 1 auto; padding-inline: 22px }
+  }
+  @container (min-width: 38.75em) {
+    article.side {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    article.side > :is(header,h2,.detail,.cost,.status) { grid-column: 1 / -1 }
+    .side .ask { border: 0; padding: 0 16px 0 0; margin-top: 20px }
+    article.side > :has(+ .ask) { padding-bottom: 20px; border-bottom: 1px solid var(--hairline) }
+    .side .ask + footer { margin-top: 24px }
+    .side .ask + footer button { padding-inline: 16px }
+  }
+  @container (max-width: 22em) {
+    header, .detail { font-size: var(--small) }
+    button { padding-inline: 10px; font-size: var(--small) }
+  }
+  @container (max-width: 16em) {
+    h2 { font-size: 1.15em }
+    .home { width: 100% }
+    header + h2, footer { margin-top: 12px }
+    .ask { margin-top: 12px; padding-top: 12px }
+    li { padding-block: 10px }
+  }
+  .prompt { display: block; margin-top: 6px; color: var(--ink) }
+  .cost { margin-top: 14px; font-size: .9375em }
+  li .cost { margin-top: 6px; font-size: var(--small) }
+  .basis { font-size: var(--small); color: var(--soft); margin-block: 2px }
+  .condition { margin-top: 10px }
+  .split { gap: 2px 6px; font-weight: var(--strong) }
+  .split .basis { font-weight: var(--font-weight-normal, 400); color: var(--ink) }
+  .split > span + span { margin-inline-start: auto }
+  .track {
+    display: flex;
+    height: 12px;
+    background: var(--color-background-secondary, light-dark(#edf0f4, #343a44));
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 5px 0 12px;
+  }
+  .room { background: light-dark(#4074db, #8cb4ff) }
+  .covered { background: light-dark(#07865e, #55cba0) }
+  .gap {
+    background: repeating-linear-gradient(-60deg, currentColor 0 3px, transparent 3px 6px);
+    color: light-dark(#d44930, #ff9077);
+  }
+  .over { color: light-dark(#b32918, #ff9986) }
+  .payments { align-items: center; gap: 6px 12px; margin-top: 12px; font-size: .9375em }
+  .payments select { font: inherit; min-width: 4em; max-width: 100%; min-height: 44px; padding: 4px; border-radius: 9px }
+  .choices {
+    display: flex;
+    flex: 1 1 auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--color-background-secondary, light-dark(#f0f2f6, #292e36));
+  }
+  .choices label {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-width: max(44px, 1.7em);
+    min-height: 44px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: var(--strong);
+    color: var(--soft);
+  }
+  .choices input { position: absolute; opacity: 0; cursor: pointer; inset: 0; width: 100%; height: 100%; margin: 0 }
+  .choices label:has(:checked) {
+    background: var(--color-background-primary, light-dark(#fff, #16191e));
+    color: var(--ink);
+    box-shadow: 0 1px 3px #0002, 0 0 0 1px var(--edge);
+  }
+  .choices label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: -2px }
+  @media (forced-colors: active) {
+    .choices label:has(:checked) { outline: 2px solid Highlight }
+    .track > span { border: 2px solid CanvasText }
+    .track .gap { border-style: dashed }
+  }
+  @container (min-width: 30em) { .choices { flex-grow: 0; min-width: 40% } }
+</style>
+</head>
+<body>
+<main></main>
+<script>
+  const main = document.querySelector('main');
+  const root = document.documentElement;
+  let ceiling = Infinity, lastSize, ready = false, canMessage = false, serial = 1, waitForResult;
+  const selections = new Map();
+  let callId, expectedHomes, cancelled = false, pending, updateDraft;
+
+  // The chat supplies the home's text. Only the labels and the requests on the buttons are ours.
+  const words = {
+    en: {
+      yes: 'Worth a visit', maybe: 'Maybe', no: 'No', level: 'Level with', allLevel: 'All level', order: 'Homes by score', ask: 'Ask the agent',
+      copy: 'Copy question', copied: 'Copied', manual: 'Copy manually', waiting: 'Waiting…', paste: 'You can paste this into the chat.', short: 'Ask for the verdict in text.',
+      visit: 'Draft viewing request', note: 'Draft message', notes: n => 'Draft ' + n + (n === 1 ? ' message' : ' messages'),
+      failed: 'Copy failed. Copy the selected question manually.',
+      viewing: name => 'Draft a viewing request for ' + name + '.',
+      question: name => 'Draft a note asking the deciding question for ' + name + '.',
+      private: 'Use each ad’s language. Leave out my limits and scores. Send nothing.',
+      limit: 'limit', left: 'left', over: 'over', unknown: 'Total unknown', total: 'total', monthly: 'a month',
+      atLeast: 'at least', for: 'for', before: 'before', certain: 'confirmed', ifOwed: names => names ? names + ', if you pay' : 'If you pay',
+      parts: unit => 'How many ' + (unit ? unit + ' ' : '') + 'payments are yours?', count: n => n + (n === 1 ? ' payment' : ' payments')
+    },
+    nl: {
+      yes: 'Een bezoek waard', maybe: 'Misschien', no: 'Nee', level: 'Gelijk met', allLevel: 'Alle drie gelijk', order: 'Woningen op score', ask: 'Vraag aan de makelaar',
+      copy: 'Vraag kopiëren', copied: 'Gekopieerd', manual: 'Kopieer zelf', waiting: 'Wachten…', paste: 'Plak dit in de chat.', short: 'Vraag het oordeel in tekst.',
+      visit: 'Bezoekaanvraag opstellen', note: 'Bericht opstellen', notes: n => n + (n === 1 ? ' bericht' : ' berichten') + ' opstellen',
+      failed: 'Kopiëren mislukt. Kopieer de geselecteerde vraag zelf.',
+      viewing: name => 'Stel een bericht op om ' + name + ' te bezoeken.',
+      question: name => 'Stel een bericht op met de beslissende vraag over ' + name + '.',
+      private: 'Gebruik de taal van elke advertentie. Laat mijn grenzen en scores weg. Verstuur niets.',
+      limit: 'budget', left: 'over', over: 'te veel', unknown: 'Totaal onbekend', total: 'totaal', monthly: 'per maand',
+      atLeast: 'minstens', for: 'voor', before: 'zonder', certain: 'zeker', ifOwed: names => names ? names + ', als jij betaalt' : 'Als jij betaalt',
+      parts: unit => unit ? 'Jouw termijnen van ' + unit : 'Jouw termijnen', count: n => n + (n === 1 ? ' termijn' : ' termijnen')
+    },
+    fr: {
+      yes: 'À visiter', maybe: 'Peut-être', no: 'Non', level: 'À égalité avec', allLevel: 'Tous à égalité', order: 'Logements par score', ask: 'Question pour l’agent',
+      copy: 'Copier la question', copied: 'Copiée', manual: 'Copie manuelle', waiting: 'En attente…', paste: 'Collez ceci dans la discussion.', short: 'Demandez le verdict en texte.',
+      visit: 'Préparer une demande de visite', note: 'Rédiger un message', notes: n => 'Rédiger ' + n + (n === 1 ? ' message' : ' messages'),
+      failed: 'Échec de la copie. Copiez la question sélectionnée manuellement.',
+      viewing: name => 'Rédige une demande de visite pour ' + name + '.',
+      question: name => 'Rédige un message avec la question décisive sur ' + name + '.',
+      private: 'Utilise la langue de chaque annonce. Ne donne ni mes limites ni les scores. N’envoie rien.',
+      limit: 'de budget', left: 'de marge', over: 'de trop', unknown: 'Total inconnu', total: 'au total', monthly: 'par mois',
+      atLeast: 'au moins', for: 'pour', before: 'hors', certain: 'confirmés', ifOwed: names => names ? names + ', si vous payez' : 'Si vous payez',
+      parts: unit => unit ? 'Vos versements de ' + unit : 'Vos versements', count: n => n + (n === 1 ? ' versement' : ' versements')
+    },
+    de: {
+      yes: 'Besichtigung lohnt sich', maybe: 'Vielleicht', no: 'Nein', level: 'Gleichauf mit', allLevel: 'Alle gleichauf', order: 'Immobilien nach Punktzahl', ask: 'Frage an den Makler',
+      copy: 'Frage kopieren', copied: 'Kopiert', manual: 'Selbst kopieren', waiting: 'Warten…', paste: 'Füge dies in den Chat ein.', short: 'Frag im Chat nach dem Urteil als Text.',
+      visit: 'Anfrage zur Besichtigung entwerfen', note: 'Nachricht entwerfen', notes: n => n + (n === 1 ? ' Nachricht' : ' Nachrichten') + ' entwerfen',
+      failed: 'Kopieren fehlgeschlagen. Kopiere die markierte Frage selbst.',
+      viewing: name => 'Entwirf eine Besichtigungsanfrage für ' + name + '.',
+      question: name => 'Entwirf eine Nachricht mit der entscheidenden Frage zu ' + name + '.',
+      private: 'Verwende die Sprache der jeweiligen Anzeige. Lass meine Grenzen und die Punktzahlen weg. Sende nichts.',
+      limit: 'Limit', left: 'übrig', over: 'zu viel', unknown: 'Gesamtkosten unbekannt', total: 'insgesamt', monthly: 'im Monat',
+      atLeast: 'mindestens', for: 'für', before: 'ohne', certain: 'sicher', ifOwed: names => names ? names + ', falls du zahlst' : 'Falls du zahlst',
+      parts: unit => unit ? 'Deine Raten zu je ' + unit : 'Deine Raten', count: n => n + (n === 1 ? ' Rate' : ' Raten')
+    }
+  };
+  let labels = words.en, current;
+
+  function add(parent, tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    parent.append(node);
+    return node;
+  }
+
+  function verdict(score) {
+    return score >= 75 ? [labels.yes, 'yes'] : score >= 40 ? [labels.maybe, 'maybe'] : [labels.no, 'no'];
+  }
+
+  function result(parent, { home, score }) {
+    const row = add(parent, 'header');
+    add(row, 'bdi', 'home', home);
+    const [label, tone] = verdict(score);
+    const grade = add(row, 'span', 'grade ' + tone, label + ' ');
+    const value = add(grade, 'span', '', score);
+    add(value, 'span', 'outof', '/100');
+  }
+
+  const percent = new Intl.NumberFormat('en-US', {style: 'percent', maximumFractionDigits: 6});
+
+  // Both layouts read the same ordered outcomes. Payment controls select a row, never calculate one.
+  function drawCosts(parent, { home, costs: bill }, mixed) {
+    if (!bill) return;
+    // Locale defaults can round away valid minor units, for example fils in IQD.
+    const money = new Intl.NumberFormat(root.lang, { style: 'currency', currency: bill.currency, currencyDisplay: mixed ? 'code' : 'narrowSymbol',
+      signDisplay: 'never', maximumFractionDigits: 3, trailingZeroDisplay: 'stripIfInteger' }).format;
+    const box = add(parent, 'div', 'cost');
+    const rows = bill.outcomes, first = rows[0], last = rows.at(-1);
+    const items = new Map(bill.items.map(item => [item.name, item]));
+    const item = name => name + ' ' + money(items.get(name).amount);
+    const singleItem = first.confirmed.length === 1;
+    const limit = bill.limit == null ? '' : money(bill.limit) + ' ' + labels.limit;
+    if (!singleItem) add(box, 'div', 'basis', [...first.confirmed.map(item), limit].filter(Boolean).join(' · '));
+
+    function display(target, row) {
+      target.replaceChildren();
+      const names = row.missing.join(' + ');
+      const line = add(target, 'div', 'split');
+      const period = bill.per === 'month' ? ' ' + labels.monthly : '';
+      const compact = singleItem && row === first;
+      let total = money(row.total) + period;
+      if (row.amount != null) total = money(row.amount) + ' → ' + total;
+      if (names && (!compact || row.left == null || row.left < 0)) total += ' ' + labels.before + ' ' + names;
+      else if (!compact) total += ' ' + (row === first ? labels.certain : labels.total);
+      if (compact) total = [first.confirmed[0] + ' ' + total, limit].filter(Boolean).join(' · ');
+      add(line, 'span', compact ? 'basis' : '', total);
+      if (row.left != null) {
+        const over = row.left < 0;
+        const prefix = names && over ? labels.atLeast + ' ' : '';
+        const suffix = names && !over ? ' ' + labels.for + ' ' + names : '';
+        add(line, 'span', over ? 'over' : '', prefix + money(row.left) + ' ' + (over ? labels.over : labels.left) + suffix);
+      }
+      if (row.bar) {
+        const track = add(target, 'div', 'track');
+        track.setAttribute('aria-hidden', 'true');
+        for (const [style, fraction] of Object.entries(row.bar)) {
+          if (fraction) add(track, 'span', style).style.width = percent.format(fraction);
+        }
+      }
+    }
+
+    display(add(box, 'div'), first);
+    if (first.missing.length) {
+      const open = first.missing.filter(name => items.get(name).unsure);
+      add(box, 'div', 'basis', labels.unknown + (open.length ? ' · ' + labels.ifOwed(open.join(' + ')) : ''));
+    }
+    if (last === first) return;
+    const simple = last.owed.length === 1;
+    const title = add(box, 'div', 'condition');
+    const outcome = add(box, 'div', 'outcome');
+    outcome.setAttribute('role', 'status');
+    const key = identity({home, costs: bill});
+    function choose(index) {
+      selections.set(key, index);
+      const row = rows[index];
+      const charges = simple && row === last ? last.owed[0] : last.owed.map(item).join(' + ');
+      title.textContent = row === last && (simple || rows.length === 2) ? labels.ifOwed(charges) : charges;
+      if (row === first) outcome.replaceChildren();
+      else display(outcome, row);
+    }
+    const selected = selections.get(key) ?? rows.length - 1;
+    choose(selected);
+    if (rows.length === 2) return;
+    const label = simple ? labels.parts(singleItem && money(rows[1].amount)) : labels.ifOwed();
+    const options = rows.map(row => simple ? row.payments ?? 0 :
+      [row.owed.join(' + ') || '0', row.payments && labels.count(row.payments)].filter(Boolean).join(' · '));
+    const control = add(box, 'div', 'payments');
+    if (!simple) outcome.before(control);
+    add(control, 'span', '', label);
+    if (simple && options.length <= 5) {
+      const choices = add(control, 'div', 'choices');
+      choices.setAttribute('role', 'radiogroup');
+      choices.setAttribute('aria-label', label);
+      options.forEach((value, i) => {
+        const input = add(add(choices, 'label', '', value), 'input');
+        Object.assign(input, {type: 'radio', name: home, checked: i === selected, onchange: () => choose(i)});
+      });
+    } else {
+      const count = add(control, 'select');
+      count.setAttribute('aria-label', label);
+      options.forEach(value => add(count, 'option', '', value));
+      count.selectedIndex = selected;
+      count.onchange = () => choose(count.selectedIndex);
+    }
+  }
+
+  function render(input, relabel = false) {
+    clearTimeout(waitForResult);
+    if (!relabel && current && JSON.stringify(current) === JSON.stringify(input)) return;
+    const readingPrompt = document.activeElement?.matches('.prompt');
+    clearCard();
+    current = input;
+    main.scrollTop = 0;
+    if (!Array.isArray(input) || !input.length || input.length > 3 ||
+        !input.every(h => typeof h?.home === 'string' && typeof h.why === 'string' && Number.isInteger(h.score) && h.score >= 0 && h.score <= 100) ||
+        (input.length === 1 && verdict(input[0].score)[1] === 'maybe' && !input[0].question)) {
+      add(main, 'p', '', labels.short);
+      return;
+    }
+    const homes = [...input].sort((a, b) => b.score - a.score);
+    const sheet = add(main, 'article');
+    const [first] = homes;
+    const many = homes.length > 1;
+    const keys = homes.map(identity);
+    for (const key of selections.keys()) if (!keys.includes(key)) selections.delete(key);
+    let question;
+    if (many) {
+      const mixed = new Set(homes.filter(h => h.costs).map(h => h.costs.currency)).size > 1;
+      const list = add(sheet, 'ol');
+      list.setAttribute('aria-label', labels.order);
+      // In score order, only adjacent pairs can be level unless all three are.
+      const level = (a, b) => a.score - b.score <= 5 && verdict(a.score)[1] === verdict(b.score)[1];
+      const allLevel = homes.length === 3 && level(first, homes[2]);
+      for (const [i, home] of homes.entries()) {
+        const item = add(list, 'li');
+        result(item, home);
+        const reason = add(item, 'p');
+        const previous = homes[i - 1];
+        if (allLevel && !i) add(reason, 'span', 'level', labels.allLevel + ' · ');
+        if (!allLevel && previous && level(previous, home)) add(reason, 'span', 'level', labels.level + ' ' + previous.score + ' · ');
+        add(reason, 'bdi', '', home.why);
+        drawCosts(item, home, mixed);
+        if (home.question) add(item, 'p', 'question', home.question).dir = 'auto';
+      }
+    } else {
+      result(sheet, first);
+      add(sheet, 'h2', '', first.why).dir = 'auto';
+      if (first.detail) add(sheet, 'p', 'detail', first.detail).dir = 'auto';
+      drawCosts(sheet, first);
+      if (first.score >= 40 && first.score < 75 && first.question) {
+        if (first.question.length <= 100 && labels === words.en) sheet.className = 'side';
+        const ask = add(sheet, 'div', 'ask');
+        add(ask, 'h3', '', labels.ask);
+        question = add(ask, 'p', 'question', first.question);
+        question.dir = 'auto';
+      }
+    }
+    const drafts = homes.filter(home => home.score >= 40);
+    if (drafts.length) buttons(sheet, many, question, drafts);
+    if (readingPrompt) (sheet.querySelector('.prompt') || sheet.querySelector('footer button:last-child'))?.focus();
+  }
+
+  function selectable(node) {
+    node.tabIndex = 0;
+    node.onfocus = () => getSelection().selectAllChildren(node);
+  }
+
+  function buttons(sheet, many, question, drafts) {
+    const actions = add(sheet, 'footer');
+    function button(label) {
+      const node = add(actions, 'button');
+      node.dataset.label = label;
+      add(node, 'span', '', label);
+      return node;
+    }
+    const status = add(sheet, 'p', 'status');
+    status.setAttribute('role', 'status');
+    if (question) {
+      const copy = button(labels.copy);
+      // Keep clipboard feedback separate from any selected manual draft.
+      const announcement = add(sheet, 'span', 'announcement');
+      announcement.setAttribute('role', 'status');
+      let reset;
+      copy.onclick = async () => {
+        if (!copy.isConnected) return;
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(question.textContent);
+          if (!copy.isConnected) return;
+          copy.firstChild.textContent = labels.copied;
+          announcement.textContent = labels.copied;
+        } catch {
+          if (!question.isConnected) return;
+          getSelection().selectAllChildren(question);
+          copy.firstChild.textContent = labels.manual;
+          announcement.textContent = labels.failed;
+        }
+        reset = setTimeout(() => {
+          copy.firstChild.textContent = labels.copy;
+          announcement.textContent = '';
+        }, 2400);
+      };
+    }
+    const draft = button(many ? labels.notes(drafts.length) : question ? labels.note : labels.visit);
+    // Quote the approved names as data. Leave questions, reasons and figures in the chat.
+    const tasks = drafts.map(({ home, score }) => {
+      const request = score >= 75 ? labels.viewing : labels.question;
+      return request(JSON.stringify(home));
+    });
+    const text = [...tasks, labels.private].join(' ');
+    function offerPrompt() {
+      if (status.firstChild) return;
+      status.textContent = labels.paste;
+      selectable(add(status, 'span', 'prompt', text));
+      fit();
+    }
+    // The host's request outlives the buttons when it replays a result or changes locale.
+    updateDraft = (failed = false) => {
+      draft.disabled = !!pending;
+      draft.firstChild.textContent = pending ? labels.waiting : draft.dataset.label;
+      if (failed || pending?.slow) return offerPrompt();
+      if (status.contains(document.activeElement)) draft.focus();
+      status.replaceChildren();
+      fit();
+    };
+    if (pending) updateDraft();
+    draft.onclick = () => {
+      if (pending || !draft.isConnected) return;
+      if (!canMessage) return offerPrompt();
+      const id = ++serial;
+      // A slow host may still be asking for confirmation. Only its reply permits a retry.
+      pending = { id, timer: setTimeout(() => {
+        pending.slow = true;
+        updateDraft?.();
+      }, 3000) };
+      updateDraft();
+      post({ id, method: 'ui/message', params: { role: 'user', content: [{ type: 'text', text }] } });
+    };
+  }
+
+  function post(message) {
+    parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+  }
+
+  function clearCard() {
+    current = updateDraft = null;
+    main.replaceChildren();
+  }
+
+  function endCall() {
+    cancelled = true;
+    clearTimeout(waitForResult);
+    clearTimeout(pending?.timer);
+    pending = expectedHomes = null;
+    selections.clear();
+    clearCard();
+  }
+
+  function context({ theme, styles, safeAreaInsets, containerDimensions, locale, toolInfo }) {
+    // Without an explicit change of tool call, this frame belongs to one invocation.
+    if (toolInfo?.id != null) {
+      if (callId != null && callId !== toolInfo.id) {
+        endCall();
+        cancelled = false;
+        wait();
+      }
+      callId = toolInfo.id;
+    }
+    if (typeof locale === 'string') {
+      const language = locale.split('-')[0].toLowerCase();
+      root.lang = Object.hasOwn(words, language) ? language : 'en';
+      if (labels !== words[root.lang]) {
+        labels = words[root.lang];
+        if (current) render(current, true);
+      }
+    }
+    if (theme === 'light' || theme === 'dark') root.style.colorScheme = theme;
+    for (const [name, value] of Object.entries(styles?.variables || {})) {
+      if (/^--(color|font|border)-/.test(name)) root.style.setProperty(name, value);
+    }
+    if (safeAreaInsets) {
+      document.body.style.padding = ['top', 'right', 'bottom', 'left'].map(side => (safeAreaInsets[side] || 0) + 'px').join(' ');
+    }
+    if (containerDimensions) ceiling = containerDimensions.maxHeight ?? containerDimensions.height ?? Infinity;
+    fit();
+  }
+
+  function fit() {
+    if (!ready || !main.firstChild) return;
+    const padding = document.body.offsetHeight - main.offsetHeight;
+    main.style.maxHeight = Number.isFinite(ceiling) ? Math.max(0, ceiling - padding) + 'px' : 'none';
+    const size = { width: root.clientWidth, height: Math.min(ceiling, Math.ceil(document.body.getBoundingClientRect().height)) };
+    if (size.width === lastSize?.width && size.height === lastSize.height) return;
+    lastSize = size;
+    post({ method: 'ui/notifications/size-changed', params: size });
+  }
+
+  const clean = text => String(text ?? '').trim().replace(/\s+/g, ' ');
+  function identity({ home, costs: bill }) {
+    return JSON.stringify([clean(home), bill?.currency, bill?.per, bill?.limit, Array.isArray(bill?.items) &&
+      bill.items.map(i => [clean(i?.name), i?.amount, i?.unsure ?? false, i?.parts])]);
+  }
+
+  // Result notifications have no call ID. When a host reuses a frame, match its last complete input by what the server gives back:
+  // details of a single home, and the question of a Maybe.
+  function asked(homes) {
+    return Array.isArray(homes) && JSON.stringify(homes.map(h => [identity(h || {}), h?.score, clean(h?.why),
+      homes.length === 1 && clean(h?.detail), verdict(h?.score)[1] === 'maybe' && clean(h?.question)]));
+  }
+
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.data?.jsonrpc !== '2.0') return;
+    const { method, params = {}, id, result, error } = event.data;
+    if (method === 'ui/resource-teardown' || method === 'ping') {
+      if (method === 'ui/resource-teardown') endCall();
+      post({ id, result: {} });
+    } else if (!method && id === 1 && !ready && result) {
+      ready = true;
+      canMessage = !!result.hostCapabilities?.message?.text;
+      post({ method: 'ui/notifications/initialized', params: {} });
+      context(result.hostContext || {});
+    } else if (!method && pending && id === pending.id) {
+      clearTimeout(pending.timer);
+      pending = null;
+      updateDraft?.(error || !result || result.isError);
+    } else if (method === 'ui/notifications/host-context-changed') {
+      context(params);
+    } else if (cancelled) {
+      return;
+    } else if (method === 'ui/notifications/tool-input') {
+      // The input is unverified. Only a successful result can supply figures and actions.
+      expectedHomes = asked(params.arguments?.homes);
+      if (pending) return;
+      clearCard();
+      wait();
+    } else if (method === 'ui/notifications/tool-cancelled') {
+      endCall();
+      render(null);
+      fit();
+    } else if (method === 'ui/notifications/tool-result') {
+      const homes = !params.isError && params.structuredContent?.homes;
+      if (homes && expectedHomes && expectedHomes !== asked(homes)) return;
+      render(homes);
+      fit();
+    }
+  });
+  new ResizeObserver(fit).observe(document.body);
+  function wait() {
+    clearTimeout(waitForResult);
+    waitForResult = setTimeout(() => { render(null); fit(); }, 3000);
+  }
+  wait();
+  post({ id: 1, method: 'ui/initialize', params: {
+    protocolVersion: '2026-01-26', appInfo: { name: 'Open House', version: '1.2.0' },
+    appCapabilities: { availableDisplayModes: ['inline'] }
+  }});
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Waiting for the card</title>
+<iframe width="320" height="500"></iframe>
+<script>
+  const frame = document.querySelector('iframe');
+  const app = frame.contentWindow;
+  const [no, yes, maybe, three, toronto, portland, rejected, split, unlimited, [oldBill, smaller], [newBill, larger]] = CASES;
+  const find = selector => app.document.querySelector(selector);
+  const all = selector => [...app.document.querySelectorAll(selector)];
+  const post = data => app.postMessage({jsonrpc: '2.0', ...data}, '*');
+  let done, size, request, copied, messages = true;
+
+  function check(ok, rule) {
+    if (!ok) throw Error(rule);
+  }
+
+  // A ping after each notification lets the card finish before we look.
+  function send(data) {
+    post(data);
+    post({method: 'ping', id: 99});
+    return new Promise(resolve => { done = resolve });
+  }
+  const input = homes => send({method: 'ui/notifications/tool-input', params: {arguments: {homes}}});
+  const approved = homes => result({isError: false, structuredContent: {homes}});
+  const result = params => send({method: 'ui/notifications/tool-result', params});
+  const context = params => send({method: 'ui/notifications/host-context-changed', params});
+  const announced = words => all('[role=status]').some(node => node.textContent.includes(words));
+
+  window.onmessage = ({source, data}) => {
+    if (source !== app || data.jsonrpc !== '2.0') return;
+    if (data.method === 'ui/initialize' && data.params.appInfo && data.params.protocolVersion && data.params.appCapabilities) {
+      post({id: data.id, result: {protocolVersion: data.params.protocolVersion, hostCapabilities: messages ? {message: {text: {}}} : {}, hostContext: {theme: 'light', toolInfo: {id: 'initial'}}}});
+    } else if (data.method === 'ui/notifications/initialized') {
+      (messages ? test() : withoutMessages()).catch(e => document.title = e.message);
+    } else if (data.method === 'ui/notifications/size-changed') {
+      size = data.params;
+    } else if (data.method === 'ui/message') {
+      request = data;
+      done();
+    } else if (data.id === 99 && data.result) done();
+  };
+
+  async function draft(words, answer) {
+    await new Promise(resolve => {
+      done = resolve;
+      find('footer button:last-child').click();
+    });
+    const text = request.params.content[0].text;
+    check(request.params.role === 'user' && text.includes(words) && text.includes('Send nothing') && !/[0-9€$]/.test(text), 'draft without private figures');
+    for (const header of all('header')) {
+      check(text.includes(JSON.stringify(header.querySelector('.home').textContent)) === !header.querySelector('.no'), 'only the homes being drafted for');
+    }
+    await send({id: request.id, ...answer});
+    check(!find('button:last-child').disabled, 'can try again');
+    if (answer.error || answer.result.isError) check(find('.prompt').textContent === text, 'selectable prompt');
+    else check(!find('.status').textContent, 'no claim of delivery');
+    request = null;
+  }
+
+  async function withoutMessages() {
+    await new Promise(resolve => setTimeout(resolve, 3100));
+    check(find('main').textContent.includes('text') && !find('button'), 'connected host with neither input nor result');
+    await input(yes.structuredContent.homes);
+    await new Promise(resolve => setTimeout(resolve, 3100));
+    check(!find('button, article') && find('main').textContent.includes('text'), 'no result cannot authorise an action');
+    await result(yes);
+    find('button').click();
+    await context({});
+    check(!request && find('.prompt')?.textContent.includes('Astoria, Queens'), 'manual draft without ui/message');
+    const prompt = find('.prompt');
+    prompt.focus();
+    check(app.getSelection().toString() === prompt.textContent, 'keyboard selection of the manual draft');
+    await context({containerDimensions: {maxHeight: 50}});
+    check(app.document.body.offsetHeight <= 50 && find('.prompt').textContent.includes('Send nothing') && find('main').scrollHeight > 50, 'short draft scrolls');
+    document.title = 'Passed';
+  }
+
+  async function test() {
+    await input(maybe.structuredContent.homes);
+    check(!find('button, .question'), 'unapproved questions cannot be copied');
+    await result(rejected);
+    check(!find('button, article'), 'no action after a rejected score');
+    await context({toolInfo: {id: 'accepted'}});
+    await result(no);
+    check(find('.no').textContent === 'No 24/100' && !find('button') && find('h2').textContent === 'Over your limit', 'no');
+    check(size.width === 320 && size.height === Math.ceil(app.document.body.getBoundingClientRect().height), 'height');
+    await send({method: 'ui/notifications/tool-input-partial', params: {arguments: yes.structuredContent}});
+    check(find('.no') && !find('button'), 'partial words cannot change a verdict');
+    await result(yes);
+    check(find('.yes').textContent.includes('Worth a visit') && all('button').length === 1 && find('button').textContent === 'Draft viewing request' && !request, 'opportunity');
+    await draft('viewing request', {result: {}});
+    await approved([{...yes.structuredContent.homes[0], home: 'Park condo'}]);
+    await draft('viewing request', {result: {}});
+    await result(maybe);
+    check(find('.maybe') && all('button').length === 2 && all('button').every(b => b.offsetHeight >= 44), 'maybe');
+    const question = maybe.structuredContent.homes[0].question;
+    const clipboard = {writeText: async text => { copied = text }};
+    Object.defineProperty(app.navigator, 'clipboard', {value: clipboard});
+    const copy = find('button');
+    copy.click();
+    await context({});
+    check(copied === question && copy.textContent === 'Copied' && announced('Copied') && !request, 'only the question');
+    await context({containerDimensions: {maxHeight: size.height}});
+    clipboard.writeText = async () => { throw Error('blocked') };
+    copy.click();
+    await context({});
+    check(announced('Copy failed') && app.getSelection().toString() === question, 'refusal announced with the question selected at the height limit');
+    await context({containerDimensions: {maxHeight: 800}});
+    await draft('question', {result: {isError: true}});
+    await context({containerDimensions: {width: 320, maxHeight: 290}});
+    check(find('main').clientHeight <= 290 && find('main .prompt') && find('main button'), 'prompt in a short window');
+    await context({containerDimensions: {width: 320, maxHeight: 800}});
+    await result(three);
+    check(all('.home').map(h => h.textContent).join() === 'Station flat,Garage flat,Top-floor flat', 'sorted');
+    check(!find('h2') && find('ol').ariaLabel === 'Homes by score' && find('button').textContent === 'Draft 2 messages', 'comparison heading and count');
+    check(find('li .question').textContent === question && app.getComputedStyle(find('li p')).fontSize === app.getComputedStyle(find('body')).fontSize, 'reason and question');
+    await draft('viewing request for "Station flat". Draft a note asking the deciding question for "Garage flat"', {error: {code: -32601, message: 'Unavailable'}});
+    await approved([{home: '上海花园', score: 75, why: 'Near the station'}, {home: 'شقة الحديقة', score: 74, why: 'Parking price unknown'}]);
+    check(find('.yes') && find('.maybe') && !find('main').textContent.includes('Level'), 'different verdicts cannot be level');
+    await approved([{home: 'A', score: 40, why: 'Price open'}, {home: 'B', score: 39, why: 'Too small'}]);
+    check(find('.maybe') && find('.no') && !find('main').textContent.includes('Level'), 'lower boundary');
+    await context({theme: 'dark', safeAreaInsets: {left: 13, bottom: 17}, styles: {variables: {'--font-text-md-size': '18px'}}});
+    await result(no);
+    check(app.getComputedStyle(find('body')).fontSize === '18px' && find('article').offsetLeft === 13 && app.document.documentElement.style.colorScheme === 'dark', 'dark, text and insets');
+
+    await approved(three.structuredContent.homes.map((h, i) => ({...h, score: [28, 39, 34][i]})));
+    check(!find('button') && all('.level').length === 1 && find('.level').textContent.includes('39'), 'five points, all no');
+    const ranked = scores => approved(three.structuredContent.homes.map(({home, why}, i) => ({home, why, score: scores[i]})));
+    await ranked([80, 90, 85]);
+    const reasons = all('li p').map(p => p.textContent);
+    check(!reasons[0].includes('Level') && reasons[1].startsWith('Level with 90') && reasons[2].startsWith('Level with 85') && !reasons[2].includes('90'), 'only adjacent pairs are level');
+    await ranked([85, 90, 87]);
+    check(all('.level').length === 1 && find('.level').textContent.includes('All level'), 'all three within five');
+    for (const [locale, label] of [['fr-BE', 'Peut-être'], ['de', 'Vielleicht'], ['nl-BE', 'Misschien'], ['en', 'Maybe']]) {
+      await context({locale});
+      await result(maybe);
+      check(find('.maybe').textContent === label + ' 56/100' && app.document.documentElement.scrollWidth <= 320, locale);
+    }
+    await context({containerDimensions: {width: 320, maxHeight: 230}});
+    check(!find('main').hidden && find('.question').textContent === question && find('main').scrollHeight > find('main').clientHeight, 'question stays');
+    await result(three);
+    await context({containerDimensions: {width: 320, maxHeight: 90}});
+    find('button').scrollIntoView();
+    check(find('main').scrollTop > 0 && find('button').getBoundingClientRect().bottom <= 90, 'draft reachable at 90px');
+    await context({containerDimensions: {width: 320, maxHeight: 3000}});
+    const word = 'W'.repeat(96);
+    await approved([{home: word, why: word, detail: word, question: word.repeat(3), score: 74}]);
+    check(find('article').scrollWidth <= find('article').clientWidth && find('.question').textContent === word.repeat(3), 'a long word wraps');
+    const odd = '<script>alert(1)<\/script>\u200f<img onerror="wrong()">';
+    await approved([{home: odd, why: odd, detail: odd, score: 40, question: odd}]);
+    check(all('main .home, h2, .detail, main .question').every(n => n.textContent === odd) && !find('main script, img') && find('.maybe'), 'literal text');
+    await context({containerDimensions: {width: 320, maxHeight: 180}});
+    check(size.height <= 180 && app.document.body.offsetHeight <= 180 && find('main').scrollHeight > 180, 'small host');
+    await context({containerDimensions: {width: 320, maxHeight: 900}});
+    await approved([{home: 'The mill', why: 'Price open', score: 74}]);
+    check(!find('button'), 'no viewing request for an incomplete maybe');
+    await context({toolInfo: {id: 'first'}});
+    await input(yes.structuredContent.homes);
+    await result(yes);
+    await send({method: 'ui/notifications/tool-cancelled'});
+    await input(yes.structuredContent.homes);
+    await result(yes);
+    await context({toolInfo: {id: 'first'}});
+    check(!find('article') && !find('button'), 'cancelled even after replay');
+    await context({toolInfo: {id: 'second'}});
+    await input(portland.structuredContent.homes);
+    await result(portland);
+    await result(yes);
+    check(find('.no') && find('.home').textContent === 'Portland townhouse' && !find('button'), 'ignore the old Astoria result');
+    await context({toolInfo: {id: 'third'}});
+    await result(three);
+    check(find('button'), 'another invocation can still render');
+    await result({isError: true});
+    check(!find('article') && !find('button') && !request, 'error drops the card');
+
+    await context({safeAreaInsets: {}, theme: 'light', styles: {variables: {'--font-text-md-size': '1rem'}}, containerDimensions: {maxHeight: 300}});
+    await result(toronto);
+    app.document.documentElement.style.fontSize = '200%';
+    await context({containerDimensions: {maxHeight: 340}});
+    find('footer button:last-child').scrollIntoView({block: 'center'});
+    const root = app.document.documentElement;
+    check(find('main').scrollTop > 0 && find('footer button:last-child').getBoundingClientRect().bottom <= 340 &&
+          root.scrollHeight === root.clientHeight && root.scrollWidth === root.clientWidth, 'only the card scrolls with double text');
+    root.style.fontSize = '';
+    const bar = find('.room').offsetWidth;
+    check(Math.abs(bar / find('.track').offsetWidth - 11000 / 18600) < .01 && find('.gap') && find('.outcome').textContent.includes('$7,600 over'), 'one scale');
+    check(find('[role=radiogroup]').ariaLabel.includes('$6,200') && find('input:checked').parentNode.textContent === '3', 'labelled payment choices');
+    for (const [i, words] of [[2, '$1,400 over'], [1, '$4,800 left'], [0, '$11,000 left']]) {
+      all('input')[i].click();
+      check(find('.cost').innerText.includes(words) && find('.room').offsetWidth === bar && !!find('.gap') === (i === 2), 'payment ' + i);
+    }
+    all('input')[1].click();
+    await input(toronto.structuredContent.homes);
+    check(!find('article'), 'an input alone is still unverified');
+    await result(toronto);
+    check(all('input')[1].checked && find('.outcome').textContent.includes('$4,800 left'), 'payment survives replay');
+    await context({locale: 'de'});
+    check(all('input')[1].checked && find('.outcome').textContent.includes('4.800'), 'payment survives relabelling');
+    await context({locale: 'en'});
+    await input(split.structuredContent.homes);
+    await result(split);
+    const count = find('select');
+    check(count.selectedIndex === 6 && find('.outcome').textContent.includes('$7,600 over'), 'new sums reset the choice');
+    count.selectedIndex = 2;
+    count.dispatchEvent(new app.Event('change'));
+    check(find('.outcome').textContent.includes('$4,800 left'), 'two of six payments');
+    await input(split.structuredContent.homes);
+    await result(split);
+    check(find('select').selectedIndex === 2 && find('.outcome').textContent.includes('$4,800 left'), 'dropdown survives replay');
+    await context({toolInfo: {id: 'fourth'}});
+    await result(split);
+    check(find('select').selectedIndex === 6, 'choices stay in their own call');
+    await result(unlimited);
+    check(!find('main').textContent.includes('No firm maximum') && !find('.track'), 'missing limit notice is text only');
+    await approved([portland, toronto].flatMap(c => c.structuredContent.homes));
+    check(find('li:has(.no)').innerText.includes('13,000 over') && find('li:has(.maybe)').innerText.includes('7,600 over'), 'comparison uses each bill');
+    await context({toolInfo: {id: 'same name'}});
+    await input(oldBill);
+    await result(smaller);
+    check(find('.cost').innerText.includes('$1,100 left'), 'old repairs');
+    await input(newBill);
+    await result(smaller);
+    check(!find('article'), 'old repairs while waiting');
+    await result(larger);
+    await result(smaller);
+    check(find('.cost').innerText.includes('at least $7,600 over'), 'old repairs after new repairs');
+    await context({toolInfo: {id: 'more than a comparison shows'}});
+    await input(three.structuredContent.homes.map(h => ({...h, detail: 'South side', question: h.question ?? 'Is it free?'})));
+    await result(three);
+    check(all('li').length === 3, 'a comparison whose input said more');
+    await context({toolInfo: {id: 'same costs'}});
+    const lower = structuredClone(larger);
+    Object.assign(lower.structuredContent.homes[0], {score: 22, why: 'No accessible entrance'});
+    await input(lower.structuredContent.homes);
+    await result(lower);
+    await result(larger);
+    check(find('h2').textContent === 'No accessible entrance' && !find('footer'), 'old verdict after a new one for the same costs');
+    for (const [field, place] of [['question', '.ask .question'], ['detail', '.detail']]) {
+      const other = structuredClone(larger);
+      other.structuredContent.homes[0][field] = 'What is new';
+      await input(other.structuredContent.homes);
+      await result(other);
+      await result(larger);
+      check(find(place).textContent === 'What is new', 'old ' + field + ' after a new one');
+    }
+
+    await context({toolInfo: {id: 'matrix'}});
+    const drawn = [];
+    for (const homes of MATRIX) {
+      await approved(homes);
+      const box = find(homes.length === 1 ? 'article' : 'li:has(.no)');
+      check(!homes.find(h => h.costs).costs.outcomes[0].missing.length || !box.querySelector('.track'), 'no width for an unknown');
+      const views = [box.innerText];
+      for (const input of box.querySelectorAll('input, option')) {
+        if (input.tagName === 'OPTION') {
+          input.selected = true;
+          input.parentNode.dispatchEvent(new app.Event('change'));
+        } else input.click();
+        views.push(box.innerText);
+      }
+      drawn.push(views);
+    }
+    document.body.appendChild(document.createElement('pre')).textContent = JSON.stringify(drawn);
+    const spaced = [{...yes.structuredContent.homes[0], home: 'Astoria,  Queens'}];
+    await input(spaced);
+    await result(yes);
+    await new Promise(resolve => { done = resolve; find('button').click() });
+    const outstanding = request;
+    await input(spaced);
+    await approved([{home: 'Astoria, Queens', ...yes.structuredContent.homes[0]}]);
+    await context({locale: 'de'});
+    await context({locale: 'en'});
+    await result(yes);
+    find('button').click();
+    await context({});
+    check(request === outstanding && find('button').disabled && find('button').textContent.includes('Waiting'), 'the result preserves a pending draft');
+    await new Promise(resolve => setTimeout(resolve, 3100));
+    check(find('.prompt')?.textContent === request.params.content[0].text, 'manual draft while waiting');
+    find('.prompt').focus();
+    await send({id: request.id, result: {}});
+    check(!find('.prompt') && !find('button').disabled && app.document.activeElement === find('button'), 'late acknowledgement returns focus to Draft');
+    request = null;
+    messages = false;
+    frame.srcdoc = frame.srcdoc;
+  }
+  frame.srcdoc = PAGE;
+</script>
