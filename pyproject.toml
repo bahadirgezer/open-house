@@ -1,6 +1,6 @@
 [project]
 name = "open-house"
-version = "1.0.0"
+version = "1.0.1"
 description = "Score and rank property listings with an AI model. And from the ads: what a home costs with everything that must be bought, which ads are of one home, what counts when they disagree, and the hours of sun on each side of a building."
 readme = "docs/parts.md"
 license = "MIT"

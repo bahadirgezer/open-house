@@ -5,6 +5,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bench import abroad, pack  # noqa: E402
@@ -35,8 +37,39 @@ def test_the_marketplace_leads_to_it():
     (its,) = market["plugins"]
     assert (ROOT / its["source"]).resolve() == PLUGIN and its["name"] == plugin["name"] == market["name"] and its["description"] == plugin["description"]
     line = f"plugin install {plugin['name']} --marketplace bahadirgezer/open-house"
-    readme = ROOT / "README.md"
-    assert all(line in f.read_text(encoding="utf-8") for f in (PLUGIN / "README.md", readme)), "the line that installs it names what is there"
+    readme, any_ai = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "docs/any-ai.md"))
+    assert line in readme and line in any_ai, "the line that installs it names what is there"
+    assert f"]({plugin['repository']}/blob/main/docs/any-ai.md)" in (PLUGIN / "README.md").read_text(encoding="utf-8"), "the plugin's own page may not hold that line, so it leads to it"
+
+
+# After a submission, Claude's directory reads every text file of a plugin by its words. On 29 December 2026 it refused our README for its install commands, and its finding named the rest.
+# $610,000 is refused here too: it may be read as a variable.
+REFUSED = {
+    "a program that installs or downloads": r"\b(?:npm|npx|pnpm|yarn|bunx?|deno|pip3?|pipx|uvx?|brew|apt|apt-get|curl|wget|sudo|chmod|bash|zsh|python3?|node|docker)\b",
+    "a command of an assistant": r"/plugin\b|\bplugin (?:marketplace|install|add)\b|\bmarketplace add\b|\bgit (?:clone|pull|push|commit|config)\b|\bclaude (?:-p|--)",
+    "an option": r"(?<![\w-])--[a-z][\w-]*",
+    "a variable": r"\$[\w{(]|%[A-Z_]+%",
+    "a character code": r"&#?\w+;",
+    "a file with settings or keys": r"\.mcp\.json|settings(?:\.local)?\.json|credentials|(?<!\w)\.(?:env|npmrc|netrc|bashrc|zshrc)\b",
+    "a file or an event of an agent": r"\b(?:CLAUDE|AGENTS|GEMINI)\.md\b|\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop)\b",
+    "code like an address": r"\bwindow\.\w+|\bdocument\.\w+",
+    "a link with a space in its address": r"\]\([^)\s]*\s[^)]*\)",
+}
+
+
+def test_the_plugin_has_no_words_that_claudes_directory_refuses():
+    texts = [f for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json", ".txt")]
+    assert len(texts) >= 5
+    assert not [(f.relative_to(PLUGIN).as_posix(), why, m[0]) for f in texts for why, words in REFUSED.items() for m in re.finditer(words, f.read_text(encoding="utf-8"))]
+
+
+@pytest.mark.parametrize("why, text", [
+    ("a program that installs or downloads", "npx skills add somebody/something"), ("a command of an assistant", "/plugin install open-house"), ("an option", "add it --skill house-hunting"),
+    ("a variable", "for $610,000"), ("a variable", "$TOKEN"), ("a character code", "it&#39;s"), ("a file with settings or keys", "in .mcp.json"),
+    ("a file or an event of an agent", "write it in CLAUDE.md"), ("code like an address", "window.top"), ("a link with a space in its address", "[a](b c.md)"),
+])
+def test_what_it_refuses_is_found(why, text):
+    assert re.search(REFUSED[why], text)
 
 
 def test_the_plugin_meets_the_rules_of_the_directories():

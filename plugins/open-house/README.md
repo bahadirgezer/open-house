@@ -2,30 +2,23 @@
 
 I wrote Open House while looking for a home of my own. Give your AI assistant the listing and say what you want, in your own words. If you have an older ad for the same home, give it that one too. It looks for disagreements between the ads and the photos. The answer is *opportunity*, *maybe* or *no*, with a score out of 100 and what to ask the agent.
 
-This is its answer about a made-up condo in Toronto that was advertised twice, for somebody who can pay $610,000 and drives to work:
+I gave it two ads for a made-up flat in Amsterdam. The buyer wants no yearly ground rent (*canon* in Dutch) in the next ten years. The newer ad says that there is none. The older one says that it is paid only until May 2031. This is the answer:
 
-> **Maybe, 55.** Ask the agent about the assessment before you visit: as advertised, this condo breaks your $610,000 limit, and it works only if the seller pays it or takes less.
+> **No, 15.** The ground rent is bought off only until 31 May 2031, so a yearly canon can start about four and a half years from now, well within your ten.
 >
 > **Doesn't add up**
-> - Ad 1 says "Buyer to assume the balance of any special assessment", while Ad 2 (the 6 October listing) shows $18,600 for this unit's share of garage waterproofing, which the seller then offered to pay. At $599,000 you'd pay $617,600 in all, or $611,400 if the seller pays January's $6,200.
-> - The $20,000 price drop is mostly not a saving, since about that much cost now moves to you.
+> - Ad 1 says "erfpacht afgekocht, dus geen canon!" with no end date, while ad 2, still online, says "afgekocht tot en met 31 mei 2031"; both can be true today, but "geen canon" does not cover your ten years.
 >
 > **Ask the agent**
-> - Will the seller pay the whole $18,600, or cut the price to match? If you take it all on, offer no more than $591,400 ($597,600 if the seller pays January's).
-> - Does a current status certificate show any further or larger assessment? Ad 2's is from August 2026, so have your lawyer review a new one.
-> - When is the garage work, and where would you park during it?
+> - Only if you want to rule it out for certain: has the seller since switched to perpetual leasehold (eeuwigdurende erfpacht) with the canon bought off forever, and can they show the deed or the municipality's confirmation? A canon merely fixed now to start in 2031 would still break your limit.
 
 It works for homes for sale and to rent, in any country and any language that your model reads. I tested its prompt with Claude Sonnet 5.6 on 101 made-up homes whose right answer was written down first. The verdict was right for 73 of 89 in Belgium. For twelve abroad, asked five times each on 29 December 2026, it was right 60 times out of 60 ([the test](#has-it-been-tested)). It is open source under the MIT licence.
 
-## Install
+## Where it runs
 
-| With | How |
-|---|---|
-| Claude Code | `/plugin install open-house --marketplace bahadirgezer/open-house` |
-| Codex | `codex plugin marketplace add bahadirgezer/open-house`<br>`codex plugin add open-house@open-house` |
-| Grok Build (Cursor until November) and more than 70 other agents | `npx skills add bahadirgezer/open-house --skill house-hunting` |
-| ChatGPT's website, where it offers this | Plugins, **Add ZIP file**, with the plugin's ZIP from [the latest release](https://github.com/bahadirgezer/open-house/releases/latest) |
-| Any AI chat, without installing | Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home) and copy the prompt into your chat, or fill in the blanks in [prompt.md](skills/house-hunting/prompt.md) |
+I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) says how to get it there, and into Claude, ChatGPT and more than 70 other apps and agents that take a skill.
+
+In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/house-hunting/prompt.md) yourself.
 
 ## Try it
 
@@ -50,7 +43,7 @@ Yes, on made-up homes whose right answer was written down first. Every home was 
 
 At list price a home with photos cost about five cents and took 23 seconds. One without photos cost under two cents and took 11.
 
-[bench/abroad.json](https://github.com/bahadirgezer/open-house/blob/main/bench/abroad.json) has the twelve homes and answers. With Claude Code signed in, `python3 bench/abroad.py` tests each home once. [Three other models](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does) got the same questions. The 89 aren't in this repository.
+The twelve homes and their right answers are public, so you can [test your own model](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#test-your-own-model) with them, or see [how three others did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does). The 89 homes in Belgium aren't published.
 
 The wrong verdicts on the 89 were mostly too careful: ten times it said *maybe* where the answer was *opportunity*. It grew out of the longer prompt in [Can one prompt replace six weeks of work?](https://bgezer.com/writing/six-weeks/), which had 76 of these verdicts right.
 
