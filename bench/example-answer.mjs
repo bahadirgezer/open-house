@@ -5,7 +5,7 @@ import { SOURCES } from '../site/worker/lib/filters.ts';
 import { SOURCE_LABEL } from '../site/worker/lib/html.ts';
 import { OWNER_HUNT } from '../site/worker/people.ts';
 import { HUNT_COOKIE } from '../site/worker/shown.ts';
-import { ABOUT, about, adPage, attr, carried, inHunt, notHere, plain, told } from './example-pages.mjs';
+import { about, ABOUT, adPage, attr, carried, GRADE, inHunt, notHere, plain, story, STORY, told } from './example-pages.mjs';
 
 export { inHunt };
 /** The site is asked under this name; what it says of itself is told under the name the visitor used. */
@@ -74,7 +74,8 @@ export function exampleOf({ photos = {}, names = {}, listings = [] }) {
     /** A page of the example's own at an address, as example-pages.mjs `instead` takes it: its title, its words, and what is lit in the bar. Null: the site draws it. */
     own(path, online = false, repo = '') {
       if (RUNNING.test(path)) return [...notHere(ids, path.split('/')[1]), false];
-      if (path === ABOUT) return [...about(ids, online, repo), true];
+      if (path === ABOUT) return [...about(ids, online, repo, online && repo ? GRADE : ''), true];
+      if (path === STORY && ids['14-bright-flat']) return ['', story(repo, !online).html, false];
       const ad = adOf[/^\/ads\/(\d+)$/.exec(path)?.[1]];
       return ad ? [...adPage(ad), false] : null;
     },
