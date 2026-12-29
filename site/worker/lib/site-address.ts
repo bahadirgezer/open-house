@@ -3,6 +3,10 @@
 
 import type { Env } from '../env.ts';
 
+/** What this program is called under its icon on a phone, and what the title of an alarm begins with. */
+export const APP = 'Open House';
+export const ALARM = 'open-house: ';
+
 /** The site's address, with no slash at its end. The same for as long as the Worker runs: `useAddress` sets it before anything is read. */
 export let SITE = 'https://house.example';
 export let MAIL_FROM = 'house@house.example';

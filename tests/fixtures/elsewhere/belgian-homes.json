@@ -1,0 +1,50 @@
+{
+ "about": "Of nine example homes, the first 16 hex of a SHA-256 over what their judge and their readers are handed, as house/elsewhere.py has to leave it: the judge's input, the document as the judge opens it, and the facts and the ads' words for the readers of photos.",
+ "homes": {
+  "01-sunny-flat": {
+   "input": "59bbad6103216ca8",
+   "opened": "0dfa2c7c5dc8fd8d",
+   "readers": "7ed3af60cd4e23b7"
+  },
+  "02-honest-one": {
+   "input": "8c28e885faf29043",
+   "opened": "7c980558bd8c6955",
+   "readers": "33b7be2a2879cf7b"
+  },
+  "05-two-flats-a": {
+   "input": "d1fb1784b5ad97ce",
+   "opened": "65815214b34a300f",
+   "readers": "93fd987ac54be963"
+  },
+  "05-two-flats-b": {
+   "input": "f41c23b9cac119f7",
+   "opened": "69221b1ce09d05c0",
+   "readers": "ce156b9015122dc3"
+  },
+  "09-house-with-garden": {
+   "input": "bfbd6c514213822a",
+   "opened": "d94fbcaccf8c3890",
+   "readers": "eacf3937070b84e0"
+  },
+  "10-too-far": {
+   "input": "e8e3ec2b047fd2d5",
+   "opened": "179266736c608e89",
+   "readers": "69a7b8cebdbb09cf"
+  },
+  "11-over-budget": {
+   "input": "1b95be5bfc9cdddc",
+   "opened": "27ffd4ad0f58574e",
+   "readers": "a585aeba83ed7c0c"
+  },
+  "14-bright-flat": {
+   "input": "a174b36aefaa823e",
+   "opened": "e347f84aff7664ad",
+   "readers": "6df0ecb7f7ab69cf"
+  },
+  "15-quiet-one": {
+   "input": "753a207d4b49db92",
+   "opened": "adf1c01bed74eddb",
+   "readers": "8dc09aeebc08d546"
+  }
+ }
+}
