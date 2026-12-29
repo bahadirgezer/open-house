@@ -1,0 +1,21 @@
+# What of the folder Docker is handed to build from: what the Dockerfile names, and nothing else.
+*
+!site/package.json
+!site/host
+!site/worker
+!site/migrations
+!site/postcodes
+!pyproject.toml
+!uv.lock
+!ROUTINE.md
+!.claude/settings.json
+!.claude/agents
+!.claude/hooks
+!house
+!schema
+!config/context.md
+!deploy/run.py
+!deploy/daily.sh
+!deploy/Caddyfile
+**/*.test.*
+**/__pycache__
