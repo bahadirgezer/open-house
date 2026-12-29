@@ -10,6 +10,7 @@ import { LOADER } from './scripts.ts';
 import { lean, PLACE_SCRIPT } from '../map/place-client.ts';
 import { LISTS } from '../shown.ts';
 import type { EventRow } from '../store.ts';
+import { APP } from './site-address.ts';
 
 export function json(value: unknown, status = 200): Response {
   return written(JSON.stringify(value), status);
@@ -1118,7 +1119,7 @@ export function page(title: string, body: string, status = 200, nav = true, opts
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="house"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="${APP}"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 ${opts.head ?? ''}<title>${esc(opts.huntName ? `${title} · ${opts.huntName}` : title)}</title><style>${CSS}${PLACE_CSS}${SUN_CSS}${opts.css ?? ''}</style></head><body class="${cls}"${nav && opts.active ? ` data-tab="${esc(opts.active)}"` : ''}>${links}<main class="main"${hunt ? ` data-hunt="${esc(hunt)}"` : ''}${several && opts.list ? ' data-list' : ''}${several ? ' data-several' : ''}${opts.homes ? ` data-homes="${esc(opts.homes)}"` : ''}${person ? ` data-person="${esc(person)}" data-loaded="${Date.now()}"` : ''}${opts.out ? ' data-out' : ''}>${person ? SAID : ''}${body}</main>
 <script nonce="${nonce}">${HINT}${SAY}${SCRIPT}${WELCOME}${PUSHES}${SIGN_OUT}${SWITCHED}${VIA}${TRAIL}${TABS}${STRIP}${ASK_SWITCH}${LIVE}${PLACE_SCRIPT}${LOADER}${BAR}${SWIPE}${SHARE}${COPY}${AUTOFOCUS}${CLEAR_DRAFTS}${opts.script ?? ''}</script></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': policy(nonce) } });
@@ -1144,10 +1145,12 @@ export function count(n: number): string {
   return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+/** What stands before a price: the site's homes are all in euros. Look puts another there for a home tried in a country with another money (bench/elsewhere.mjs). */
+export const MONEY = { sign: '€ ' };
 /** 495000 → "€ 495.000"; no price, or nothing a price can be (zero, negative, infinite) → "price unknown". */
 export function euro(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n) || n <= 0) return 'price unknown';
-  return `€ ${count(n)}`;
+  return `${MONEY.sign}${count(n)}`;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
