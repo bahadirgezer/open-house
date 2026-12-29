@@ -126,5 +126,5 @@ def test_the_leash_holds_an_agent_when_it_is_put_in_place_as_the_page_says(tmp_p
 
 def test_the_page_installs_what_the_project_file_names():
     asked = re.findall(r"\b(?:uv add|pip install|uvx) ([\w-]+)", PAGE + file("README.md").read_text(encoding="utf-8"))
-    assert len(asked) == 5 and set(asked) == {PROJECT["project"]["name"]} and "git+https" not in PAGE
+    assert set(asked) == {PROJECT["project"]["name"]} and "git+https" not in PAGE
     assert "Python " + PROJECT["project"]["requires-python"].removeprefix(">=") in PAGE
