@@ -4,6 +4,8 @@
     python -m house try --new my-homes/first          the files of a home of your own, to fill in (house/my_home.py)
     python -m house try my-homes/first [--key]
 
+A home outside Flanders and Brussels goes the same way, without the maps, and its readers and judges are told of where it is and not of Belgium (house/elsewhere.py).
+
 The steps and their order are a run's own, and so is their code: the building and the sun of its sides from the maps (house/sun/step.py), the readers of
 its photos (house/readings.py), the reader of its sides (house/sun/rooms.py), then the judge, who goes by what was read (house/judge.py `inputs`). Near the
 line the photos decide, by the judge who looks at them, and an opportunity gets the second one. The agents are the run's too (.claude/agents/), each a
@@ -30,7 +32,7 @@ from typing import Callable, NamedTuple
 
 import httpx
 
-from house import agents, checks, hunt_places, hunts, judge, photos, readings, registers, run, schema, try_look
+from house import agents, checks, elsewhere, hunt_places, hunts, judge, photos, readings, registers, run, schema, try_look
 from house import reading as readers
 from house.hunts import Hunt
 from house.sun import orient, rooms, step, sums
@@ -103,18 +105,29 @@ def read_sides(home, ctx: run.Ctx, row: dict, read: dict) -> dict:
     return rooms._by_hand(ctx, {"id": "r_examples"}, of, threading.Semaphore(1))
 
 
+def _there(home) -> elsewhere.There | None:
+    """Where a home of one's own is, outside Flanders and Brussels. An example home has no such thing."""
+    return getattr(home, "there", None)
+
+
 def _its(home) -> dict:
-    return {"property_id": home.id, **home.row(), "listings": home.state()["listings"], "prints": None}
+    """The home as the readers of its photos are given it: elsewhere without the address in its ads' words, which house/reading.py knows only as Belgian ads write it."""
+    listings = home.state()["listings"]
+    if _there(home):
+        listings = [{**l, "data": {**l["data"], "description": elsewhere.bare(l["data"]["description"], home.where)}} for l in listings]
+    return {"property_id": home.id, **home.row(), "listings": listings, "prints": None}
 
 
 class Judging:
     """What the judges say of one home for one hunt, as a run asks them (house/run.py cmd_photos, _checked, _look). `called`: the hunt, as they are told of it."""
 
     def __init__(self, home, hunt: Hunt, called: str, folder: Path, read: dict):
-        self.home, self.calls, self.out = {**home.state(), "id": home.id, "reading": read if "reading" in read else None}, [], []
+        self.home, self.calls, self.out, self.there = {**home.state(), "id": home.id, "reading": read if "reading" in read else None}, [], [], _there(home)
         self.hunt, self.called, self.base, self.camera = hunt, called, folder / "judges", camera(home)
         for part in (".claude", "config", "schema", "house"):
             shutil.copytree(judge.ROOT / part, self.base / part, ignore=shutil.ignore_patterns("__pycache__", "settings.local.json", "worktrees"))
+        if self.there:
+            elsewhere.put(self.base, self.there)
         self.here = Path("out") / "judge" / hunt.id.rstrip("0") / home.id
         (self.base / self.here).mkdir(parents=True)
         self.guidance = self.here.parent / "guidance.md"
@@ -144,7 +157,7 @@ class Judging:
             self.calls.append(agents.priced(agent, said, seconds))
             try:
                 answer = json.loads((self.base / file).read_text(encoding="utf-8"))
-                wrong = schema.check_answer(answer, stage, (above or {}).get("tier"))
+                wrong = schema.check_answer(elsewhere.metric(answer) if self.there else answer, stage, (above or {}).get("tier"))
             except (OSError, ValueError) as e:
                 answer, wrong = None, [f"the file is not JSON: {e}"]
             if not wrong:
@@ -152,13 +165,25 @@ class Judging:
             (self.base / problems).write_text("".join(f"- {p}\n" for p in wrong), encoding="utf-8")
         raise Failed(f"no verdict: {str(said.get('result'))[:200] if said.get('is_error') else f'the {agent} gave no answer that could be, asked twice ({wrong[0][:200]})'}")
 
+    def input(self, read: bool) -> judge.Input:
+        """What the home gives its judge now, `read`: from the reading of its photos where there is one. Elsewhere each ad's facts as they stand, since the words that code settles them by are of Belgian ads."""
+        if not self.there:
+            return judge.inputs(self.home, self.hunt)[0] if read else judge.build_input(self.home, self.hunt)
+        today = judge.build_input(self.home, self.hunt, plain=True)
+        return elsewhere.given(read and judge._by_reading(self.home, today) or today, self.home, self.there)
+
+    def shown(self, given: judge.Input, record: dict | None) -> dict:
+        """The same as the judge opens it."""
+        doc = judge.for_judge(given, record)
+        return elsewhere.shown(doc) if self.there else doc
+
     def look(self) -> str:
         """The photos put where a judge looks at them, and the input that names them."""
-        today = judge.build_input(self.home, self.hunt)
+        today = self.input(read=False)
         record = photos.fetch_photos(today.photo_urls, self.base / self.shots, client=self.camera, sleep=lambda _: None)
         (self.base / self.shots / "photos.json").unlink(missing_ok=True)
         record["files"] = [str(self.shots / Path(f).name) for f in record["files"]]
-        self.doc = judge.for_judge(today, record)
+        self.doc = self.shown(today, record)
         self.urls = checks.numbered(record["files"], today.photo_urls)
         self.write("input.json", self.doc)
         return record["note"]
@@ -167,15 +192,15 @@ class Judging:
         self.out.append({"stage": stage, "verdict": v, **({"raw": raw} if raw != v else {}), "models": self.calls[-1]["model"], "at": int(time.time() * 1000)})
 
     def all(self) -> tuple[judge.Input, str]:
-        given, unseen, near = judge.inputs(self.home, self.hunt)[0], False, None
+        given, unseen, near = self.input(read=True), False, None
         if given.from_reading:
-            self.doc = judge.for_judge(given, None)
+            self.doc = self.shown(given, None)
             self.urls = given.numbers["urls"]
             self.write("input.json", self.doc)
             raw = self.ask("assess", judge.READING_ASSESSOR, None, None, False)
             v, unseen = judge.on_the_scale(raw), True
             if judge.photos_decide(v):
-                near, unseen, given = v, False, judge.build_input(self.home, self.hunt)
+                near, unseen, given = v, False, self.input(read=False)
         if not unseen:
             note = self.look()
             raw = v = self.ask("assess", run.AGENTS["assess"], note, None, False)
@@ -186,7 +211,7 @@ class Judging:
             combined = judge.after_final(v, final)
             self.keep("final", {k: value for k, value in combined.items() if k != "second"}, combined)
         version = judge.reading_version if unseen else judge.judge_version
-        return given, version(self.hunt.guidance)
+        return given, version(self.hunt.guidance, self.base if self.there else judge.ROOT)
 
 
 class Kept:
@@ -266,7 +291,7 @@ def through(home, hunt: Hunt, called: str, maps: Maps, row: dict | None, say: Ca
             why = Failed(f"no verdict: a judge took longer than {agents.MINUTES} minutes and was stopped. Try again later" if isinstance(e, subprocess.TimeoutExpired) else str(e))
             why.r = {"home": home.id, "input": "", "judge": "", "reading": read, "sides": sides, "near": None, "verdicts": [], "calls": calls + judging.calls}
             raise why from None
-    if home.where["lat"] is None or row and not row.get("sides") or sides and "why" not in sides:      # else its sides are still open: the maps did not answer, or their reader failed. The next try goes on from here
+    if home.where["lat"] is None or _there(home) or row and not row.get("sides") or sides and "why" not in sides:      # else its sides are still open: the maps did not answer, or their reader failed. The next try goes on from here
         kept.done()
     return {"home": home.id, "input": given.text, "judge": version, "reading": read, "sides": sides, "near": judging.near, "verdicts": judging.out, "calls": calls + judging.calls}
 
@@ -308,8 +333,10 @@ def looked_up(home, maps: Maps, say: Callable[[str], None], places: bool = False
     lacks = lacks or say
     w, none = home.where, "so no sun and no walls are known. The judging goes on without."
     nowhere = none.replace("known.", "known, nor how far it is from your places.") if places else none
-    if registers.region(w["postcode"]) is None:
-        lacks(f"{w['postcode']} is outside Flanders and Brussels, whose maps this program reads, {nowhere}")
+    if _there(home):
+        lacks(elsewhere.NO_SUN)
+        if places and w["lat"] is None:
+            lacks(elsewhere.NO_PIN)
         return maps, None
     if not w["street"] or not w["number"]:
         lacks(f"ad.toml gives no {'house number' if w['street'] else 'street'}, {nowhere}")
@@ -356,7 +383,8 @@ def cost(home, key: bool, kept: Kept | None = None) -> str:
         return f"Now 1 or 2 calls of a model, on the ads' words alone: less than for a home with photos, which is {usual}. {who}"
     many = f"{n} photo{'' if n == 1 else 's'}" + (f", of which {readers.MOST} are read" if n > readers.MOST else "")
     price = f"{usual}, and one to three minutes" if n <= MEASURED else f"what that costs is not known. With 5 to {MEASURED} photos it is {usual}, and every photo more adds to it"
-    return f"Now 4 to 7 calls of a model, on {many}: {price}. More when an answer has to be asked for twice. {who}"
+    calls = "3 to 6" if _there(home) else "4 to 7"      # elsewhere nobody reads which way the rooms face
+    return f"Now {calls} calls of a model, on {many}: {price}. More when an answer has to be asked for twice. {who}"
 
 
 def mine(folder: Path, say: Callable[[str], None], lacks: Callable[[str], None]) -> tuple:
@@ -367,7 +395,7 @@ def mine(folder: Path, say: Callable[[str], None], lacks: Callable[[str], None])
         inside = sorted(f.parent.name for f in folder.glob("*/ad.toml")) if folder.is_dir() else []
         raise my_home.Wrong(f"one home a call: {', '.join(str(folder / n) for n in inside)}" if inside else
                             f"there is no {folder / 'ad.toml'}. `python -m house try --new my-homes/first` makes the files for a home of your own")
-    hunt, home = my_home.hunt(folder.parent), my_home.home(folder)
+    hunt, home = my_home.hunt(folder.parent, my_home.country(folder) != "BE"), my_home.home(folder)
     if not hunt.places:
         lacks(f"{folder.parent / 'hunt.toml'} has no place, so no distance is told.")
     if not home.files:
@@ -425,7 +453,7 @@ def cmd_try(asked: Path, key: bool = False, new: bool = False, say: Callable[[st
             say(f"To see {'the verdict of the try before' if json.loads(file.read_text(encoding='utf-8'))['verdicts'] else 'what was read'}: node look.mjs {_near(OUT)}")
         return 1
     say("\n".join([*told(home.name, r), f"  All of it: {_near(leave(r))}", f"  To see it: node look.mjs {_near(OUT)}",
-                   *(["  And with the map of its surroundings, which asks the official map services: the same with --maps behind it."] if home.where["lat"] is not None and not example else [])]))
+                   *(["  And with the map of its surroundings, which asks the official map services: the same with --maps behind it."] if home.where["lat"] is not None and not example and not _there(home) else [])]))
     if kept.file.exists():
         say("  Which way its rooms face is still open. What was read is kept: the same command goes on from there, for instance once the maps answer again.")
     return 0
