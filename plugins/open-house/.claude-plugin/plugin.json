@@ -9,6 +9,7 @@
   },
   "homepage": "https://github.com/bahadirgezer/open-house/tree/main/plugins/open-house",
   "repository": "https://github.com/bahadirgezer/open-house",
+  "privacyPolicyUrl": "https://github.com/bahadirgezer/open-house/blob/main/plugins/open-house/README.md#your-data",
   "license": "MIT",
   "keywords": [
     "house-hunting",
