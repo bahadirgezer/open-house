@@ -57,15 +57,16 @@ def version(*command: str) -> str | None:
     return found[0] if found and not done.returncode else None
 
 
+def node() -> Found:
+    there = version("node", "--version")
+    at = tuple(int(n) for n in (there or "0.0").split(".")[:2])
+    if there is None or not (at[0] >= 24 or (at[0] == 22 and at[1] >= 18)):
+        return Found(f"Node is {'not here' if there is None else 'too old: ' + there}", "get Node 22 or 24 at https://nodejs.org")
+    return Found(f"Node {there}")
+
+
 def programs() -> Iterator[Found]:
-    node = version("node", "--version")
-    at = tuple(int(n) for n in (node or "0.0").split(".")[:2])
-    if node is None or not (at[0] >= 24 or (at[0] == 22 and at[1] >= 18)):
-        yield Found(f"Node is {'not here' if node is None else 'too old: ' + node}", "get Node 22 or 24 at https://nodejs.org")
-    elif shutil.which("corepack") is None:
-        yield Found(f"Node {node} is here without corepack, which gets the site's packages", "npm install -g corepack")
-    else:
-        yield Found(f"Node {node}")
+    yield node()
     uv, claude = version("uv", "--version"), version("claude", "--version")
     yield Found(f"uv {uv}") if uv else Found("uv is not here", "get it at https://docs.astral.sh/uv/")
     yield Found(f"Claude Code {claude}") if claude else Found("Claude Code is not here, so no home can be judged", "get it at https://code.claude.com/docs/en/setup, then type `claude` and sign in")
@@ -92,6 +93,11 @@ def call(model: str) -> str | None:
         except ValueError:
             return (done.stdout + done.stderr).strip()[-200:]
     return str(said.get("result"))[:200] if done.returncode or said.get("is_error") else None
+
+
+def ahead(root: Path) -> str:
+    """What is said before the models are asked. The price was $0.10 six times out of six on 29 December 2026, by the tokens that Claude Code noted."""
+    return f"Each of the {len(named_models(root))} models that a run uses is asked for one word. That counts towards your Claude plan: about $0.10 at list price in all."
 
 
 def models(root: Path) -> Iterator[Found]:
@@ -123,7 +129,7 @@ def answers(base: str, token: str | None, start: str, transport: httpx.BaseTrans
         yield Found(f"{base} answers, and is shut: it was started while a secret was missing or empty", f"start it again: {start}")
         return
     if first.status_code != 303 or not first.headers.get("location", "").startswith("/login/"):
-        yield Found(f"{base} does not ask for a sign-in (HTTP {first.status_code}): that is another program", "stop that program, then start the site; or make the site at another port, as docs/hunt.md says")
+        yield Found(f"{base} does not ask for a sign-in (HTTP {first.status_code}): that is another program", "stop that program, then start the site; or give the site another port: uv run python -m house setup --local --port 8790")
         return
     if door.status_code != 200 or not ('name="password"' in door.text or 'name="email"' in door.text):
         yield Found(f"{base} answers, but its sign-in page does not come (HTTP {door.status_code})", "look at what the site says where it runs")
@@ -323,8 +329,9 @@ def the_rest(root: Path, ask: Rows, make: str, now: float, **run: str | None) ->
 
 
 def local(root: Path, cloud: setup.Cloudflare, transport: httpx.BaseTransport | None = None) -> Iterator[Found]:
+    from house import daily, here
     at = root / setup.LOCAL
-    whole = "stop the site, then type: uv run python -m house setup --local. It makes what is missing and keeps what is in the database"
+    whole = "type: uv run python -m house setup --local. It makes what is missing and keeps what is in the database"
     if not (at / setup.HELD).exists() or not (at / setup.CONFIG).exists():
         yield Found("there is no local site", "make it: uv run python -m house setup --local")
         return
@@ -333,14 +340,21 @@ def local(root: Path, cloud: setup.Cloudflare, transport: httpx.BaseTransport | 
     names = named(s["secrets"]["required"], {name for name, value in has.items() if value}, whole)
     yield names
     if not names.do:        # without them the site is shut: what it says adds nothing
-        yield from answers(s["vars"]["SITE_URL"], has.get("INGEST_TOKEN"), setup.SERVE, transport)
+        started = transport or here.started(here.here(root))      # what somebody else started there is shown no token
+        well = True
+        for found in answers(s["vars"]["SITE_URL"], has.get("INGEST_TOKEN") if started else None, setup.START, transport):
+            yield found
+            well = well and not found.do
+        if well and not started:
+            yield Found("this command did not start what answers there. So it was not shown the token, and a run stops at it",
+                        f"if it is this site in a terminal, press Ctrl-C there. If not, stop that program. Then start the site: {setup.START}")
     if (root / setup.MINE).exists():      # a local run needs it only once it reads property sites
         try:
             yield from chosen(settings.read(root / setup.MINE), "", "start the run again")
         except settings.ConfigError as e:
             yield Found(f"{setup.MINE} is wrong: {str(e).removeprefix(str(root / setup.MINE)).lstrip(': ')}", "mend it")
     yield from the_rest(root, lambda sql: cloud.here("d1", "execute", setup.database_of(s)["database_name"], "--config", str(at / setup.CONFIG), "--json", "--command", sql), whole, time.time(),
-                        none="go on with docs/hunt.md: a run is its last step", late=None, elsewhere="no harm on this computer. In the cloud it would say that another repository ran")
+                        none="let one begin: uv run python -m house run", late=daily.late(root), elsewhere="no harm on this computer. In the cloud it would say that another repository ran")
 
 
 NEVER = """these three go wrong, in this order. Look at each on claude.ai:
@@ -417,6 +431,7 @@ def cmd_doctor(here: bool = False, ask_models: bool = True, root: Path = setup.R
         if outside:
             yield from programs()
             if ask_models and shutil.which("claude"):
+                say(f"      {ahead(root)} Add --no-models to leave that out.")
                 yield from models(root)
         yield from (local if here else on_account)(root, cloud, transport)
         if outside:
