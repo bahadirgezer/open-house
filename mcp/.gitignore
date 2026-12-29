@@ -1,0 +1,9 @@
+# What the tools make, and the copies of take.py
+node_modules/
+python_modules/
+pylock.toml
+.venv/
+.venv-workers/
+.wrangler/
+/src/plugins/
+/src/*.md

@@ -1,0 +1,8 @@
+{
+  "name": "open-house-mcp",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "devDependencies": {
+    "wrangler": "4.158.0"
+  }
+}

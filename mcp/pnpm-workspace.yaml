@@ -1,0 +1,4 @@
+minimumReleaseAge: 10080   # nothing that was published in the last 7 days gets in, in minutes
+allowBuilds:
+  esbuild: true
+  workerd: false           # it only unpacks its own program, and wrangler does without
