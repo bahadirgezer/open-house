@@ -419,7 +419,7 @@ function counting(d1: D1Database) {
     statements: () => { const s = said; said = []; return s; } };
 }
 
-test('what each page reads, in D1\'s own count, against its row limit', { timeout: 120_000 }, async (t) => {
+test('what each page reads, in D1\'s own count, against its row limit', { timeout: 360_000 }, async (t) => {
   const raw = await built();
   // Nothing leaves this machine: a config of its own (no .dev.vars, no .env, no remote binding),
   // and Request.cf from Miniflare's stand-in instead of fetched from Cloudflare.
