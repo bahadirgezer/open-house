@@ -1,6 +1,6 @@
-// Two pictures as files, for places that draw no flowchart from text, 1280 pixels wide and on white: docs/pictures/how-it-works.png, the one of /how-it-works (how-page.mjs), and what the skill does, in the plugin's own folder: Claude's directory shows a README with the pictures that lie in the plugin.
+// Two pictures as files, for places that draw no flowchart from text, 1280 pixels wide and on white: docs/pictures/how-it-works.png, the one of /how-it-works (how-page.mjs), and docs/pictures/grade-a-home.png, what the skill does.
 //
-//   node bench/how-picture.mjs plugins/open-house/pictures/grade-a-home.png
+//   node bench/how-picture.mjs docs/pictures/grade-a-home.png
 //
 // It needs a Chrome or Chromium on this computer (CHROME names one). In docs/pictures/drawn.json it writes the checksums of the file and of its boxes:
 // site/worker/how-page.test.ts tells by them when a picture is older than its boxes.
@@ -16,10 +16,10 @@ await import('../site/worker/lib/text-modules.mjs');
 await import('./public-files.mjs');
 const { ARROWS, BOXES, draw, DRAWN } = await import('./how-page.mjs'), { openPage } = await import('./open-page.mjs');
 
-/** The files, each with its rows of boxes and its arrows, in the form of how-page.mjs. The words of the second also stand under the first paragraph of plugins/open-house/README.md, for those who don't see it. */
+/** The files, each with its rows of boxes and its arrows, in the form of how-page.mjs. The second is also the flowchart of plugins/open-house/README.md: that folder holds no picture but its icon. */
 export const PICTURES = {
   'docs/pictures/how-it-works.png': [BOXES, ARROWS],
-  'plugins/open-house/pictures/grade-a-home.png': [[
+  'docs/pictures/grade-a-home.png': [[
     [['ad', 0, 'An ad for a home'], ['photos', 1, 'Its photos'], ['wishes', 2, 'What you want']],
     [['ai', 1, 'Your AI,\nwith this skill']],
     [['score', 0, 'How well it fits you,\nout of 100, and why'], ['doubts', 1, 'What doesn’t add up'], ['ask', 2, 'What to ask before you visit']],

@@ -1,5 +1,7 @@
 # Grade a home with any AI
 
+![You give your AI an ad for a home, its photos and what you want. You learn how well it fits you, out of 100, and why; what doesn't add up; and what to ask before you visit.](pictures/grade-a-home.png)
+
 **Without installing anything:** paste the listing [on this page](https://open-house.bgezer.com/grade-a-home), say what you are looking for, and press **Send to ChatGPT**, or **Copy and open Claude** and paste it there. You can add the photos in the chat. ChatGPT needed no account when I tried it. For any other AI, press **Copy the text instead** and paste it there. What you enter goes to the AI that you ask, and I don't see it.
 
 Many apps also take it as a skill: you install it once, and after that you only give it the listing. Find your app below, then see [how well each model does](#how-well-each-model-does).

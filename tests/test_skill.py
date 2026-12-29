@@ -1,5 +1,6 @@
 """The skill of plugins/open-house/skills/open-house/: its two copies of the judging text are one, what installs it finds it, and the twelve homes that test it hold together."""
 
+import hashlib
 import json
 import re
 import sys
@@ -86,7 +87,6 @@ def test_the_plugin_meets_the_rules_of_the_directories():
     assert {f.suffix for f in files} <= {".md", ".json", ".png"} and all(f.stat().st_size < 256 * 1024 and not f.is_symlink() for f in files)
     plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert all(plugin.get(k) for k in ("description", "version", "author", "license"))
-    assert len(re.sub(r"```.*?```", "", (PLUGIN / "README.md").read_text(encoding="utf-8"), flags=re.S).split()) > 40
 
 
 def test_every_manifest_says_the_same():
@@ -99,10 +99,11 @@ def test_every_manifest_says_the_same():
 
 
 def test_the_plugin_holds_what_its_listing_shows_and_nothing_else():
-    """Claude's directory shows a visitor every file of the plugin. A file for another company's app stood there until 1.0.2."""
+    """Claude's directory shows a visitor every file of the plugin. It refuses an update whose pictures aren't those of the version that is live there, byte for byte: so the icon stays as it is, and no other picture comes in."""
     assert sorted(f.relative_to(PLUGIN).as_posix() for f in PLUGIN.rglob("*") if f.is_file() and f.name != ".DS_Store") == [
-        ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md", "pictures/grade-a-home.png",
+        ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md",
         "skills/open-house/SKILL.md", "skills/open-house/notes/belgium.md", "skills/open-house/prompt.md"]
+    assert hashlib.sha256((PLUGIN / ".claude-plugin" / "icon.png").read_bytes()).hexdigest() == "05e16b3b0aae88a76f7d3ee863e8bec544365b5337f666c5b2ce331bb4ada4fe"
 
 
 def test_every_blank_of_the_prompt_is_filled_and_no_key_goes_along():

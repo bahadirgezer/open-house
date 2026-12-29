@@ -2,7 +2,15 @@
 
 **Is this home worth a visit?** Give your AI assistant the listing and say what you want in a home. It answers *opportunity*, *maybe* or *no*, with a score out of 100, what doesn't add up and what to ask the agent.
 
-![You give your AI, with this skill, an ad for a home, its photos and what you want. You learn how well it fits you, out of 100, and why; what doesn't add up; and what to ask before you visit.](pictures/grade-a-home.png)
+```mermaid
+flowchart LR
+  ad[An ad for a home] --> ai[Your AI,<br/>with this skill]
+  photos[Its photos] --> ai
+  wishes[What you want] --> ai
+  ai --> score[How well it fits you,<br/>out of 100, and why]
+  ai --> doubts[What doesn’t add up]
+  ai --> ask[What to ask<br/>before you visit]
+```
 
 ## Try it
 

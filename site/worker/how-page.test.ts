@@ -49,9 +49,10 @@ test('each picture that is a file is 1280 pixels wide and no older than its boxe
   }
 });
 
-test('the README of the skill shows the picture that lies beside it right under the first paragraph, and says the same in words', () => {
-  const under = readFileSync(fileAt('plugins/open-house/README.md'), 'utf8').split('\n\n')[2]!, [, says, to] = /^!\[([^\]]+)\]\((\S+)\)$/.exec(under) ?? []; assert.ok(says, `no picture, but “${under.slice(0, 80)}”`);
-  const picture = `plugins/open-house/${to}`; assert.ok(existsSync(fileAt(picture)) && picture in PICTURES, 'Claude’s directory shows a picture that lies in the plugin');
-  const [boxes] = PICTURES[picture as keyof typeof PICTURES] as [Array<Array<[string, number, string]>>], words = boxes.flat().map(([, , its]) => its); assert.ok(words.length <= 7);
-  for (const its of words) assert.ok(wordsOf(says).join(' ').includes(wordsOf(its).join(' ')), `“${its}” is not in “${says}”`);
+test('the README of the skill begins with a flowchart that has the boxes of its picture, and a page of the documents shows the picture', () => {
+  const picture = 'docs/pictures/grade-a-home.png', chart = readFileSync(fileAt('plugins/open-house/README.md'), 'utf8').split('\n\n')[2]!; assert.match(chart, /^```mermaid\nflowchart /);
+  const [boxes, arrows] = PICTURES[picture] as [Array<Array<[string, number, string]>>, string[][]], flat = (its: string) => its.replaceAll('<br/>', ' ').replace(/\s+/g, ' ');
+  for (const [name, , words] of boxes.flat()) assert.ok(flat(chart).includes(`${name}[${flat(words)}]`), `“${words}” is not in the flowchart`);
+  for (const [from, to] of arrows) assert.match(chart, new RegExp(`^  ${from}(\\[[^\\]]+\\])? --> ${to}\\b`, 'm')); assert.equal(chart.match(/-->/g)!.length, arrows.length);
+  assert.match(readFileSync(fileAt('docs/any-ai.md'), 'utf8'), /^!\[[^\]]{100,}\]\(pictures\/grade-a-home\.png\)$/m);
 });

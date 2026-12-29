@@ -21,7 +21,7 @@
 | What | Where from | Terms |
 |---|---|---|
 | The photos of the made-up homes, `examples/photos/` | Generated with an image model of OpenAI, through Codex, from the words in `examples/photos.toml`. No place was photographed | [OpenAI's terms](https://openai.com/policies/eu-terms-of-use/) assign the user whatever rights OpenAI has in the output. It is not certain that generated pictures have copyright. [Not settled](#not-settled): the licence |
-| The pictures of the pages, `docs/pictures/` and `plugins/open-house/pictures/` | `how-it-works.png` and `grade-a-home.png` are drawn by `bench/how-picture.mjs`, the others are taken of Look. The map in `sun-in-december.jpg` is drawn from © OpenStreetMap contributors, with most building heights from Digitaal Vlaanderen | MIT, but for the map: its data as in the first two rows of the table above |
+| The pictures of the pages, `docs/pictures/` | `how-it-works.png` and `grade-a-home.png` are drawn by `bench/how-picture.mjs`, the others are taken of Look. The map in `sun-in-december.jpg` is drawn from © OpenStreetMap contributors, with most building heights from Digitaal Vlaanderen | MIT, but for the map: its data as in the first two rows of the table above |
 | The map pictures of the tests, `tests/fixtures/tiles/` | Drawn by `tests/made_tiles.py` | Part of the code |
 
 The icons are drawn in the code. No font is included: a page uses the one of your computer.
