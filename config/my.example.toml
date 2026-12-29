@@ -1,7 +1,7 @@
-# This copy's own settings. `house setup` makes config/my.toml of this file and writes your site's address in it.
-# Commit config/my.toml, in a private repository of your own: a run in the cloud sees only what is committed.
+# This copy's own settings, in config/my.toml. For a site on your own computer, copy this file there: cp -n config/my.example.toml config/my.toml
+# For one on Cloudflare, `house setup` makes it from this file. Commit it then, in a private repository of your own: a run in the cloud sees only what is committed.
 
-# Where your site is.
+# Where your site on Cloudflare is. `house setup` writes it here. For a site on your own computer, leave it as it is.
 site = "https://house.example"
 
 # The readers that are on, by their names in schema/sources.json. None is until you name it.
