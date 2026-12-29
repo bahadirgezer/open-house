@@ -24,9 +24,9 @@ from house.site import Site
 from tests.fake_site import FakeSite
 from tests.homes import OWNERS, T0, home, listing
 from tests.test_run import judges
+from tests.test_photos import JPEG
 from tests.verdicts import final, fit, verdict
 
-JPEG = b"\xff\xd8\xff\xe0" + b"j" * 50
 NOW = T0 + 60_000
 WORDS = "Somewhere to stay for good, in or near Mechelen or Antwerp.\n\nAt most {} euro.\n"
 OLD, NEW = 500_000, 450_000

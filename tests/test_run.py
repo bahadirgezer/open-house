@@ -14,12 +14,12 @@ from house.__main__ import main
 from house.site import Site
 from tests.fake_site import OWNER_HUNT, FakeSite, Killed
 from tests.homes import OWNERS, T0, WORDS, home, listing
+from tests.test_photos import JPEG
 from tests.verdicts import facts, final, fit, verdict
 
 NOW = T0 + 60_000
 STEADY = {"head": "0" * 40, "files": {}}   # the run's code, the same at every step (tests/test_run_code.py measures a real one)
 RUN_ID = "r_20261116T070100Z"
-JPEG = b"\xff\xd8\xff\xe0" + b"j" * 50
 
 
 def homes():
@@ -29,8 +29,9 @@ def homes():
 
 
 class World:
-    def __init__(self, site_homes=None, token="tok", places=True):
+    def __init__(self, site_homes=None, token="tok", places=True, photo=b"no picture"):
         self.site = FakeSite(homes() if site_homes is None else site_homes, now=lambda: self.clock, places=places)
+        self.photo = photo      # a readable photo sends a batch of prints of its own
         self.clock = NOW
         self.token = token
         self.photo_requests = []
@@ -38,7 +39,7 @@ class World:
     def ctx(self, lines):
         def photo(request):
             self.photo_requests.append(str(request.url))
-            return httpx.Response(200, content=JPEG, headers={"content-type": "image/jpeg"})
+            return httpx.Response(200, content=self.photo, headers={"content-type": "image/jpeg"})
 
         # The run writes nothing into its root, which may be this very checkout: its judges read under out/.
         return run.Ctx(out=Path("out"), site=Site("https://house.test", self.token, transport=self.site.transport()),
@@ -328,7 +329,7 @@ def test_a_judge_that_writes_nothing_is_asked_twice_then_the_home_waits():
 
 
 def test_the_judge_instruction_says_where_everything_is():
-    w = World()
+    w = World(photo=JPEG)
     w.call(["start"])
     screen(w)
     assert w.call(["photos", f"{OWNER_HUNT}:p_a", f"{OWNER_HUNT}:p_b"]) == (0, f"photos {OWNER_HUNT}:p_a: 3 of 3 photos could be read\nphotos {OWNER_HUNT}:p_b: 2 of 2 photos could be read")
@@ -709,7 +710,7 @@ def test_final_calls_wait_for_every_assessment_and_go_to_the_best_first(monkeypa
 
 def test_photos_are_capped_and_the_judge_is_told_it_is_no_fault():
     big = home(home_id="p_a", listings=[listing(source_id="1", n_photos=20)])
-    w = World(site_homes=[big])
+    w = World(site_homes=[big], photo=JPEG)
     w.call(["start"])
     screen(w)
     code, said = w.call(["photos", f"{OWNER_HUNT}:p_a"])
@@ -720,21 +721,15 @@ def test_photos_are_capped_and_the_judge_is_told_it_is_no_fault():
 
 
 def test_the_photos_step_sends_the_prints_of_what_it_fetched_for_the_judge():
-    import dataclasses
     from house import photos
-    from tests.test_photos import _picture
-    real = _picture(5)
-    w = World()
+    w = World(photo=JPEG)
     w.call(["start"])
     screen(w)
-    plain = w.ctx
-    w.ctx = lambda lines: dataclasses.replace(plain(lines), photo_client=httpx.Client(transport=httpx.MockTransport(
-        lambda r: httpx.Response(200, content=real, headers={"content-type": "image/jpeg"}))))
     code, said = w.call(["photos", f"{OWNER_HUNT}:p_a"])
     assert code == 0 and said == f"photos {OWNER_HUNT}:p_a: 3 of 3 photos could be read"
     sent = {r["url"]: r for b in w.site.ingests() for r in b.get("prints", [])}
     assert sorted(sent) == [f"https://img.site-a.example/1/{i:02d}.jpg" for i in range(1, 4)]
-    assert {r.get("print") for r in sent.values()} == {photos.photo_print(real)}
+    assert {r.get("print") for r in sent.values()} == {photos.photo_print(JPEG)}
 
 
 def test_the_judges_read_everything_in_one_turn_and_know_the_photo_cap_is_no_fault():
