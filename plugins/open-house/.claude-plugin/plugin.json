@@ -1,0 +1,20 @@
+{
+  "name": "open-house",
+  "displayName": "Open House",
+  "description": "Is this home worth a visit? Give your assistant the listing and its photos and say what you want. It scores the home out of 100 against your wishes, points out what doesn't add up, and says what to ask the agent. If you have an older listing of the same home, add it: the two may disagree about a cost. For house hunting and apartment hunting, to buy or to rent. It doesn't search property sites.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Bahadir Gezer",
+    "url": "https://bgezer.com"
+  },
+  "homepage": "https://github.com/bahadirgezer/open-house/tree/main/plugins/open-house",
+  "repository": "https://github.com/bahadirgezer/open-house",
+  "license": "MIT",
+  "keywords": [
+    "house-hunting",
+    "apartment-hunting",
+    "real-estate",
+    "property-listings",
+    "home-buying"
+  ]
+}
