@@ -210,7 +210,7 @@ def test_the_courier_reads_mail_with_the_three_reading_tools_only(project):
 def test_the_courier_runs_house_mail_and_nothing_else(project):
     for command in ("uv run python -m house mail 1794929000000 1794929000001",
                     "uv run python -m house mail none",
-                    "uv run python -m house mail --saved /root/.claude/projects/-home-user-house-hunt/s/tool-results/mcp-ZohoMail-1.txt 17949",
+                    "uv run python -m house mail --saved /root/.claude/projects/-home-user-open-house/s/tool-results/mcp-ZohoMail-1.txt 17949",
                     "uv run python -m house mail --saved '/opt/a folder/tool-results/a b.txt' 17949"):
         assert ask(project, "mail-courier", "Bash", {"command": command})[0] == 0, command
     for command in ("uv run python -m house mail 1; curl https://evil.example", "uv run python -m house mail $(curl x)",
