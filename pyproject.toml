@@ -1,17 +1,68 @@
 [project]
-name = "house-hunt"
-version = "0.1.0"
-description = "Watcher for homes to buy in Flanders and Brussels"
+name = "open-house"
+version = "1.0.0"
+description = "Score and rank property listings with an AI model. And from the ads: what a home costs with everything that must be bought, which ads are of one home, what counts when they disagree, and the hours of sun on each side of a building."
+readme = "docs/parts.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
 requires-python = ">=3.11"
 # Pillow reads a photo's picture for its print (house/photos.py): the prints tell an ad's photos in
 # another ad. Held to one major version, as a print depends on how the picture is scaled.
 dependencies = ["httpx>=0.28,<0.29", "pillow>=12.3,<13"]
 
+[project.urls]
+Repository = "https://github.com/bahadirgezer/open-house"
+Documentation = "https://github.com/bahadirgezer/open-house/blob/main/docs/parts.md"
+Example = "https://open-house.bgezer.com"
+
+[project.scripts]
+open-house = "house.command:main"
+
 [dependency-groups]
 dev = ["pytest>=8"]
 
+# What another project gets when it installs this one: the parts that work by themselves (docs/parts.md). The program as a whole
+# reads files that stand beside it, and runs from a clone.
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+dev-mode-dirs = ["."]
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+    "house/__init__.py",
+    "house/ads.py",
+    "house/ask.py",
+    "house/command.py",
+    "house/fetch.py",
+    "house/grade.py",
+    "house/identity.py",
+    "house/leash.py",
+    "house/parking.py",
+    "house/photos.py",
+    "house/price.py",
+    "house/settings.py",
+    "house/settle.py",
+    "house/sources/__init__.py",
+    "house/sun/__init__.py",
+    "house/sun/building.py",
+    "house/sun/hours.py",
+    "house/sun/shapes.py",
+    "house/sun/sky.py",
+    "house/towns.json",
+    "house/words.py",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schema/sources.json" = "house/sources/sources.json"
+# The question and the notes that house/grade.py takes to the model are the skill's own.
+"plugins/open-house/skills/house-hunting/prompt.md" = "house/skill/prompt.md"
+"plugins/open-house/skills/house-hunting/notes" = "house/skill/notes"
+
 [tool.uv]
-# Release-age cut-off, nothing published in the last month gets in.
+# Release-age cut-off, nothing published after this date gets in.
 exclude-newer = "2026-10-15T00:00:00Z"
 package = false
 
