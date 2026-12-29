@@ -1,0 +1,56 @@
+# Run your own
+
+## On your computer
+
+You need Python 3.9 or later and no other package. Get the code, and look at what an AI assistant gets for a home in Belgium:
+
+```bash
+git clone https://github.com/bahadirgezer/open-house
+cd open-house
+python3 mcp/run.py --guide Belgium
+```
+
+Then add it to the program you use, still in the folder `open-house`. The first line is for Claude Code, the second for Codex. The `--scope user` option makes it available in every Claude Code project.
+
+```bash
+claude mcp add --scope user open-house -- python3 "$PWD/mcp/run.py"
+codex mcp add open-house -- python3 "$PWD/mcp/run.py"
+```
+
+The program starts the server when it needs it, and stops it again. The server sends nothing over the internet.
+
+For a program that wants an address, start it by hand and give it `http://127.0.0.1:8765/mcp`. Only your own computer can reach that.
+
+```bash
+python3 mcp/run.py --http 8765
+```
+
+I tried these ways on a Mac, and not on Windows or Linux.
+
+## Online, at Cloudflare
+
+You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org) 22 or 24, and a Cloudflare account. If others will use your server, first put your own name and address into [privacy.md](privacy.md), [terms.md](terms.md) and `FRONT` in [web.py](src/open_house/web.py). The server shows them at `/privacy`, `/terms` and `/`.
+
+From the folder `open-house`:
+
+```bash
+cd mcp
+corepack pnpm install
+uv run pywrangler deploy
+```
+
+The first time it asks you to sign in. At the end it prints your server's address. Put `/mcp` after it when you give it to an AI assistant. This says whether it answers as your own computer does, and how fast:
+
+```bash
+python3 run.py --same https://YOUR-SERVER.workers.dev/mcp
+```
+
+**What it costs.** Cloudflare's [paid plan](https://developers.cloudflare.com/workers/platform/pricing/) is $5 a month, with ten million requests in it. After that a further million costs about $0.40. The free plan has 100,000 requests a day and stops a program after 10 milliseconds of computing. One question took 5 on my Mac, so it may do, but I haven't tried it.
+
+**The rate limit.** Anybody with the address can ask. [The server](wrangler.jsonc) accepts 3,000 requests a minute at each Cloudflare location, from everybody together. This puts no ceiling on your monthly bill. On a paid plan, set a billing alert in Cloudflare.
+
+**Taking it back.** `uv run pywrangler rollback` goes back to the version before. `uv run pywrangler delete` takes the server away.
+
+## Change what it says
+
+It gives out [the text of the skill](../plugins/open-house/skills/open-house/SKILL.md), so your server says what you change there.
