@@ -33,6 +33,14 @@ def test_both_texts_say_c_and_a_form_says_a_so_the_label_is_c():
     assert s["settled"] == ["energy label: C, in the text; Site A's form says A.", "energy use: not known. Site A's form says 14 kWh/m², which does not go with label C."] and s["material"]
 
 
+def test_two_texts_that_differ_are_both_told_where_no_form_gives_the_fact():
+    said = of(ad(description="Flat with 2 bedrooms."), ad("site-b", description="Flat with 3 bedrooms."))
+    assert said["facts"]["bedrooms"] == {"site-a": 2, "site-b": 3}
+    assert of(ad(description="Flat with 2 bedrooms."), ad("site-b", description="Flat with 2 bedrooms."))["facts"]["bedrooms"] == 2
+    one_site = of(ad(key="k1", description="Flat with 2 bedrooms."), ad(key="k2", description="Flat with 3 bedrooms."))
+    assert one_site["facts"]["bedrooms"] == {"k1": 2, "k2": 3}
+
+
 def test_the_price_is_the_box_and_what_must_be_bought_with_the_home():
     s = of(ad(price=312_000, description="Price: €338,000, with the mandatory parking space and cellar (+ €26,000)."))
     assert (s["facts"]["price"], s["alone"]) == (338_000, 312_000) and s["material"]

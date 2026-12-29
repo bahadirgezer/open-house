@@ -63,7 +63,8 @@ What the code says of mails (``--mail-dir``, ``mail``) is for a reader that goes
 
 The run (house/run.py, ROUTINE.md): prints the one next step. The steps it prints are
 ``start [--budget N] [--finals N] [--collect] [--postcodes 280,2811]``, ``gather``, ``dedupe --run``, ``screen``, ``photos <hunt>:<home>...``, ``verdicts`` (or one, by hand: ``verdict <hunt> <home> --stage
-assess|final|screen --file <path>``), ``addresses --run``, ``place --run``, ``sun --run``, ``readings --run``, ``rooms --run``, ``finish`` and ``fail "<why>"``;
+assess|final|screen --file <path>``), ``addresses --run``, ``place --run``, ``sun --run``, ``readings --run``, ``rooms --run``, ``compare --run``, ``compared``,
+``finish`` and ``fail "<why>"``;
 each refuses to run out of order. Exit 2 for a step out of order. The ``--run`` steps are a
 collecting run's upkeep (house/upkeep.py).
 
@@ -108,11 +109,24 @@ One home through every step of a run that asks a model, on this computer alone (
 made-up homes, and ``--new`` makes the files for one of your own. It needs no site and no search, and asks no property site. ``--key`` has its agents billed to the API key in
 ANTHROPIC_API_KEY; without it that key is not used.
 
-    python -m house setup [--name NAME | --local [--port N] | --task | --take-down]
+    python -m house rank listings.json --must "Two bedrooms" --prefer "Outside space"
+
+Your own list of property ads, graded against what you want and put in order (house/grade.py). It needs no site and no search either, and nothing of the rest of the program:
+``open-house rank`` is the same where the package is installed (house/command.py).
+
+    python -m house setup --local [--example] [--port N] | --local --take-down [--yes]
+    python -m house site [--stop]
+    python -m house run
+    python -m house daily [--at 8:00 | --off | --now]
+
+A site on this computer alone, with no account (house/setup.py): made and started, with ``--example`` a made-up search and two made-up homes in it. ``site`` starts it
+again, or stops it, and ``run`` does one run (house/here.py). ``daily`` has your computer do one every day (house/daily.py): alone it says how the last ones went.
+
+    python -m house setup [--name NAME | --task | --take-down]
     python -m house doctor [--local] [--no-models]
 
-A site of your own (house/setup.py), on your Cloudflare account; with ``--local`` on this computer alone, in out/local/, with no account. ``--task``
-prints the fields of the scheduled task, ``--take-down`` deletes what was made on the account, after the name is typed. ``doctor`` (house/doctor.py) says what stands in the way and what to do, and changes nothing. Exit 1 when something does.
+A site of your own on your Cloudflare account (house/setup.py). ``--task`` prints the fields of the scheduled task, ``--take-down`` deletes what was made on the account,
+after the name is typed. ``doctor`` (house/doctor.py) says what stands in the way and what to do, and changes nothing. Exit 1 when something does.
 """
 
 from __future__ import annotations
@@ -120,6 +134,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -145,9 +160,25 @@ def _at_once(text: str) -> int:
     return n
 
 
+def _time(text: str) -> tuple[int, int]:
+    from house import daily
+    try:
+        return daily.time_of(text)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+
+
 def main(argv: list[str] | None = None, ctx: run.Ctx | None = None) -> int:
+    typed = sys.argv[1:] if argv is None else argv
+    if os.environ.get(run.SESSION) and not run.may_type(typed):
+        print(f"house: refused. The session of a run types only what the routine and `next` give it. Run `{run.HOUSE} next`.", file=sys.stderr)
+        return 2
+    if typed[:1] == ["rank"]:
+        from house import grade         # has options of its own, and needs nothing of what follows
+        return grade.main(typed[1:])
     parser = argparse.ArgumentParser(prog="house")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("rank", add_help=False, help="grade and rank the property listings in a JSON or CSV file")
     commands.add_parser("next", help="print the run's next step")
     s = commands.add_parser("start", help="take the lease and decide what to judge")
     s.add_argument("--budget", type=int, default=run.BUDGET)
@@ -236,10 +267,21 @@ def main(argv: list[str] | None = None, ctx: run.Ctx | None = None) -> int:
     t.add_argument("--key", action="store_true", help="bill the agents to the API key in ANTHROPIC_API_KEY, in place of the Claude plan that is signed in")
     se = commands.add_parser("setup", help="make a site of your own")
     se.add_argument("--local", action="store_true", help="on this computer alone, with no account")
-    se.add_argument("--port", type=int, metavar="N", help="with --local: the port it answers at (default 8787, or the one it has)")
+    se.add_argument("--example", action="store_true", help="with --local: a made-up search and two made-up homes in it, to see it work")
+    se.add_argument("--port", type=int, metavar="N", help="with --local: the port it answers at (by default the one it has, or the first free one from 8787)")
     se.add_argument("--task", action="store_true", help="only print the fields of the scheduled task in the cloud")
-    se.add_argument("--take-down", action="store_true", help="delete from the account what this command made there, after you typed its name")
+    se.add_argument("--take-down", action="store_true", help="delete from the account what this command made there, after you typed its name; with --local, the site on this computer")
+    se.add_argument("--yes", action="store_true", help="with --local --take-down: do not ask first")
     se.add_argument("--name", help="what the Worker and the database are called on your account (default house)")
+    si = commands.add_parser("site", help="start the site on this computer, and say where it is")
+    si.add_argument("--stop", action="store_true", help="stop it; what is in it is kept")
+    commands.add_parser("run", help="one run for the site on this computer")
+    da = commands.add_parser("daily", help="a run every day on this computer: how the last ones went")
+    da_ = da.add_mutually_exclusive_group()
+    da_.add_argument("--at", type=_time, metavar="TIME", help="switch it on, at this time of the day, like 8:00")
+    da_.add_argument("--off", action="store_true", help="take it away")
+    da_.add_argument("--now", action="store_true", help="today's run, now, as the scheduler starts it")
+    da_.add_argument("--look", action="store_true", help=argparse.SUPPRESS)      # the scheduler, before it is switched on
     do = commands.add_parser("doctor", help="what of the set-up stands in the way, and what to do about it")
     do.add_argument("--local", action="store_true", help="the site that setup --local made")
     do.add_argument("--no-models", action="store_true", help="ask no model anything")
@@ -271,10 +313,21 @@ def main(argv: list[str] | None = None, ctx: run.Ctx | None = None) -> int:
         from house import try_home      # no step of a run needs it
         return try_home.cmd_try(args.home, args.key, args.new)
     if args.command == "setup":
-        from house import setup         # nor these two
-        if args.local + args.task + args.take_down + bool(args.name) > 1 or args.port and not args.local:
-            se.error("--port goes with --local, and --local, --name, --task and --take-down each go alone")
-        return setup.cmd_setup(args.local, args.port, args.task, args.take_down, args.name)
+        from house import setup         # nor these
+        if args.local and (args.task or args.name) or args.task + args.take_down + bool(args.name) > 1:
+            se.error("--name, --task and --take-down each go alone, and --name and --task are for a site on your account")
+        if (args.port or args.example) and (not args.local or args.take_down) or args.yes and not (args.local and args.take_down):
+            se.error("--example and --port go with --local, and --yes with --local --take-down")
+        return setup.cmd_setup(args.local, args.port, args.task, args.take_down, args.name, example=args.example, yes=args.yes)
+    if args.command == "site":
+        from house import here
+        return here.cmd_site(args.stop)
+    if args.command == "run":
+        from house import here
+        return here.cmd_run()
+    if args.command == "daily":
+        from house import daily
+        return daily.cmd_daily(args.at, args.off, args.now, args.look)
     if args.command == "doctor":
         from house import doctor
         return doctor.cmd_doctor(args.local, not args.no_models)

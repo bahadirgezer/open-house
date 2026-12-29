@@ -245,6 +245,10 @@ def settle(home: dict, listings: list[dict], scale=None) -> dict:
             facts[name] = min(values)
         elif values:
             facts[name] = a.by(name)
+        elif text:                                                      # no form gives it, and the words of the ads differ
+            said_by = [(l["source"], l["key"], w[name]["is"]) for l, _, w in a.ads if w.get(name, {}).get("is") in text]
+            twice = [s for s, _, _ in said_by]
+            facts[name] = min(text) if near and not any(far(x, min(text)) for x in text) else {(k if twice.count(s) > 1 else s): v for s, k, v in said_by}
 
     # ---- the state, by the forms: the more modest one; the photos say it better
     states = a.form("condition")
