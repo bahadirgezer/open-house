@@ -3,9 +3,9 @@
     python3 bench/pack.py [DIR]
 
 open-house-skill.zip  the skill alone, in one folder: for "upload a skill"
-open-house-plugin.zip    the whole plugin, in one folder: for "upload a plugin", and for the directories of plugins
+open-house-plugin.zip    the plugin as OpenAI's apps take it, in one folder: for "upload a plugin", and for their directory
 
-Both are made from plugins/open-house/, and nothing in them is written by hand twice. The plugin also gets the file that OpenAI's apps read, .codex-plugin/plugin.json: Claude's own manifest with
+Both are made from plugins/open-house/, and nothing in them is written by hand twice. In place of Claude's own file the plugin gets the one that OpenAI's apps read, .codex-plugin/plugin.json, with
 the texts of LISTING, whose limits are those of https://developers.openai.com/plugins/deploy/submission.md on 29 December 2026."""
 
 from __future__ import annotations
@@ -45,11 +45,11 @@ def skill() -> dict[str, bytes]:
 
 
 def plugin() -> dict[str, bytes]:
-    files = {f.relative_to(PLUGIN).as_posix(): f.read_bytes() for f in sorted(PLUGIN.rglob("*")) if f.is_file() and f.name != ".DS_Store"}
-    its = json.loads(files[".claude-plugin/plugin.json"])
+    its, icon = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")), (PLUGIN / ".claude-plugin" / "icon.png").read_bytes()
+    files = {f.relative_to(PLUGIN).as_posix(): f.read_bytes() for f in sorted(PLUGIN.rglob("*")) if f.is_file() and f.name != ".DS_Store" and f.parent.name != ".claude-plugin"}
     ours = {k: its[k] for k in ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")}
     ours |= {"skills": "./skills/", "interface": LISTING | {"developerName": its["author"]["name"]}}
-    files |= {".codex-plugin/plugin.json": (json.dumps(ours, indent=2, ensure_ascii=False) + "\n").encode(), "assets/icon.png": files[".claude-plugin/icon.png"], "LICENSE.txt": LICENCE.read_bytes()}
+    files |= {".codex-plugin/plugin.json": (json.dumps(ours, indent=2, ensure_ascii=False) + "\n").encode(), "assets/icon.png": icon, "LICENSE.txt": LICENCE.read_bytes()}
     return {f"{its['name']}/{name}": files[name] for name in sorted(files)}
 
 

@@ -55,19 +55,18 @@ def test_the_skill_is_one_folder_with_the_words_that_were_tested(zips):
     assert all(leads(its, "open-house", link) for link in links(its["open-house/SKILL.md"]))
 
 
-def test_the_plugin_is_one_folder_with_everything_of_ours(zips):
+def test_the_plugin_is_one_folder_with_everything_of_ours_but_claudes_own_file(zips):
     its = zips["open-house-plugin.zip"]
     assert {name.split("/")[0] for name in its} == {"open-house"}
-    for f in pack.PLUGIN.rglob("*"):
-        if f.is_file() and f.name != ".DS_Store":
-            assert its[f"open-house/{f.relative_to(pack.PLUGIN).as_posix()}"] == f.read_bytes()
+    ours = {f"open-house/{f.relative_to(pack.PLUGIN).as_posix()}": f.read_bytes() for f in pack.PLUGIN.rglob("*") if f.is_file() and f.name != ".DS_Store" and f.parent.name != ".claude-plugin"}
+    assert ours.items() <= its.items() and set(its) - set(ours) == {"open-house/.codex-plugin/plugin.json", "open-house/assets/icon.png", "open-house/LICENSE.txt"}
     assert [name for name in its if name.endswith("/SKILL.md")] == ["open-house/skills/open-house/SKILL.md"]
     assert all(leads(its, "open-house", link) for link in links(its["open-house/README.md"]))
 
 
 def test_the_plugin_has_the_file_that_openai_reads(zips):
     its = zips["open-house-plugin.zip"]
-    ours, claudes = (json.loads(its[f"open-house/{d}/plugin.json"]) for d in (".codex-plugin", ".claude-plugin"))
+    ours, claudes = json.loads(its["open-house/.codex-plugin/plugin.json"]), json.loads((pack.PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert all(ours[k] == claudes[k] for k in ("name", "version", "description", "author", "license")) and ours["skills"] == "./skills/"
     shown = ours["interface"]
     assert 0 < len(shown["displayName"]) <= 30 and 0 < len(shown["shortDescription"]) <= 30 and 0 < len(shown["longDescription"]) <= 4000 and shown["developerName"] == claudes["author"]["name"]
