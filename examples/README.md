@@ -29,6 +29,37 @@ Its first page leads to how home 14 was worked out. What you answer or write the
 
 Each home's page has a link "How it was worked out": what every step did on this home, and where those who speak of it do not agree.
 
+## Rank the homes in Python
+
+Run this from the repository root with Python 3.11 or later. It sorts the initial verdicts, including homes judged for the comparison even though a real search would filter them out. It makes no model calls. The last verdict for a home includes the second opinion when there is one.
+
+```bash
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+
+for search in ("", "searches/robin", "searches/nele-and-wout"):
+    folder = Path("examples") / search / "results"
+    scores = {}
+    for path in folder.glob("*.json"):
+        if path.name.endswith(".answered.json"):
+            continue  # Later feedback is a separate comparison.
+        verdict = json.loads(path.read_bytes())["verdicts"][-1]["verdict"]
+        scores[path.stem] = verdict["score"]
+    print(sorted(scores.items(), key=lambda row: (-row[1], row[0]))[0])
+PYTHON
+```
+
+The top homes for Lena and Tom, Robin, then Nele and Wout are different.
+
+```text
+('02-honest-one', 91)
+('06-another-flats-photos', 86)
+('10-too-far', 87)
+```
+
+Remove the final `[0]` for the whole ranking. [The price part](../docs/parts.md#what-must-be-bought-with-the-home) reads an ad itself instead of a saved answer.
+
 ## Three searches over the same homes
 
 **A home is held against written wishes, so the same home is right for one search and wrong for another.** Three searches show it. None of these people exists.
@@ -146,7 +177,7 @@ In the [first comparison](../docs/judges.md), four readers read these homes. Som
 
 ## The photos and the map
 
-I run `uv run --script bench/build_town.py --fetch FOLDER` with a folder outside the repository. With an empty folder I ask `overpass-api.de` six questions ten seconds apart, then `geo.api.vlaanderen.be` for 65 squares of heights a second apart. I use the name `House-Hunt-example/1.0`. I keep the answers in that folder and skip files I already have. Leave out `--fetch` to use only the saved files. **With or without `--fetch`, the command overwrites `examples/look/town.json`.**
+I run `uv run --script bench/build_town.py --fetch FOLDER` with a folder outside the repository. With an empty folder I ask `overpass-api.de` six questions ten seconds apart, then `geo.api.vlaanderen.be` for 65 squares of heights a second apart. Each request says which program asks. I keep the answers in that folder and skip files I already have. Leave out `--fetch` to use only the saved files. **With or without `--fetch`, the command overwrites `examples/look/town.json`.**
 
 - **Every photo is drawn**, one home in one sitting, so that its rooms, windows and view stay the same. No place was photographed and no one's home is shown.
 - **The homes and their streets are made up.** We chose how far apart the houses stand and how high they are. The program's own sums of the sun run on them as on any home, and the photos were drawn to fit.
