@@ -23,6 +23,7 @@ def best(places: list[dict]) -> dict | None:
 
 # Split joined lines too, but keep amounts and abbreviations together.
 _SHORT = re.compile(r"\b(nr|n°|no|ca|incl|excl|max|min|env|opp|app|resp|bv|nrs|m)\.\s*", re.I)
+_FROM = re.compile(r"\bv\.\s?a\.(?=\s*(?:€|eur\b|\d))", re.I)          # "v.a. € 19.000" is "vanaf € 19.000"
 _SENTENCE = re.compile(r"(?<!\d)[.!?;](?!\d)|(?<=\d)[.!?;](?=\s+[A-ZÀ-Ý])|\n+|[•·▪✔✓●■]|\s[-–]\s(?=[A-ZÀ-Ý])|(?<=[a-zà-ÿ])(?=[A-ZÀ-Ý][a-zà-ÿ]{2})")
 # What is no place for this home's car: one for bicycles, the street's, one near by, and roads.
 _NOT = re.compile(
@@ -128,7 +129,7 @@ WHOLE = 10_000                  # Limit the text read from each ad.
 # Remove denials before checking obligations. An option overrides “sold with”.
 _NO_WORD = r"(?:niet|geen|geenszins|allerminst|nooit|not|no|never|without|zonder|non|pas|sans|aucune?|nullement|\w+n['’]t)"
 _NOT_MUST = re.compile(
-    rf"\b{_NO_WORD}[\s-]+(?:\w+\s+){{0,3}}?(?:verplicht\w*|\w*verplichting\w*|obligat\w*|mandatory|compulsory|required)"
+    rf"\b{_NO_WORD}[\s-]+(?!(?:\w+\s+)?(?:includ|inclus|inbegrepen|compris)|(?:de|het|the|les?|la)\s)(?:\w+\s+){{0,3}}?(?:verplicht\w*|\w*verplichting\w*|obligat\w*|mandatory|compulsory|required)"
     r"|\b(?:dient|dienen|moet|moeten|hoeft|hoeven|doit|does|do|need|needs)\s+(?:\w+\s+){0,2}?(?:niet|not|pas)\b[^.;]{0,60}?(?:aangekocht|gekocht|afgenomen|bijgekocht|bought|purchased|acquired|taken|achet[ée]\w*|acquis\w*)"
     r"|\b\w+n['’]t\b[^.;]{0,60}?(?:bought|purchased|acquired|taken)|\bniet\s+(?:\w+\s+){0,2}?(?:aangekocht|gekocht|afgenomen|bijgekocht) (?:moet|moeten|dient|dienen)\b"
     r"|verplicht\w*\s+(?:\w+\s+)?(?:asbest|attest|epc|keuring|certifica|verzeker|bijdrage|syndic|renovatie)\w*|(?:mandatory|compulsory)\s+(?:\w+\s+)?(?:insurance|inspection|certificate|service|contribution)\w*", re.I)
@@ -137,6 +138,8 @@ _MUST = re.compile(
     r"|must (?:also |both )?be (?:\w+ )?(?:bought|purchased|acquired|taken)|(?:has|have|needs?) to be (?:\w+ )?(?:bought|purchased|taken)"
     r"|\b(?:dient|dienen|moet|moeten)\b[^.;]{0,60}\b(?:aangekocht|gekocht|afgenomen|bijgekocht)|(?:aangekocht|gekocht|afgenomen|bijgekocht) (?:moet|moeten|dient|dienen)\b|doi(?:t|vent) être (?:achet[ée]|acquis)"
     r"|onlosmakelijk|integraal deel|integral part|indissociable\w*|inseparable|not (?:be )?sold separately|niet (?:apart|afzonderlijk) (?:verkocht|te koop)|pas (?:être )?vendue?s? séparément|samen (?:met (?:het|de) \w+ )?aan te kopen", re.I)
+_NOT_MAY = re.compile(      # what isn't optional has to be bought
+    r"\b(?:not|niet|pas|non|no means|geenszins|allerminst|\w+n['’]t)[\s-]+(?:(?!verplicht|obligat|mandat|compuls)\w+\s+)?(?:optional\b|optione\w*|optionnel\w*|facultati\w*)|\bn['’]est pas en option\b", re.I)
 _SOLD_WITH = re.compile(r"\bvendue?s? avec|\bverkocht met|\bsold (?:together )?with\b|\bsold together|samen (?:met (?:het|de) \w+ )?verkocht", re.I)
 _MAY = re.compile(r"optione\w*|\boption(?:al|nel)\w*|\bopti(?:on|e)s?\b|facultati\w*|vrijblijvend|desgewenst|eventueel|mogelijkheid|\bmogelijk\b|possib\w*|\bkan\b|\bkunnen\b|\bkunt\b|\bcan\b|\bpeut\b|pouvez|available|beschikbaar"
                   r"|verkrijgbaar|disponible|\bte koop\b|for sale|à vendre|aan te kopen|if (?:you )?(?:wish|desired)|si souhaité", re.I)
@@ -144,7 +147,7 @@ _MAY = re.compile(r"optione\w*|\boption(?:al|nel)\w*|\bopti(?:on|e)s?\b|facultat
 
 def owed(sentence: str) -> bool:
     """Whether a sentence says in so many words that something must be bought."""
-    return bool(_MUST.search(_NOT_MUST.sub(" ", sentence)))
+    return bool(_NOT_MAY.search(sentence) or _MUST.search(_NOT_MUST.sub(" ", sentence)))
 
 
 def must(sentence: str) -> bool | None:
@@ -165,6 +168,7 @@ _NO_SALE = re.compile(
     r"|korting|goedkoper|verlaagd|prijsdaling|bespaar|besparing|discount|reduced|reduction|\bsav(?:e|ings?)\b|réduction|\bbaisse|économi\w*", re.I)
 # Works, named after the garage they were done to: "the garage's roof, renewed for €8,500".
 _WORKS = re.compile(r"\bwerken\b|\btravaux\b|\bworks?\b|renovati\w*|rénov\w*|vernieuwd|hersteld|gerenoveerd|\brenewed\b|\breplaced\b|\brepaired\b|refaite?s?\b|remplacée?s?\b|zonnepane\w*|\bsolar\b|panneaux", re.I)
+_ITS_COST = re.compile(r"\b(?:kost|costs|co[uû]te)\b(?=\W{0,3}(?:€|eur\b|\d))", re.I)       # the verb: "the compulsory garage costs €28,000"
 _PERIOD = re.compile(r"\s*(?:€|eur?\b|euros?\b)?\s*\)?\s*(?:/\s?|\bper\s|\bpar\s|\ba\s|\bp\.\s?)(?:jaar|year|an\b|annum|maand|month|mois|mnd|m\b|j\b)|\s*(?:€|eur?\b|euros?\b)?\s*(?:jaarlijks|maandelijks|annual|yearly|monthly|annuel|mensuel)", re.I)
 # A sale price can follow a reference to rent.
 _ASKED = re.compile(r"(?:(?:additional|extra|bijkomende?|added)\s(?:\w+\s)?(?:cost|costs|fee|charge|price|amount|kost|kosten|bedrag)|meerprijs|meerkost|toeslag|suppl[ée]ment\w*|surcharge|offered|te koop|for sale|à vendre|\+)\s?(?:of|van|de|for|aan|voor|at|à|\s)*\W*$", re.I)
@@ -189,6 +193,9 @@ def offers(sentence: str) -> list[tuple[str | None, int, bool]]:
     if not its:
         return []
     words, no, works = ({what: [m.start() for m in r.finditer(sentence)] for what, r in _THINGS}, *([m.start() for m in r.finditer(sentence)] for r in (_NO_SALE, _WORKS)))
+
+    if owed(sentence):
+        no = [i for i in no if not _ITS_COST.match(sentence, i)]
 
     def thing(a: int, b: int, asked: bool = False) -> str | None:
         there = {what: max(i for i in at if a <= i < b) for what, at in words.items() if any(a <= i < b for i in at)}
@@ -290,6 +297,31 @@ def held(text: str, box: int | None, price: int) -> bool:
     return any(r == 0 or r in small or any(r - n in small and r - n != n for n in small) for r in left)
 
 
+# What the asking price includes though it has to be bought: "including the compulsory parking space of €19,000", "the compulsory garage is included".
+_DUTY = r"(?:compulsory|mandatory|obligatory|verplicht\w*|obligatoire)\b"
+_SO_FAR = r"(?:(?!\b(?:not|niet|pas|non|geen)\b|n['’]t\b)[^;])"            # what may stand between the two words: nothing that denies
+_HOLDS = re.compile(
+    r"(?<!not )(?<!n't )(?<!n’t )(?<!niet )(?<!non )\b(?:including|includes?|inclusief|incl\.?|met inbegrip van|omvat|y compris|incluant|inclut|comprend)\s+(?!pas\b|niet\b|not\b)"
+    rf"(?:(?:an?|the|de|het|een|le|la|une?)\s+|l['’])?(?:(?:\w+\s+){{0,3}}?{_DUTY}|(?:\w+\s+){{0,2}}?{_A_THING}\w*{_SO_FAR}{{0,40}}?\b{_DUTY})"
+    rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:is|are|zijn|est|sont)\s+(?:(?!not|niet|pas|non)\w+\s+){{0,5}}?(?:inbegrepen|included|compris(?:es?)?|inclus(?:es?)?)\b"
+    rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:included|incl\.?|inbegrepen|begrepen|compris(?:es?)?|inclus(?:es?)?|already|al|déjà)\s+(?:in|dans)\s+(?:(?:the|de|het|le)\s+)?(?:(?:asking|sale)\s+|vraag|verkoop)?(?:price|prijs|prix)\b"
+    rf"|\b(?:in de (?:vraag|verkoop)?prijs|dans le prix|in the (?:asking )?price)\b{_SO_FAR}{{0,60}}?\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:inbegrepen|included|compris(?:es?)?|inclus(?:es?)?)\b", re.I)
+_DENIES = re.compile(r"\b(?:not|niet|pas|non|geen|excl\w*|without|zonder|sans)\b", re.I)
+_ON_TOP = re.compile(r"\+\s*(?:€|eur)?\s*\d|\bextra\b|\badditional\b|bovenop|on top\b|en plus\b|en sus\b|suppl[ée]ment|meerprijs|toeslag", re.I)
+
+
+def within(text: str, box: int | None) -> frozenset[int]:
+    """The compulsory purchases that the asking price includes by the words of the ad, unless the ad names a price that is the box with them on top."""
+    if not box:
+        return frozenset()
+    its = set()
+    for s in sentences(text):
+        if (m := _HOLDS.search(s)) and not _ON_TOP.search(s):
+            but = _DENIES.search(s, m.end())                    # "includes the compulsory cellar, not the compulsory garage of €28,000"
+            its |= {n for _, n, _ in offers(s[:but.start()] if but else s)}
+    return frozenset(its - {n - box for n in amounts(text)}) if its else frozenset()
+
+
 def for_the_home(sentence: str, box: int | None) -> bool:
     """Check whether the ad quotes the asking price for the home alone."""
     return any(n == box and (f := _FOR.match(sentence, b)) and not _PLACE.search(re.split(r"[,;()]|\s[-–]\s|€|\d", sentence[f.end():])[0]) for _, b, n in _amounts(sentence))
@@ -309,9 +341,30 @@ def _where(s: str) -> str:
     return "unsaid"
 
 
+# "The price does not include the compulsory garage": a denial of the price, not of the garage or the duty. One way to say it, for all the rules that read the sentence.
+_LEFT_OUT = re.compile(
+    r"\b(?:do(?:es)?(?: not|n['’]t) include|(?:omvat|omvatten|bevat)\s+niet|exclusief|n['’]inclu(?:t|ent)\s+pas|ne\s+compren(?:d|nent)\s+pas|sans\s+compter)\b"
+    r"(?=\s+(?:l['’])?(?:[\w'’]+\s+){0,4}?(?:compulsory|mandatory|obligatory|verplicht|obligatoire|(?:not?n?|niet)[\s-]option))"
+    r"|(?:(?<=price )|(?<=prijs )|(?<=prix ))(?:do(?:es)?(?: not|n['’]t) include|(?:omvat|bevat)\s+niet|n['’]inclut\s+pas|ne\s+comprend\s+pas)\b", re.I)
+
+
+_AND = re.compile(r"\s*[,;]\s+|\s+(?:en|et|and|maar|mais|but)\s+", re.I)
+
+
+def _parts(sentence: str) -> list[str]:
+    """A sentence that calls one thing compulsory and another optional, each at its price, is two: "compulsory parking at €20,000 and an optional cellar at €5,000"."""
+    if len(sentence) <= 300 and owed(sentence) and _MAY.search(sentence):
+        for m in _AND.finditer(sentence):
+            one, rest = sentence[:m.start()], sentence[m.end():]
+            if {must(one), must(rest)} == {True, False} and all(any(what for what, _, _ in offers(s)) for s in (one, rest)):
+                return [one, *_parts(rest)]
+    return [sentence]
+
+
 def sentences(text: str | None) -> list[str]:
-    """An ad's sentences, each on one line."""
-    return [" ".join(raw.split()) for raw in _SENTENCE.split(_SHORT.sub(r"\1 ", (text or "")[:WHOLE]))]
+    """An ad's sentences, each on one line, with what the price leaves out said in one way."""
+    whole = (_LEFT_OUT.sub("not included:", " ".join(raw.split())) for raw in _SENTENCE.split(_SHORT.sub(r"\1 ", _FROM.sub("vanaf", (text or "")[:WHOLE]))))
+    return [part for s in whole for part in _parts(s)]
 
 
 def said(text: str | None, box: int | None = None) -> dict | None:

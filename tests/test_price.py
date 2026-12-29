@@ -66,7 +66,8 @@ def test_values_and_unrelated_costs_do_not_price_the_garage(text):
 @pytest.mark.parametrize("text", [
     "De garage moet niet verplicht mee aangekocht worden: € 24.000.", "Garagebox voor € 24.000, dient niet verplicht aangekocht te worden.", "The garage at €24,000 does not have to be bought.",
     "Garage: 24.000 €, aucune obligation d'achat.", "Garage niet-verplicht bij te kopen voor € 24.000.", "Een ondergrondse garagebox aan € 24.000, al is dit geenszins verplicht.",
-    "Geen renovatieverplichting, garage mogelijk voor € 24.000.", "The flat is sold with a cellar, and a garage is optional for €24,000."])
+    "Geen renovatieverplichting, garage mogelijk voor € 24.000.", "The flat is sold with a cellar, and a garage is optional for €24,000.", "Garage niet verplicht maar optioneel: € 24.000.", "Garage non obligatoire, en option pour 24.000 €.",
+    "The price does not include the garage, which is optional (€24,000)."])
 def test_a_denial_means_the_purchase_is_optional(text):
     assert [(t["what"], t["price"], t["must"]) for t in price.on_top(text, 315_000)] == [("place", 24000, False)]
 
@@ -99,6 +100,45 @@ def test_what_the_price_box_holds_already_is_not_added_a_second_time():
     assert held == [{"what": "place", "kind": "closed", "price": 20000, "must": None, "held": True}] and price.together([(310_000, held)]) == []
     assert price.on_top(text, 290_000) == [{"what": "place", "kind": "closed", "price": 20000, "must": None}], "another site's box may be the flat alone"
     assert price.on_top("Price: €338,000, with the mandatory garage (+ €26,000).", 312_000)[0]["price"] == 26000, "the sum of the two is no word that the box holds it"
+
+
+@pytest.mark.parametrize("text", [
+    "€361,000, including the compulsory parking space of €19,000.", "Price: €361,000 including a compulsory parking space (€19,000).", "The price includes the compulsory garage of €19,000.",
+    "Vraagprijs € 361.000, inclusief verplichte staanplaats van € 19.000.", "De prijs is inclusief de verplicht aan te kopen garage (€ 19.000).", "Prix : 361.000 €, y compris le parking obligatoire de 19.000 €.",
+    "Prix de 361.000 € incluant l'emplacement de parking obligatoire de 19.000 €.", "€361,000, including the parking space of €19,000, which is compulsory.", "Vraagprijs € 361.000 inclusief staanplaats (verplicht, € 19.000).",
+    "In de vraagprijs van € 361.000 is de verplichte staanplaats van € 19.000 inbegrepen.", "De verplichte garage (€ 19.000) is inbegrepen in de vraagprijs.", "The compulsory garage (€19,000) is included in the price.",
+    "Le garage obligatoire (19.000 €) est compris dans le prix.",
+    "Compulsory parking: €19,000 included in the price.", "Compulsory parking space at €19,000, already in the asking price.", "Compulsory parking €19,000 (incl. in the price).", "Verplichte staanplaats: € 19.000, inbegrepen in de prijs.",
+    "Verplichte garage van € 19.000 inbegrepen in de vraagprijs.", "Parking obligatoire: 19.000 € compris dans le prix.", "Verplichte autostaanplaats van €19.000 is in de prijs inbegrepen."])
+def test_a_compulsory_place_that_the_price_includes_is_not_added_to_it(text):
+    (one,) = price.on_top(text, 361_000)
+    assert (one["price"], one["must"], one.get("held")) == (19000, True, True) and price.together([(361_000, [one])]) == []
+
+
+@pytest.mark.parametrize("text, box", [
+    ("€361,000, including the compulsory parking space of €19,000.", 342_000),       # the box is the home alone: with the place it makes the price that the text names
+    ("Price not including the compulsory parking space of €19,000.", 342_000), ("Exclusief verplichte staanplaats van € 19.000.", 342_000), ("Prix non compris le parking obligatoire de 19.000 €.", 342_000),
+    ("Kitchen included, with a compulsory parking space at €19,000.", 342_000), ("De verplichte garage (€ 19.000) is niet inbegrepen.", 342_000),
+    ("Asking price €342,000, which does not include the compulsory parking space of €19,000.", 342_000), ("The price does not include the compulsory parking space (€19,000).", 342_000),
+    ("The price doesn't include the parking space, which must be bought for €19,000.", 342_000), ("De prijs omvat niet de verplicht aan te kopen garage (€ 19.000).", 342_000),
+    ("De vraagprijs omvat niet de verplichte staanplaats van € 19.000.", 342_000), ("Le prix de 342.000 € ne comprend pas le parking obligatoire de 19.000 €.", 342_000),
+    ("Le prix n'inclut pas le parking obligatoire (19.000 €).", 342_000), ("342.000 €, sans compter le parking obligatoire de 19.000 €.", 342_000), ("€ 342.000, exclusief de niet-optionele garage van € 19.000.", 342_000),
+    ("The compulsory garage (€19,000) is not included in the price.", 342_000), ("Le garage obligatoire (19.000 €) n'est pas compris dans le prix.", 342_000), ("Price including VAT, compulsory parking space at €19,000.", 342_000),
+    ("De verplichte garage (€ 19.000, kosten inbegrepen) komt bij de prijs.", 342_000), ("Compulsory parking: €19,000 not included in the price.", 342_000), ("Verplichte staanplaats: € 19.000, niet inbegrepen in de prijs.", 342_000), ("De verplichte garage (€ 19.000) is niet in de prijs inbegrepen.", 342_000),
+    ("Kosten inbegrepen in de prijs. Verplichte garage: € 19.000.", 342_000),
+    ("De garage is verplicht aan te kopen en kost € 19.000.", 342_000), ("The compulsory garage costs €19,000.", 342_000), ("The parking space, which must be bought, costs €19,000.", 342_000),
+    ("Le garage obligatoire coûte 19.000 €.", 342_000), ("De vraagprijs omvat de verplichte berging, niet de verplichte garage van € 19.000.", 342_000),
+    ("The price includes the compulsory cellar, not the compulsory garage of €19,000.", 342_000), ("Le prix comprend la cave obligatoire, pas le garage obligatoire de 19.000 €.", 342_000)])
+def test_a_compulsory_place_beside_the_price_is_added_to_it(text, box):
+    assert [(t["price"], t["must"], t.get("held")) for t in price.on_top(text, box)] == [(19000, True, None)]
+
+
+@pytest.mark.parametrize("text", [
+    "The parking space is not optional: €19,000.", "The garage (€19,000) is not optional.", "De garage is niet optioneel (€ 19.000).", "Le garage n'est pas optionnel : 19.000 €.",
+    "The garage isn't optional: €19,000.", "The garage is not optional but mandatory (€19,000).", "De staanplaats is niet facultatief, prijs € 19.000.",
+    "Le parking n'est pas en option : 19.000 €.", "The parking space is by no means optional (€19,000)."])
+def test_what_is_not_optional_must_be_bought(text):
+    assert [(t["what"], t["price"], t["must"]) for t in price.on_top(text, 342_000)] == [("place", 19000, True)]
 
 
 def test_two_lines_that_a_site_glued_together_are_two():
