@@ -1,18 +1,24 @@
 """`house setup`: the site, from nothing to its first sign-in.
 
-    python -m house setup --local [--port N]
+    python -m house setup --local [--example] [--port N]
+    python -m house setup --local --take-down [--yes]
     python -m house setup [--name NAME]
     python -m house setup --task
     python -m house setup --take-down
 
-`--local` makes it on this computer alone, in Cloudflare's own runtime, with no account: a database with all its tables, the Worker's settings from
-site/wrangler.example.jsonc, a password for you, a token for the run and two keys of the site's own. Everything it makes lies in out/local/, which git
-ignores: delete that folder and it is as before. It touches neither site/wrangler.jsonc nor config/my.toml. Typed again it applies new migrations, reads older ads for parking and extra costs and replaces missing secrets.
+Either way it first gets the site's packages, as site/pnpm-lock.yaml names them.
 
-Without it the site is made on your own Cloudflare account, the one that `wrangler login` signed in to: the database, site/wrangler.jsonc, the tables, the
-four secrets and the Worker, and its address is written in config/my.toml. Cut off, it is typed again and goes on where it was; typed again later, it sends the
-code as it is now, unless the database has tables from a newer version than this folder. `--name` is what the Worker and the database are called, `house` unless you say otherwise. If the account has either by that name already, and
-the record below does not say that it was made here, it stops: it never takes over what it did not make. The secrets lie in out/setup/ until you have said that you kept them, and then nowhere on this computer.
+`--local` makes it on this computer alone, in Cloudflare's own runtime, with no account: a database with all its tables, the Worker's settings from
+site/wrangler.example.jsonc, a password for you, a token for the run and two keys of the site's own. Then it starts it (house/here.py). `--example` puts a made-up
+search and two made-up homes in, to see it work. Everything it makes lies in out/local/, which git ignores. It touches neither site/wrangler.jsonc nor
+config/my.toml. Typed again it stops the site, applies new migrations, reads older ads for parking and extra costs, replaces missing secrets and starts it again.
+With `--take-down` it deletes the site and all that its runs kept, and nothing else.
+
+Without it the site is made on your own Cloudflare account. When nobody is signed in there, it opens wrangler's sign-in in your browser. Then it makes the
+database, site/wrangler.jsonc, the tables, the four secrets and the Worker, and writes its address in config/my.toml. Cut off, it is typed again and goes on where
+it was; typed again later, it sends the code as it is now, unless the database has tables from a newer version than this folder. `--name` is what the Worker and the
+database are called, `house` unless you say otherwise. If the account has either by that name already, and the record below does not say that it was made here, it
+stops: it never takes over what it did not make. The secrets lie in out/setup/ until you have said that you kept them, and then nowhere on this computer.
 
 Two files say what you have on Cloudflare, and both are committed. site/wrangler.jsonc is what the site is made from at every deploy. site/made.json is the
 record of what this command made: the name, the database by its id, the address, the timers, and the secrets by name and never by value. `house doctor` holds the
@@ -33,6 +39,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -52,7 +59,9 @@ PORT = 8787
 APPLIED = "SELECT name FROM d1_migrations"        # the table files that a database was given, as wrangler notes them in it
 MAKE_KEY = ("crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(k=>crypto.subtle.exportKey('jwk',k.privateKey))"
             ".then(({kty,crv,d,x,y})=>console.log(JSON.stringify({kty,crv,d,x,y})))")
-SERVE = f"(cd site && corepack pnpm exec wrangler dev --local --config ../{LOCAL / CONFIG})"
+START = "uv run python -m house site"             # house/here.py
+KEPT_HERE = ("local", "run", "judge", "photos", "rooms", "collect", "examples.json")      # in out/: the local site, and what its runs keep
+BEFORE = "before.json"                            # in out/local/: which of these were in out/ before this site was made, so not its own
 
 
 class Stopped(Exception):
@@ -65,10 +74,13 @@ class Cloudflare:
     def __init__(self, root: Path):
         self.root, self.program = root, root / "site" / "node_modules" / ".bin" / "wrangler"
 
-    def _run(self, args: tuple[str, ...], drop: tuple[str, ...], shown: bool = False, **more: str) -> subprocess.CompletedProcess:
+    def _env(self, drop: tuple[str, ...]) -> dict[str, str]:
         if not self.program.exists():
-            raise Stopped("the site's packages are not there yet. Type:\n\n    (cd site && corepack pnpm install)\n\nand then this again")
-        env = {k: v for k, v in os.environ.items() if not k.startswith(drop)} | {"WRANGLER_SEND_METRICS": "false"} | more
+            raise Stopped("the site's packages are not there yet. Type:\n\n    uv run python -m house setup --local\n\nIt gets them, and makes the site on this computer")
+        return {k: v for k, v in os.environ.items() if not k.startswith(drop)} | {"WRANGLER_SEND_METRICS": "false"}
+
+    def _run(self, args: tuple[str, ...], drop: tuple[str, ...], shown: bool = False, **more: str) -> subprocess.CompletedProcess:
+        env = self._env(drop) | more
         if shown:      # wrangler may ask something: it talks to you, at this terminal
             return subprocess.run([str(self.program), *args], cwd=self.root / "site", env=env, text=True)
         return subprocess.run([str(self.program), *args], cwd=self.root / "site", env={**env, "CI": "1"}, stdin=subprocess.DEVNULL, capture_output=True, text=True)
@@ -77,9 +89,20 @@ class Cloudflare:
         """On this computer alone: every call says --local, and nothing of an account is handed on."""
         return self._run((*args, "--local"), ("CLOUDFLARE_", "CF_", "HOUSE_"))
 
+    def serve(self, config: Path, log: Path) -> int:
+        """The local site as a program that goes on when this one ends: its number. It is the first of a group of its own, so whoever stops the group stops all that it started."""
+        env = self._env(("CLOUDFLARE_", "CF_", "HOUSE_"))
+        with open(log, "wb") as said:
+            return subprocess.Popen([str(self.program), "dev", "--local", "--config", str(config)], cwd=self.root / "site", env=env,
+                                    stdin=subprocess.DEVNULL, stdout=said, stderr=subprocess.STDOUT, start_new_session=True).pid
+
     def there(self, *args: str) -> subprocess.CompletedProcess:
         """On the account that is signed in."""
         return self._run(args, ("HOUSE_",))
+
+    def login(self) -> None:
+        """Wrangler opens a browser, and waits for your yes there."""
+        self._run(("login",), ("HOUSE_",), shown=True)
 
     def delete(self, *args: str) -> None:
         """Something on the account taken away for good. Wrangler asks once more, at this terminal."""
@@ -111,6 +134,24 @@ def must(done: subprocess.CompletedProcess, what: str) -> str:
     if done.returncode:
         raise Stopped(f"{what} did not work. Wrangler said:\n{said_of(done)}")
     return done.stdout
+
+
+def packages(root: Path, say: Callable[[str], None]) -> None:
+    """The site's packages, as its lock file names them. A second time there is nothing to get. It is asked for by corepack, or by npx where Node came without corepack."""
+    from house import doctor
+    if (node := doctor.node()).do:
+        raise Stopped(f"{node.what}: {node.do}. Then type this again")
+    at = root / "site"
+    if not (at / "node_modules").exists():
+        say("Getting the site's packages …")
+    pnpm = ["corepack", "pnpm"] if shutil.which("corepack") else ["npx", "--yes", json.loads((at / "package.json").read_text(encoding="utf-8"))["packageManager"]]
+    try:
+        done = subprocess.run([*pnpm, "install", "--frozen-lockfile"], cwd=at, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              env={**os.environ, "CI": "1", "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"})
+    except OSError as e:
+        raise Stopped(f"{pnpm[0]} cannot be started ({e.strerror}). It comes with Node: get Node 22 or 24 at https://nodejs.org") from None
+    if done.returncode:
+        raise Stopped(f"the site's packages did not come. Is this computer online? The end of what was said:\n{(done.stdout + done.stderr).strip()[-1500:]}")
 
 
 def without_comments(text: str) -> dict:
@@ -219,6 +260,26 @@ def read_ads(execute: Callable, name: str, *options: str) -> None:
     must(execute("d1", "execute", name, *options, "--command", update), "updating prices")
 
 
+def own(root: Path) -> tuple[list[str], list[str]]:
+    """What is in out/ of the local site and its runs: what this set-up made, and what it leaves alone, since it was there before, or is a link to somewhere else. A
+    site that was made before this was written down has only its own folder."""
+    try:
+        before = set(json.loads((root / LOCAL / BEFORE).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        before = set(KEPT_HERE[1:])
+    there = [name for name in KEPT_HERE if (root / "out" / name).exists() or (root / "out" / name).is_symlink()]
+    its = [name for name in there if name not in before and not (root / "out" / name).is_symlink()]
+    return its, [name for name in there if name not in its]
+
+
+def for_you_alone(root: Path) -> None:
+    """The folders that hold a hunt's homes, wishes and names, closed to everybody else who uses this computer. What is made in them under `here.alone` is closed too."""
+    for name in KEPT_HERE:
+        folder = root / "out" / name
+        if folder.is_dir() and not folder.is_symlink():
+            folder.chmod(0o700)
+
+
 def held_in(file: Path) -> dict[str, str]:
     """The secrets of a local site, as wrangler reads them from its file: one a line, in quotes or bare."""
     out = {}
@@ -229,17 +290,39 @@ def held_in(file: Path) -> dict[str, str]:
     return out
 
 
-def local(root: Path, port: int | None, say: Callable[[str], None], cloud: Cloudflare) -> None:
-    """Made, or made whole: what is there already is kept, the database above all."""
+def still(root: Path, port: int | None = None) -> None:
+    """The local site stopped. Whoever calls this holds the lock (`here.alone`) until all is done that needs it still: a run would start it again."""
+    from house import here
+    h = here.here(root)
+    here.stop(root)
+    if here.taken(h.port) and port in (None, h.port):
+        raise Stopped(f"something that this command did not start answers at {h.base}. If it is this site in a terminal, stop it there with Ctrl-C, and type this again. If it is "
+                      f"another program, stop that one, or give the site another port:\n\n    {here.TYPE} setup --local --port {here.free(h.port + 1)}")
+
+
+def local(root: Path, port: int | None, example: bool, say: Callable[[str], None], cloud: Cloudflare) -> None:
+    """Made, or made whole, and started: what is there already is kept, the database above all. No run begins until it is done."""
+    from house import here
+    with here.alone(root):
+        _local(root, port, example, say, cloud)
+
+
+def _local(root: Path, port: int | None, example: bool, say: Callable[[str], None], cloud: Cloudflare) -> None:
+    from house import here
     at = root / LOCAL
     before, had = held_in(at / HELD), (at / HELD).exists()
     updating = False
     if had and (at / CONFIG).exists():
+        still(root, port)
         name = database_of(settings_at(root, LOCAL / CONFIG))["database_name"]
         updating = not_older(root, cloud.here("d1", "execute", name, "--config", str(at / CONFIG), "--json", "--command", APPLIED))
     if port is None:
-        port = settings_at(root, LOCAL / CONFIG)["dev"]["port"] if (at / CONFIG).exists() else PORT
-    at.mkdir(parents=True, exist_ok=True)
+        port = settings_at(root, LOCAL / CONFIG)["dev"]["port"] if (at / CONFIG).exists() else here.free(PORT)
+    if not at.exists():
+        others = own(root)[1]
+        at.mkdir(parents=True)
+        (at / BEFORE).write_text(json.dumps(others) + "\n", encoding="utf-8")
+    for_you_alone(root)
     s = local_settings(root, port)
     (at / CONFIG).write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     must(cloud.here("d1", "migrations", "apply", database_of(s)["database_name"], "--config", str(at / CONFIG)), "making the tables")
@@ -255,26 +338,45 @@ def local(root: Path, port: int | None, say: Callable[[str], None], cloud: Cloud
         draft.unlink(missing_ok=True)
         private(draft, text)
         draft.replace(at / file)
-    start = f"""1. Start it, in a terminal that stays open. Ctrl-C stops it.
+    here.start(root, cloud)
+    put, unseen = here.example(root) if example else (None, False)
+    say((f"The local site was there already, in {LOCAL}/. What is in its database is kept, and its tables are as this code has them."
+         + (f" Made anew, as it was missing: {', '.join(new)}." if new else "") if had else f"The site is made, on this computer alone: {LOCAL}/ holds all of it.")
+        + f" It runs, and goes on when you close this window: {here.door(here.here(root))}\n")
+    if put:
+        say(f"{put} " + (f"No judge has seen the two yet. This lets them: it takes some two minutes, and counts for your Claude plan.\n\n    {here.TYPE} run" if unseen
+                         else "The judges have seen the two: look at Today."))
+    elif not had:
+        say(f"Say there what you look for, under Settings: The search, with at least one place, and Guidance. Then switch on a property site, as docs/hunt.md says under Real ads, "
+            f"and let a run begin:\n\n    {here.TYPE} run")
+    if shutil.which("claude") is None:
+        say("\nA run needs Claude Code, and it is not here yet. Get it at https://code.claude.com/docs/en/setup, type `claude` and sign in.")
 
-    {SERVE}
 
-2. Open {s['vars']['SITE_URL']} in Chrome or Firefox and sign in with this password:
-
-    {held['SITE_PASSWORD']}
-"""
-    if had:
-        say(f"The local site was there already, in {LOCAL}/. What is in its database is kept, and its tables are as this code has them.\n"
-            + (f"Made anew, as it was missing: {', '.join(new)}.\n" if new else "") + f"If it is running, stop it first.\n\n{start}")
-        return
-    say(f"""The site is made, on this computer alone: {LOCAL}/ holds all of it.
-
-{start}
-3. See whether all is well, in a second terminal:
-
-    uv run python -m house doctor --local
-
-The password also lies in {LOCAL / HELD}, and the run's token in {LOCAL / RUN}, for you alone.""")
+def take_away(root: Path, yes: bool, say: Callable[[str], None], ask: Callable[[str], str] | None) -> None:
+    """The local site deleted, with all that its runs kept, and its run of every day. A site on an account is another matter (`take_down`)."""
+    from house import daily, here
+    if not (root / LOCAL).exists():
+        raise Stopped(f"there is no {LOCAL}/, so there is nothing to take away")
+    for link in (root / "out", root / LOCAL):
+        if link.is_symlink():
+            raise Stopped(f"{link.relative_to(root)} is a link to {link.resolve()}, and nothing is deleted through a link. Delete there yourself what you don't need. Nothing is changed")
+    its, others = own(root)
+    there = [f"out/{name}" for name in its]
+    if not yes:
+        if ask is None:
+            raise Stopped("this deletes every home, answer and note of the site on this computer. Type it yourself at a terminal, where it asks first, or add --yes")
+        say(f"This deletes, for good, the site on this computer with every home, answer and note in it, and what its runs kept: {', '.join(there)}.")
+        if ask("Type yes to delete it: ").strip().lower() != "yes":
+            raise Stopped("nothing is deleted")
+    with here.alone(root):      # to the end: a run that begins now would find half a site, or make a new one
+        daily.off(root)
+        if (root / LOCAL / CONFIG).exists() and (root / LOCAL / HELD).exists():
+            still(root)
+        for path in (root / name for name in there):
+            shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
+    say(f"Gone: {', '.join(there)}." + (f" Left as it is, since nothing says that this set-up made it: {', '.join(f'out/{name}' for name in others)}." if others else "")
+        + f" To make a new site: {here.TYPE} setup --local")
 
 
 # ---------------------------------------------------------------- on an account
@@ -404,7 +506,12 @@ def begin(root: Path, name: str, say: Callable[[str], None], cloud: Cloudflare) 
 
 
 def on_account(root: Path, name: str | None, say: Callable[[str], None], ask: Callable[[str], str], cloud: Cloudflare) -> None:
-    account = signed_in(cloud)
+    try:
+        account = signed_in(cloud)
+    except Stopped:
+        say("Nobody is signed in to Cloudflare here. Your browser opens now: sign in and say yes there.")
+        cloud.login()
+        account = signed_in(cloud)
     made = recorded(root) or begin(root, name or "house", say, cloud)
     if not (root / REAL).exists():      # cut off between the two files
         write_settings(root, made)
@@ -444,7 +551,7 @@ def on_account(root: Path, name: str | None, say: Callable[[str], None], ask: Ca
     say(f"""
 Neither is on this computer any more. Next:
 
-1. Sign in at {address} and set The search, Guidance and at least one place.
+1. Sign in at {address}. Under Settings, fill in The search, with at least one place, and Guidance.
 2. In {MINE}: the readers that you switch on, and your contact. Then commit {MINE}, {REAL} and {MADE}, and push them to a PRIVATE repository of your own.
    {MADE} is the record of what you now have on Cloudflare. No secret stands in it.
 3. Make the task in the cloud. This prints every field of it:
@@ -475,7 +582,7 @@ def task(root: Path, say: Callable[[str], None]) -> None:
     host = address.split("://", 1)[1].rstrip("/")
     say(f"""At https://claude.ai/code, a new cloud environment:
 
-    Name             house-hunt
+    Name             open-house
     Network access   Full
     Setup script     (empty)
 
@@ -490,9 +597,9 @@ Save it, then open it again to edit it:
 
 At https://claude.ai/code/routines, a new scheduled task:
 
-    Name         House hunt
+    Name         Open House
     Repository   {origin(root) or 'your private repository'}
-    Environment  house-hunt
+    Environment  open-house
     Schedule     every day. For 8:07 and 13:07, edit it, choose Custom, and give: CRON_TZ=Europe/Brussels 7 8,13 * * *
     Model        {MODEL}
     Connectors   none: take each one out
@@ -538,19 +645,25 @@ By hand, at https://claude.ai/code: the scheduled task, and the environment with
 
 
 def cmd_setup(here: bool = False, port: int | None = None, fields: bool = False, down: bool = False, name: str | None = None, root: Path = ROOT, say: Callable[[str], None] = print,
-              ask: Callable[[str], str] | None = None, cloud: Cloudflare | None = None) -> int:
+              ask: Callable[[str], str] | None = None, cloud: Cloudflare | None = None, example: bool = False, yes: bool = False) -> int:
+    if ask is None and sys.stdin.isatty() and sys.stdout.isatty():
+        ask = input
     try:
         if fields:
             task(root, say)
+        elif here and down:
+            take_away(root, yes, say, ask)
         elif here:
-            local(root, port, say, cloud or Cloudflare(root))
+            packages(root, say)
+            local(root, port, example, say, cloud or Cloudflare(root))
+        elif ask is None:
+            raise Stopped("this asks you something, and may show a password once: type it yourself, at a terminal")
         else:
-            if ask is None and not (sys.stdin.isatty() and sys.stdout.isatty()):
-                raise Stopped("this asks you something, and may show a password once: type it yourself, at a terminal")
+            packages(root, say)
             if down:
-                take_down(root, say, ask or input, cloud or Cloudflare(root))
+                take_down(root, say, ask, cloud or Cloudflare(root))
             else:
-                on_account(root, name, say, ask or input, cloud or Cloudflare(root))
+                on_account(root, name, say, ask, cloud or Cloudflare(root))
     except (Stopped, settings.ConfigError) as why:
         say(f"stopped: {why}")
         return 1
