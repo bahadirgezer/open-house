@@ -8,6 +8,8 @@ import type { Env } from '../env.ts';
 import { placeKit } from '../map/place-kit.ts';
 import { BLANKS, huntSql, notTurnedAway, Refused, shortlistOf } from '../store.ts';
 import { BUILDING } from './fold.ts';
+import { streetOf } from './html.ts';
+import { PAY } from './price.ts';
 
 type Json = Record<string, unknown>;
 
@@ -23,8 +25,8 @@ export const PRECISION = ['exact', 'street', 'none'];
 export const REGIONS = ['be-vl', 'be-bru'];
 const FIELDS = ['property_id', 'looked_up_at', 'read_lat', 'read_lon', 'region', 'precision', 'parcel_capakey', 'parcel_ring', 'parcel_m2',
   'parcel_source', 'garden_lat', 'garden_lon', 'noise_front', 'noise_garden', 'noise_source', 'flood_plot', 'flood_near', 'flood_source', 'error'];
-/** What a lookup reads. A row for a point no map covers, or for a location known to the street
- *  only, holds none of them; Brussels holds none of the Flemish ones. */
+/** What a lookup reads. A row for a point no map covers, or for a point that is not exact,
+ *  holds none of them; Brussels holds none of the Flemish ones. */
 const FACTS = ['parcel_capakey', 'parcel_ring', 'parcel_m2', 'parcel_source', 'garden_lat', 'garden_lon', 'noise_front', 'noise_garden',
   'noise_source', 'flood_plot', 'flood_near', 'flood_source'];
 const FLEMISH = ['parcel_capakey', 'parcel_ring', 'parcel_m2', 'parcel_source', 'garden_lat', 'garden_lon', 'flood_plot', 'flood_near', 'flood_source'];
@@ -131,7 +133,7 @@ export function checkPlaces(rows: Json[], now: number): PlaceRow[] {
     const unasked = region === null ? held(FACTS) : row.precision !== 'exact' ? held(FACTS) : region === 'be-bru' ? held(FLEMISH) : undefined;
     if (unasked) {
       throw no(unasked, region === null ? 'must be null for a home outside Flanders and Brussels: no map covers it'
-        : row.precision !== 'exact' ? 'must be null when the location is known to the street only: nothing is read at the point'
+        : row.precision !== 'exact' ? 'must be null when the location is not exact: nothing is read at the point'
           : 'must be null in Brussels: the Flemish cadastre and flood map stop at its border');
     }
     return {
@@ -207,9 +209,8 @@ export function placeMoves(into: string): string {
 export const PLACE_PAGE = 500;
 
 /** For the run: every home it may look up (not merged away, not gone, with coordinates), what it
- *  needs to decide how (its type; whether it has a house number, without which the portal's pin
- *  is a street's and not a home's), and what its place says of the last look: when, the point it
- *  was read at, its precision and its error. All null for a home never looked up. */
+ *  needs to decide how (its type and whether it has a house number), and what its place says
+ *  of the last look: when, the point it was read at, its precision and its error. All null for a home never looked up. */
 export async function statePlaces(env: Env, after: string): Promise<{ rows: Json[]; next: string | null }> {
   const res = await env.DB.prepare(
     `SELECT p.id AS property_id, p.lat, p.lon, p.type, (p.number IS NOT NULL AND trim(p.number, ${BLANKS}) <> '') AS has_number,
@@ -265,6 +266,7 @@ export function noiseRead(row: Json): Noise | null {
 export interface Readings {
   at: number;
   precision: string;
+  adStreet: boolean | null;
   region: string | null;
   ring: Array<[number, number]> | null;
   m2: number | null;
@@ -288,11 +290,13 @@ export function readings(row: Json | null | undefined): Readings | null {
   }
   const region = REGIONS.includes(row.region as string) ? (row.region as string) : null;
   const precision = PRECISION.includes(String(row.precision)) ? String(row.precision) : 'none';
+  const streets: unknown[] = row.ad_streets ? JSON.parse(String(row.ad_streets)) : [];
   // Flood is read at an exact point in Flanders and nowhere else, whatever a row says.
   const flooded = region === 'be-vl' && precision === 'exact';
   return {
     at: Number(row.looked_up_at),
     precision,
+    adStreet: streets.length ? streets.some(streetOf) : null,
     region,
     ring,
     m2: typeof row.parcel_m2 === 'number' && row.parcel_m2 > 0 ? row.parcel_m2 : null,
@@ -312,6 +316,11 @@ export function readings(row: Json | null | undefined): Readings | null {
 const whereRead = (): string => `${within('p.lat', 'p.lon', 'pl.read_lat', 'pl.read_lon')}
   AND (pl.precision IS NOT 'exact' OR (p.number IS NOT NULL AND trim(p.number, ${BLANKS}) <> ''))`;   // a function: BLANKS is store.ts's, read at call time
 
+// A home can keep a street its current ads omit. Only an inexact place needs their words.
+const AD_STREETS = `CASE WHEN pl.precision <> 'exact' THEN
+  (SELECT json_group_array(json_extract(l.data, '$.street')) FROM listings l WHERE l.property_id = p.id AND l.gone = 0)
+  END AS ad_streets`;
+
 /** A home's place, for a page. A reading belongs to the point it was read at: when a later
  *  listing has moved the home more than 5 m from there, or left it without coordinates, the
  *  stored row is another point's and is not given. Every page then says "not read yet", until
@@ -320,7 +329,7 @@ const whereRead = (): string => `${within('p.lat', 'p.lon', 'pl.read_lat', 'pl.r
  *  page can ask for it beside its other reads. */
 export async function placeOf(env: Env, id: string): Promise<Readings | null> {
   return readings(await env.DB.prepare(
-    `SELECT pl.*, p.type AS home_type FROM place pl JOIN properties p ON p.id = pl.property_id WHERE pl.property_id = ? AND ${whereRead()}`,
+    `SELECT pl.*, p.type AS home_type, ${AD_STREETS} FROM place pl JOIN properties p ON p.id = pl.property_id WHERE pl.property_id = ? AND ${whereRead()}`,
   ).bind(id).first<Json>());
 }
 
@@ -342,7 +351,7 @@ export const OTHERS_DRAWN = 40;
 export async function othersOf(env: Env, hunt: string, id: string): Promise<Others> {
   const h = huntSql(hunt);
   const res = await env.DB.prepare(
-    `SELECT p.id, p.street, p.number, p.box, p.postcode, p.lat, p.lon, p.price, p.main_photo AS photo, p.type AS home_type, ${BUILDING('p')} AS fold_key, v.tier, COUNT(*) OVER () AS total, pl.*
+    `SELECT p.id, p.street, p.number, p.box, p.postcode, p.lat, p.lon, ${PAY('p')} AS price, p.main_photo AS photo, p.type AS home_type, ${BUILDING('p')} AS fold_key, v.tier, COUNT(*) OVER () AS total, pl.*, ${AD_STREETS}
      FROM properties h JOIN properties p ON p.id <> h.id
        LEFT JOIN verdicts v ON v.property_id = p.id AND v.hunt_id = ${h} AND v.current = 1
        LEFT JOIN place pl ON pl.property_id = p.id AND ${whereRead()}
@@ -411,7 +420,7 @@ export function rainWords(r: Readings | null): [string | null, string, boolean] 
   if (!r) return [null, 'Rain: not read yet.', true];
   if (r.region === null) return [null, 'Rain: no flood map covers this place.', true];
   if (r.region === 'be-bru') return [null, 'Rain: no flood map for Brussels here.', true];
-  if (r.precision !== 'exact') return [null, 'Rain: not read, for the same reason.', true];
+  if (r.precision !== 'exact') return [null, 'Rain: not read.', true];
   const { plot, near } = r;
   if (plot === null && near === null) return [null, r.error ? 'Rain: not read yet.' : 'Rain: not read.', true];
   if (plot) return [FLOOD[plot]![0], `Rain: part of the plot is flood-prone, ${FLOOD[plot]![1]}${near === null ? '; the street was not read' : ''}.`, false];

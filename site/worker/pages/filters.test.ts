@@ -88,9 +88,9 @@ test('energy label and parking come from the listing data; unknown stays', async
   assert.deepEqual((await list(env, '/all?epc=A&epc=B')).ids.sort(), ['p_aplus', 'p_b', 'p_q']);
   assert.match((await list(env, '/all?epc=A&epc=B')).html, /1 home without an energy label/);
   assert.deepEqual((await list(env, '/all?parking=garage')).ids.sort(), ['p_b'],
-    'a garage only where an ad says one: p_aplus states only an outdoor place, p_q nothing');
-  assert.deepEqual((await list(env, '/all?parking=garage_or_unsaid')).ids.sort(), ['p_aplus', 'p_b', 'p_q'],
-    'and, asked for, the homes whose garage is unknown');
+    'a garage only where an ad says one: p_aplus has only a place outside, p_q says nothing');
+  assert.deepEqual((await list(env, '/all?parking=garage_or_unsaid')).ids.sort(), ['p_b', 'p_q'],
+    'and, asked for, the home of which nothing says');
   assert.deepEqual((await list(env, '/all?parking=any')).ids.sort(), ['p_aplus', 'p_b', 'p_q']);
   assert.equal((await list(env, '/all?epc=Z')).status, 400);
   assert.equal((await list(env, '/all?parking=yes')).status, 400);
@@ -102,28 +102,55 @@ function ad(raw: DatabaseSync, id: string, source: string, data: Record<string, 
                VALUES (?, ?, ?, ?, ?, ?, 'h', 'r', NULL, 1000, 1000, 0, 0)`).run(`${source}:${id}`, id, source, id, `https://y/${id}`, JSON.stringify(data));
 }
 
-test('Garage: a garage an ad’s words name counts, one sold apart does not, and the homes that do not say are one link away', async () => {
+test('Garage keeps a home when another ad names the cost, but drops a bicycle garage on update', async () => {
   const { env, raw } = testDb({ anywhere: true });
-  home(raw, 'p_box', { data: { garage_box: 1 } });
-  home(raw, 'p_words', { data: { garage_said: 'yes' } });
-  home(raw, 'p_apart', { data: { garage_box: 1, garage_said: 'extra' } });
-  home(raw, 'p_none', { data: { garage_said: 'no' } });
-  home(raw, 'p_quiet', { data: {} });
   home(raw, 'p_two', { data: { garage_said: 'yes' } });
-  ad(raw, 'p_two', 'site-b', { garage_box: 1, garage_said: 'extra' });   // a second garage at a price: the first stays his
+  ad(raw, 'p_two', 'site-b', { garage_box: 1, garage_said: 'extra' });
   home(raw, 'p_counted', { data: { parking_indoor: 1 } });
-  ad(raw, 'p_counted', 'site-b', { garage_said: 'extra' });               // the place one portal counts, another sells apart
+  ad(raw, 'p_counted', 'site-b', { garage_said: 'extra' });
+  home(raw, 'p_bikes', { data: { garage_said: 'yes', parking_said: null } });
+  assert.deepEqual((await list(env, '/all?parking=garage')).ids.sort(), ['p_counted', 'p_two']);
+});
+
+/** Store a separate reading for the current description. */
+function asked(raw: DatabaseSync, key: string, kind: string | null, how: string | null, price: number | null = null): void {
+  raw.prepare(`INSERT INTO ad_parking (key, kind, how, price, quote, chars, edition, at) SELECT key, ?, ?, ?, NULL, length(json_extract(data, '$.description')), 1, 1 FROM listings WHERE key = ?`).run(kind, how, price, key);
+}
+
+test('Garage: a place inside counts, in the price or on top of it, by the judges, the words or the form; one outside does not', async () => {
+  const { env, raw } = testDb({ anywhere: true });
+  const said = (kind: string, how: string, price: number | null = null) => ({ parking_said: { kind, how, price } });
+  home(raw, 'p_box', { data: { garage_box: 1 } });
+  home(raw, 'p_words', { data: said('closed', 'included') });
+  home(raw, 'p_apart', { data: { garage_box: 1, ...said('closed', 'extra', 35000) } });
+  home(raw, 'p_before', { data: { garage_said: 'extra' } });               // an ad from an older run
+  home(raw, 'p_perhaps', { data: said('unsaid', 'extra', 19000) });
+  home(raw, 'p_outside', { data: said('open', 'included') });
+  home(raw, 'p_drive', { data: { garage_box: 1, ...said('open', 'included') } });   // a driveway in the words, a garage in the form
+  home(raw, 'p_formout', { data: { parking_outdoor: 1, ...said('unsaid', 'extra', 30000) } });
+  home(raw, 'p_none', { data: { garage_box: 1, parking_said: { kind: null, how: 'none', price: null } } });
+  home(raw, 'p_quiet', { data: {} });
+  home(raw, 'p_asked', { data: { description: 'Staanplaats in de kelder voor € 19.000.' } });
+  asked(raw, raw.prepare(`SELECT key FROM listings WHERE property_id = 'p_asked'`).get()!.key as string, 'closed', 'extra', 19000);
+  home(raw, 'p_judged', { data: {} });
+  raw.prepare(`UPDATE verdicts SET raw = ? WHERE property_id = 'p_judged'`).run(JSON.stringify({ facts: { parking: 'extra', parking_price: 20000, tenancy: 'unknown', let_until: null } }));
   const strict = await list(env, '/all?parking=garage');
-  assert.deepEqual(strict.ids.sort(), ['p_box', 'p_two', 'p_words']);
-  assert.match(strict.html, /Homes that don’t say whether there is a garage are not shown\./);
+  assert.deepEqual(strict.ids.sort(), ['p_apart', 'p_asked', 'p_before', 'p_box', 'p_drive', 'p_formout', 'p_judged', 'p_perhaps', 'p_words']);
+  assert.match(strict.html, /Garage includes indoor spaces and spaces of unspecified kind, even at extra cost\. Homes with no information on parking are hidden\./);
   assert.match(strict.html, /href="[^"]*parking=garage_or_unsaid[^"]*">Show them too<\/a>/);
+  const words = (html: string, id: string) => [...(new RegExp(`id="r-${id}".*?</li>`, 's').exec(html)?.[0] ?? '').matchAll(/<span class="(?:catch|fw)">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(['p_drive', 'p_formout', 'p_words', 'p_apart', 'p_before', 'p_box', 'p_perhaps', 'p_asked', 'p_judged'].map((id) => words(strict.html, id)), [
+    ['Garage, by the ad’s form'], ['outside by the ad’s form', 'Parking + € 30.000'],
+    ['Garage in the price'], ['Garage + € 35.000'], ['Garage extra'], ['Garage, by the ad’s form'], ['inside or outside: not said', 'Parking + € 19.000'], ['Garage + € 19.000'], ['inside or outside: not said', 'Parking + € 20.000']]);
   const wide = await list(env, '/all?parking=garage_or_unsaid');
-  assert.deepEqual(wide.ids.sort(), ['p_box', 'p_quiet', 'p_two', 'p_words']);
+  assert.deepEqual(wide.ids.sort(), ['p_apart', 'p_asked', 'p_before', 'p_box', 'p_drive', 'p_formout', 'p_judged', 'p_perhaps', 'p_quiet', 'p_words']);
   assert.match(wide.html, /Also shown, in case they match: 1 home that doesn’t say whether there is a garage\./);
   assert.match(wide.html, /href="[^"]*parking=garage(&amp;[^"]*)?">Hide them<\/a>/);
   assert.match(wide.html, /With a garage, or not said/);
-  assert.deepEqual((await list(env, '/all?parking=any')).ids.sort(), ['p_apart', 'p_box', 'p_counted', 'p_none', 'p_quiet', 'p_two', 'p_words'],
-    'any parking place is as it was: a place stated or unknown');
+  assert.deepEqual((await list(env, '/all?parking=any')).ids.sort(), ['p_apart', 'p_asked', 'p_before', 'p_box', 'p_drive', 'p_formout', 'p_judged', 'p_outside', 'p_perhaps', 'p_quiet', 'p_words'],
+    'any place: one outside too, and a home of which nothing says');
+  const all = await list(env, '/all');
+  assert.deepEqual([words(all.html, 'p_words'), words(all.html, 'p_apart')], [[], ['Garage + € 35.000']], 'a list that does not ask says only what may catch you out');
 });
 
 test('listing status and his own status filter', async () => {
@@ -302,17 +329,17 @@ test('the property page says parking is not stated when no listing states it, an
   assert.match((await list(env, '/p/p_some')).html, /<dd>1 garage, 2 outdoor places<\/dd>/);
 });
 
-test('the property page says what an ad’s words say of a garage where no figure does, and a garage sold apart', async () => {
+test('the property page says what a home has for a car: by the words where they name a place, else by the form', async () => {
   const { env, raw } = testDb({ anywhere: true });
-  home(raw, 'p_words', { data: { garage_said: 'yes' } });
-  home(raw, 'p_apart', { data: { garage_box: 1, garage_said: 'extra' } });
-  home(raw, 'p_offer', { data: { garage_said: 'extra' } });
-  home(raw, 'p_none', { data: { garage_said: 'no' } });
-  home(raw, 'p_both', { data: { garage_box: 1, garage_said: 'yes' } });
+  home(raw, 'p_words', { data: { parking_said: { kind: 'closed', how: 'included', price: null } } });
+  home(raw, 'p_apart', { data: { garage_box: 1, parking_said: { kind: 'closed', how: 'extra', price: 35000 } } });
+  home(raw, 'p_before', { data: { garage_said: 'extra' } });
+  home(raw, 'p_none', { data: { garage_box: 1, garage_said: 'no' } });
+  home(raw, 'p_form', { data: { garage_box: 1 } });
   const row = async (id: string) => (await list(env, `/p/${id}`)).html.match(/<dt>Garage and parking<\/dt><dd[^>]*>([^<]*)<\/dd>/)?.[1];
-  assert.equal(await row('p_words'), 'A garage (in the ad’s words)');
-  assert.equal(await row('p_apart'), '1 garage, at extra cost (in the ad’s words)');
-  assert.equal(await row('p_offer'), 'A garage at extra cost (in the ad’s words)');
-  assert.equal(await row('p_none'), 'No garage (in the ad’s words)');
-  assert.equal(await row('p_both'), '1 garage', 'the figure, where the words agree with it');
+  assert.equal(await row('p_words'), 'A garage or a place inside, in the price');
+  assert.equal(await row('p_apart'), '1 garage, for € 35.000 more');
+  assert.equal(await row('p_before'), 'A garage or a place inside, at extra cost');
+  assert.equal(await row('p_none'), 'None of its own, by the ad’s words');
+  assert.equal(await row('p_form'), '1 garage');
 });

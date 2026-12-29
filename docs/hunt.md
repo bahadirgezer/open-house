@@ -40,6 +40,7 @@ It makes an empty database, a password for you and a token for the run, all in `
 1. Under **The search**, tap the row under **Where** ("0 postcodes"), type `Mechelen` and choose "Mechelen, 2800" in the list.
 2. Go back to **The search**: up to `380000`, bedrooms `2+`.
 3. Choose **Add a place**. Name it `Station`, type `Mechelen` under "Where it is" and choose "Mechelen, Station" in the list.
+   In a hunt of your own, give a place every spot that would do. With a limit on it, a home is dropped before a judge reads the ad if its own point on the map lies more than 50 metres beyond that limit from every spot you gave, even beside a station that you left out. A home without a point of its own is kept.
 4. **Save**. One Save keeps all three. The page says "Not used yet" until a run has searched with it.
 5. Under **Guidance**, write what you want in your own words, and **Save**. For these homes, for instance:
 
@@ -52,7 +53,7 @@ It makes an empty database, a password for you and a token for the run, all in `
 6. No big building works. Painting and a new kitchen are fine.
 ```
 
-How much the wishes decide, you see in `examples/README.md`: three searches over the same homes.
+[Three searches over the same homes](../examples/README.md#three-searches-over-the-same-homes) show how much the wishes decide.
 
 **6. Put two made-up homes in,** in a second terminal, in the same folder. The first line tells this terminal where the site is and gives it the run's token.
 
@@ -62,7 +63,7 @@ uv run python -m bench.example_collect
 uv run python -m house load out/examples.json --kind mac
 ```
 
-**7. Run,** in the same terminal as step 6, which knows where the site is. A run is a session of Claude Code that does what the program tells it, step by step. This one judges the two homes, each twice. It takes a few minutes and counts for your Claude plan.
+**7. Run,** in the same terminal as step 6, which knows where the site is. A run is a session of Claude Code that does what the program tells it, step by step. The first judge assesses both homes. The second checks any opportunities. It takes a few minutes and counts for your Claude plan.
 
 ```bash
 claude -p "Read ROUTINE.md in this folder and follow it exactly, but leave --collect out of its first step." --model claude-sonnet-5-6 --allowedTools "Bash(uv run python -m house:*)" Read Agent "Edit(out/**)"
@@ -78,11 +79,13 @@ uv run python -m house doctor --local
 
 Each line begins with `well` or `NO`, and below a `NO` stands what to do. It asks each model that a run uses for one word. The two homes are now on **Today**.
 
+Prices in the lists include the extras that you must buy with the home, as far as House Hunt recognises them in the ads. If none of them is a parking space, the prices also include an optional garage, or a space that could be one. The **Maximum** price filter ignores optional costs, so you can still find a home you could afford without the garage.
+
 The run prints no words from an ad or a judge’s answer because an ad could try to steer the session. Look for withheld site replies in `out/run/site-said.txt` and the reasons for a refused answer in `out/run/<run>/<hunt>/screen.problems.txt` or `out/run/<run>/<hunt>/<home>/<stage>.problems.txt`.
 
 Open either home and its photos won’t load in your browser because they point to a made-up site, `site-a.example`.
 
-**Once more?** Within half an hour the program holds the run that just ended for the last one. `rm -rf out/run` makes it forget that; then load and run again.
+**Once more?** For half an hour after a run ends, the program still takes it for the current one. `rm -rf out/run` makes it forget that; then load and run again.
 
 **To take it all away,** stop the site and delete the folder `out` with `rm -rf out`. This also deletes everything `house try` made in `out/try`.
 
@@ -208,6 +211,10 @@ If no run arrived, it names the three things that go wrong, in the order in whic
 An assessment below 65 can stand until the information about the home changes.
 
 **A newer version of the code:** `git pull open-house main`, `git push`, then `uv run python -m house setup`. Typed again, `house setup` sends the code of this folder as it is now, adds the tables that are new, and keeps every secret. It stops when this folder is older than what runs, but **it notices that only by the tables**: when the database was given a table file that this folder lacks. An older version with the same tables goes over the newer one without a word. So pull first, always.
+
+For a local site, run `uv run python -m house setup --local` again and restart the site. With or without `--local`, setup checks stored ads for parking and extra costs on your computer and updates the prices without asking a model.
+
+Update the site before the next run so the second judge can read any assessment still waiting for a decision. An earlier verdict stands while the wishes and facts behind it are the same. If settling a disagreement changes something that matters, such as the energy label, the home goes back in the queue.
 
 **To take it all away:** this deletes the Worker and the database that `site/made.json` names, and nothing else. It shows them first, and waits until you have typed the name. **Then wrangler asks twice more,** once for the Worker and once for the database: say yes to both. It cannot be undone. Cut off between the two, type it again: it shows what is left, and goes on.
 

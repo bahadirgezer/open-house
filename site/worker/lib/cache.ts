@@ -54,9 +54,9 @@ export type On = 'data' | 'answers' | 'unread' | 'sun';
  *  counter of that column, else of its table, else none (the reason for an answer is read by no
  *  kept number). A write of the Worker to any of these says so in the same batch (changed): to
  *  `answers`, the counter of the row's own hunt (`hunts`: the row is the hunt). The tests hold
- *  every write to this (lib/testdb.ts). A number kept here reads nothing else, but for what a hunt
- *  has read (`unread`), which also reads its opens and actions, the pushes of opportunities and
- *  the events that are news: writes the database says itself. */
+ *  every write to this (lib/testdb.ts). A separate reading in ad_parking needs a manual
+ *  increase of data_version.data. For `unread`, the database itself counts changes to opens,
+ *  actions, pushes and events that are news. */
 export const READS: Record<'data' | 'answers', string[]> = {
   data: ['properties', 'listings', 'verdicts', 'match_candidates', 'joins'],
   answers: ['steps',

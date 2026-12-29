@@ -91,11 +91,13 @@ def test_a_row_is_these_bytes():
     facts = (" | house | €445000 | {bed} bed | 140 m² | €3179/m² | EPC B 118 kWh/m² | garage ?, indoor ?, outdoor ?"
              " | built ? | condition ? | pc 2800 | Te koop: rijwoning met drie slaapkamers en een zonnig tuintje. "
              "De keuken is van 2022. Energielabel B. Het station ligt op tien minuten fietsen.")
-    two_ads = judge.build_input(home(listings=[listing(), listing(source="site-e", source_id="K7Q2X", bedrooms=4)]), OWNERS).doc
+    pair = home(listings=[listing(), listing(source="site-e", source_id="K7Q2X", bedrooms=4)])
+    two_ads = judge.build_input(pair, OWNERS, plain=True).doc
 
     assert screen.row(doc(**NEAR)) == HOME_ID + " | Station: Mechelen 2.7 km | Centre: Mechelen, Grote Markt 1.5 km" + facts.format(bed="3")
     assert screen.row(doc(lat=None, lon=None)) == HOME_ID + " | Station ? km | Centre ? km" + facts.format(bed="3")
     assert screen.row(two_ads) == HOME_ID + " | Station: Mechelen 2.7 km | Centre: Mechelen, Grote Markt 1.5 km" + facts.format(bed="3/4")
+    assert screen.row(judge.build_input(pair, OWNERS).doc) == screen.row(doc(**NEAR)), "the text says three"
 
 
 def places_doc(*places):

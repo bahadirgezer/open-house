@@ -54,7 +54,6 @@ const WHY: Record<string, string> = {
 /** The rest of the reasons, by what the page would have shown: hours of sun, or the sides of its rooms. */
 const HOURS: Record<string, string> = {
   soon: 'Not worked out yet. It comes by itself, within a day.',
-  never: 'No hours of sun: the ad gives no house number, so its building is not known.',
   outside: 'No hours of sun: the official maps they are worked out from are of Flanders and Brussels only.',
   gone: 'It is off the market, and was never worked out.',
 };
@@ -73,6 +72,7 @@ function pointed(s: Sun, by: string): string {
 /** Why a home has no hours of sun, where those are what one looks for (the sun map). */
 export function whyWords(s: Sun, by: string): string {
   const own = pointed(s, by), why = s.why ?? 'soon';
+  if (why === 'never') return `No hours of sun: the ad gives no ${s.home.adStreet ? 'house number' : 'street'}, so its building is not known.`;
   return own ? `${own}${why === 'soon' ? ', within a day' : ''}.` : WHY[why] ? `No hours of sun: ${WHY[why]}` : HOURS[why] ?? HOURS.soon!;
 }
 /** Why nobody can say on which side its rooms are, where the rooms are what one looks at. */

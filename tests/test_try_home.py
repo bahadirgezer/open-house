@@ -20,8 +20,12 @@ LEFT_OUT = ("read_at", "of", "at", "seconds", "print")
 
 
 def result(r: dict) -> dict:
-    """Without what a clock says, with the home's id and the judge's input as the fixture has them; the two who look at the photos at the same time end in either order."""
-    r = json.loads(json.dumps({**r, "input": hashlib.sha256(r["input"].encode()).hexdigest()}).replace(r["home"], "HOME"))
+    """Without what a clock says, with the home's id and the judge's input as the fixture has them, from before each ad had its form; the two who look at the photos at the
+    same time end in either order."""
+    doc = json.loads(r["input"])
+    for ad in doc["listings"]:
+        ad.pop("form", None)
+    r = json.loads(json.dumps({**r, "input": hashlib.sha256(judge.canonical(doc).encode()).hexdigest()}).replace(r["home"], "HOME"))
     return {**still(r), "calls": sorted(still(r["calls"]), key=lambda c: c["who"])}
 
 
@@ -44,7 +48,13 @@ def test_an_example_gives_what_it_gave_before(monkeypatch, out, name):
     now, words = json.loads(left(out, name)), examples.hunt().guidance
     assert now.pop("look")["name"] == name
     assert now.pop("judge") == (judge.judge_version if now["near"] else judge.reading_version)(words)      # of the judges' files as they are here
-    assert result(now) == {**(then := kept(name)["result"]), "calls": sorted(then["calls"], key=lambda c: c["who"])}
+    then = kept(name)["result"]
+    if len(then["verdicts"]) == 2:
+        first, last = then["verdicts"]
+        second = {k: last["verdict"][k] for k in ("tier", "score", "why")}
+        last["verdict"] = {**first["verdict"], "score": second["score"]}
+        last["raw"] = {**last["verdict"], "second": second}
+    assert result(now) == {**then, "calls": sorted(then["calls"], key=lambda c: c["who"])}
 
 
 @pytest.mark.parametrize("name", [n for n, h in HOMES.items() if h.where["street"]])

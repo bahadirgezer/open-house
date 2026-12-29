@@ -317,6 +317,10 @@ test('new facts are news: a home judged again on a changed input is pushed at th
   assert.deepEqual(toldSince(raw, T), eachOfOne(OWNER), 'the owner is told: a price cut is news');
 });
 
+/** Compare live price boxes even when the judge includes a compulsory garage. */
+const boxed = (pay: number, box: number, mailed?: number) => input(JSON.stringify({ history: [{ kind: 'new' }], home: { price: pay, status: 'for_sale' },
+  listings: [{ price: box, gone: false, detail: 'full' }, { price: 300000, gone: true }, ...(mailed ? [{ price: mailed, gone: false, detail: 'mail' }] : [])] }));
+
 test('a near miss needs two points more, unless its price or its status changed', async () => {
   // Rewording an ad can move a score across the line. Require a margin unless
   // the price or status changed, so a small fluctuation alone sends no push.
@@ -331,6 +335,9 @@ test('a near miss needs two points more, unless its price or its status changed'
     ['p_77', 76, 77, facts(null), true, 'or is no longer said'],
     ['p_80', 76, 77, facts({ 'site-a': 379000, 'site-e': 385000 }), false, 'on a second portal too, which asks more: no news'],
     ['p_81', 76, 77, facts({ 'site-a': 379000, 'site-e': 365000 }), true, 'which asks less: news'],
+    ['p_86', 76, 77, boxed(405000, 379000), false, 'the same box, with the garage counted in: no news'],
+    ['p_87', 76, 77, boxed(385000, 359000), true, 'a lower box is news, whatever the sum'],
+    ['p_88', 76, 77, boxed(405000, 379000, 365000), false, 'an email alert leaves the live asking price unchanged'],
     // The run judges no home that is under option (house/judge.py), so what it reads says for_sale before and after.
     ['p_76', 76, 77, facts(379000, '', ['status', 'relisted']), true, 'under option, and for sale again'],
     ['p_82', 76, 77, facts(379000, '', ['description', 'photos']), false, 'new photos, new words'],

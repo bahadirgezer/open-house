@@ -14,6 +14,7 @@
 
 import { placeMerge, placeMoves } from './lib/place.ts';
 import { OWNER_HUNT } from './people.ts';
+import { EXTRAS } from './lib/price.ts';
 
 export interface Joined {
   from: string;                 // the home that goes into the other
@@ -55,13 +56,20 @@ const BEST = (from: string) => `SELECT id FROM (
 /** The same of a home `?3` as it is without `?1`: of the last verdict given on each home that is in it still. */
 const STANDS_WITHOUT = BEST(`(SELECT *, ROW_NUMBER() OVER (PARTITION BY hunt_id, substr(id, 1, instr(id, ':') - 1) ORDER BY at DESC, stage_rank DESC) AS last FROM verdicts
       WHERE property_id IN (SELECT ?3 UNION ALL SELECT id FROM properties WHERE merged_into = ?3 AND id <> ?1)) WHERE last = 1`);
-/** The homes `ids` (SQL) at the price their ads on their sites ask, where those say one price. The run sends no row
- *  for a home of several ads (house/load.py), so by itself its price would stay the one of its first ad,
- *  mostly dearer than any ad of the home. */
+const MAILED = (l: string): string => `COALESCE(json_extract(${l}.data, '$.detail'), '') = 'mail'`;
+/** What may part the thousands of an amount: a dot, a comma, the two apostrophes, a space and the two that do not break. As SQL (house/price.py names has the same). */
+const PARTS = [`'.'`, `','`, `''''`, `'’'`, `' '`, 'char(160)', 'char(8239)'];
+/** Whether an ad on its site, of the home of the ad `l`, gives the amount `n` in its text, and not as a part of another: 31.200 does not stand in 312.000. */
+const NAMED = (n: string): string => `EXISTS (SELECT 1 FROM listings t WHERE t.property_id = l.property_id AND t.gone = 0
+  AND ' ' || ${PARTS.reduce((text, part) => `replace(${text}, ${part}, '')`, `json_extract(t.data, '$.description')`)} || ' ' GLOB '*[^0-9]' || CAST(${n} AS TEXT) || '[^0-9]*')`;
+/** Whether the price box of the ad `l` is to be taken for a typing error (house/price.py slips): more than a fifth under another ad's, whose amount a text names, while none names
+ *  this one. The prices are compared first, so that few texts are read. */
+const SLIP = `(EXISTS (SELECT 1 FROM listings o WHERE o.property_id = l.property_id AND o.gone = 0 AND l.price < 0.8 * o.price AND NOT ${MAILED('o')} AND ${NAMED('o.price')}) AND NOT ${NAMED('l.price')})`;
+/** Use the lowest live asking price, a typing error left aside. A mail alert fills a gap only. */
 export const ASKS = (ids: string) => {
   const its = `FROM listings l WHERE l.property_id = properties.id AND l.gone = 0 AND l.price > 0`;
-  return `UPDATE properties SET price = (SELECT MIN(l.price) ${its}) WHERE id IN (${ids}) AND merged_into IS NULL
-    AND (SELECT COUNT(DISTINCT l.price) ${its}) = 1 AND price IS NOT (SELECT MIN(l.price) ${its})`;
+  const least = `(SELECT l.price ${its} ORDER BY ${MAILED('l')}, ${SLIP}, l.price LIMIT 1)`;
+  return `UPDATE properties SET price = ${least} WHERE id IN (${ids}) AND merged_into IS NULL AND EXISTS (SELECT 1 ${its}) AND price IS NOT ${least}`;
 };
 /** The homes `ids` (SQL) as their ads still there say they stand: under option when one of them says so (some sites never
  *  do, so one is enough), gone when all of them say sold, else for sale. One with no ad there is left to the
@@ -115,6 +123,7 @@ export function joinStatements(db: D1Database, j: Joined): D1PreparedStatement[]
                     AND o.address_id = (SELECT address_id FROM properties WHERE id = ?1))`).bind(from, into, home),
     db.prepare(`UPDATE listings SET property_id = ? WHERE property_id = ?`).bind(home, from),
     db.prepare(ASKS('?1')).bind(home),
+    db.prepare(EXTRAS('?1')).bind(home),
     db.prepare(OFFERED('?1')).bind(home),
     // An event both homes have (the same kind at the same time) stays where it is: nothing is deleted.
     db.prepare(`UPDATE OR IGNORE events SET property_id = ? WHERE property_id = ?`).bind(home, from),
@@ -273,6 +282,7 @@ export function apartStatements(db: D1Database, join: JoinRow, at: number, slot:
       .bind(absorbed, home, at, byClick ? 1 : 0),
     db.prepare(`UPDATE properties SET merged_into = NULL, address_slot = ?3 WHERE id = ?1 AND merged_into = ?2 AND ${still}`).bind(absorbed, home, slot),
     db.prepare(ASKS('?1, ?2')).bind(absorbed, home),
+    db.prepare(EXTRAS('?1, ?2')).bind(absorbed, home),
     db.prepare(OFFERED('?1, ?2')).bind(absorbed, home),
     db.prepare(`INSERT INTO joins (at, kind, kept, absorbed, who, action_id, listings, carried, undoes)
                 SELECT ?1, 'apart', ?2, ?3, 'him', CASE WHEN ?4 = 1 THEN (SELECT MAX(id) FROM actions) END, ?5, '{}', ?6

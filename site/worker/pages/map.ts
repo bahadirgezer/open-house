@@ -38,6 +38,7 @@ import { WORK_PATH } from '../map/ground-work.ts';
 import type { Seen } from '../map/sun-sheet.ts';
 import { railState } from './settings.ts';
 import { countsOf, huntHead, huntName } from './switch.ts';
+import { payOf, splitWords } from '../lib/price.ts';
 
 const KIT = placeKit(COVERS);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -288,6 +289,7 @@ async function cardOf(env: Env, hunt: string, id: string, n: number, close: stri
     typeof p.living_m2 === 'number' ? `<span>${esc(p.living_m2)} m²</span>` : '',
   ].join('');
   const building = typeof p.address_key === 'string' ? addressPath(buildingOf(p.address_key)) : null;
+  const split = splitWords(p);
   const flags = verdict ? parseList(verdict.red_flags) : [], gives = verdict ? parseList(verdict.tradeoffs) : [];
   const home = `/p/${encodeURIComponent(id)}`, c = hinted(tag);
   // An ad that hides its address: the card says so, and the home has no map of its own to open.
@@ -295,7 +297,7 @@ async function cardOf(env: Env, hunt: string, id: string, n: number, close: stri
   const hidden = !placed && !streetLine(p as { street?: unknown }) ? `<p class="tm-hidn">The ad hides the address: it gives ${esc(place(p.postcode) || 'no postcode')} and nothing finer.</p>` : '';
   return `<div class="tm-ct">${back ? `<a class="back tm-back" href="${esc(back.href)}">${CHEVRON_LEFT}${esc(back.name)}</a>` : ''}<span class="tm-grab" aria-hidden="true"></span><a class="tm-x" href="${esc(close)}" aria-label="Close">${CROSS}</a></div>
 ${photo(p.main_photo) ? `<a class="tm-pic" href="${home}${c}" tabindex="-1">${photo(p.main_photo)}</a>` : ''}
-<div class="tm-t1"><h3><a href="${home}${c}">${esc(name)}</a></h3><span class="tm-pr">${typeof p.price === 'number' ? esc(euro(p.price)) : '<span class="faint">No price</span>'}</span></div>
+<div class="tm-t1"><h3><a href="${home}${c}">${esc(name)}</a></h3><span class="tm-pr">${typeof p.price === 'number' ? esc(euro(payOf(p) ?? p.price)) : '<span class="faint">No price</span>'}</span></div>${split ? `<p class="tm-pays">${esc(split)}</p>` : ''}
 <div class="tm-t2">${facts}<span class="tw ${esc(tier)}">${label(TIER_LABEL, tier)}${score !== null && tier !== 'none' ? ` ${esc(score)}` : ''}</span></div>
 ${stand ? `<p class="tm-so">${esc(stand.text)}</p>` : ''}${spread && score !== null ? `<div class="tm-sc">${scoreLine(score, spread, tier)}<p class="tm-spread">${esc(spreadWords(spread))}</p></div>` : ''}
 ${fit ? `<ul class="mkr tm-fit">${MARKS.map((k) => `<li class="r"><span class="k">${esc(MARK_LABEL[k] ?? k)}</span>${sideSaid(v, fit, k)}</li>`).join('')}</ul>` : ''}

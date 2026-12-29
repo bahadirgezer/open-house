@@ -110,11 +110,11 @@ test('a Nearest sort is built, not swapped', () => {
   const q = { hunt: OWNER_HUNT, places: [school, work], tier: [], type: [], postcode: [] } as unknown as Parameters<typeof orderOf>[0];
   const toSchool = kmSql('?7', 0, 1, 'p.lat', 'p.lon');
   const toWork = kmSql('?7', 1, 2, 'p.lat', 'p.lon');
-  assert.equal(orderOf({ ...q, sort: 'near.pl_worksq' }, undefined, '?7'), `${toWork} IS NULL, ${toWork}, p.price IS NULL, p.price, p.first_seen DESC, p.id`);
+  assert.equal(orderOf({ ...q, sort: 'near.pl_worksq' }, undefined, '?7'), `${toWork} IS NULL, ${toWork}, p.price IS NULL, (p.price + p.extra), p.first_seen DESC, p.id`);
   assert.equal(orderOf({ ...q, sort: 'near.pl_gone' }, undefined, '?7'), 'p.first_seen DESC, p.id', 'a place the hunt hasn\'t: newest');
   assert.equal(orderOf({ ...q, sort: 'near.pl_school' }), 'p.first_seen DESC, p.id', 'without the places\' parameter: newest');
   // A sort that holds the word elsewhere keeps it: nothing is swapped over the whole of a sort. Ties go by the first place.
-  assert.equal(orderOf({ ...q, sort: 'kept' }, { kept: (s) => `p.NEAR_AT, ${s.facts}` }, '?7'), `p.NEAR_AT, p.price IS NULL, p.price, ${toSchool} IS NULL, ${toSchool}`);
+  assert.equal(orderOf({ ...q, sort: 'kept' }, { kept: (s) => `p.NEAR_AT, ${s.facts}` }, '?7'), `p.NEAR_AT, p.price IS NULL, (p.price + p.extra), ${toSchool} IS NULL, ${toSchool}`);
   const source = readFileSync(new URL('../store.ts', import.meta.url), 'utf8');
   const body = /function orderOf\([^]*?\n\}/.exec(source)![0];
   assert.doesNotMatch(body, /replaceAll/);

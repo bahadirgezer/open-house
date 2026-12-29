@@ -111,6 +111,7 @@ body.tabmap .main{position:static}
 .tm-pr{margin-left:auto;font-weight:700;font-size:1.0625rem;white-space:nowrap}
 .tm-t2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:2px;color:var(--soft);font-size:.875rem}
 .tm-t2 .tw{margin-left:auto;font-weight:650}
+.tm-pays{margin:2px 0 0;font-size:.8125rem;line-height:1.35;color:var(--soft)}
 .tm-so{margin:8px 0 0;font-size:.9375rem}
 .tm-sc{margin-top:8px}
 .tm-spread{margin:2px 0 0;font-size:.8125rem;color:var(--soft)}

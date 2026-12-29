@@ -4,25 +4,27 @@
 // and a person. What each says is kept beside who says it; what settles it is said only where something does. Drawn in pages/trail.ts.
 
 import { dayMonth, TIER_LABEL, SOURCE_LABEL, euro } from './lib/html.ts';
+import { sentencesOf, type Counted } from './lib/counted.ts';
 import { wordsOf, type AdWords, type Parking } from './lib/ad-words.ts';
+import { saidOf } from './lib/parking.ts';
 
 type Json = Record<string, unknown>;
 export type Region = 'flanders' | 'brussels';
 /** `before`: the words it had until it was rewritten, oldest first, where they were kept. */
 export interface Ad { key: string; source: string; gone: boolean; first_seen: number; data: Json; before?: Array<{ until: number; text: string }> }
 /** A judge's verdict. `home`: the home it was given on, which may since have become this one. `judge`: its version; `input`: the hash of what it read; `facts`: what it read in the words of parking and a tenant. */
-export interface Verdict { id: string; home: string; stage: string; tier: string; score: number; at: number; models: string; judge: string; input: string; current: boolean; why: string;
+export interface Verdict { id: string; home: string; stage: string; tier: string; score: number; at: number; models: string; judge: string; input: string; combined?: boolean; current: boolean; why: string;
   fit: Record<string, { score?: number | null; basis?: string | null; note?: string | null }>; facts: { parking?: string; parking_price?: number | null; tenancy?: string; let_until?: string | null } | null }
 /** A room as it stands. `sides`, `ad`: the ways it faces by its photos and by its ad, in words; `hours`: of direct sun a day, a number a month. */
 export interface Room { name: string; kind: string; sides: string[]; ad: string[]; differs: boolean; guess: boolean; why: string; year: string | null; hours: number[] | null; evening: string | null; trees: boolean }
 /** A point on which the reader of the photos (`one`) and the second reader or the ad (`other`) differed, whether the reader's own answer is sure to stand, and what the third made of it. */
 export interface Point { alarm: string; one: string; other: string; stands: boolean; settled: boolean; sure: number | null; why: string }
-export interface Facts { region: Region | null; house: boolean; ads: Ad[]; verdicts: Verdict[]; answer: { thumb: number; who: string } | null; rooms: Room[];
+export interface Facts { counted?: Counted | null; region: Region | null; house: boolean; ads: Ad[]; verdicts: Verdict[]; answer: { thumb: number; who: string } | null; rooms: Room[];
   photos: Array<{ n: number; of: string; real: string; room?: string | null; flag?: string | null }>; points: Point[] }
 
 /** Who says it: each has a colour and a word of its own on the page. */
 export type By = 'form' | 'words' | 'old' | 'photos' | 'map' | 'judge' | 'person';
-export interface Saying { by: By; who: string; says: string; quote?: string; right?: true }
+export interface Saying { by: By; who: string; says: string; quote?: string; right?: true; earlierText?: true }
 /** Where they cannot all be right. `so`: what settles it, or who can; `open`: nothing here does. */
 export interface Clash { id: string; step: 'one' | 'rooms' | 'sides' | 'sun' | 'judge' | 'second' | 'you'; what: string; says: Saying[]; so: string | null; open: boolean }
 
@@ -71,7 +73,7 @@ function forms<T>(ads: Ad[], read: (a: Ad) => T | null, say: (v: T) => string, a
 const bare = <T>(s: Array<Saying & { value: T }>): Saying[] => s.map(({ value: _, ...q }) => q);
 /** An ad's own earlier words speak as an old ad does (clashesOf), under the day they were rewritten. */
 type Speaker = Ad & { until?: number; up?: boolean };
-const wordsBy = (a: Speaker): Pick<Saying, 'by' | 'who'> => (a.until ? { by: 'old', who: `${a.up ? `${sourceName(a.source)}’s words` : `An older ad on ${sourceName(a.source)},`} until ${dayMonth(a.until)}` } : a.gone ? { by: 'old', who: `An older ad on ${sourceName(a.source)}` } : { by: 'words', who: `${sourceName(a.source)}’s words` });
+const wordsBy = (a: Speaker): Pick<Saying, 'by' | 'who' | 'earlierText'> => (a.until ? { by: 'old', earlierText: true, who: `${a.up ? `${sourceName(a.source)}’s words` : `An older ad on ${sourceName(a.source)},`} until ${dayMonth(a.until)}` } : a.gone ? { by: 'old', who: `An older ad on ${sourceName(a.source)}` } : { by: 'words', who: `${sourceName(a.source)}’s words` });
 /** The same thing said by several ads, once, by the first that says it. */
 const once = (s: Saying[]): Saying[] => s.filter((q, i) => s.findIndex((o) => o.by === q.by && o.says === q.says) === i);
 
@@ -121,14 +123,25 @@ function boxes(f: Facts, ads: Ad[]): Clash[] {
   const add = (id: string, what: string, says: Array<Saying & { value: unknown }>, near: number, least = 0) => {
     const values = says.map((s) => s.value), far = values.some((v) => values.some((o) => (typeof v === 'number' && typeof o === 'number' ? Math.abs(v - o) > Math.max(least, near * Math.max(v, o)) : v !== o)));
     const now = says.filter((s) => s.by === 'form').length;
-    if (far) out.push({ id, step: 'one', what, says: bare(says), so: now === 1 ? `Its ${up.length > 1 ? 'ads say' : 'ad says'} ${says[0]!.says} now. Nothing here says why it changed.` : null, open: true });
+    if (far) out.push({ id, step: 'one', what, says: bare(says), so: now === 1 ? `Its ${up.length > 1 ? 'ads say' : 'ad says'} ${says[0]!.says} now.` : null, open: true });
   };
-  add('price', 'Asking price', forms(up, (a) => num(a.data.price), (v) => euro(v), false), 0);
+  const prices = hasOldAds(f.counted) ? ads : up;
+  add('price', 'Asking price', forms(prices, (a) => num(a.data.price), (v) => euro(v), false), 0);
   add('size', 'Living area', forms(ads, (a) => num(a.data.living_m2), (v) => `${v} m²`, false), 0.03, 2);
   if (f.house) add('plot', 'Plot', forms(ads, (a) => num(a.data.plot_m2), (v) => `${v} m²`, false), 0.03, 2);
   add('floor', 'Floor', forms(ads, (a) => (typeof a.data.floor === 'number' ? a.data.floor : null), (v) => (v === 0 ? 'ground' : String(v)), false), 0);
   add('built', 'Built', forms(ads, (a) => num(a.data.build_year), String, false), 0.002);
   return out;
+}
+
+/** An ad's words. Where the run read its place for a car as in the price, extra or none (house/parking.py), that reading counts, as it does in the Parking row. */
+function readWords(ad: Ad): AdWords {
+  const w = wordsOf(ad.data.description), p = w.parking, said = saidOf(ad.data.parking_said);
+  if (!p || !said) return w;
+  const extra = p.how === 'must' || p.how === 'can';
+  if (said === 'none') return { ...w, parking: { ...p, how: 'none', price: null } };
+  if (said.how === 'included' && extra) return { ...w, parking: { ...p, how: 'in', price: null } };
+  return said.how === 'extra' && !extra ? { ...w, parking: { ...p, how: 'can', price: said.price } } : w;
 }
 
 const HOW: Record<Parking['how'], string> = { must: 'must be bought', can: 'extra', in: 'in the price', none: 'none' };
@@ -195,17 +208,72 @@ function photos(f: Facts, spoken: Spoken): Clash[] {
 
 const APART = 3;     // points between two judges of one input that are more than a judge differs from itself (about 2)
 const called = (v: Verdict): string => `${TIER_LABEL[v.tier] ?? v.tier}, ${v.score}`;
+/** An opportunity can wait across an upgrade. A combined verdict uses the last assessment of that home on the same input. */
+export function assessmentOf(verdicts: Verdict[], final: Verdict): Verdict | undefined {
+  return verdicts.filter((v) => v.stage === 'assess' && v.home === final.home && v.input === final.input && v.at <= final.at
+    && (final.combined ? v.tier === 'opportunity' : v.judge === final.judge)).at(-1);
+}
+
 function judges(f: Facts): Clash[] {
-  const out: Clash[] = [], now = f.verdicts.find((v) => v.current), first = now?.stage === 'final' ? f.verdicts.find((v) => v.stage === 'assess' && v.input === now.input && v.at <= now.at && v.judge === now.judge) : undefined;
+  const out: Clash[] = [], now = f.verdicts.find((v) => v.current), first = now?.stage === 'final' ? assessmentOf(f.verdicts, now) : undefined;
   if (now && first && (first.tier !== now.tier || Math.abs(first.score - now.score) >= APART)) out.push({ id: 'judges', step: 'second', what: 'The verdict', says: [{ by: 'judge', who: 'The first judge', says: called(first) }, { by: 'judge', who: 'The second judge', says: called(now), right: true }], so: 'The second judge has the last word.', open: false });
   if (now && f.answer && (f.answer.thumb === 1) !== (now.tier === 'opportunity')) out.push({ id: 'person', step: 'you', what: 'Worth a visit?', says: [{ by: 'judge', who: 'The judge', says: called(now) }, { by: 'person', who: f.answer.who, says: f.answer.thumb === 1 ? 'Worth a visit' : 'Not for me', right: true }], so: `${f.answer.who === 'You' ? 'Your' : `${f.answer.who}’s`} answer stands.`, open: false });
   return out;
+}
+
+/** Sentence headings in house/settle.py and the corresponding cards on this page. */
+const TOPICS: Record<string, string> = {
+  'energy label': 'label', 'energy use': 'energy', 'living area': 'size', 'building year': 'built',
+  'several homes': 'several', flood_g: 'flood-g', flood_p: 'flood-p',
+};
+const FIELDS: Record<string, string> = { label: 'epc_label', energy: 'epc_kwh', size: 'living_m2', built: 'build_year', plot: 'plot_m2', state: 'condition' };
+
+function hasOldAds(counted: Facts['counted']): boolean {
+  return counted?.settled.some((s) => s.startsWith('old ads:')) ?? false;
+}
+
+/** Keep the evidence, but take the decision from the document that the judge read. */
+function asJudged(cards: Clash[], counted: Counted | null | undefined): Clash[] {
+  if (!counted) return cards;
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  const reasons = new Map<string, string[]>();
+  for (const sentence of unique(sentencesOf(counted))) {
+    const at = sentence.indexOf(':');
+    if (at < 1) continue;
+    const heading = sentence.slice(0, at), key = heading.toLowerCase(), id = TOPICS[key] ?? key;
+    if (!byId.has(id)) byId.set(id, { id, what: heading.replace('_', ' '), step: 'one', says: [], so: null, open: false });
+    const why = reasons.get(id) ?? [];
+    const reason = sentence.slice(at + 1).trim();
+    // The second price sentence repeats the asking price before giving the guide price.
+    why.push(id === 'price' && why.length ? reason.replace(/^.*?in the price box\. /, '') : reason);
+    reasons.set(id, why);
+  }
+  // A discarded number cannot be used to overturn the letter.
+  if (reasons.has('energy') && !reasons.has('label') && typeof counted.home.epc_label === 'string') byId.delete('label');
+  const old = hasOldAds(counted);
+  for (const [id, c] of byId) {
+    const value = counted.home[FIELDS[id] ?? id], why = reasons.get(id);
+    const open = value && typeof value === 'object' && !Array.isArray(value);
+    if (why || open) {
+      // A tick from a local comparison could point to the value the judge discarded.
+      const says = c.says.map(({ right, ...s }) => s);
+      byId.set(id, { ...c, says, so: why?.join(' ') ?? null, open: !why });
+      continue;
+    }
+    if (!old || !c.says.some((s) => s.by === 'old' && !s.earlierText)) continue;
+    const current = c.says.filter((s) => s.by !== 'old' && (id !== 'parking' || s.by === 'words'));
+    if (current.length !== 1 || (id !== 'parking' && value == null)) continue;
+    if (c.open) byId.set(id, { ...c, open: false, so: `${current[0]!.says}, as the live ad says. The older ad was withdrawn.` });
+  }
+  return [...byId.values()];
 }
 
 /** Every place where those who speak of a home cannot all be right, in the order of the steps that find them. */
 export function clashesOf(f: Facts): Clash[] {
   const live = f.ads.filter((a) => !a.gone), up = live.length ? live : f.ads, ads = live.length ? f.ads : f.ads.map((a) => ({ ...a, gone: false }));
   // Its earlier words the latest first: of a thing they said more than once, the day they last did is told.
-  const spoken: Spoken = ads.flatMap((ad): Spoken => [{ ad, w: wordsOf(ad.data.description) }, ...[...(ad.before ?? [])].reverse().map((b) => ({ ad: { ...ad, gone: true, up: !ad.gone, until: b.until }, w: wordsOf(b.text) }))]);
-  return [...boxes(f, ads), ...bedrooms(f, ads, spoken), ...energy(f, up, spoken), ...parking(f, up, spoken), ...tenant(spoken), ...photos(f, spoken), ...sun(f, spoken), ...judges(f)];
+  const spoken: Spoken = ads.flatMap((ad): Spoken => [{ ad, w: readWords(ad) }, ...[...(ad.before ?? [])].reverse().map((b) => ({ ad: { ...ad, gone: true, up: !ad.gone, until: b.until }, w: wordsOf(b.text) }))]);
+  const project = f.counted?.settled.some((s) => s.startsWith('several homes:'));
+  const adFacts = [...boxes(f, ads), ...bedrooms(f, ads, project ? [] : spoken), ...energy(f, up, spoken), ...parking(f, up, spoken)];
+  return [...asJudged(adFacts, f.counted), ...tenant(spoken), ...photos(f, spoken), ...sun(f, spoken), ...judges(f)];
 }

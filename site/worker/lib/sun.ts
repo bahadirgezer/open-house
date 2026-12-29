@@ -3,6 +3,7 @@
 // three whenever one of them changes. The sums are sun-kit.ts's.
 
 import type { Env } from '../env.ts';
+import { streetOf } from './html.ts';
 import { BLANKS, CONTRACT, Refused } from '../store.ts';
 import { freeFrom, keyOf, onStreet, sideOf, sidesOn } from './sides.ts';
 import { buildingOf, cameLast, countsAs, fiveOf, floorSet, isSided, layersOf, likely, OUTDOORS, saidOn, saidSince, saysBuilding, standing, touchedRooms, touchOfBefore, whenOf, type Again, type Did, type HomeReading, type Known, type Layer, type RoomNow, type RoomTouch, type Row, type Said, type Seen, type SidesRead, type Standing, type When } from './rooms.ts';
@@ -482,11 +483,11 @@ export const isHouse = (type: unknown): boolean => type === 'house';
 export interface Plan { reach: number; home?: number[][]; houses: Array<[string, number[]]>; streets: number[][][]; storey?: number }
 
 /** What a page knows of a home's sun. `why`: why it has no sides, a reason of the run's, or `soon` (never worked out, or for another
- *  address or building than now: a run does it, within a day); and where no run will, `never` (its ad gives no house number),
+ *  address or building than now: a run does it, within a day); and where no run will, `never` (the street or house number is missing),
  *  `outside` (Wallonia) or `gone`. */
 export interface Sun extends Place {
   id: string; why: string | null;
-  home: { street: unknown; number: unknown; box: unknown; postcode: unknown };
+  home: { street: unknown; adStreet: boolean; number: unknown; box: unknown; postcode: unknown };
   on: number[];                  // the sides it has on the floor shown, by their number
   plan: Plan | null; back: number | null; guessed: number;
   building: string | null;       // the one its drawing is of, when that is of today's address
@@ -526,8 +527,8 @@ const photosOf = (a: Ad): string[] => (Array.isArray(a.data.photos) ? (a.data.ph
 export async function sunOf(env: Env, id: string, ads: Ad[] | null): Promise<Sun | null> {
   const [r, said] = await Promise.all([
     env.DB.prepare(READ_SUN).bind(id).first<Json>(),
-    ads ? ads : env.DB.prepare(`SELECT key, gone, json_extract(data, '$.floor') AS floor, json_extract(data, '$.photos') AS photos FROM listings WHERE property_id = ? ORDER BY gone, first_seen, key`).bind(id).all<Json>()
-      .then((q) => q.results.map((l): Ad => ({ key: String(l.key), gone: l.gone === 1, data: { floor: l.floor, photos: l.photos ? JSON.parse(String(l.photos)) : [] } }))),
+    ads ? ads : env.DB.prepare(`SELECT key, gone, json_extract(data, '$.street') AS street, json_extract(data, '$.floor') AS floor, json_extract(data, '$.photos') AS photos FROM listings WHERE property_id = ? ORDER BY gone, first_seen, key`).bind(id).all<Json>()
+      .then((q) => q.results.map((l): Ad => ({ key: String(l.key), gone: l.gone === 1, data: { street: l.street, floor: l.floor, photos: l.photos ? JSON.parse(String(l.photos)) : [] } }))),
   ]);
   return r ? readSun(r, id, said) : null;
 }
@@ -544,9 +545,11 @@ export function readSun(r: Json, id: string, ads: Ad[]): Sun {
   const rooms = roomsOf(set?.rooms ?? '{}'), map = mapped(sides, back, house, read), on = sidesOn(sides, shown, house), plan = here && r.plan ? (JSON.parse(String(r.plan)) as Plan) : null;
   const own = rows.find((q) => q.id === id), undo = set?.property_id === id ? (JSON.parse(set.undo) as unknown[]) : [], did = own?.said?.at === own?.at ? own?.said?.did ?? [] : [];
   const past = undo as Array<State | null>;
+  const live = ads.filter((a) => !a.gone);
+  const adStreet = live.length ? live.some((a) => streetOf(a.data.street)) : !!streetOf(r.street);
   return {
-    id, house, home: { street: r.street, number: r.number, box: r.box, postcode: r.postcode },
-    why: fresh ? (r.why as string | null) ?? null : r.status === 'gone' ? 'gone' : !has(r.street) || !has(r.number) ? 'never' : outside(r.postcode) ? 'outside' : 'soon',
+    id, house, home: { street: r.street, adStreet, number: r.number, box: r.box, postcode: r.postcode },
+    why: fresh ? (r.why as string | null) ?? null : r.status === 'gone' ? 'gone' : !streetOf(r.street) || !has(r.number) ? 'never' : outside(r.postcode) ? 'outside' : 'soon',
     sides, on, plan,
     lat: Number(r.lat ?? 0), lon: Number(r.lon ?? 0), x: Number(r.x ?? 0), y: Number(r.y ?? 0), top, back, guessed: Number(r.guessed ?? 0), building: here ? (r.building as string | null) ?? null : null,
     register: here && r.asked == null ? (r.building as string | null) ?? null : null,

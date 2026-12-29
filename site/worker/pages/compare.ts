@@ -12,6 +12,7 @@ import { railState } from './settings.ts';
 import { huntLine, huntName } from './switch.ts';
 import { placeCompare } from './place.ts';
 import { placeOf } from '../lib/place.ts';
+import { payOf } from '../lib/price.ts';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;   // as the /p/{id} routes take an id
 
@@ -30,7 +31,7 @@ function side(v: PropertyView, cls: string, tag?: string): string {
   const urls = v.listings.flatMap((l) => (Array.isArray(l.data.photos) ? l.data.photos : [])).filter((u): u is string => typeof u === 'string');
   const img = photo(p.main_photo ?? urls[0]);
   return `<a class="one" href="/p/${esc(p.id)}${esc(hinted(tag))}"><span class="ph">${img}</span><b><i class="key ${cls}" aria-hidden="true"></i>${esc(streetLine(p) || place(p.postcode) || 'Address unknown')}</b><span>${
-    present(p.price) ? esc(euro(Number(p.price))) : 'Price unknown'}</span></a>`;
+    present(p.price) ? esc(euro(payOf(p) ?? Number(p.price))) : 'Price unknown'}</span></a>`;
 }
 
 /** Asked without two different homes: what the page is, and how to get there. Still a 400. */

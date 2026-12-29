@@ -7,8 +7,7 @@
 
 `--local` makes it on this computer alone, in Cloudflare's own runtime, with no account: a database with all its tables, the Worker's settings from
 site/wrangler.example.jsonc, a password for you, a token for the run and two keys of the site's own. Everything it makes lies in out/local/, which git
-ignores: delete that folder and it is as before. It touches neither site/wrangler.jsonc nor config/my.toml. Typed again it leaves what is in the database, and
-makes only what is missing: new tables, or a secret that is gone.
+ignores: delete that folder and it is as before. It touches neither site/wrangler.jsonc nor config/my.toml. Typed again it applies new migrations, reads older ads for parking and extra costs and replaces missing secrets.
 
 Without it the site is made on your own Cloudflare account, the one that `wrangler login` signed in to: the database, site/wrangler.jsonc, the tables, the
 four secrets and the Worker, and its address is written in config/my.toml. Cut off, it is typed again and goes on where it was; typed again later, it sends the
@@ -39,7 +38,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from house import judge, settings
+from house import judge, parking, price, settings
 
 ROOT = judge.ROOT
 SITE = Path("site")
@@ -165,10 +164,10 @@ def local_settings(root: Path, port: int) -> dict:
     return s
 
 
-def not_older(root: Path, done: subprocess.CompletedProcess) -> None:
-    """Stops when the database was given a table file that this folder does not have: its code is older than what ran there last. `done`: the answer to APPLIED."""
+def not_older(root: Path, done: subprocess.CompletedProcess) -> bool:
+    """True for an existing database. Stop if it has migrations missing from this folder."""
     if done.returncode and "no such table: d1_migrations" in plain(done):      # an empty database: it was given none yet
-        return
+        return False
     try:
         given = {row["name"] for row in json.loads(must(done, "asking which tables the database has"))[0]["results"]}
     except (ValueError, LookupError, TypeError):
@@ -176,6 +175,48 @@ def not_older(root: Path, done: subprocess.CompletedProcess) -> None:
     if newer := sorted(given - {f.name for f in (root / "site" / "migrations").glob("*.sql")}):
         raise Stopped(f"this folder is older than what runs: the database has {', '.join(newer)}, and the folder does not. Nothing is sent. Get the newer code first "
                       "(git pull), then type this again")
+    return bool(given)
+
+
+def read_ads(execute: Callable, name: str, *options: str) -> None:
+    """Refresh older readings, including ads the run may never see again."""
+    missing = f"""(json_type(data, '$.parking_said') IS NULL OR json_type(data, '$.on_top') IS NULL
+                   OR COALESCE(json_extract(data, '$.price_reading'), 0) < {price.READING})"""
+    after = 0
+    while True:
+        query = f"""SELECT rowid AS id, last_seen, price, substr(json_extract(data, '$.description'), 1, {parking.WHOLE}) AS words
+                    FROM listings WHERE rowid > {after} AND {missing}
+                    AND json_type(data, '$.description') = 'text' ORDER BY rowid LIMIT 100"""
+        done = execute("d1", "execute", name, *options, "--json", "--command", query)
+        try:
+            rows = json.loads(must(done, "reading stored ads"))[0]["results"]
+            if not rows:
+                break
+            # Only numbers and the reader's own values go into SQL.
+            values = []
+            for row in rows:
+                words, box = row["words"], row["price"]
+                place = json.dumps(parking.said(words, box))
+                sold = json.dumps(price.on_top(words, box) or None)
+                values.append(f"({int(row['id'])},{int(row['last_seen'])},'{place}','{sold}')")
+            after = int(rows[-1]["id"])
+        except (ValueError, LookupError, TypeError):
+            raise Stopped("the stored ads could not be read") from None
+        update = f"""WITH readings(id, seen, place, sold) AS (VALUES {",".join(values)})
+                     UPDATE listings SET data = json_set(data, '$.parking_said', json(place), '$.on_top', json(sold), '$.price_reading', {price.READING})
+                     FROM readings WHERE listings.rowid = readings.id AND last_seen = seen AND {missing};
+                     UPDATE data_version SET data = data + 1 WHERE changes() > 0;"""
+        must(execute("d1", "execute", name, *options, "--command", update), "saving parking and extra costs")
+
+    # Run even after an interrupted update where all ads have already been read.
+    script = "import { EXTRAS } from './worker/lib/price.ts'; console.log(EXTRAS('SELECT id FROM properties'))"
+    try:
+        sql = subprocess.run(["node", "--import", "./worker/lib/text-modules.mjs", "--input-type=module", "-e", script],
+                             cwd=ROOT / "site", capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        raise Stopped("Node could not load the site's price calculation") from None
+    update = f"{sql}; UPDATE data_version SET data = data + 1 WHERE changes() > 0;"
+    must(execute("d1", "execute", name, *options, "--command", update), "updating prices")
 
 
 def held_in(file: Path) -> dict[str, str]:
@@ -192,14 +233,18 @@ def local(root: Path, port: int | None, say: Callable[[str], None], cloud: Cloud
     """Made, or made whole: what is there already is kept, the database above all."""
     at = root / LOCAL
     before, had = held_in(at / HELD), (at / HELD).exists()
+    updating = False
     if had and (at / CONFIG).exists():
-        not_older(root, cloud.here("d1", "execute", database_of(settings_at(root, LOCAL / CONFIG))["database_name"], "--config", str(at / CONFIG), "--json", "--command", APPLIED))
+        name = database_of(settings_at(root, LOCAL / CONFIG))["database_name"]
+        updating = not_older(root, cloud.here("d1", "execute", name, "--config", str(at / CONFIG), "--json", "--command", APPLIED))
     if port is None:
         port = settings_at(root, LOCAL / CONFIG)["dev"]["port"] if (at / CONFIG).exists() else PORT
     at.mkdir(parents=True, exist_ok=True)
     s = local_settings(root, port)
     (at / CONFIG).write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     must(cloud.here("d1", "migrations", "apply", database_of(s)["database_name"], "--config", str(at / CONFIG)), "making the tables")
+    if updating:
+        read_ads(cloud.here, database_of(s)["database_name"], "--config", str(at / CONFIG))
     new = [name for name in s["secrets"]["required"] if not before.get(name)]
     made = new_secrets() if new else {}
     held = {**before, **{name: made[name] for name in new}}
@@ -372,12 +417,13 @@ def on_account(root: Path, name: str | None, say: Callable[[str], None], ask: Ca
     kept, needed = root / KEPT, set(made["secrets"])
     if there is not None and not kept.exists() and (gone := sorted(needed - there)):
         raise Stopped(f"the site has no secret {', '.join(gone)}. Put it back first: (cd site && corepack pnpm exec wrangler secret put {gone[0]})")
-    if there is not None:
-        not_older(root, cloud.there("d1", "execute", name, "--remote", "--json", "--command", APPLIED))
+    updating = there is not None and not_older(root, cloud.there("d1", "execute", name, "--remote", "--json", "--command", APPLIED))
     if there is None and not kept.exists():
         private(kept, json.dumps(new_secrets()))
     say("Making its tables …")
     must(cloud.there("d1", "migrations", "apply", name, "--remote"), "making the tables")
+    if updating:
+        read_ads(cloud.there, name, "--remote")
     say("Sending the site …")
     address = cloud.deploy(kept if kept.exists() else None)
     text = (root / REAL).read_text(encoding="utf-8")

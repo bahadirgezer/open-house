@@ -1,8 +1,7 @@
 // What an ad's words say of the things its form has a box for, or should have: for the trail of a home (trail.ts), which puts the two side by
 // side. Dutch, French and English, by pattern and sentence by sentence, with the sentence kept, so that whoever reads the page can judge the
 // pattern too. It says nothing where it is not sure: a missed word costs a line on a page, a wrong one costs trust in it.
-// house/garage.py reads a garage alone, for the lists' filter, and its answer is in each ad's data; this reads every parking place, and also
-// whether it must be bought.
+// The filter uses house/parking.py. The trail also quotes the ad and distinguishes optional purchases from compulsory ones.
 
 export interface Said<T> { n: T; quote: string }
 /** `can`: at a price of its own, by choice or without a word about that. */
@@ -51,7 +50,7 @@ const CAN = /optione|\boptie\b|gekocht (?:kan|kunnen) worden|\bk(?:an|unnen)\b[^
 const IN = /inbegrepen|inclusief|\bincl\b|\bincluded\b|\bcompris|\binclus|hoort bij|horen bij/i;
 const NONE = /\b(?:geen|zonder) (?:eigen )?(?:garage|parking|parkeerplaats|autostaanplaats|staanplaats)(?!\s*(?:probl|zorg))|\b(?:pas de|sans) (?:garage|parking)|\bno (?:garage|parking)/i;
 const PRICE = /€\s?(\d{1,3}(?:[., ]\d{3})+|\d{4,6})|(\d{1,3}(?:[., ]\d{3})+|\d{4,6})(?:,\d{2})?\s?(?:€|eur\b|euro)/gi;
-const PLACE_PRICE = [5_000, 90_000] as const;      // a parking place's own price; a home's is above it (house/garage.py)
+const PLACE_PRICE = [5_000, 90_000] as const;      // a parking place's own price; a home's is above it
 /** A second place, on top of the one it speaks of elsewhere. */
 const SECOND = /\b(?:tweede|2de|2e|second|deuxième|2ème|nog meer)\b|\b(?:extra|bijkomende|additional) (?:garage|parkeer|staan|autostaan|parking)/i;
 const may = (s: string): boolean => CAN.test(s) || MAY.test(s);

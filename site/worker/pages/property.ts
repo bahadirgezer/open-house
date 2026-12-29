@@ -32,7 +32,10 @@ import { sunPart } from './sun.ts';
 import { roomsHref } from './which-building.ts';
 import { sunOf, type Sun } from '../lib/sun.ts';
 import { labelFor } from '../lib/energy.ts';
-import { factOf, listedOf, listedWords, parkingSaid } from '../lib/parking.ts';
+import { sentencesOf, textPrice } from '../lib/counted.ts';
+import { payOf, placeIn, splitWords } from '../lib/price.ts';
+import { factOf, onSite, parkingLine, parkingSaid } from '../lib/parking.ts';
+import { checksOf, CHECKS_FROM, type Check } from '../lib/checks.ts';
 import { called, crewOf, crewsOf, forName, homesOf, isYours, listed, NOBODY, others, possessive, shared, shortName, thumbWord, whose, withWhom, type Crew } from '../crew.ts';
 import { shareText } from '../previews.ts';
 import { welcomeCard } from './welcome.ts';
@@ -140,26 +143,12 @@ function staleLine(v: PropertyView, opts: BodyOptions): string {
 // Missing, empty, or a source's literal "None": never shown as a value.
 const has = present;
 
-/** The first value any listing states for a field. */
+/** What to count on for a field: what the judge was told, where that was settled (lib/counted.ts), else the first value an ad on its site states, else one that was taken off it. */
 function stated(v: PropertyView, field: string): unknown {
-  for (const l of v.listings) if (has(l.data[field])) return l.data[field];
+  const c = v.counted?.home;
+  if (c && field in c && !(c[field] && typeof c[field] === 'object')) return c[field];
+  for (const l of [...onSite(v.listings), ...v.listings]) if (has(l.data[field])) return l.data[field];
   return null;
-}
-
-/** Details' line for parking: what an ad's details list, read ad by ad as the Parking row reads
- *  them (lib/parking.ts): a garage two ads list, as a box and as an indoor place, is one garage.
- *  And what an ad's words say of a garage (`garage_said`, house/garage.py): where no
- *  figure counts one, and where they say the garage the figures count is sold apart. */
-function parkingWords(v: PropertyView): string {
-  const listed = listedOf(v.listings.map((l) => l.data));
-  const said = new Set(v.listings.map((l) => l.data.garage_said));
-  const figures = listed ? listedWords(listed) : '';   // '' when the ads list none of the three
-  const garaged = listed !== null && listed.garage + listed.indoor > 0;
-  const plus = (head: string) => [head, figures].filter(Boolean).join(', ');
-  if (said.has('yes')) return garaged ? figures : plus('A garage (in the ad’s words)');
-  if (said.has('extra')) return garaged ? `${figures}, at extra cost (in the ad’s words)` : plus('A garage at extra cost (in the ad’s words)');
-  if (said.has('no')) return garaged ? figures : plus('No garage (in the ad’s words)');
-  return listed ? figures || 'No garage or parking place' : '';
 }
 
 // The one-tap reasons he could give before marks took their place, as he read them: his old
@@ -394,7 +383,7 @@ export function judgeSaid(fit: Fit, k: string): string {
  *  rows draw their dots, or where nothing says the dots of an unknown as those rows draw one (none on a home the
  *  judge has not seen, whose rows draw none); and the line under it (lib/parking.ts). */
 function parkingSays(v: PropertyView, judged: boolean): string {
-  const s = parkingSaid(factOf(v.verdict?.raw), listedOf(v.listings.map((l) => l.data)));
+  const s = parkingSaid(factOf(v.verdict?.raw), v.listings, placeIn(v.property));
   return s.word === null ? `${judged ? dots(null) : ''}<span class="vh">not known. </span><span class="n q">${esc(s.note)}</span>`
     : `<span class="val">${esc(s.word)}</span><span class="n">${esc(s.note)}</span>`;
 }
@@ -448,16 +437,29 @@ function notesBlock(v: PropertyView, now: number, opts: BodyOptions): string {
     hidden(v, opts)}<textarea id="note-${id}" name="body" rows="1" maxlength="2000" required placeholder="${together ? 'What decided it?' : 'What decided it? The judge reads this.'}" data-draft="note:${id}">\n</textarea>${draft}<div class="nb"><button class="btn quiet"${aria(named('Add note', opts))}>Add note</button></div></form></div>`;
 }
 
+/** The photos a home's page has: those of its first ad that has some, thirty at most. And behind them (`more`), in the viewer alone, those that a thing
+ *  to check points at and these have not: of another of its ads, while that ad still shows them. */
+function galleryOf(v: PropertyView) {
+  const of = (l: PropertyView['listings'][number] | undefined) => (Array.isArray(l?.data.photos) ? l.data.photos : []).filter((u): u is string => typeof u === 'string' && /^https:\/\//.test(u));
+  // Live ads come first. Say when the photos came from an older one.
+  const ad = v.listings.find((l) => Array.isArray(l.data.photos) && l.data.photos.length);
+  const urls = of(ad).slice(0, 30);
+  const shown = new Set(v.listings.flatMap(of));
+  const cited = checksFor(v).flatMap((c) => c.where).flatMap((w) => ('url' in w && shown.has(w.url) && !urls.includes(w.url) ? [w.url] : []));
+  return { urls, more: [...new Set(cited)], gone: urls.length && ad?.gone };
+}
+
 /** The photos: on a phone a short strip, side by side, each with its count; on a desktop a
  *  gallery. Each opens the viewer at itself. `byRoom`: the page that has them room by room
  *  (pages/rooms.ts), of a home whose rooms are read. */
-function photos(urls: string[], lead = false, byRoom: string | null = null): { hero: string; viewer: string } {
+function photos({ urls, more }: { urls: string[]; more: string[] }, lead = false, byRoom: string | null = null): { hero: string; viewer: string } {
   if (!urls.length) return { hero: '', viewer: '' };
   const n = urls.length, rooms = byRoom ? `<a href="${esc(byRoom)}">By room</a>` : '';
   const hero = `<div class="hero" id="top">${urls.map((u, i) => `<a href="#ph-${i + 1}" aria-label="Photo ${i + 1} of ${n}, full screen">${photo(u, lead && i === 0)}<span class="count">${i + 1} / ${n}</span></a>`).join('')}
 <span class="alls">${rooms}<a href="#photos">All ${n} photos</a></span></div>`;
   const viewer = `<div class="viewer" id="photos" role="dialog" aria-label="Photos"><div class="vt"><a class="done" href="#top">Done</a><span>${n} photos</span><span>${rooms}</span></div>
-<div class="slides">${urls.map((u, i) => `<figure id="ph-${i + 1}">${photo(u)}<figcaption>${i + 1} of ${n}</figcaption></figure>`).join('')}</div></div>`;
+<div class="slides">${urls.map((u, i) => `<figure id="ph-${i + 1}">${photo(u)}<figcaption>${i + 1} of ${n}</figcaption></figure>`).join('')}${
+    more.map((u, i) => `<figure id="ph-${n + i + 1}">${photo(u)}<figcaption>From another ad of this home</figcaption></figure>`).join('')}</div></div>`;
   return { hero, viewer };
 }
 
@@ -773,6 +775,31 @@ function reasons(v: PropertyView): string {
   return groups.length ? `<div class="reasons">${groups.map(([kind, sign, head, list]) => `<h3>${head}</h3>${tagList(kind, sign, list)}`).join('')}</div>` : '';
 }
 
+/** What the page tells of the things to check: those of the verdict that stands, of a home worth going to look at. */
+const checksFor = (v: PropertyView): Check[] => (v.verdict && Number(v.verdict.score) >= CHECKS_FROM ? checksOf(v.verdict.raw) : []);
+
+/** The things to check, after what to ask: each what it is, what to ask or to look at, and where it is to be seen: the ad's own words, or the photo,
+ *  which opens in the viewer. Nothing where there is none. */
+function thingsToCheck(v: PropertyView): string {
+  const some = checksFor(v);
+  if (!some.length) return '';
+  const { urls, more } = galleryOf(v), all = urls.length ? [...urls, ...more] : [];
+  const site = (key: string | null) => {
+    const ad = v.listings.find((l) => l.key === key);
+    return ad ? `${SOURCE_LABEL[ad.source] ?? ad.source}${ad.gone ? ', an ad since taken off' : ''}` : 'An ad of this home';
+  };
+  const one = (c: Check) => {
+    const words = c.where.flatMap((w) => ('words' in w ? [`<p class="ev">“${esc(w.words)}” <span>${esc(site(w.listing))}</span></p>`] : []));
+    const pics = c.where.flatMap((w) => {
+      if (!('url' in w)) return [];
+      const i = all.indexOf(w.url), name = i < urls.length ? `Photo ${i + 1}` : 'Photo in another ad';
+      return i < 0 ? ['<span class="lost">A photo that the ad no longer shows</span>'] : [`<a href="#ph-${i + 1}" aria-label="${name}, full screen">${photo(w.url)}<span>${name}</span></a>`];
+    });
+    return `<li><p class="rk">${esc(c.remark)}</p><p>${esc(c.check)}</p>${words.join('')}${pics.length ? `<div class="pics">${pics.join('')}</div>` : ''}</li>`;
+  };
+  return `<div class="reasons"><h3>Things to check</h3><ul class="chk">${some.map(one).join('')}</ul></div>`;
+}
+
 /** The same two answers in a compact bar, for when the inline ones are out of view: above the tab
  *  bar on a phone, at the foot of the home on a desktop. Hidden until the page's script shows it
  *  (lib/html.ts BAR), which also keeps it saying what the inline answers say: a tap on it is a tap
@@ -844,7 +871,7 @@ ${has(verdict.why) ? `<p class="say">${esc(verdict.why)}</p>` : ''}${moved}${gui
     : out ? `<p class="tierline"><span class="t none">Not judged</span><span>${esc(`Not in ${extras.whose} search`)}</span></p><p class="say soft">${
       esc(`This home is ${out.words}, so it isn’t on ${extras.whose} list and ${extras.whose} judge hasn’t looked at it. Your answer counts all the same.`)}</p>${guide}`
     : `<p class="tierline"><span class="t none">Not judged yet</span></p><p class="say soft">The judge has not seen it. Your answer counts all the same.</p>${guide}`}
-${answer(v, now, opts)}${then(v, opts)}${statusLine(v, now, opts)}${rank ? `<p class="cap rank">${esc(rank)}</p>` : ''}${reasons(v)}${marksBlock(v, opts)}${notesBlock(v, now, opts)}</section>`;
+${answer(v, now, opts)}${then(v, opts)}${statusLine(v, now, opts)}${rank ? `<p class="cap rank">${esc(rank)}</p>` : ''}${reasons(v)}${thingsToCheck(v)}${marksBlock(v, opts)}${notesBlock(v, now, opts)}</section>`;
 }
 
 /** Side by side: from a home on his shortlist, to each other one. */
@@ -932,38 +959,39 @@ function historyPart(v: PropertyView, now: number, opts: BodyOptions): string {
 export function propertyBody(v: PropertyView, now: number, opts: BodyOptions): string {
   const p = v.property;
   const extras = opts.extras ?? BARE;
-  // The ads still for sale come first (store.ts propertyView): one that is gone speaks only where no other does.
-  const withPhotos = v.listings.find((l) => Array.isArray(l.data.photos) && l.data.photos.length);
-  const urls = withPhotos ? (withPhotos.data.photos as unknown[]).slice(0, 30).filter((u): u is string => typeof u === 'string' && /^https:\/\//.test(u)) : [];
-  const pics = photos(urls, opts.lead ?? false, extras.sun?.standing.rooms.some((r) => r.photos.length) ? roomsHref(String(p.id), extras.tag) : null);
+  const gallery = galleryOf(v);
+  const pics = photos(gallery, opts.lead ?? false, extras.sun?.standing.rooms.some((r) => r.photos.length) ? roomsHref(String(p.id), extras.tag) : null);
   const mailOnly = v.listings.length > 0 && v.listings.every((l) => l.data.detail === 'mail');
   const mailedBy = mailOnly ? SOURCE_LABEL[v.listings[0]!.source] ?? v.listings[0]!.source : '';
   const described = v.listings.find((l) => typeof l.data.description === 'string' && l.data.description);
-  const old = [urls.length && withPhotos?.gone ? 'photos' : '', described?.gone ? 'description' : ''].filter(Boolean);
+  const old = [gallery.gone ? 'photos' : '', described?.gone ? 'description' : ''].filter(Boolean);
   const ofGone = old.length ? `<p class="note-mail">The ${old.join(' and the ')} ${old[0] === 'photos' ? 'are' : 'is'} from an ad that is gone.</p>` : '';
 
   // The price and, after a drop or a rise that brought the home to it, what it was: one ad's own change is not the home's (store.ts ASIDE).
   const lastPrice = v.events.find((e) => e.kind === 'price' && e.old !== null && !e.aside);
-  const was = lastPrice && Number(lastPrice.new) === Number(p.price) && Number(lastPrice.old) > 0 && Number(lastPrice.old) !== Number(p.price) ? `<span class="was">was ${esc(euro(Number(lastPrice.old)))}</span>` : '';
+  const was = lastPrice && Number(lastPrice.new) === Number(p.price) && Number(lastPrice.old) > 0 && Number(lastPrice.old) !== Number(p.price) ? `<span class="was">was ${esc(euro(Number(lastPrice.old) + (typeof p.extra === 'number' ? p.extra : 0)))}</span>` : '';
 
   const kwhRaw = Number(stated(v, 'epc_kwh'));
   const kwh = Number.isFinite(kwhRaw) && kwhRaw > 0 ? Math.round(kwhRaw) : null;
   // Where the ads disagree on the label, the one that goes with this energy use: the two may come from two ads.
-  const epc = labelFor(v.listings.map((l) => l.data.epc_label).filter(has), kwh, p.postcode);
+  const epc = v.counted && has(v.counted.home.epc_label) && typeof v.counted.home.epc_label === 'string' ? v.counted.home.epc_label
+    : labelFor(onSite(v.listings.filter((l) => has(l.data.epc_label))).map((l) => l.data.epc_label), kwh, p.postcode);
   const flood = stated(v, 'flood_zone');
-  const beds = p.bedrooms ?? stated(v, 'bedrooms');
-  const living = p.living_m2 ?? stated(v, 'living_m2');
+  const beds = (v.counted && stated(v, 'bedrooms')) ?? p.bedrooms ?? stated(v, 'bedrooms');
+  const living = (v.counted && stated(v, 'living_m2')) ?? p.living_m2 ?? stated(v, 'living_m2');
   const plot = p.plot_m2 ?? stated(v, 'plot_m2');
   const rows: Array<[string, string]> = [
     ['Bedrooms', has(beds) ? esc(beds) : ''],
     ['Living area', has(living) ? `${esc(living)} m²` : ''],
     ['Plot', has(plot) ? `${esc(plot)} m²` : ''],
-    ['Garage and parking', esc(parkingWords(v))],
+    ['Garage and parking', esc(parkingLine(factOf(v.verdict?.raw), v.listings, placeIn(p)))],
   ];
   if (has(flood)) rows.push(['Flood risk', flood === 'NON_FLOOD_ZONE' ? 'Not in a flood zone' : label({}, String(flood).toLowerCase())]);
   if (has(stated(v, 'build_year'))) rows.push(['Built', esc(stated(v, 'build_year'))]);
   if (has(stated(v, 'condition'))) rows.push(['Condition', label({}, String(stated(v, 'condition')).toLowerCase())]);
   const facts = `<dl>${rows.map(([k, val]) => `<div><dt>${k}</dt><dd${val ? '' : ' class="faint"'}>${val || 'Not stated'}</dd></div>`).join('')}</dl>`;
+
+  const told = sentencesOf(v.counted), guide = textPrice(v.counted), split = splitWords(p, true);
 
   // The numbers, drawn. First the score among his other homes: the panel says it in words, this
   // draws it, against what it is set.
@@ -1029,12 +1057,12 @@ export function propertyBody(v: PropertyView, now: number, opts: BodyOptions): s
   // Same home?'s line (a pair to answer, the other ads) follows the decision, with the ads.
   return `${bar}${pics.hero}
 <article class="d" data-shows="${esc(p.id)}"${huntAttr(extras.tag)}><div class="b-top"><div class="b-main"><div class="idl"><h1${streetLine(p) ? ' lang="nl"' : ''}>${esc(streetLine(p) || place(p.postcode) || 'Address unknown')}</h1><span class="big">${
-    has(p.price) ? esc(euro(p.price as number)) : 'Price unknown'}${was}${state}</span></div>${sub ? `<p class="sub1"><span class="sub">${esc(sub)}</span></p>` : ''}${nearLine(extras.distance)}${opts.welcome ?? ''}${opts.elsewhere ? ELSEWHERE : ''}${
+    has(p.price) ? esc(euro(payOf(p) ?? (p.price as number))) : 'Price unknown'}${was}${guide !== null && !was && !split ? `<span class="was">${esc(`${euro(guide)} in the text`)}</span>` : ''}${state}</span></div>${split ? `<p class="sub1 pays">${esc(split)}</p>` : ''}${sub ? `<p class="sub1"><span class="sub">${esc(sub)}</span></p>` : ''}${nearLine(extras.distance)}${opts.welcome ?? ''}${opts.elsewhere ? ELSEWHERE : ''}${
   newsLine(opts.read?.news, now, crewIn(opts), opts.me)}${extras.several?.strip ?? ''}
 ${mailOnly ? `<p class="note-mail">Known from a ${esc(mailedBy)} alert mail: details on ${esc(mailedBy)} only.</p>` : ''}${ofGone}
 ${verdictPart(v, now, opts)}${sameLine(extras.same, String(p.id))}${adsPart(extras.same, String(p.id), opts.back)}${comparePart(v, opts)}${howFarPart(v, extras.distance)}</div></div>
 ${sunPart(extras.sun, { me: opts.me ?? '', crew: extras.crew, tag: extras.tag, ad: v.listings.find((l) => !l.gone && /^https:\/\//.test(l.url))?.url ?? null })}<h2>The numbers</h2><div class="nums">${nums.join('')}</div>
-<h2>Details</h2>${facts}
+<h2>Details</h2>${facts}${told.length ? `<h3>What counts where the ads differ</h3><ul class="told">${told.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
 ${(extras.same?.ads.length ?? 0) > 1 ? '' : `<h2>Listed on</h2><ul class="src">${v.listings.map((l) =>
     `<li>${outLink(l.url, SOURCE_LABEL[l.source] ?? l.source)}<span>${l.gone ? '<span class="state gone">Gone</span>' : esc(euro(l.price))}</span></li>`).join('')}</ul>`}
 ${described ? `<details class="desc"><summary>Description</summary><p>${esc(described.data.description)}</p></details>` : ''}

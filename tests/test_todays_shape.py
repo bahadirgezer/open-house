@@ -83,7 +83,8 @@ def test_a_place_in_the_stead_of_one_of_the_two_is_named_to_the_judge(name):
 
 
 def test_the_input_keeps_its_bytes():
-    assert {i: hashlib.sha256(judge.build_input(h, HUNT).text.encode("utf-8")).hexdigest() for i, h in homes().items()} == BYTES
+    assert {i: hashlib.sha256(judge.build_input(h, HUNT, plain=True).text.encode("utf-8")).hexdigest() for i, h in homes().items()} == BYTES
+    assert judge.build_input(homes()["p_answered"], HUNT).doc["home"]["price"] == 439000
 
 
 # Which homes' inputs a shape moves, by hand: those whose nearest station or city is another than before.
@@ -135,7 +136,8 @@ def test_the_screeners_rows_name_the_city_and_the_station():
     rows = {i: screen.row(judge.build_input(h, HUNT).doc) for i, h in {**homes(), "p_two": two}.items()}
     assert rows["p_home"] == "p_home | Mechelen, centre 1.5 km | Mechelen 2.7 km" + FACTS.format(bed="3")
     assert rows["p_nopin"] == "p_nopin | ?, centre ? km | station ? ? km" + FACTS.format(bed="3")
-    assert rows["p_two"] == "p_two | Mechelen, centre 1.5 km | Mechelen 2.7 km" + FACTS.format(bed="3/4")
+    assert screen.row(judge.build_input(two, HUNT, plain=True).doc) == "p_two | Mechelen, centre 1.5 km | Mechelen 2.7 km" + FACTS.format(bed="3/4")
+    assert rows["p_two"] == "p_two | Mechelen, centre 1.5 km | Mechelen 2.7 km" + FACTS.format(bed="3")
 
 
 def test_the_sites_answer_for_such_a_hunt_is_read():

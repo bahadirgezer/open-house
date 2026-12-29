@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from bench import examples, places
+from house import judge
 from house.hunts import Hunt
 from house.identity import address_key, address_parts
 
@@ -14,9 +15,11 @@ PUBLIC = {"Mechelen": "mechelen", "Brussels-North": "brussels-north", "Brussels-
           "Mechelen, Grote Markt": "mechelen-centre", "Brussels, Grand-Place": "brussels-centre"}
 
 
-def add(out: dict, home: examples.Example, sun: dict | None, looked: int) -> None:
+def add(out: dict, home: examples.Example, sun: dict | None, looked: int) -> dict:
     """A home as its rows, put to those that are there. `sun`: its sun as a run works it out. `looked`: when it was looked up, which is also the day of an ad that has none."""
-    state, own = home.state(), home.row()
+    # Use the same ads for the price on the site and the facts given to the judge.
+    state = home.state()
+    own = state["property"]
     days = [e["at"] for e in state["history"]] or [looked]
     key = address_key(own["postcode"], *address_parts(own["street"], own["number"], own["box"]))      # as the run's load makes it; none without a street
     gone = {e["listing_key"]: e["at"] for e in state["history"] if e["kind"] == "gone"}
@@ -33,6 +36,7 @@ def add(out: dict, home: examples.Example, sun: dict | None, looked: int) -> Non
                        **({"old": earlier[e["listing_key"]]} if e["kind"] == "description" else {})} for e in state["history"]]
     if sun:
         out["sun"].append({**sun, "property_id": home.id, "looked_up_at": looked, "address_key": key, "asked": None})
+    return state
 
 
 def places_of(h: Hunt, public: dict[str, str]) -> str:
@@ -56,16 +60,23 @@ def searches() -> list[dict]:
 
 def rows() -> dict:
     out: dict = {"properties": [], "listings": [], "events": [], "sun": []}
-    for home in examples.homes().values():
-        add(out, home, places.sun(home), LOOKED)
-    h, boxes = examples.hunt(), examples.filter_boxes()
+    homes, h, boxes = examples.homes(), examples.hunt(), examples.filter_boxes()
+    # Share corrections across searches without changing the saved comparison.
+    out["counted"] = {}
+    for home in homes.values():
+        state = add(out, home, places.sun(home), LOOKED)
+        doc = judge.build_input(state, h).doc
+        if doc.get("settled"):
+            before = judge.build_input(state, h, plain=True).doc["home"]
+            changed = {k: v for k, v in doc["home"].items() if v != before[k]}
+            out["counted"][home.id] = {"home": changed, "settled": doc["settled"]}
     towns = [{"name": n, "lat": lat, "lon": lon} for n, lat, lon, _ in h.places[0].points]
     out["hunt"] = {"name": h.name, "stations": json.dumps(towns), "ride_km": h.ride_km, "price_centre": h.price_centre, "places": places_of(h, PUBLIC)}
     out["guidance"] = h.guidance
     # Wider than what they would tick on a property site, so that a list shows the homes a filter drops too. The one that is too far stays out, by their 4 km.
     out["search"] = {"types": ["house", "apartment"], "postcodes": sorted({*boxes["towns"], *(p["postcode"] for p in out["properties"])}),
                      "price_min": None, "price_max": 450_000, "bedrooms_min": None}
-    out["photos"] = {ad.url: name for name, home in examples.homes().items() for _, ad in home.ads}
-    out["names"] = {home.id: name for name, home in examples.homes().items()}
+    out["photos"] = {ad.url: name for name, home in homes.items() for _, ad in home.ads}
+    out["names"] = {home.id: name for name, home in homes.items()}
     return out
 

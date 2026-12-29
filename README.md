@@ -1,6 +1,6 @@
 # House Hunt
 
-I spent six weeks building House Hunt to find a home to buy in Flanders or Brussels. It collects property ads and works out which ones describe the same home. AI judges check the ads against each other, the photos and your wishes, and the site can alert you by phone.
+I spent six weeks building House Hunt to find a home to buy in Flanders or Brussels. It collects property ads and works out which ones describe the same home. When ads disagree, House Hunt works out where it can which facts to use, and shows why. AI judges check the home against your wishes, and the site can alert you by phone.
 
 [Look at the fifteen example homes online](https://open-house.bgezer.com). None is for sale: thirteen are made up, and two are made after real flats with their details changed. Start with the bright flat. All you need is a browser.
 
@@ -31,7 +31,7 @@ flowchart TD
   j2 --> page
 ```
 
-In a daily search, most homes are judged before the photos are sorted by room. You see the hours of possible direct sunlight. The calculation ignores clouds. The judges never see those hours.
+In a daily search, most homes are judged before the photos are sorted by room. A home’s page shows the hours of possible direct sunlight where they are known. They ignore clouds, and the judges never see them.
 
 | The example | |
 |---|---|
@@ -61,7 +61,11 @@ node look.mjs
 
 You need [Node](https://nodejs.org) 22 (22.18 or later) or 24. Open the address it prints. Nothing leaves your computer. Changes are lost when you stop it with Ctrl-C.
 
-On the bright flat’s page, look in its history for the words of the ad before and after the change. Open **How it was worked out** to see what the judges read.
+Try **Garage** in **All homes**. It includes indoor spaces and those whose location is unclear, and shows when a space costs extra.
+
+The price in **All homes** includes the extras that you must buy with the home, as far as House Hunt recognises them in the ads. If none of them is a parking space, it also includes an optional garage, or a space that could be one. The line below shows how the amounts add up.
+
+On the bright flat’s page, look in its history for the words of the ad before and after the change. Open **How it was worked out** to see which facts count. Look keeps the original verdicts and shows how House Hunt settles disagreements today.
 
 The same fifteen homes were judged for three searches, to show how much the wishes matter:
 
@@ -107,6 +111,8 @@ node look.mjs out/try
 ```
 
 The second command shows the home on the same pages as the example. Add `--maps` to it to see the map around the home.
+
+For a home that scores 65 or more, **Things to check** can show up to five things to ask the agent or look at on a visit. Each comes with the words of the ad or a photo that prompted it.
 
 - **What leaves your computer.** The ads, photos and wishes go to Claude. The address goes to the official address register of Flanders or Brussels, and the program asks the map services about that spot. With `--maps`, the services also see which part of the map you look at; the command lists them.
 - **Who pays.** It counts towards the plan that Claude Code is signed in with. Add `--key` to bill the key in `ANTHROPIC_API_KEY` instead. Nobody has tried a whole home that way yet.
@@ -155,7 +161,7 @@ What there is depends on the region:
 
 ## Tests
 
-There are more than 1,600, for the program and the site.
+There are more than 4,000, for the program and the site.
 
 ```bash
 uv run pytest -q

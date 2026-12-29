@@ -2,13 +2,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { exampleOf, twoSites } from '../../bench/example-answer.mjs';
-import { fill, results, rows, searches } from '../../bench/example-load.mjs';
+import { fill, HUNT, results, rows, searches } from '../../bench/example-load.mjs';
 import { serverOf } from '../../bench/example-site.mjs';
 import { picture, square } from '../../bench/example-streets.mjs';
 import { near } from '../../bench/example-town.mjs';
 import made from '../../examples/look/streets.json' with { type: 'json' };
 import { groundKit } from './map/ground-kit.ts';
-import { session } from './lib/testdb.ts';
+import { catchWords, garageWords } from './lib/draw.ts';
+import { ALL, readFilters } from './lib/filters.ts';
+import { listHomes } from './store.ts';
+import { ANYWHERE, session } from './lib/testdb.ts';
 
 const its = rows(), hunts = searches(), { ids } = exampleOf(its);
 twoSites(its.listings);
@@ -175,5 +178,44 @@ test('every home stands in its own row, clear of the buildings in the survey', (
         assert.ok(first > last, street);
       }
     }
+  }
+});
+
+test('Garage on all fifteen homes, without a hunt’s distance or price limits', async () => {
+  const filters = readFilters(new URLSearchParams('parking=garage'), ALL);
+  assert.ok(typeof filters !== 'string');
+  const { cards } = await listHomes(env, { ...filters, ...ANYWHERE, hunt: HUNT });
+  const extras = new Map([
+    ['01-sunny-flat', { total: 393000, split: '€ 365.000 + € 28.000 garage, optional', must: false }],
+    ['12-parking-told-plainly', { total: 369000, split: '€ 347.000 + € 22.000 garage, optional', must: false }],
+    ['14-bright-flat', { total: 361000, split: '€ 342.000 + € 19.000 garage', must: true }],
+  ]);
+  const list = await page('/all?parking=garage');
+  const shown = new Map(cards.flatMap((c) => (c.fold?.ids ?? [c.id]).map((id) => [id, c] as const)));
+  assert.equal(shown.size, 13);
+  for (const [name, id] of Object.entries(ids)) {
+    const card = shown.get(id);
+    if (name === '08-talks-to-the-ai' || name === '09-house-with-garden') {
+      assert.equal(card, undefined, name);
+      continue;
+    }
+    assert.ok(card, name);
+    const price = extras.get(name);
+    if (!price) {
+      assert.equal(garageWords(card.parked), 'Garage in the price', name);
+      assert.equal(card.split, '', name);
+      continue;
+    }
+    assert.equal(card.price, price.total, name);
+    assert.equal(card.split, price.split, name);
+    assert.ok(!catchWords(card.catches).some((w) => w.includes('Garage +')), name);
+    const total = `€ ${price.total / 1000}.000`;
+    const row = list.split(`id="r-${id}"`)[1]?.split('</li>')[0];
+    assert.ok(row?.includes(`<span class="price">${total}</span>`), name);
+    assert.ok(row.includes(`<span class="pays">${price.split}</span>`), name);
+    const home = await page(`/p/${id}`);
+    assert.ok(home.includes(`<span class="big">${total}`), name);
+    assert.match(home, /Garage and parking<\/dt><dd>[^<]*, € [\d.]+ of the price/, name);
+    assert.ok(home.includes(`<p class="sub1 pays">${price.split}${price.must ? ', must be bought' : ''}</p>`), name);
   }
 });

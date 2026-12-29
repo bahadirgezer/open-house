@@ -3,6 +3,7 @@
 // goes through the Worker, on real SQL.
 
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { get, INPUT, over } from './lib/testdb.ts';
 import { OWNER_HUNT } from './people.ts';
@@ -89,6 +90,31 @@ test('the run is told what each home a home is made of was judged on', async () 
 // ---------------------------------------------------------------- what a home of several ads costs
 
 
+test('a compulsory garage follows its ad through a join, a split and a change of wording', async () => {
+  const made = await world([]);
+  const sums = () => made.raw.prepare('SELECT price + extra AS total FROM properties WHERE merged_into IS NULL ORDER BY id').all().map((r) => r.total);
+  const ad = advert('b', 'p_b', 312000);
+  await send(made, 10, { listings: [{ ...ad, data: { on_top: [{ what: 'place', kind: 'closed', price: 26000, must: true }] } }] });
+  assert.deepEqual(sums(), [300000, 338000, 300000]);
+  await join(made, 20, 'b', 'a');
+  assert.deepEqual(sums(), [326000, 300000]);
+  await apart(made, 'b', 'a');
+  assert.deepEqual(sums(), [300000, 338000, 300000]);
+  await send(made, 1000, { listings: [{ ...ad, hash: 'changed', data: { on_top: null } }] });
+  assert.deepEqual(sums(), [300000, 312000, 300000]);
+});
+
+test('a price box with a typing error is not what a home asks (house/price.py slips says the same to the judge)', async () => {
+  const told = (i: string, price: number, description: string, more: object = {}) => ({ ...advert(i, 'p_a', price), data: { description, ...more } });
+  const asks = async (...ads: ReturnType<typeof told>[]) => { const made = await world([]); await send(made, 10, { listings: ads }); return costs(made).p_a; };
+  assert.equal(await asks(told('a', 248000, 'Ruime flat.'), told('b', 342000, 'Vraagprijs: € 342.000.')), 342000, 'more than a fifth less, and only the other amount stands in a text');
+  assert.equal(await asks(told('a', 31200, 'Ruime flat.'), told('b', 338000, "Prix: 338\u202f000 €, l'appartement 312'000 €.")), 338000, 'a zero too few, however the thousands are parted');
+  assert.equal(await asks(told('a', 248000, 'Nu voor 248 000 euro!'), told('b', 342000, 'Vraagprijs: € 342.000.')), 248000, 'a text stands by it');
+  assert.equal(await asks(told('a', 248000, 'Ruime flat.'), told('b', 342000, 'Ruime flat.')), 248000, 'no text says which');
+  assert.equal(await asks(told('a', 289000, 'Ruime flat.'), told('b', 342000, 'Vraagprijs: € 342.000.')), 289000, 'a cut, and an ad that was not brought up to date');
+  assert.equal(await asks(told('a', 248000, 'Ruime flat.'), told('b', 342000, 'Vraagprijs: € 342.000.', { detail: 'mail' })), 248000, 'an alert mail settles nothing');
+});
+
 test('a home asks what its ads on their sites ask, at a join and each time one of them is read', async () => {
   const made = await world([]);
   await send(made, 10, { listings: [advert('a', 'p_a', 315000, true), advert('b', 'p_b', 285000)] });
@@ -96,11 +122,11 @@ test('a home asks what its ads on their sites ask, at a join and each time one o
   await join(made, 20, 'b', 'a');
   assert.equal(costs(made).p_a, 285000, 'the home said 315,000, and both its ads 285,000');
   await join(made, 21, 'c', 'a');
-  assert.equal(costs(made).p_a, 285000, 'two ads at two prices leave it');
+  assert.equal(costs(made).p_a, 285000, 'of two prices the lowest: what it is offered for');
   await send(made, 30, { listings: [advert('b', 'p_a', 279000), advert('c', 'p_a', 279000)] });
   assert.equal(costs(made).p_a, 279000, 'cut on both, with no row for the home');
   await send(made, 40, { missed: [{ key: 'site-a:c', property_id: 'p_a', missed_runs: 1 }], listings: [advert('b', 'p_a', 270000)] });
-  assert.equal(costs(made).p_a, 279000);
+  assert.equal(costs(made).p_a, 270000, 'cut on one of the two');
   await apart(made, 'c', 'a');
   assert.deepEqual(costs(made), { p_a: 270000, p_c: 279000 }, 'each its own ad\'s');
 });
@@ -192,3 +218,18 @@ test('a verdict of an older run that arrives late leaves the current one current
   assert.deepEqual(current(made), now);
 });
 
+
+test('an update corrects old asking prices without touching a verdict', async () => {
+  const made = await world([A]);
+  const { raw } = made;
+  raw.exec(`UPDATE listings SET property_id = 'p_a';
+    UPDATE listings SET price = 280000 WHERE key = 'site-a:b';
+    UPDATE listings SET price = 260000, data = '{"detail":"mail"}' WHERE key = 'site-a:c';`);
+  const update = readFileSync(new URL('../migrations/0053_asking_price.sql', import.meta.url), 'utf8');
+  raw.exec(update);
+  assert.equal(costs(made).p_a, 280000);
+  assert.deepEqual(current(made), { p_a: idOf(A) });
+  raw.exec("UPDATE listings SET gone = 1, missed_runs = 3 WHERE key = 'site-a:b'");
+  raw.exec(update);
+  assert.equal(costs(made).p_a, 300000);
+});

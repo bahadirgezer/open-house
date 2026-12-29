@@ -18,7 +18,7 @@ import {
 import { extrasFor, minePart, propertyBody } from './property.ts';
 import { newsOf, readParts, rowMark, rowSaid, rowWhy } from './read.ts';
 import { crewOf, crewsOf, type Crew } from '../crew.ts';
-import { catchWords, energyMark, kmBeside, kmWords, limitWords, markWords, pricedMark, rideMark, standLine } from '../lib/draw.ts';
+import { catchWords, energyMark, garageWords, kmBeside, kmWords, limitWords, markWords, pricedMark, rideMark, standLine } from '../lib/draw.ts';
 import { addressPath, foldAnchor } from '../lib/fold.ts';
 import { RIDE_KM, rideLimit, spoken, tenthsBy, WHERE_GROUPS, type Place as HuntPlace, type WhereGroup } from '../lib/places.ts';
 import { K as SUN } from '../lib/sun.ts';
@@ -314,9 +314,11 @@ export function row(c: Card, href: string, marks: RowMarks = {}): string {
   const kml = kmLine(c, { your: 'your' }), sun = sunLine(c);
   const drawn = marksOf(c, read?.reader.rideKm);
   const stand = standLine(c.standout, c.fit);
-  const catches = catchWords(c.catches);
+  const catches = catchWords(c.catches), garage = garageWords(c.parked);
   const words = [
+    c.split ? `<span class="pays">${esc(c.split)}</span>` : '',
     fold ? `<span class="fw">${esc(foldWords(fold))}</span>` : '',
+    garage ? `<span class="fw">${esc(garage)}</span>` : '',
     ...catches.map((w) => `<span class="catch">${esc(w)}</span>`),
   ].filter(Boolean);
   const anchor = fold ? foldAnchor(fold.key) : `r-${c.id}`;
@@ -569,10 +571,13 @@ function whereMenu(ctx: Ctx, places: Place[]): string {
   return menu(ctx, 'Where', whereWords(ctx.f, places), body, resetOf(ctx, 'where', 'postcode'));
 }
 
+/** What a price filter counts (lib/price.ts LEAST). */
+const PRICE_HINT = '<p class="hint">The maximum includes compulsory purchases. An optional garage counts towards the minimum only.</p>';
+
 function priceMenu(ctx: Ctx): string {
   const input = (name: string, value: number | null, ph: string, text: string) =>
     `<label>${text}<input type="number" name="${name}" inputmode="numeric" min="0" step="1" placeholder="${ph}" value="${value ?? ''}"></label>`;
-  const body = `<div class="range">${input('min_price', ctx.f.minPrice, 'No minimum', 'Minimum')}${input('max_price', ctx.f.maxPrice, 'No maximum', 'Maximum')}</div>`;
+  const body = `<div class="range">${input('min_price', ctx.f.minPrice, 'No minimum', 'Minimum')}${input('max_price', ctx.f.maxPrice, 'No maximum', 'Maximum')}</div>${PRICE_HINT}`;
   return menu(ctx, 'Price', priceText(ctx.f), body, resetOf(ctx, 'minPrice', 'maxPrice'));
 }
 
@@ -642,12 +647,12 @@ function sortMenu(ctx: Ctx): string {
 
 // ---------------------------------------------------------------- unknown values and pages
 
-/** Garage leaves out the homes that say nothing of one, most of them: one link brings them
+/** Garage leaves out homes with no information on parking: one link brings them
  *  back, and one takes them away again. */
 function garageNote(ctx: Ctx): string {
   const to = (parking: string) => esc(ctx.here({ ...ctx.f, parking, page: 1 }, ctx.keepP));
   if (ctx.f.parking === 'garage') {
-    return `<p class="unknown">Homes that don’t say whether there is a garage are not shown. <a class="link" href="${to('garage_or_unsaid')}">Show them too</a></p>`;
+    return `<p class="unknown">Garage includes indoor spaces and spaces of unspecified kind, even at extra cost. Homes with no information on parking are hidden. <a class="link" href="${to('garage_or_unsaid')}">Show them too</a></p>`;
   }
   return ctx.f.parking === 'garage_or_unsaid' ? `<p class="unknown"><a class="link" href="${to('garage')}">Hide them</a></p>` : '';
 }
@@ -675,6 +680,7 @@ function unknownNote(f: Filters, counted: Tally[]): string {
   add(f.postcode.length > 0 && !f.where.length, sum('postcode'), 'without a postcode', 'without a postcode');
   add(f.where.length > 0, sum('place'), 'that doesn’t say where it is', 'that don’t say where they are');
   add(f.minPrice !== null || f.maxPrice !== null, sum('price'), 'without a price', 'without a price');
+  add(f.maxPrice !== null, sum('above'), 'that fits only without its optional garage', 'that fit only without their optional garage');
   add(f.beds !== null, sum('beds'), ...says('how many bedrooms'));
   add(f.area !== null, sum('area'), 'that doesn’t give its living area', 'that don’t give their living area');
   add(f.epc.length > 0, sum('epc'), 'without an energy label', 'without an energy label');
@@ -764,7 +770,7 @@ export function phoneFilters(ctx: Ctx, places: Place[]): string {
 <h4>Price, up to</h4><div class="opts">${radio('max_price', '', 'Any', f.maxPrice === null)}${ctx.prices.map((n) => radio('max_price', String(n), priceWords(n), f.maxPrice === n)).join('')}</div>
 <details class="typed"${preset && f.minPrice === null ? '' : ' open'}><summary>Type a price or a minimum</summary><div class="range">
 <label>Minimum<input type="number" name="min_price" inputmode="numeric" min="0" step="1" placeholder="No minimum" value="${f.minPrice ?? ''}"></label>
-<label>Maximum<input type="number" name="max_typed" inputmode="numeric" min="0" step="1" placeholder="No maximum" value="${preset ? '' : f.maxPrice ?? ''}"></label></div></details>
+<label>Maximum<input type="number" name="max_typed" inputmode="numeric" min="0" step="1" placeholder="No maximum" value="${preset ? '' : f.maxPrice ?? ''}"></label></div></details>${PRICE_HINT}
 <h4>Bedrooms</h4><div class="opts">${radio('beds', '', 'Any', f.beds === null)}${[1, 2, 3, 4, 5].map((n) => radio('beds', String(n), `${n}+`, f.beds === n)).join('')}</div>
 <h4>Where</h4><div class="opts">${whereChips(f, groups, chosen.keys)}</div>${groupCounts(groups)}
 <details class="typed"${f.postcode.length || chosen.keys.length ? ' open' : ''}><summary>Choose postcodes</summary>${postcodeChecks(f, places, chosen.keys)}</details>

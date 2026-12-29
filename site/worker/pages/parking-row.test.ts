@@ -42,7 +42,7 @@ test('a garage the judges read as included: the word where the dots go, what the
   assert.match(row, /aria-label="Parking: bad"[\s\S]*aria-label="Parking: good"/, 'his − and + stay');
   assert.ok(!/does not score this yet/.test(page));
   // Details: three ads list one garage box, as a box and as an indoor place; it is one garage.
-  assert.match(page, /<dt>Garage and parking<\/dt><dd>1 garage<\/dd>/);
+  assert.match(page, /<dt>Garage and parking<\/dt><dd>1 garage, in the price<\/dd>/);
 });
 
 test('on top of the price: its price as the word, as his list\'s rows say it', async () => {
@@ -59,8 +59,8 @@ test('nothing known: the dots of an unknown, as the other rows draw one, and why
 
 test('details that list no place: None on the row, and in Details', async () => {
   const page = await html(env0(await home(undefined, [{ garage_box: 0, parking_outdoor: 0 }])), '/p/p_a');
-  assert.match(parkingRow(panel(page)), /^<span class="val">None<\/span><span class="n">The ad&#39;s details list none<\/span>/);
-  assert.match(page, /<dt>Garage and parking<\/dt><dd>No garage or parking place<\/dd>/);
+  assert.match(parkingRow(panel(page)), /^<span class="val">None of its own<\/span><span class="n">The ad&#39;s details list none<\/span>/);
+  assert.match(page, /<dt>Garage and parking<\/dt><dd>None of its own<\/dd>/);
 });
 
 test('a home the judge has not seen: Parking still says what the details list, and draws no dots', async () => {
@@ -78,7 +78,7 @@ test('the map\'s card says the same, without his − and +', async () => {
   const { env } = await home(facts('extra', 20000));
   const card = await html(env, '/all/map/home/p_a?n=1');
   const fit = /<ul class="mkr tm-fit">([\s\S]*?)<\/ul>/.exec(card)?.[1] ?? '';
-  assert.match(parkingRow(fit), /^<span class="val">\+ € 20\.000<\/span><span class="n">On top of the price<\/span>$/);
+  assert.match(parkingRow(fit), /^<span class="val">\+ € 20\.000<\/span><span class="n">A parking place, on top of the price, inside or outside is not said<\/span>$/);
   assert.ok(!/does not score this yet/.test(card));
 });
 

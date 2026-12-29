@@ -26,7 +26,7 @@ def homes() -> dict[str, dict]:
 
 
 def digest(h: dict) -> str:
-    return hashlib.sha256(judge.build_input(h, OWNERS).text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(judge.build_input(h, OWNERS, plain=True).text.encode("utf-8")).hexdigest()
 
 
 PINNED = {

@@ -55,6 +55,19 @@ test('the address of the sun: a moment, how the map is turned, a room, layers; w
   for (const q of ['sun=172-2000&look=-20.5,52&room=terrace&lay=anp&back=1', 'sun=now', 'sun=355-1230&lay=n']) assert.equal(new URLSearchParams(sunWords(ask(q))).toString(), new URLSearchParams(q).toString(), 'and it is written as it is read');
 });
 
+test('the sun map names the missing part of the address', async () => {
+  const { raw, see } = await made();
+  for (const [street, number, missing] of [['Teststraat', null, 'house number'], [null, null, 'street'], [null, '7', 'street']] as const) {
+    raw.prepare(`UPDATE properties SET street = ?, number = ?, address_key = NULL WHERE id = 'p_h'`).run(street, number);
+    const home = await (await see('/all/map/sun?id=p_h')).json();
+    assert.equal(home.why, `No hours of sun: the ad gives no ${missing}, so its building is not known.`);
+  }
+  raw.exec(`UPDATE properties SET street = 'Teststraat', number = NULL WHERE id = 'p_h';
+    INSERT INTO listings (key, property_id, source, source_id, url, data, hash, row_hash, first_seen, last_seen)
+    VALUES ('site-a:1', 'p_h', 'site-a', '1', 'https://portal.test/1', '{"street":null}', 'h', 'h', 1, 1)`);
+  assert.match((await (await see('/all/map/sun?id=p_h')).json()).why, /the ad gives no street/);
+});
+
 test('the map tab in the sun, without script: each home’s dot yellow or grey, the sheet, and every step of it a link', async () => {
   const { html, send } = await made();
   await send([ROW]);

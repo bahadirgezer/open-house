@@ -82,6 +82,15 @@ test('parking: a box that says there is one, words that sell it apart, and an ol
   assert.deepEqual(ids({ ads: [ad('site-b', { description: 'Garage verplicht mee aan te kopen (€ 25.000).' })] }), [], 'one ad that says it plainly contradicts nobody');
 });
 
+test('parking: the run’s reading of an ad decides between in the price, extra and none', () => {
+  const tax = 'U betaalt 2% registratierechten op het geheel, garage inbegrepen, samen € 7.100.', read = (parking_said: unknown) => ({ ads: [ad('site-a', { garage_box: 1, description: tax, parking_said })] });
+  assert.equal(only(read(undefined), 'parking').so, 'Not in the price: € 7.100 more.', 'the pattern alone takes the tax for the price of the garage');
+  assert.ok(!ids(read({ kind: 'closed', how: 'included', price: null })).includes('parking'), 'the run read a garage in the price');
+  assert.equal(only(read({ kind: 'closed', how: 'extra', price: 24000 }), 'parking').so, 'Not in the price: € 7.100 more.', 'both say extra: the pattern’s own amount');
+  const none = { ads: [ad('site-a', { description: 'Garage inbegrepen in de prijs.', parking_said: { how: 'none' } }), ad('site-b', { description: 'Garage inbegrepen in de prijs.' })] };
+  assert.deepEqual(said(only(none, 'parking')), ['Site A’s words: none', 'Site B’s words: in the price']);
+});
+
 test('parking: the judge’s reading of the words counts where the pattern finds none', () => {
   const c = only({ ads: [ad('site-a', { parking_indoor: 1, description: 'Zie website.' })], verdicts: [verdict('final', 'opportunity', 78, { current: true, facts: { parking: 'extra', parking_price: 26000 } })] }, 'parking');
   assert.deepEqual(said(c), ['Site A’s form: one', `The judge, from its words: extra, ${euro(26000)}`]);
@@ -171,4 +180,36 @@ test('what an ad said before two rewrites stands until the last of them', () => 
   assert.deepEqual(said(only({ ads: [its('Een staanplaats kan in optie bijgekocht worden (€ 19.000).', 'De aankoop van een staanplaats is verplicht (€ 19.000).')] }, 'parking')),
     ['Site A’s words: extra, € 19.000', 'Site A’s words until 20 Dec: must be bought, € 19.000']);
   assert.deepEqual(said(only({ ads: [its('Het appartement is verhuurd.', 'Het appartement is verhuurd tot 30 september 2027.')] }, 'tenant')), ['Site A’s words: let', 'Site A’s words until 20 Dec: let until 30 september 2027']);
+});
+
+test('the judge’s input replaces a local decision, adds missing facts and keeps open questions', () => {
+  const ads = [ad('site-a', { bedrooms: 1, epc_label: 'B', epc_kwh: 145, description: 'EPC: 260 kWh/m², label C.' }),
+    ad('site-b', { bedrooms: 2, epc_label: 'C', epc_kwh: 145 })];
+  const counted = { home: { bedrooms: { 'site-a': 1, 'site-b': 2 }, epc_label: 'C', epc_kwh: 260, build_year: null }, settled: [
+    'energy label: C, in the text.', 'energy use: 260 kWh/m², in the text.', 'building year: not known. The form gives the renovation year.',
+    'price: €280,000, the lowest asking price.', 'price: €280,000, in the price box. The text names €300,000.',
+  ] };
+  const cards = clashesOf(facts({ ads, counted }));
+  assert.deepEqual(cards.filter((c) => c.open).map((c) => c.id), ['bedrooms']);
+  assert.equal(cards.length, 5);
+  assert.equal(only({ ads, counted }, 'label').so, 'C, in the text.');
+  assert.equal(only({ ads, counted }, 'energy').so, '260 kWh/m², in the text.');
+  assert.ok(!cards.some((c) => c.says.some((q) => q.right && q.says === 'B')));
+  assert.match(only({ ads, counted }, 'built').so!, /not known/);
+  assert.match(only({ ads, counted }, 'price').so!, /lowest.*text names € 300.000/);
+});
+
+test('a live ad settles what only a withdrawn ad disputes, without a second card for old ads', () => {
+  const ads = [ad('site-a', { living_m2: 90, bedrooms: 2 }), ad('site-b', { living_m2: 81, bedrooms: 3 }, true)];
+  const counted = { home: { living_m2: 90, bedrooms: 2 }, settled: ['old ads: one was taken off its site.'] };
+  const cards = clashesOf(facts({ ads, counted }));
+  assert.deepEqual(cards.map((c) => c.id), ['size', 'bedrooms']);
+  assert.ok(cards.every((c) => !c.open && c.so?.includes('live ad')));
+  assert.match(cards[0]!.so!, /90 m²/);
+});
+
+test('the description of another flat in a project does not reopen the bedroom count', () => {
+  const ads = [ad('site-a', { bedrooms: 1, description: 'Twee slaapkamers van 13 en 14 m².' })];
+  const counted = { home: { bedrooms: 1 }, settled: ['several homes: this ad sells more than one.'] };
+  assert.deepEqual(ids({ ads, counted }), ['several']);
 });

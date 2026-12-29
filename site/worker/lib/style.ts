@@ -472,7 +472,7 @@ body.bare .main{min-height:100dvh;display:grid;place-items:center;padding:24px 1
 .week text{font:12px system-ui,-apple-system,sans-serif;fill:var(--soft)}.week text.today{fill:var(--ink);font-weight:600}
 
 /* a row (rows that tell homes apart): the facts with the verdict's word at their end; three
-   marks drawn on one line; one line of what sets the home apart; what may catch him out, in amber.
+   marks drawn on one line; one line of what sets the home apart; what may catch you out, in amber.
    Every line holds on one line and gives way with "…": nothing in a row ever scrolls sideways */
 .l2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:1px}
 .l2 .facts{min-width:0;margin-top:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -512,9 +512,11 @@ body.bare .main{min-height:100dvh;display:grid;place-items:center;padding:24px 1
 .adpage>.sv{margin:4px 0 8px}
 .flat{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .flat .fh{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--wash)}
+.flat .pays{margin:0;padding:0 12px 10px;background:var(--wash);font-size:.8125rem;line-height:1.35;color:var(--soft)}
 .flat .fh b{flex:none;font-size:1rem}.flat .fh .fsz{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;color:var(--soft)}
 .flat li>a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-top:1px solid var(--line);font-size:.875rem}
 .flat li>a:active{background:var(--wash)}
+.told{margin:0 0 18px;padding:0;list-style:none;color:var(--ink2,inherit)}.told li{padding:5px 0;font-size:14px;line-height:1.4}
 .flat .src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flat .tw{flex:none;font-weight:600}.flat .state,.flat .mine{flex:none;font-size:.8125rem}
 .flat .sc{margin-left:auto;flex:none;color:var(--soft);font-size:.8125rem}
@@ -793,6 +795,19 @@ p.unsaved .link::after{content:"";position:absolute;inset:-12px -8px}
 .reasons h3{font-size:.8125rem;font-weight:600;color:var(--soft);margin:12px 0 6px}
 .reasons h3:first-child{margin-top:0}
 .reasons .tags{margin-top:0}
+/* the things to check: what it is, what to do about it, and the ad's words or the photo that show it */
+.d ul.chk{list-style:none;margin:0;padding:0}
+.d ul.chk li{padding:12px 0;border:0;border-top:1px solid var(--line2)}
+.d ul.chk li:first-child{border-top:0;padding-top:2px}
+.d ul.chk li:last-child{padding-bottom:0}
+.chk p{font-size:.9375rem;line-height:1.42;color:var(--soft);overflow-wrap:anywhere}
+.chk .rk{color:var(--ink);font-weight:500}
+.chk .ev{margin-top:6px;padding-left:10px;border-left:2px solid var(--line2);font-size:.875rem}
+.chk .ev span{color:var(--faint);white-space:nowrap}
+.chk .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chk .pics a{display:block;width:132px;font-size:.8125rem;color:var(--blue)}
+.chk .pics img{display:block;width:100%;height:99px;object-fit:cover;border-radius:8px;background:var(--wash);margin-bottom:4px}
+.chk .lost{font-size:.8125rem;color:var(--faint)}
 /* the score in words, under his answers */
 .v .cap.rank{margin-top:12px;font-size:.875rem}
 /* the back link where it sits on every page */

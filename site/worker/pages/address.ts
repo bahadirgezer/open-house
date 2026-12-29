@@ -41,6 +41,7 @@ import { homesAt, huntsMarks, type AdThere, type AtAddress, type HomeThere, type
 import { buildingHref } from './building.ts';
 import { SAID } from './same.ts';
 import { railState } from './settings.ts';
+import { payOf, splitWords } from '../lib/price.ts';
 
 /** The page's address, as the route reads it: /address/2000/chaussee-du-modele/60. */
 export const ADDRESS_PATH = /^\/address\/(\d{4})\/([0-9a-z]+(?:-[0-9a-z]+)*)\/([0-9a-z]+(?:-[0-9a-z]+)*)$/;
@@ -220,7 +221,9 @@ function addressPart(building: string, there: AtAddress, waiting: Waiting, from:
   const more = stops ? null : partly;
   const told = stops && toldNow ? { ...toldNow, left: 0, said: toldNow.said ?? 'answered_two' } : toldNow;
   const first = homes[0]!;
-  const prices = homes.map((h) => h.price).filter((v): v is number => v !== null && v > 0);
+  // What each flat costs: of two homes that are one, the one whose ads name its garage.
+  const paidOf = (flat: HomeThere[]) => flat.find((x) => x.extra) ?? flat[0]!;
+  const prices = flats.map((flat) => payOf(paidOf(flat))).filter((v): v is number => v !== null && v > 0);
   const low = prices.length ? Math.min(...prices) : null;
   const agencies = [...new Set(ads.map((a) => (typeof a.agency === 'string' ? a.agency.trim() : '')).filter(Boolean))];
   const sub = [place(first.postcode), `${count(ads.length)} ad${ads.length === 1 ? '' : 's'}${agencies.length === 1 ? ` from ${agencies[0]}` : ''}`].filter(Boolean).join(', ');
@@ -234,7 +237,7 @@ function addressPart(building: string, there: AtAddress, waiting: Waiting, from:
   const partway = new Set(more?.flat);
   let step = more ? stepForm(path, from, more) : '';
   const flatParts = flats.map((flat) => {
-    const h = flat[0]!;
+    const h = flat[0]!, paid = paidOf(flat);
     const inFlat = new Set(flat.map((x) => x.id));
     const own = pairs.filter((p) => inFlat.has(p.a) && inFlat.has(p.b) && p.decided !== 'different');
     const n = flat.reduce((sum, x) => sum + adsOf(x.id).length, 0);
@@ -244,8 +247,8 @@ function addressPart(building: string, there: AtAddress, waiting: Waiting, from:
     if (asks || two) for (const p of own) answerable.add(p.id);
     const form = mine ? step : asks ? flatForm(path, from, flat, own, n, two > 0) : '';
     if (mine) step = '';
-    return `<section class="flat" aria-label="${esc(`${h.price !== null ? euro(h.price) : 'No price'}, ${sizeWords(flat)}`)}">
-<div class="fh"><b>${h.price !== null ? esc(euro(h.price)) : '<span class="faint">No price</span>'}</b>${energyMark(h.epc, h.kwh)}<span class="fsz">${esc(sizeWords(flat))}</span></div>
+    return `<section class="flat" aria-label="${esc(`${paid.price !== null ? euro(payOf(paid)!) : 'No price'}, ${sizeWords(flat)}`)}">
+<div class="fh"><b>${paid.price !== null ? esc(euro(payOf(paid)!)) : '<span class="faint">No price</span>'}</b>${energyMark(h.epc, h.kwh)}<span class="fsz">${esc(sizeWords(flat))}</span></div>${splitWords(paid) ? `<p class="pays">${esc(splitWords(paid, true))}</p>` : ''}
 <ul>${flat.map((x) => homeLine(x, adsOf(x.id), tag)).join('')}</ul>${two && !mine ? splitLine(two, own, waiting) : ''}${form}</section>`;
   }).join('\n');
   // The pairs that wait here and no flat's answer gives: between two flats, as a rule. They are

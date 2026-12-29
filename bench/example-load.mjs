@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { NOW } from './example-answer.mjs';
 import { postAsIs, testDb } from '../site/worker/lib/testdb.ts';
 import { OWNER, OWNER_HUNT as HUNT } from '../site/worker/people.ts';
+import { ASKS } from '../site/worker/joins.ts';
+import { EXTRAS } from '../site/worker/lib/price.ts';
 import { addNote, addReaction } from '../site/worker/store.ts';
 import { claimOpportunities, sendDue, SITE } from '../site/worker/push.ts';
 
@@ -68,10 +70,19 @@ function beside(raw, { hunt, people, guidance, search }, began, n) {
   put('scopes', { at, author: 'him', json: JSON.stringify(search), hunt_id: hunt.id, person_id: people[0].id });
 }
 
+/** Update just the shared facts. Keep each search’s reading, distances and answers, including the spelling of numbers such as 1.0. */
+export function inputOf(r, counted) {
+  const facts = counted[r.home];
+  if (!facts || !r.input) return r.input;
+  const doc = JSON.parse(r.input, (_, v, context) => typeof v === 'number' ? JSON.rawJSON(context.source) : v);
+  const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+  return JSON.stringify(sorted({ ...doc, ...facts, home: sorted({ ...doc.home, ...facts.home }) }));
+}
+
 /** The site's `env` over the filled database. */
 export const fill = async (...of) => (await filled(...of)).env;
 /** And the database itself with it. `when`: when the hunt began, its one run, and when that told of what it found; without `told` nobody was told of anything. `more`: the hunts beside the first (searches). */
-export async function filled({ sun, properties, listings, events, ...its }, results, { began, run: RUN, told } = { began: BEGAN, run: RAN, told: TOLD }, more = []) {
+export async function filled({ sun, properties, listings, events, counted = {}, ...its }, results, { began, run: RUN, told } = { began: BEGAN, run: RAN, told: TOLD }, more = []) {
   const { env, raw } = testDb({ bare: true });
   const put = (table, all) => { for (const r of all) { const k = Object.keys(r); raw.prepare(`INSERT INTO ${table} (${k.join(', ')}) VALUES (${k.map(() => '?').join(', ')})`).run(...k.map((c) => r[c])); } };
   begin(raw, its, began);
@@ -79,6 +90,7 @@ export async function filled({ sun, properties, listings, events, ...its }, resu
   // The one run saw every home for the first time, a second after the other, the one whose ad came last at the end. An ad's own days, before that run, stand in `listings` and `events`.
   const seen = [...properties].sort((a, b) => a.first_seen - b.first_seen).map((p, i) => ({ ...p, first_seen: RUN.started + i * 1000 }));
   for (const [table, all] of Object.entries({ properties: seen, listings, events })) put(table, all);
+  for (const update of [ASKS, EXTRAS]) raw.exec(update('SELECT id FROM properties'));
   const answer = async (path, body) => { const r = await postAsIs(env, path, body); if (r.status !== 200) throw new Error(`${path}: ${r.status} ${await r.text()}`); };
   const { finished, ...begun } = RUN;
   const known = raw.prepare(`SELECT hunt_id AS hunt, version AS scope_version FROM scopes ORDER BY version`).all();
@@ -96,10 +108,11 @@ export async function filled({ sun, properties, listings, events, ...its }, resu
 
   /** A home's verdicts in a hunt, the last of them the one that counts. Keep the stored times unless `when` sets the start of a new sequence. `again` marks a follow-up. */
   function judged(r, hunt, when, again = '') {
-    const hash = createHash('sha256').update(r.input).digest('hex').slice(0, 32);
+    const input = inputOf(r, counted);
+    const hash = createHash('sha256').update(input).digest('hex').slice(0, 32);
     if (again) raw.prepare(`UPDATE verdicts SET current = 0 WHERE property_id = ? AND hunt_id = ?`).run(r.home, hunt);
     // Two hunts may give their judges the very same: a home without an address, whose distance to every place is unknown.
-    if (r.verdicts.length && !raw.prepare(`SELECT 1 FROM inputs WHERE hash = ?`).get(hash)) put('inputs', [{ hash, json: r.input, at: when ?? r.verdicts[0].at }]);
+    if (r.verdicts.length && !raw.prepare(`SELECT 1 FROM inputs WHERE hash = ?`).get(hash)) put('inputs', [{ hash, json: input, at: when ?? r.verdicts[0].at }]);
     put('verdicts', r.verdicts.map(({ stage, verdict: v, raw: said, models, at }, i) => ({ id: `${r.home}:${RUN.id}:${stage}:${hunt}${again}`, property_id: r.home, run_id: RUN.id, at: when === undefined ? at : when + i * 20_000, stage, tier: v.tier, score: v.score, why: v.why, tradeoffs: JSON.stringify(v.tradeoffs ?? []),
       unknowns: JSON.stringify(v.unknowns ?? []), red_flags: JSON.stringify(v.red_flags ?? []), energy: v.energy ?? null, input_hash: hash, judge_version: r.judge, models, raw: JSON.stringify(said ?? v), fit: v.fit ? JSON.stringify(v.fit) : null, current: Number(i === r.verdicts.length - 1), hunt_id: hunt })));
   }

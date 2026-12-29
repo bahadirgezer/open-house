@@ -9,6 +9,7 @@ import { count, dayMonth, esc, euro } from './html.ts';
 import { namesTheRow } from './standout.ts';
 import { pastLimit, RIDE_KM, spoken, tenthsBy } from './places.ts';
 import type { Catches, DayRuns, PriceSpread, Spread } from '../store.ts';
+import type { Parked } from './parking.ts';
 
 // ---------------------------------------------------------------- fit
 
@@ -48,7 +49,7 @@ const scoreWords = (d: Dim) => (d.score === null ? 'not known' : `${d.score} of 
 
 // Rows that tell homes apart: in place of the seven bars and the
 // judges' sentence, three marks drawn on one line, one line of what sets the home apart, and a
-// line of what may catch him out. A mark the home has no figure for is left out, never drawn as
+// line of what may catch you out. A mark the home has no figure for is left out, never drawn as
 // zero. Each mark is one picture for a screen reader, with its words.
 
 /** The sides of a home whose fit notes stand in for a standout, in the order a tie goes by. */
@@ -124,17 +125,32 @@ export const markWords = (limit: number, ride = true): string =>
 
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-/** What may catch him out, in words for the row's last line: let (until when, when said), parking
- *  sold on top ("Parking + € 25.000"), a renovation obligation. */
+/** What may catch you out, in words for the row's last line: let (until when, when said), a garage or a
+ *  parking place sold on top ("Garage + € 19.000"; "Parking + € 19.000" where it is outside, or nobody says),
+ *  a renovation obligation. */
 export function catchWords(c: Catches): string[] {
   const out: string[] = [];
   if (c.let) {
     const [y, m] = (c.let.until ?? '').split('-').map(Number);
     out.push(c.let.until && y && m ? `Let until ${MONTH.format(new Date(Date.UTC(y, m - 1, 1)))}` : 'Let');
   }
-  if (c.parking) out.push(c.parking.price ? `Parking + ${euro(c.parking.price)}` : 'Parking extra');
+  if (c.parking) {
+    const what = c.parking.inside ? 'Garage' : 'Parking';
+    out.push(c.parking.price ? `${what} + ${euro(c.parking.price)}` : `${what} extra`);
+  }
   if (c.renovation) out.push('Renovation obligation');
   return out;
+}
+
+/** Which place a list that asks for a garage shows the home for, where its catch does not say it already: one in the price, one of
+ *  the building's, or one of which nobody says whether it is inside. */
+export function garageWords(p: Parked | undefined): string {
+  const { place } = p ?? { place: null };
+  if (!place) return '';
+  const ask = place.kind === 'unsaid' ? (p!.outside ? 'outside by the ad’s form' : 'inside or outside: not said') : '';
+  const what = place.kind === 'closed' ? 'Garage' : 'Parking';
+  const said = place.how === 'included' ? `${what} in the price` : place.how === 'unsaid' ? (p!.by === 'words' ? `${what} in the building` : `${what}, by ${p!.by === 'older' ? 'an older ad’s' : 'the ad’s'} form`) : '';
+  return [said, ask].filter(Boolean).join(', ');
 }
 
 // ---------------------------------------------------------------- the score

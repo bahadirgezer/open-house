@@ -9,6 +9,7 @@
 import type { Env } from './env.ts';
 import { euro, streetLine } from './lib/html.ts';
 import { townOf } from './lib/places.ts';
+import { payOf } from './lib/price.ts';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -19,19 +20,19 @@ const PREVIEWS_AN_HOUR = 30;
 export interface Preview { title: string; image: string | null; url: string }
 
 /** "Modelsesteenweg 15, Hombeek · € 315.000": the street, the town and the price, each when known. */
-export function shareText(p: { street?: unknown; number?: unknown; box?: unknown; postcode?: unknown; price?: unknown }): string {
+export function shareText(p: { street?: unknown; number?: unknown; box?: unknown; postcode?: unknown; price?: unknown; extra?: unknown }): string {
   const pc = p.postcode === null || p.postcode === undefined || p.postcode === '' ? '' : String(p.postcode);
   const where = [streetLine(p), pc ? townOf(pc) ?? pc : ''].filter(Boolean).join(', ') || 'A home';
-  const price = Number(p.price);
-  return p.price !== null && p.price !== undefined && p.price !== '' && Number.isFinite(price) && price > 0 ? `${where} · ${euro(price)}` : where;
+  const price = payOf(p);
+  return price !== null && price > 0 ? `${where} · ${euro(price)}` : where;
 }
 
 /** The home `id` names, or the home it was merged into, as its link shows it on `origin`: one
  *  statement of `properties`, the two rows by their key. Null when the id names no home. */
 export async function previewOf(env: Env, id: string, origin: string): Promise<Preview | null> {
-  const h = await env.DB.prepare(`SELECT h.id, h.street, h.number, h.box, h.postcode, h.price, h.main_photo
+  const h = await env.DB.prepare(`SELECT h.id, h.street, h.number, h.box, h.postcode, h.price, h.extra, h.main_photo
       FROM properties p JOIN properties h ON h.id = COALESCE(p.merged_into, p.id) WHERE p.id = ?`).bind(id)
-    .first<{ id: string; street: string | null; number: string | null; box: string | null; postcode: string | null; price: number | null; main_photo: string | null }>();
+    .first<{ id: string; street: string | null; number: string | null; box: string | null; postcode: string | null; price: number | null; extra: number; main_photo: string | null }>();
   if (!h) return null;
   return { title: shareText(h), image: h.main_photo && /^https:\/\//i.test(h.main_photo) ? h.main_photo : null, url: `${origin}/p/${encodeURIComponent(h.id)}` };
 }

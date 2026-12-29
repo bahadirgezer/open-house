@@ -1,7 +1,7 @@
 // Rows that tell homes apart: under the facts, three marks drawn from what is
 // known (energy use beside the label, the ride to the nearest major station, the price per m²
 // against its postcode's middle), one line that sets the home apart (the judges' standout, else
-// the notes of its fit), and what may catch him out, in amber, only when there is any. A mark
+// the notes of its fit), and what may catch you out, in amber, only when there is any. A mark
 // without its data is left out, never drawn as zero. On the database itself: the verdicts as the
 // run stores them, with and without what the judges began to write later (`raw`).
 
@@ -147,7 +147,7 @@ test('a fit note that names the bedrooms or the living m² says what the row sho
   assert.equal(line('p_only'), null);
 });
 
-// ---------------------------------------------------------------- what may catch him out
+// ---------------------------------------------------------------- what may catch you out
 
 test('catches, in amber, only when there are any: let and until when, parking on top and for how much, a renovation obligation', async () => {
   const { env, raw } = testDb({ anywhere: true });

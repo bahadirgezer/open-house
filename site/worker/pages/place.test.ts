@@ -192,11 +192,11 @@ test('every empty and failed state says what it is, never a guess and never a bl
   assert.ok(!(await html(env, '/p/p_nopin')).includes('/p/p_nopin/map'), 'no door to a map');
 
   const street = figure(await html(env, '/p/p_klad'));
-  assert.match(text(street), /Where it is On Kladstraat, number not placed/);
+  assert.match(text(street), /Where it is Location approximate/);
   assert.match(street, /class="approx"/);
   assert.ok(!street.includes('class="mk-dot"'), 'no dot where the home is not known');
-  assert.match(text(street), /Not read: the agency gives the street, not the home\./);
-  assert.match(text(street), /Rain: not read, for the same reason\./);
+  assert.match(text(street), /Not read: the location is not exact\./, 'the home has a number now');
+  assert.match(text(street), /Rain: not read\./);
   assert.match(text(street), /Same scale for every home; distances in a straight line\. ?$/);
 
   const bxl = figure(await html(env, '/p/p_gp'));
@@ -227,7 +227,7 @@ test('a figure that cannot be true is not drawn', async () => {
   const paris = figure(await html(env, '/p/p_voor'));
   assert.ok(!paris.includes('<img') && !paris.includes('/tiles/'));
   assert.match(text(paris), /not in Belgium/);
-  raw.exec(`UPDATE properties SET street = '<script>alert(1)</script>', lat = 51.04, lon = 4.47 WHERE id = 'p_voor'`);
+  raw.exec(`UPDATE properties SET street = '<script>alert(1)</script>', number = NULL, lat = 51.04, lon = 4.47 WHERE id = 'p_voor'`);
   // A row that claims a reading where the location is known to the street only: the table refuses it.
   assert.throws(() => raw.exec(`UPDATE place SET precision = 'street' WHERE property_id = 'p_voor'`), /CHECK/);
   raw.exec(`DELETE FROM place WHERE property_id = 'p_voor'`);
@@ -385,6 +385,46 @@ async function said(env: Env, onTheWiderView = true): Promise<{ fig: string; ope
     .replace(/Not read for Buurstraat\.|Buurstraat: not read yet\./g, '');
   return { fig, open, card, cmp, all: [fig, open, card, cmp].join(' | ') };
 }
+
+for (const [name, street, precision, head, reason, number = null] of [
+  ['a street without a number', 'Proefstraat', 'street', 'On Proefstraat, number not placed', 'the agency gives the street, not the home'],
+  ['only a town', null, 'street', 'No street given', 'the ad gives no street'],
+  ['a blank street', '  ', 'street', 'No street given', 'the ad gives no street'],
+  ['a hidden street', 'non communiquée', 'street', 'No street given', 'the ad gives no street'],
+  ['no precision and no street', null, 'none', 'No street given', 'the ad gives no street'],
+  ['a number since the lookup', 'Proefstraat', 'street', 'Location approximate', 'the location is not exact', '7'],
+  ['no precision with a street', 'Proefstraat', 'none', 'Location approximate', 'the location is not exact'],
+] as const) {
+  test(`${name}: the figure, overlay, card and comparison say what is known`, async () => {
+    const s = await said(await one({ precision }, { street, number }));
+    assert.ok(s.fig.includes(`Where it is ${head}`));
+    assert.ok(s.fig.includes(`Road noise Not read: ${reason}. Rain: not read.`));
+    assert.ok(s.open.includes(`${reason[0]!.toUpperCase()}${reason.slice(1)}: nothing is read at the point.`));
+    assert.ok(s.card.includes(`Not read: ${reason}.`));
+    assert.match(s.open, /Flood-prone from rain Not read/);
+    assert.match(s.cmp, /Rain (Proefstraat|The first home): not read\./);
+    assert.doesNotMatch(s.cmp, /same reason/);
+    assert.match(s.fig, /drawn as a ring of 90 m/);
+    if (head.startsWith('On ')) assert.match(s.fig, /the location known to the street only/);
+    else assert.doesNotMatch(s.all, /known to the street|number not placed|agency gives the street/);
+  });
+}
+
+test('the home kept its street but its current ad gives none', async () => {
+  const env = await one({ precision: 'street' }, { number: null });
+  const ad = { property_id: 'p_one', key: 'site-a:1', source: 'site-a', source_id: '1', url: 'https://portal.test/1', data: { street: null } };
+  const res = await post(env, '/api/ingest', { run: RUN, listings: [ad] });
+  assert.equal(res.status, 200, await res.text());
+  const s = await said(env);
+  assert.match(s.fig, /Not read: the ad gives no street\. Rain: not read\./);
+  assert.match(s.open, /The ad gives no street: nothing is read at the point\./);
+  assert.match(s.card, /Proefstraat Not read: the ad gives no street\./);
+  assert.doesNotMatch(s.all, /agency gives the street/);
+  const named = { ...ad, key: 'site-a:2', source_id: '2', url: 'https://portal.test/2', data: { street: 'Proefstraat' } };
+  const again = await post(env, '/api/ingest', { run: RUN, listings: [named] });
+  assert.equal(again.status, 200, await again.text());
+  assert.match((await said(env)).fig, /Not read: the agency gives the street, not the home\./);
+});
 
 test('the front timed out and the garden answered: noise was not read, and nothing says "under 55"', async () => {
   const s = await said(await one({ ...PLACE, property_id: 'p_one', parcel_ring: null, garden_lat: 51.04095, garden_lon: 4.48505, noise_front: null, noise_garden: 'Lden5559', noise_source: null,

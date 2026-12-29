@@ -10,7 +10,10 @@ import { many } from './lib/db.ts';
 import { BY_MAIL, UNCOUNTED } from './lib/sources.ts';
 import { place, streetLine } from './lib/html.ts';
 import { told, type Ad } from './lib/history.ts';
+import { COUNTED, countedOf, type Counted } from './lib/counted.ts';
+import { factIn, parkedOf, PARKED, PARKED_ADS, SAID as SAID_OF_PARKING, saidOf, type Parked, type ParkingAd, type Said } from './lib/parking.ts';
 import { ASKS, GIVEN_ON, joinStatements, OFFERED } from './joins.ts';
+import { EXTRAS, LEAST, PAY, placeIn, splitWords } from './lib/price.ts';
 import { actedStatement, candidateStatement, candidatesNow, endGuards, holds, keepApart, notActedOn, refreshPrints, settledStatement, stillPlaced, trip, wordOf, wordStatements,
   type Settled, type Word } from './same.ts';
 import { distances, kmSql, kmTo, NOT_SEARCHED, pastLimit, placesArg, placesIn, postcodesOf, rideStations, stationsPlace, townPostcodes, unsearchable, WHERE_GROUPS, wireOf,
@@ -1083,6 +1086,8 @@ export async function ingest(env: Env, key: Key, body: IngestBody, now: number):
   if (stand.length) statements.push(db.prepare(OFFERED('SELECT value FROM json_each(?1)')).bind(JSON.stringify(stand)));
   const read = spoke.filter((id) => !sent.has(id));
   if (read.length) statements.push(db.prepare(ASKS('SELECT value FROM json_each(?1)')).bind(JSON.stringify(read)));
+  // Recalculate extras for every affected home.
+  if (stand.length) statements.push(db.prepare(EXTRAS('SELECT value FROM json_each(?1)')).bind(JSON.stringify(stand)));
 
   for (const e of events) {
     statements.push(db.prepare(
@@ -1761,9 +1766,11 @@ export async function stateHome(env: Env, hunt: string, id: string, withReading 
     db.prepare(`SELECT key, source, url, price, status, gone, hash, data FROM listings WHERE property_id = ? ORDER BY key`).bind(id).all<Json>(),
     db.prepare(`SELECT at, kind, old, new, listing_key FROM events WHERE property_id = ? AND kind IN ('new', 'price', 'status', 'relisted')
                 ORDER BY at, id LIMIT 200`).bind(id).all<Json>(),
-    // The hunt's verdicts on the home and on the homes joined into it: its own, and what each of the others was judged on.
+    // The hunt's verdicts on the home and on the homes joined into it: its own, and what each of the others was judged on. Of an opportunity that still
+    // waits for its final call the judge's whole answer too: that call only confirms it or lowers it, and its words stay (house/judge.py assessors).
     // `+hunt_id`: by home, as the answers below; led by the hunt it reads every verdict the hunt ever got.
-    db.prepare(`SELECT id, stage, tier, score, input_hash, judge_version, places, current AND property_id = ?1 AS its FROM verdicts
+    db.prepare(`SELECT id, stage, tier, score, input_hash, judge_version, places, CASE WHEN current = 1 AND stage = 'assess' AND tier = 'opportunity' THEN raw END AS raw,
+                       current AND property_id = ?1 AS its FROM verdicts
                 WHERE +hunt_id = ?2 AND property_id IN (SELECT ?1 UNION ALL SELECT id FROM properties WHERE merged_into = ?1) ORDER BY at DESC, stage_rank DESC`).bind(id, hunt).all<Json>(),
     // `+hunt_id`: the home and its ads are looked up by home, each answer then held to the hunt.
     // Led by the hunt instead, SQLite reads every answer the hunt ever gave (reactions_hunt).
@@ -1793,8 +1800,8 @@ function judgedAs(rows: Json[]): { verdict: Json | null; judged: Json[] } {
   const on = (v: Json) => String(v.id).split(':')[0]!;
   const seen = new Set([on(own)]);
   const judged = rows.filter((v) => !seen.has(on(v)) && seen.add(on(v)));
-  const said = ({ its: _, ...v }: Json) => v;
-  return { verdict: { ...said(own), places: placesOf(own.places) }, judged: judged.map(({ stage, tier, score, input_hash, judge_version }) => ({ stage, tier, score, input_hash, judge_version })) };
+  const said = ({ its: _, raw: _r, ...v }: Json) => v;
+  return { verdict: { ...said(own), places: placesOf(own.places), ...(own.raw == null ? {} : { raw: parseObject(own.raw) }) }, judged: judged.map(({ stage, tier, score, input_hash, judge_version }) => ({ stage, tier, score, input_hash, judge_version })) };
 }
 
 /** The hunt's answers that stand, for `house eval`: on every home it answered, its latest answer
@@ -1981,12 +1988,13 @@ export async function claimPushes(env: Env, list: Claim[], now: number): Promise
 }
 
 /** An alarm still to send, with when it was claimed. */
-export interface Due extends Push { at: number; postcode: string | null; bedrooms: number | null; price: number | null; score: number | null }
+export interface Due extends Push { at: number; postcode: string | null; bedrooms: number | null; price: number | null; extras?: string | null; score: number | null }
 
 /** One home owed to one person in one hunt: its claim, and the home as it is now. */
 export interface Owed {
   person: string; hunt: string; key: string; at: number; title: string; message: string; click: string | null;
-  postcode: string | null; bedrooms: number | null; price: number | null; living_m2: number | null; score: number | null; why: string | null;
+  /** The price includes the extras. */
+  postcode: string | null; bedrooms: number | null; price: number | null; extras?: string | null; living_m2: number | null; score: number | null; why: string | null;
 }
 
 /** One person the pass may tell, as `whoIs` reads them, and their devices: proven, not gone, and kept
@@ -2007,12 +2015,12 @@ export function dueStatements(db: D1Database, now: number): D1PreparedStatement[
   const readers = `SELECT ?2 UNION SELECT d.person_id FROM deliveries d WHERE (d.sending_until IS NULL OR d.sending_until < ?1) AND ${hears('d.person_id', 'd.hunt_id')}`;
   return [
     db.prepare(`SELECT * FROM (SELECT * FROM (SELECT NULL AS person, hunt_id AS hunt, kind, key, at, title, message, click,
-                                      NULL AS postcode, NULL AS bedrooms, NULL AS price, NULL AS living_m2, NULL AS score, NULL AS why
+                                      NULL AS postcode, NULL AS bedrooms, NULL AS price, NULL AS extras, NULL AS living_m2, NULL AS score, NULL AS why
                                FROM pushes WHERE hunt_id = ?2 AND kind <> 'opportunity' AND sent_at IS NULL AND (sending_until IS NULL OR sending_until < ?1)
                                ORDER BY at, kind, key LIMIT ${CRON_MOST})
       UNION ALL
-      SELECT person, hunt, 'opportunity', key, at, title, message, click, postcode, bedrooms, price, living_m2, score, why FROM (
-        SELECT d.person_id AS person, d.hunt_id AS hunt, d.key, d.at, x.title, x.message, x.click, p.postcode, p.bedrooms, p.price, p.living_m2, v.score, v.why,
+      SELECT person, hunt, 'opportunity', key, at, title, message, click, postcode, bedrooms, price, extras, living_m2, score, why FROM (
+        SELECT d.person_id AS person, d.hunt_id AS hunt, d.key, d.at, x.title, x.message, x.click, p.postcode, p.bedrooms, ${PAY('p')} AS price, p.extras, p.living_m2, v.score, v.why,
                ROW_NUMBER() OVER (PARTITION BY d.person_id, d.hunt_id ORDER BY d.at, d.key) AS n
         FROM deliveries d CROSS JOIN pushes x ON x.kind = 'opportunity' AND x.key = d.key AND x.hunt_id = d.hunt_id
         JOIN properties p ON p.id = d.key JOIN verdicts v ON v.property_id = d.key AND ${tellable('d.hunt_id', claimedAt('d.hunt_id', 'x.line'))}
@@ -2248,7 +2256,7 @@ export async function dropUnsentPushes(env: Env, kind: string, key: string): Pro
 
 /** A home to push in the hunt `hunt`, with what its push says. No street: push.ts opportunityText. */
 export interface Find {
-  hunt: string; id: string; postcode: string | null; price: number | null; bedrooms: number | null; living_m2: number | null; why: string;
+  hunt: string; id: string; postcode: string | null; price: number | null; extras?: string | null; bedrooms: number | null; living_m2: number | null; why: string;
 }
 
 /** Since when a join's two homes are one: the date of the first join when his Undo put it back
@@ -2353,11 +2361,10 @@ export const tellable = (h: string, floor: string = floorOf(h)) => `v.hunt_id = 
  *  over it. A home judged again from just under the line often comes back at it, seldom two points
  *  over it, and one from farther below hardly ever. */
 export const NEAR = 2, MISS = 3;
-/** Of an input (`i`, a row of `inputs`), what is news when it changes: its lowest price, for a home on several portals has one from
- *  each; and how often its status changed, since the run judges no home under option, so its status always reads for_sale. An
- *  input that is no JSON has neither, and stops no other home's push. */
+/** Compare live asking prices and status changes. Ignore mail alerts and use the home price for older inputs. */
 const read = (i: string, path: string) => `json_each(CASE WHEN json_valid(${i}.json) THEN ${i}.json ELSE '{}' END, '$.${path}') of_input`;
-const NEWS = [(i: string) => `(SELECT MIN(of_input.value) FROM ${read(i, 'home.price')})`,
+const NEWS = [(i: string) => `COALESCE((SELECT MIN(json_extract(of_input.value, '$.price')) FROM ${read(i, 'listings')} WHERE of_input.type = 'object' AND COALESCE(json_extract(of_input.value, '$.gone'), 0) = 0 AND COALESCE(json_extract(of_input.value, '$.detail'), '') <> 'mail'),
+    (SELECT MIN(of_input.value) FROM ${read(i, 'home.price')}))`,
   (i: string) => `(SELECT COUNT(*) FROM ${read(i, 'history')} WHERE json_extract(of_input.value, '$.kind') IN ('status', 'relisted'))`];
 
 /** Every taught hunt's homes to tell now, each at that hunt's own floor, in one statement however many hunts:
@@ -2382,7 +2389,7 @@ export async function opportunitiesToPush(env: Env, limit: number): Promise<Find
     `WITH best AS MATERIALIZED (SELECT h.id AS hunt, (SELECT m.score FROM verdicts m JOIN properties q ON q.id = m.property_id
                                                        WHERE m.hunt_id = h.id AND m.current = 1 AND m.tier = 'opportunity' AND m.stage = 'final'
                                                          AND q.status = 'for_sale' AND q.merged_into IS NULL ORDER BY m.score DESC LIMIT 1) AS score FROM hunts h)
-     SELECT t.id AS hunt, p.id, p.postcode, p.price, p.bedrooms, p.living_m2, v.why
+     SELECT t.id AS hunt, p.id, p.postcode, ${PAY('p')} AS price, p.extras, p.bedrooms, p.living_m2, v.why
      FROM hunts t CROSS JOIN verdicts v JOIN properties p ON p.id = v.property_id
      WHERE t.calibrated_at IS NOT NULL AND ${tellable('t.id', 't.alert_floor')}
        AND NOT EXISTS (SELECT 1 FROM pushes x WHERE x.hunt_id = t.id AND x.kind = 'opportunity' AND x.key = p.id
@@ -2597,8 +2604,12 @@ export interface Card {
   standout: string | null;
   /** The verdict's fit, as stored JSON, while it has no standout: the fit notes stand in (lib/draw.ts standLine). */
   fit: string | null;
-  /** What may catch him out (catchesOf). */
+  /** Price breakdown, empty when there are no extras. */
+  split: string;
+  /** What may catch you out (catchesOf). */
   catches: Catches;
+  /** What it has for a car (lib/parking.ts), in a list that asks for a garage: its row says which place that is. Absent in any other list. */
+  parked?: Parked;
   /** The other homes at its street and number that the list shows with it; null for a home alone there. */
   fold: Fold | null;
   /** Its sun, in a list that sorts or filters by it: its score, of 100, and the year of its living room in words
@@ -2606,9 +2617,9 @@ export interface Card {
   sun?: { score: number; say: string | null };
 }
 
-/** What may catch him out about a home: it is let (until when, when said), its parking is sold on
- *  top (for how much, when said), it carries a renovation obligation. */
-export interface Catches { let: { until: string | null } | null; parking: { price: number | null } | null; renovation: boolean }
+/** What may catch you out about a home: it is let (until when, when said), its garage or parking place is
+ *  sold on top (for how much, when said; `inside`: a garage or another place inside), it carries a renovation obligation. */
+export interface Catches { let: { until: string | null } | null; parking: { price: number | null; inside: boolean } | null; renovation: boolean }
 
 /** The homes of one row (lib/fold.ts): its building's key, how many homes and ads, how many
  *  flats they are, what they are called, and each home's id, the first first. */
@@ -2846,7 +2857,7 @@ his AS (
 )
 SELECT l.home AS id, l.why, l.newest, l.read_at AS readAt, l.became,
   CASE WHEN l.newest > l.read_at OR l.became >= 2 * ?2 THEN (
-    SELECT json_object('postcode', p.postcode, 'street', p.street, 'number', p.number, 'box', p.box, 'price', p.price,
+    SELECT json_object('postcode', p.postcode, 'street', p.street, 'number', p.number, 'box', p.box, 'price', ${PAY('p')},
       'main_photo', p.main_photo, 'status', p.status, 'user_status', ${stepOf('?4')}, 'type', p.type, 'bedrooms', p.bedrooms,
       'living_m2', p.living_m2, 'epc', (SELECT MIN(x.epc) FROM listings x WHERE x.property_id = p.id),
       'tier', v.tier, 'score', v.score, 'why', v.why, 'verdict_at', v.at, 'fit', v.fit)
@@ -3067,8 +3078,11 @@ export async function setSetting(env: Env, key: string, value: string): Promise<
 
 export interface PropertyView {
   property: Json;
-  listings: Array<{ key: string; source: string; url: string; price: number | null; gone: number; first_seen: number; data: Json }>;
+  /** Its ads; `said`: what each one's words say of a place for a car (lib/parking.ts). */
+  listings: Array<{ key: string; source: string; url: string; price: number | null; gone: number; first_seen: number; data: Json; said: Said }>;
   verdict: Json | null;
+  /** What the home's judge was told to count on where its ads contradict themselves or each other (lib/counted.ts); null where nothing was. */
+  counted: Counted | null;
   events: EventRow[];
   reactions: Array<{ at: number; thumb: number; because: string | null; reason?: string | null }>;
   /** Every note the hunt wrote on it, newest first, with its writer; `removed_at` on one its writer
@@ -3084,8 +3098,9 @@ export async function propertyView(env: Env, hunt: string, id: string): Promise<
   const property = await db.prepare(`SELECT * FROM properties WHERE id = ?`).bind(id).first<Json>();
   if (!property) return null;
   const [listings, verdict, events, reactions, notes, step] = await Promise.all([
-    db.prepare(`SELECT key, source, url, price, status, gone, data, first_seen FROM listings WHERE property_id = ? ORDER BY gone, first_seen, key`).bind(id).all<Json>(),
-    db.prepare(`SELECT * FROM verdicts WHERE hunt_id = ? AND property_id = ? AND current = 1`).bind(hunt, id).first<Json>(),
+    db.prepare(`SELECT l.key, l.source, l.url, l.price, l.status, l.gone, l.data, l.first_seen, ${SAID_OF_PARKING('l', 'a')} AS said
+                FROM listings l LEFT JOIN ad_parking a ON a.key = l.key WHERE l.property_id = ? ORDER BY l.gone, l.first_seen, l.key`).bind(id).all<Json>(),
+    db.prepare(`SELECT v.*, ${COUNTED('v')} AS counted FROM verdicts v WHERE v.hunt_id = ? AND v.property_id = ? AND v.current = 1`).bind(hunt, id).first<Json>(),
     db.prepare(`SELECT e.property_id, e.listing_key, e.at, e.kind, e.old, e.new, CASE e.kind WHEN 'new' THEN ${PARTED} END AS parted
                 FROM events e WHERE e.property_id = ? ORDER BY e.at DESC, e.id DESC`).bind(id).all<EventRow>(),
     db.prepare(`SELECT at, thumb, because, reason FROM reactions WHERE property_id = ? AND hunt_id = ? AND undone_at IS NULL ORDER BY at DESC, id DESC`).bind(id, hunt).all<{ at: number; thumb: number; because: string | null; reason: string | null }>(),
@@ -3096,9 +3111,10 @@ export async function propertyView(env: Env, hunt: string, id: string): Promise<
     property: { ...property, user_status: step?.step ?? null, user_status_at: step?.at ?? null },
     listings: listings.results.map((l) => ({
       key: String(l.key), source: String(l.source), url: String(l.url), price: num(l.price), gone: Number(l.gone), first_seen: Number(l.first_seen),
-      data: parseObject(l.data),
+      data: parseObject(l.data), said: saidOf(l.said),
     })),
     verdict: verdict && !isRideNo(verdict) ? verdict : null,   // the ride rule's No is no judge's
+    counted: countedOf(verdict?.counted),
     events: told(events.results, listings.results as unknown as Ad[]),
     reactions: reactions.results,
     notes: notes.results,
@@ -3638,7 +3654,7 @@ const TIER_FIRST = `CASE v.tier WHEN 'opportunity' THEN 0 WHEN 'maybe' THEN 1 WH
  *  shorter way to the hunt's first place, if it has one (of a hunt from before places, Station's, the ride
  *  as before); a home without the fact after those with it. Best first goes by them alone; Today by when the homes were
  *  judged first (ORDER.home), then by them: a part of each of those sorts (orderOf). */
-const byFacts = (km: string | null) => `p.price IS NULL, p.price${km ? `, ${km} IS NULL, ${km}` : ''}`;
+const byFacts = (km: string | null) => `p.price IS NULL, ${PAY('p')}${km ? `, ${km} IS NULL, ${km}` : ''}`;
 
 /** What a sort is put together from: the hunt's shortlist (a condition on `p`), Best first's tie-break by
  *  facts (byFacts), and the km to the place a "Nearest to" sort names ('NULL' with none). */
@@ -3658,12 +3674,12 @@ const ORDER: Record<string, Sort> = {
   home: (s) => `CASE WHEN ${s.shortlist} THEN 0 ELSE 1 END, ${TIER_FIRST},
          v.score IS NULL, v.score DESC, v.at DESC, ${s.facts}, p.first_seen DESC, p.id`,
   newest: () => 'p.first_seen DESC, p.id',
-  price_asc: () => 'p.price IS NULL, p.price, p.first_seen DESC, p.id',
-  price_desc: () => 'p.price IS NULL, p.price DESC, p.first_seen DESC, p.id',
+  price_asc: () => `p.price IS NULL, ${PAY('p')}, p.first_seen DESC, p.id`,
+  price_desc: () => `p.price IS NULL, ${PAY('p')} DESC, p.first_seen DESC, p.id`,
   score: () => 'v.score IS NULL, v.score DESC, p.first_seen DESC, p.id',
   // Nearest to a place (near.<id>): the straight line to the nearest of its locations, as the judges measure it; the
   // cheaper of two as near; a home with no location last.
-  near: (s) => `${s.near} IS NULL, ${s.near}, p.price IS NULL, p.price, p.first_seen DESC, p.id`,
+  near: (s) => `${s.near} IS NULL, ${s.near}, p.price IS NULL, ${PAY('p')}, p.first_seen DESC, p.id`,
   // Cheapest per m² for its postcode: against the middle of its postcode's homes (perM2, put in
   // for PER_M2 by listsNow: the order reads it without selecting it).
   per_m2: () => 'PER_M2 IS NULL, PER_M2, p.first_seen DESC, p.id',
@@ -3749,17 +3765,14 @@ export function searchWhere(search: { version: number; scope: Scope }, places: P
   return parts.length ? `(${parts.join(' AND ')})` : '1';
 }
 
-// A home's listings, folded into one row: the best energy label any of them states, the most
-// garage and parking places any of them states, whether any one's words say a garage comes with
-// the home, or one is sold apart, or say anything of a garage (`garage_said`, house/garage.py),
-// and the lowest energy use any of them states in kWh/m² a year (a figure above zero, as the
-// home's page counts one); with `published`, the earliest day any of them says it was published.
-// NULL where none states it.
-const ADS = (published: boolean) => `LEFT JOIN (SELECT property_id, MIN(epc) AS epc, MAX(garage) AS garage, MAX(parking) AS parking,
-               MAX(CASE json_extract(data, '$.garage_said') WHEN 'yes' THEN 1 ELSE 0 END) AS said_yes,
-               MAX(CASE json_extract(data, '$.garage_said') WHEN 'extra' THEN 1 ELSE 0 END) AS said_extra,
-               MAX(json_extract(data, '$.garage_said') IS NOT NULL) AS said,
-               MIN(CASE WHEN CAST(json_extract(data, '$.epc_kwh') AS REAL) > 0 THEN CAST(json_extract(data, '$.epc_kwh') AS REAL) END) AS kwh${
+/** A fold over a home's ads (`d`: their row's name with its dot): of those on their sites, else of all. */
+const ON_SITE = (fold: 'MIN' | 'MAX', what: string, d = '') => `COALESCE(${fold}(CASE WHEN ${d}gone = 0 THEN ${what} END), ${fold}(${what}))`;
+/** An ad's energy use: a figure above zero. */
+const USES = (d: string) => `CASE WHEN CAST(json_extract(${d}data, '$.epc_kwh') AS REAL) > 0 THEN CAST(json_extract(${d}data, '$.epc_kwh') AS REAL) END`;
+// A home's listings, folded into one row: the best energy label any of them states, and the lowest
+// energy use any of them states in kWh/m² a year (a figure above zero, as the home's page counts one);
+// with `published`, the earliest day any of them says it was published. NULL where none states it.
+const ADS = (published: boolean) => `LEFT JOIN (SELECT property_id, ${ON_SITE('MIN', 'epc')} AS epc, ${ON_SITE('MIN', USES(''))} AS kwh${
   published ? `, MIN(${PUBLISHED}) AS published` : ''}
              FROM listings GROUP BY property_id) l ON l.property_id = p.id`;
 
@@ -3771,18 +3784,22 @@ const bySun = (q: Pick<ListQuery, 'minSun'> & { sort?: string }): boolean => q.s
 /** What a list is kept on: its hunt's answers, and the homes' sun where it reads that (lib/cache.ts On). */
 const onOf = (qs: ListQuery[]) => (qs.some(bySun) ? 'sun' : 'answers');
 
-/** A home comes with a garage: an ad's words say so, or an ad's figures count one (a garage box or
- *  an indoor place) and no ad's words say it is sold apart. */
-const HAS_GARAGE = `(COALESCE(l.said_yes, 0) = 1 OR (COALESCE(l.garage, 0) > 0 AND COALESCE(l.said_extra, 0) = 0))`;
-/** Nothing says whether a home has a garage: no ad gives a figure, and no ad's words say. */
-const GARAGE_UNSAID = `(l.garage IS NULL AND COALESCE(l.said, 0) = 0)`;
+/** What its ads say of a place for a car, for a list that asks for one alone. */
+const CARS = `LEFT JOIN ${PARKED_ADS} g ON g.property_id = p.id`;
+/** What a home has for a car, by the judges, its ads' words and their forms (lib/parking.ts). */
+const HAS = PARKED('v.raw', 'g');
+/** Garage: a place inside can be had with the home, in the price or on top of it, or one of which nobody says
+ *  whether it is inside. */
+const HAS_GARAGE = `COALESCE(${HAS} IN ('closed', 'unsaid'), 0)`;
+/** Nothing says whether a home has a place for a car. */
+const PARKING_UNSAID = `(${HAS} IS NULL)`;
 
 /** The homes, the hunt's verdicts and the ads folded in, and what a filter of `q` reads besides
  *  (where each postcode's homes are); with `sorted`, what its sort reads (the days the ads were
  *  published). */
 const listFrom = (q: ListQuery, sorted: boolean) => `FROM properties p
   ${VERDICT(q)}
-  ${ADS(sorted && q.sort === 'longest')}${q.where?.length ? ` ${AROUND}` : ''}${q.minSun != null ? ` ${SUN}` : ''}`;
+  ${ADS(sorted && q.sort === 'longest')}${q.parking !== '' ? `\n  ${CARS}` : ''}${q.where?.length ? ` ${AROUND}` : ''}${q.minSun != null ? ` ${SUN}` : ''}`;
 
 const marks = (n: number) => Array.from({ length: n }, () => '?').join(', ');
 
@@ -3813,16 +3830,15 @@ function listWhere(q: ListQuery, withTier: boolean, sorted = false): { sql: stri
     where.push(`(${PLACE} IS NULL OR ${PLACE} IN (${marks(q.where.length)})${pcs})`);
     args.push(...q.where, ...(q.postcode.length ? [JSON.stringify(q.postcode)] : []));
   } else if (q.postcode.length) known('p.postcode', 'IN (SELECT value FROM json_each(?))', JSON.stringify(q.postcode));
-  if (q.minPrice !== null) known('p.price', '>= ?', q.minPrice);
-  if (q.maxPrice !== null) known('p.price', '<= ?', q.maxPrice);
+  if (q.minPrice !== null) known(PAY('p'), '>= ?', q.minPrice);
+  if (q.maxPrice !== null) known(LEAST('p'), '<= ?', q.maxPrice);
   if (q.beds !== null) known('p.bedrooms', '>= ?', q.beds);
   if (q.area !== null) known('p.living_m2', '>= ?', q.area);
   if (q.epc.length) known('l.epc', `IN (${marks(q.epc.length)})`, ...q.epc);
-  // Garage is the one filter that leaves out a home it knows nothing of: most ads say
-  // nothing of one. With 'garage_or_unsaid' those homes are back, as for every other filter.
+  // Only “Show them too” includes homes with no word on parking in Garage.
   if (q.parking === 'garage') where.push(HAS_GARAGE);
-  if (q.parking === 'garage_or_unsaid') where.push(`(${HAS_GARAGE} OR ${GARAGE_UNSAID})`);
-  if (q.parking === 'any') known('l.parking', '> 0');
+  if (q.parking === 'garage_or_unsaid') where.push(`(${HAS_GARAGE} OR ${PARKING_UNSAID})`);
+  if (q.parking === 'any') known(HAS, `<> 'none'`);
   // Up to its edge, as a limit keeps a home (lib/places.ts pastLimit): "up to 3 km" keeps the homes whose rows read
   // "3,0 km", up to 3,05.
   for (const [id, most] of q.near ?? []) {
@@ -3902,13 +3918,14 @@ async function huntHolds(env: Env, hunt: string): Promise<{ verdicts: boolean; s
 /** Which row a home is in: its building's (lib/fold.ts), or a row of its own without a key. */
 const FOLD = `CASE WHEN p.address_key IS NULL THEN 'id:' || p.id ELSE ${BUILDING('p')} END`;
 
-/** What the order of a list joins to its homes: the current verdicts, and the ads folded in
- *  (ADS), each only when its filters or sort name it (`v.`, `l.`), so a list that reads neither
+/** What the order of a list joins to its homes: the current verdicts, the ads folded in (ADS), and what they
+ *  say of a place for a car (CARS), each only when its filters or sort name it (`v.`, `l.`, `g.`), so a list that reads neither
  *  reads the homes alone; where each postcode's homes are, with a filter on where; their sun, by its sort or filter. */
 function orderJoins(q: ListQuery, named: string): string {
   return [
     /\bv\./.test(named) ? VERDICT(q) : '',
     /\bl\./.test(named) ? ADS(q.sort === 'longest') : '',
+    /\bg\./.test(named) ? CARS : '',
     q.where?.length ? AROUND : '',
     /\bsu\./.test(named) ? SUN : '',
   ].filter(Boolean).join('\n  ');
@@ -3916,7 +3933,9 @@ function orderJoins(q: ListQuery, named: string): string {
 
 /** A home of a page as its row shows it (pageHomes). */
 interface Listed {
-  id: string; postcode: string | null; street: string | null; number: string | null; box: string | null; price: number | null;
+  id: string; postcode: string | null; street: string | null; number: string | null; box: string | null;
+  /** List total, asking price and breakdown of extras. */
+  price: number | null; alone: number | null; extras: string | null;
   main_photo: string | null; status: string; user_status: string | null; type: string | null; bedrooms: number | null; living_m2: number | null;
   lat: number | null; lon: number | null; tier: string | null; score: number | null; verdict_at: number | null; fit: string | null;
   standout: string | null; facts: string | null; address_key: string | null;
@@ -3924,6 +3943,10 @@ interface Listed {
   sun?: number | null; sun_say?: string | null;
   /** Its ads, as one JSON array: [best label, how many, lowest kWh/m², renovation obligation]. */
   ad: string | null;
+  /** The same ads as its parking is read from them (PARKING_ADS). */
+  parking: string | null;
+  /** What its judge was told to count on (lib/counted.ts). */
+  counted: string | null;
 }
 
 /** The rows of each list's page. Every home that matches every filter, in the list's order, by
@@ -4066,7 +4089,7 @@ async function mapHomesNow(env: Env, q: ListQuery): Promise<MapHomes> {
 /** The cards of rows (a building's key, and its homes' ids, the first first) from what pageHomes
  *  and LINKS read of their homes; each one's km to the hunt's places (kmOf), or of a hunt from before places its ride to the nearest
  *  of Station's stations, as before places, and its km to the other place when sorted by it. */
-function cardsOf(page: Array<[string, string[]]>, homes: Listed[], links: Array<{ a: string; b: string }>, m: Middles, on: Pick<ListQuery, 'places'> & { sort?: string }): Card[] {
+function cardsOf(page: Array<[string, string[]]>, homes: Listed[], links: Array<{ a: string; b: string }>, m: Middles, on: Pick<ListQuery, 'places'> & { sort?: string; parking?: string }): Card[] {
   const stations = stationsPlace(on.places);
   const ridden = rideStations(on.places);
   const sorted = on.sort ? sortedPlace({ places: on.places, sort: on.sort }) : undefined;
@@ -4083,19 +4106,29 @@ function cardsOf(page: Array<[string, string[]]>, homes: Listed[], links: Array<
     if (!h) continue;
     const standout = standoutOf(h.standout);
     const near = stations ? distances(h.lat, h.lon, ridden)?.station ?? null : null;
+    const said = parkedOf(factIn(h.facts), parkingAds(h.parking)), catches = catchesOf(h.facts, h.reno, said);
+    // Use the space in the price breakdown throughout the row. Of two homes that are one flat, take the one whose ads name its garage.
+    const flats = members.length > 1 ? flatsOf(members.map((m) => ({ ...m, price: m.alone })), pairs).length : 1;
+    const paid = flats === 1 ? members.find((m) => m.extras !== null) ?? h : h;
+    const priced = placeIn({ price: paid.alone, extras: paid.extras });
+    const parked: Parked = priced ? { place: { kind: priced.kind ?? 'unsaid', how: 'extra', price: priced.price }, none: false, by: 'words', ...(priced.kind === 'unsaid' && said.outside ? { outside: true as const } : {}) } : said;
+    const c = countedOf(h.counted)?.home ?? {}, one = (k: string, form: number | null) => (typeof c[k] === 'number' ? (c[k] as number) : form);
+    const letter = typeof c.epc_label === 'string' ? /^[A-G]/.exec(c.epc_label.trim().toUpperCase())?.[0] ?? null : null;   // as listings.epc has it (0001)
     cards.push({
-      id: h.id, postcode: h.postcode, street: h.street, number: h.number, box: h.box, price: h.price, main_photo: h.main_photo,
-      status: h.status, user_status: h.user_status, type: h.type, bedrooms: h.bedrooms, living_m2: h.living_m2, epc: h.epc,
-      tier: h.tier, score: h.score, verdict_at: h.verdict_at, kwh: num(h.kwh),
+      id: h.id, postcode: h.postcode, street: h.street, number: h.number, box: h.box, price: paid.price, main_photo: h.main_photo,
+      status: h.status, user_status: h.user_status, type: h.type, bedrooms: one('bedrooms', h.bedrooms), living_m2: one('living_m2', h.living_m2), epc: letter ?? h.epc,
+      tier: h.tier, score: h.score, verdict_at: h.verdict_at, kwh: letter ? one('epc_kwh', null) : num(h.kwh),
       ride: near ? { km: near.km, station: near.name } : null,   // unrounded: lib/draw.ts rideMark rounds it once
       // Of a hunt from before places no limit is said beside the km: the ride's ring says Station's.
       km: measured ? kmOf(h.lat, h.lon, measured, stations ? [] : on.places) : null,
-      vsMiddle: vsMiddleOf(m, h.postcode, num(h.price), num(h.living_m2)),
+      vsMiddle: vsMiddleOf(m, h.postcode, num(h.alone), num(h.living_m2)),
       standout, fit: standout === null ? str(h.fit) : null,
-      catches: catchesOf(h.facts, h.reno),
+      catches: priced ? { ...catches, parking: null } : catches,          // the split says it
+      split: splitWords({ price: paid.alone, extras: paid.extras }),
+      ...(on.parking?.startsWith('garage') ? { parked } : {}),
       fold: members.length > 1 ? {
         key, homes: members.length, ads: Math.max(members.length, members.reduce((sum, m) => sum + Number(m.ads ?? 0), 0)),
-        flats: flatsOf(members, pairs).length, noun: nounOf(members.map((m) => m.type)), ids: members.map((m) => m.id),
+        flats, noun: nounOf(members.map((m) => m.type)), ids: members.map((m) => m.id),
       } : null,
       ...(typeof h.sun === 'number' ? { sun: { score: h.sun, say: str(h.sun_say) } } : {}),
     });
@@ -4116,19 +4149,24 @@ function kmOf(lat: number | null, lon: number | null, measured: Place, places: P
   return { km, to: to.name, limitKm: far ? far.limitKm : null, nearest: to.points.length > 1 && nearest?.from === 'station' ? nearest.name : null };
 }
 
+/** A home's ads as its parking is read from them (parkingAds), as JSON. */
+const PARKING_ADS = `(SELECT json_group_array(json_object('gone', s.gone, 'said', json(${SAID_OF_PARKING('s', 'a')}), 'garage_box', json_extract(s.data, '$.garage_box'),
+    'parking_indoor', json_extract(s.data, '$.parking_indoor'), 'parking_outdoor', json_extract(s.data, '$.parking_outdoor')))
+  FROM listings s LEFT JOIN ad_parking a ON a.key = s.key WHERE s.property_id = p.id)`;
+
 /** The homes of a page (ids as JSON, ?1) as their rows show them to the hunt ?2, with their sun where the list is by it (`sun`): their facts, its
  *  step and its verdict; the verdict's fit, the judges' standout and facts (in the judge's answer
  *  the run sends as `raw`: schema/verdict.schema.json); and their ads in one array (adsOf). Each
  *  home by its id, its step and verdict by their keys, and its own ads by the index of ads by home,
  *  so a page reads its homes and nothing else. */
-const pageHomes = (sun = false): string => `SELECT p.id, p.postcode, p.street, p.number, p.box, p.price, p.main_photo, p.status, ${stepOf('?2')} AS user_status,
+const pageHomes = (sun = false): string => `SELECT p.id, p.postcode, p.street, p.number, p.box, ${PAY('p')} AS price, p.price AS alone, p.extras, p.main_photo, p.status, ${stepOf('?2')} AS user_status,
     p.type, p.bedrooms, p.living_m2, p.lat, p.lon, p.address_key, v.tier, v.score, v.at AS verdict_at, v.fit,
     CASE WHEN json_valid(v.raw) THEN CASE WHEN json_type(v.raw, '$.standout') = 'text' THEN json_extract(v.raw, '$.standout') END END AS standout,
     CASE WHEN json_valid(v.raw) THEN CASE WHEN json_type(v.raw, '$.facts') = 'object' THEN json_extract(v.raw, '$.facts') END END AS facts,
-    (SELECT json_array(MIN(s.epc), COUNT(*),
-        MIN(CASE WHEN CAST(json_extract(s.data, '$.epc_kwh') AS REAL) > 0 THEN CAST(json_extract(s.data, '$.epc_kwh') AS REAL) END),
-        MAX(CASE json_type(s.data, '$.renovation_obligation') WHEN 'true' THEN 1 WHEN 'false' THEN 0 END))
-      FROM listings s WHERE s.property_id = p.id) AS ad${sun ? ', su.score AS sun, su.say AS sun_say' : ''}
+    ${COUNTED('v', ['bedrooms', 'living_m2', 'epc_label', 'epc_kwh'])} AS counted,
+    (SELECT json_array(${ON_SITE('MIN', 's.epc', 's.')}, COUNT(*), ${ON_SITE('MIN', USES('s.'), 's.')},
+        ${ON_SITE('MAX', `CASE json_type(s.data, '$.renovation_obligation') WHEN 'true' THEN 1 WHEN 'false' THEN 0 END`, 's.')})
+      FROM listings s WHERE s.property_id = p.id) AS ad, ${PARKING_ADS} AS parking${sun ? ', su.score AS sun, su.say AS sun_say' : ''}
   FROM json_each(?1) j JOIN properties p ON p.id = j.value${sun ? ` ${SUN}` : ''}
   LEFT JOIN verdicts v ON v.property_id = p.id AND v.hunt_id = ?2 AND v.current = 1 AND ${rideNoSql('v')} IS NOT 1`;
 
@@ -4151,7 +4189,7 @@ export const LINKS = `SELECT m.a, m.b FROM json_each(?1) j JOIN match_candidates
 
 /** A home at an address, as its page shows it (pages/address.ts). */
 export interface HomeThere {
-  id: string; postcode: string | null; street: string | null; number: string | null; box: string | null; price: number | null;
+  id: string; postcode: string | null; street: string | null; number: string | null; box: string | null; price: number | null; extra?: number; extras?: string | null;
   status: string; user_status: string | null; type: string | null; bedrooms: number | null; living_m2: number | null;
   main_photo: string | null; lat: number | null; lon: number | null; epc: string | null; kwh: number | null;
   tier: string | null; score: number | null; first_seen: number;
@@ -4181,12 +4219,12 @@ export async function homesAt(env: Env, hunt: string, building: string, pairs = 
   const h = `(SELECT id FROM properties WHERE merged_into IS NULL AND address_key >= ?1 AND address_key < ?2 AND ${BUILDING('properties')} = ?1)`;
   const [homes, ads, ...same] = await many(env.DB, [
     // Each home with the hunt's step and verdict (?3).
-    env.DB.prepare(`SELECT p.id, p.postcode, p.street, p.number, p.box, p.price, p.status, ${stepOf('?3')} AS user_status, p.type, p.bedrooms, p.living_m2,
+    env.DB.prepare(`SELECT p.id, p.postcode, p.street, p.number, p.box, p.price, p.extra, p.extras, p.status, ${stepOf('?3')} AS user_status, p.type, p.bedrooms, p.living_m2,
         p.main_photo, p.lat, p.lon, p.first_seen, v.tier, v.score, (SELECT MIN(s.epc) FROM listings s WHERE s.property_id = p.id) AS epc,
         (SELECT MIN(CASE WHEN CAST(json_extract(s.data, '$.epc_kwh') AS REAL) > 0 THEN CAST(json_extract(s.data, '$.epc_kwh') AS REAL) END)
            FROM listings s WHERE s.property_id = p.id) AS kwh
       FROM properties p LEFT JOIN verdicts v ON v.property_id = p.id AND v.hunt_id = ?3 AND v.current = 1 WHERE p.id IN ${h}
-      ORDER BY p.status <> 'for_sale', p.price IS NULL, p.price, p.first_seen, p.id`).bind(building, upto, hunt),
+      ORDER BY p.status <> 'for_sale', p.price IS NULL, ${PAY('p')}, p.first_seen, p.id`).bind(building, upto, hunt),
     env.DB.prepare(`SELECT key, property_id, source, url, gone, json_extract(data, '$.photos[0]') AS photo, json_extract(data, '$.agency') AS agency
       FROM listings WHERE property_id IN ${h} ORDER BY first_seen, key`).bind(building, upto),
     ...(pairs ? [
@@ -4209,23 +4247,31 @@ export function standoutOf(raw: unknown): string | null {
   return text.length >= 1 && text.length <= 40 ? text : null;
 }
 
-/** What may catch him out: from the judges' facts (`raw`, schema/verdict.schema.json: parking and
- *  tenancy), and from the ads' own field for a renovation obligation (`reno`: 1 when an ad says
- *  there is one; 0 or null otherwise), which the judges' facts do not carry. A value outside the
- *  contract is not a fact: nothing is said of it. */
-export function catchesOf(facts: unknown, reno: unknown): Catches {
+/** What may catch you out: from the judges' facts (`raw`, schema/verdict.schema.json: the tenancy), from what
+ *  the home has for a car (lib/parking.ts parkedOf), and from the ads' own field for a renovation obligation
+ *  (`reno`: 1 when an ad says there is one; 0 or null otherwise), which the judges' facts do not carry. A value
+ *  outside the contract is not a fact: nothing is said of it. */
+export function catchesOf(facts: unknown, reno: unknown, parked: Parked): Catches {
   let f: Json = {};
   try {
     const v = typeof facts === 'string' ? JSON.parse(facts) : null;
     if (v && typeof v === 'object' && !Array.isArray(v)) f = v as Json;
   } catch { /* not a fact */ }
   const until = typeof f.let_until === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(f.let_until) ? f.let_until : null;
-  const price = typeof f.parking_price === 'number' && Number.isInteger(f.parking_price) && f.parking_price > 0 && f.parking_price < 10_000_000 ? f.parking_price : null;
-  return { let: f.tenancy === 'let' ? { until } : null, parking: f.parking === 'extra' ? { price } : null, renovation: reno === 1 };
+  const { place } = parked;
+  return { let: f.tenancy === 'let' ? { until } : null, parking: place?.how === 'extra' ? { price: place.price, inside: place.kind === 'closed' } : null, renovation: reno === 1 };
+}
+
+/** A home's ads as its parking is read from them (PARKING_ADS), from their JSON. */
+function parkingAds(raw: unknown): ParkingAd[] {
+  let ads: unknown = null;
+  try { ads = JSON.parse(String(raw)); } catch { /* none */ }
+  return Array.isArray(ads) ? (ads as Json[]).map((a) => ({ gone: a.gone, data: a, said: saidOf(a.said) })) : [];
 }
 
 export interface Tally {
-  tier: string; n: number; type: number; postcode: number; price: number; beds: number; area: number;
+  /** Count homes within the maximum only without their optional garage. */
+  tier: string; n: number; type: number; postcode: number; price: number; above: number; beds: number; area: number;
   epc: number; garage: number; parking: number; near: number; kwh: number; place: number; condition: number;
 }
 
@@ -4242,8 +4288,9 @@ async function tallyHomesNow(env: Env, q: ListQuery): Promise<Tally[]> {
   const res = await env.DB.prepare(
     `SELECT COALESCE(v.tier, 'none') AS tier, COUNT(*) AS n,
             SUM(p.type IS NULL) AS type, SUM(p.postcode IS NULL) AS postcode, SUM(p.price IS NULL) AS price,
+            ${q.maxPrice !== null ? `SUM(${PAY('p')} > ${Math.trunc(q.maxPrice)})` : '0'} AS above,
             SUM(p.bedrooms IS NULL) AS beds, SUM(p.living_m2 IS NULL) AS area, SUM(l.epc IS NULL) AS epc,
-            SUM(${GARAGE_UNSAID}) AS garage, SUM(l.parking IS NULL) AS parking, ${q.places.some((p) => p.limitKm !== null) ? 'SUM(p.lat IS NULL OR p.lon IS NULL)' : '0'} AS near,
+            ${q.parking !== '' ? `SUM(${PARKING_UNSAID})` : '0'} AS garage, ${q.parking !== '' ? `SUM(${PARKING_UNSAID})` : '0'} AS parking, ${q.places.some((p) => p.limitKm !== null) ? 'SUM(p.lat IS NULL OR p.lon IS NULL)' : '0'} AS near,
             SUM(l.kwh IS NULL) AS kwh, ${q.where?.length ? `SUM(${PLACE} IS NULL)` : '0'} AS place, SUM(${CONDITION_SCORE} IS NULL) AS condition
      ${listFrom(q, false)} ${sql} GROUP BY 1`,
   ).bind(...args).all<Tally>();

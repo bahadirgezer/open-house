@@ -29,6 +29,7 @@ import { placeKit, type Box, type Feat, type Keep, type Spec, type State, type V
 import { mergedInto, propertyView } from '../store.ts';
 import { HOLD, specOf } from '../tiles.ts';
 import { railState } from './settings.ts';
+import { payOf } from '../lib/price.ts';
 
 type Json = Record<string, unknown>;
 type Pt = [number, number];
@@ -241,6 +242,15 @@ function rainLine(r: Readings | null, prefix?: string): string {
 // ---------------------------------------------------------------- the figure
 
 export interface Home { id: string; lat: unknown; lon: unknown; postcode: unknown; street: unknown; number?: unknown; box?: unknown }
+// The lookup calls every unnumbered point "street", even when only the town is known.
+function approximate(h: Home, r: Readings | null) {
+  if (!r || r.precision === 'exact') return null;
+  const street = streetOf(h.street);
+  if (!(r.adStreet ?? street)) return { head: 'No street given', why: 'the ad gives no street', where: 'the location is approximate' };
+  if (!street || r.precision === 'none' || present(h.number)) return { head: 'Location approximate', why: 'the location is not exact', where: 'the location is approximate' };
+  return { head: `On ${street}, number not placed`, why: 'the agency gives the street, not the home', where: 'the location known to the street only' };
+}
+
 /** `others`: his other homes, read for the wider view only, and null when not read. */
 export interface Figure { place: Readings | null; layer: Layer; others: Others | null; back: string; asked: { z?: number; at?: Pt };
   /** The page's hunt's places (people.ts placesOf): the numbered lines to its public ones, and its nearest station. */
@@ -311,7 +321,7 @@ function figureMap(o: { h: Home; at: Pt; r: Readings | null; layer: Layer; other
   const cover = o.cover ?? COVER, box = o.box ?? PHONE;
   const w = waysOf(at, o.places ?? []);
   const area = layer === 'area';
-  const street = r?.precision === 'street';
+  const approx = approximate(h, r);
   const near = viewAt(at, OPENS.figure), wide = viewAt(areaMiddle(at, w.ways), OPENS.area);
   const opens = area ? wide : near;
   const asked = o.asked ?? {};
@@ -320,7 +330,7 @@ function figureMap(o: { h: Home; at: Pt; r: Readings | null; layer: Layer; other
   // it was read: the plot if it was, and 20 m round the front if that was.
   const flooded = !!r && (!!r.plot || !!r.near);
   const feat: Feat = {
-    kind: 'figure', home: at, street, ring: r?.ring ?? null, flood: flooded ? { plot: !!r!.ring && r!.plot !== null, near: r!.near !== null } : null,
+    kind: 'figure', home: at, street: !!approx, ring: r?.ring ?? null, flood: flooded ? { plot: !!r!.ring && r!.plot !== null, near: r!.near !== null } : null,
     garden: null, named: false, ways: w.ways, others: othersFeat(o.others ?? []), name: '', key: o.key,
   };
   const st: State = { layer, noise: false, flood: false, tap: null };
@@ -332,7 +342,7 @@ function figureMap(o: { h: Home; at: Pt; r: Readings | null; layer: Layer; other
   // draws, are its note's (waysNote), said once. The page's script names it again from
   // these on every layer it switches to.
   const ariaOf = (l: Layer) => [`Map of ${streetLine(h) || 'the home'}`, l === 'aerial' ? 'aerial photo' : l === 'map' ? 'map' : 'the wider area',
-    street ? 'the location known to the street only, drawn as a ring of 90 m' : '', l !== 'area' && !street && r?.ring ? 'the plot outlined' : '',
+    approx ? `${approx.where}, drawn as a ring of 90 m` : '', l !== 'area' && !approx && r?.ring ? 'the plot outlined' : '',
     l !== 'area' && flooded ? 'flood-prone ground in blue' : ''].filter(Boolean).join(', ');
   const cfg: MapConfig = {
     kind: 'figure', url: o.url ?? false, path: null, view, near, area: wide, zmax: ZMAX, hold: HOLD, box, cover, state: st, stacks, noise: null, flood, feat,
@@ -368,7 +378,7 @@ export function placeFigure(h: Home, f: Figure): string {
   const at: Pt = [lat as number, lon as number];
   const r = f.place;
   const d = distances(lat, lon, stationsIn(f.places));
-  const street = r?.precision === 'street';
+  const approx = approximate(h, r);
   // The station first: his guidance weighs the ride to a major station, the nearest of the hunt's; a
   // hunt with no stations says no km to one.
   const s = d?.station ?? null;
@@ -376,7 +386,7 @@ export function placeFigure(h: Home, f: Figure): string {
   // metres, and said with a point.
   const limit = f.places.flatMap((p) => p.points.filter((q) => q.from === 'station' && q.name !== null).map((q) => ({ p, km: kmTo({ ...p, points: [q] }, at[0], at[1]).km })))
     .sort((x, y) => x.km - y.km)[0]?.p.limitKm ?? null;
-  const right = street ? esc(`On ${streetOf(h.street) || 'the street'}, number not placed`)
+  const right = approx ? esc(approx.head)
     : !s ? '' : s.km < 0.05 ? esc(`At ${s.name}`) : saidTwice(`${kmBeside(s.km, limit)} from ${s.name}`, `${spoken(s.km, 'km', tenthsBy(s.km, limit))} from ${s.name}`);
   const map = figureMap({ h, at, r, layer: f.layer, others: f.others?.homes ?? null, key: h.id.replace(/[^A-Za-z0-9_-]/g, ''), asked: f.asked, url: true, places: f.places, tag: f.tag });
 
@@ -387,7 +397,7 @@ export function placeFigure(h: Home, f: Figure): string {
   let noise: string;
   if (!r) noise = '';
   else if (r.region === null) noise = unread('No noise or flood map covers this place: it is outside Flanders and Brussels.');
-  else if (street) noise = unread('Not read: the agency gives the street, not the home.');
+  else if (approx) noise = unread(`Not read: ${approx.why}.`);
   else if (!nz) noise = r.error ? '' : unread('Not read.');
   else if (r.region === 'be-bru' && !nz.front) noise = unread('The noise map has no value at this point.');
   else noise = `<p class="srow"><span>Road noise</span><b>${esc(`${nz.front ? dbWords(nz.front) : 'Under 55 dB or not mapped'} at the front`)}</b></p>${noiseStrips(nz, r.region)}`;
@@ -412,9 +422,9 @@ export function placeFigure(h: Home, f: Figure): string {
 /** The compare page's place: both maps at one scale, one noise strip with both fronts, each
  *  home's rain line. Filled is the first home, open the second. Each map moves on its own, and
  *  opens again at the one scale: its view is not kept in the address. */
-export function placeCompare(a: Home & { price?: unknown }, ra: Readings | null, b: Home & { price?: unknown }, rb: Readings | null, places: readonly Place[] = []): string {
-  const one = (h: Home & { price?: unknown }, r: Readings | null, key: string) => {
-    const head = `<p class="sig-h"><i class="key ${key}" aria-hidden="true"></i>${esc(streetLine(h) || 'Address unknown')}<span>${present(h.price) ? esc(euro(Number(h.price))) : ''}</span></p>`;
+export function placeCompare(a: Home & { price?: unknown; extra?: unknown }, ra: Readings | null, b: Home & { price?: unknown; extra?: unknown }, rb: Readings | null, places: readonly Place[] = []): string {
+  const one = (h: Home & { price?: unknown; extra?: unknown }, r: Readings | null, key: string) => {
+    const head = `<p class="sig-h"><i class="key ${key}" aria-hidden="true"></i>${esc(streetLine(h) || 'Address unknown')}<span>${present(h.price) ? esc(euro(payOf(h) ?? Number(h.price))) : ''}</span></p>`;
     if (!inBelgium(h.lat, h.lon)) return `${head}<div class="none">Its exact place is not known: no map.</div>`;
     return head + figureMap({ h, at: [h.lat as number, h.lon as number], r, layer: 'aerial', others: [], key: `${key}-${h.id.replace(/[^A-Za-z0-9_-]/g, '')}`, box: { w: 342, h: 210 }, places });
   };
@@ -487,7 +497,7 @@ export async function renderPlaceMap(env: Env, who: Who, id: string, url: URL, n
   const floodSpec = covers === 'be-vl' ? specOf('flood')! : null;
   const noiseAsked = !!noiseSpec && q.get('noise') === '1', floodAsked = !!floodSpec && q.get('flood') === '1';
   const noiseOn = !area && noiseAsked, floodOn = !area && floodAsked;
-  const street = r?.precision === 'street';
+  const approx = approximate(p, r);
   const nz = r?.noise ?? null;
   const w = waysOf(at, placesOf(who, hunt));
   // The view the address asks for, or the one each layer opens on: Aerial and Map at 18 on the
@@ -497,7 +507,7 @@ export async function renderPlaceMap(env: Env, who: Who, id: string, url: URL, n
   // view the script reads them when it shows this one) or there are none. (The figure's wider view
   // is between the home and the two places it is measured from, as it draws the way to each; drawn
   // here too, on a phone the home lay at the frame's foot, under the credit and the sheet.)
-  const garden = street ? null : r?.gardenAt ?? null;
+  const garden = approx ? null : r?.gardenAt ?? null;
   const dots = othersFeat(others);
   const areaZ = read ? KIT.fitZoom(at, dots.map((o) => o.at), OPEN_BOX) : OPENS.area;
   const middle = (l: Layer, z: number): Pt => (l === 'area' ? at : KIT.centreOf(at, garden, z));
@@ -527,7 +537,7 @@ export async function renderPlaceMap(env: Env, who: Who, id: string, url: URL, n
   };
 
   const feat: Feat = {
-    kind: 'open', home: at, street, ring: r?.ring ?? null, flood: null, garden: nz && nz.garden !== undefined ? r!.gardenAt : null, named: !!nz,
+    kind: 'open', home: at, street: !!approx, ring: r?.ring ?? null, flood: null, garden: nz && nz.garden !== undefined ? r!.gardenAt : null, named: !!nz,
     ways: w.ways, others: dots, name, key: '',
   };
   const st: State = { layer, noise: noiseAsked, flood: floodAsked, tap };
@@ -599,24 +609,27 @@ export async function renderPlaceMap(env: Env, who: Who, id: string, url: URL, n
   else if (covers === 'be-bru') legend += '<p class="cap">No flood map for Brussels here.</p>';
   else if (covers === null) legend += '<p class="cap">No noise or flood map covers this place.</p>' + part('aerial', layer === 'aerial', `<p class="cap">${esc(SATELLITE)}</p>`);
   if (!read || nearestWords(all)) legend += part('area', area, `<p class="cap" data-nearest>${esc(nearestWords(all))}</p>`);
-  if (street && (noiseSpec || floodSpec)) legend += part('overlay', over, '<p class="cap">The agency gives the street, not the home: nothing is read at the point.</p>');
+  if (approx && (noiseSpec || floodSpec)) {
+    const why = approx.why.charAt(0).toUpperCase() + approx.why.slice(1);
+    legend += part('overlay', over, `<p class="cap">${why}: nothing is read at the point.</p>`);
+  }
   // Each dot of his other homes has its card, shown when it is tapped on the wider view: a dot of several homes at
   // one address shows them all.
   const cards = cardsOf(others, tag).map(([id, card]) => (id === tap ? `<div data-card="${esc(id)}">${card}</div>` : `<template data-card="${esc(id)}">${card}</template>`)).join('');
 
   const body = `<div class="om"><div class="om-ctl"><header class="om-bar">${backLink}<b>${esc(name)}</b><span></span></header>
-<div class="om-sheet">${sw(layer, (l) => href({ place: l }))}${waysNote(street ? { ...w, drawn: [] } : w, !area && !noiseOn && !floodOn)}${toggles}${legend}${cards}</div></div>${mapHtml}</div>`;
+<div class="om-sheet">${sw(layer, (l) => href({ place: l }))}${waysNote(approx ? { ...w, drawn: [] } : w, !area && !noiseOn && !floodOn)}${toggles}${legend}${cards}</div></div>${mapHtml}</div>`;
   return page(`${name}: map`, body, 200, true, { active: 'home', bodyClass: 'solo mapped', rail });
 }
 
 /** A tapped home on the wider view: its photo, street, price, the judge's word and its readings.
  *  What was not read is said to be not read: a card never fills a gap with "under 55" or "not here". */
 function otherCard(o: Other, tag?: string): string {
-  const r = o.place;
+  const r = o.place, approx = approximate(o, r);
   let said: string;
   if (!r) said = '';
   else if (r.region === null) said = 'No noise or flood map covers this place.';
-  else if (r.precision !== 'exact') said = 'Not read: the agency gives the street, not the home.';
+  else if (approx) said = `Not read: ${approx.why}.`;
   else if (!r.noise && r.plot === null && r.near === null && r.region === 'be-vl') said = r.error ? '' : 'Not read.';
   else {
     const noise = !r.noise ? 'Noise not read.' : r.noise.front ? `Front ${dbWords(r.noise.front)}.` : r.region === 'be-bru' ? `Front: ${noBand(r.region)}.` : `Front ${noBand(r.region)}.`;

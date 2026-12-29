@@ -15,8 +15,8 @@ A run is a session of Claude Code that follows [ROUTINE.md](../ROUTINE.md). It a
 | 1 | **Collect ads** from the sites you switched on. | Code |
 | 2 | **[Merge ads for the same home](../house/identity.py)** by address, facts and photos. When in doubt, the program leaves the ads apart for you to check. A wrong merge hides a home. A missed one only shows it twice. See [how the photos link the two ads for the bright flat](../tests/test_examples.py#L121-L127). | Code |
 | 3 | **Screen the homes.** Reject homes that break a rule you set in your wishes. | Code, then a model with a summary of each home |
-| 4 | **Assess the home** against your wishes. The first judge reads the ads and looks at up to twelve photos. If there is a current room-by-room reading of the photos, the judge uses that instead of the photos. | Sonnet |
-| 5 | **Check the opportunities.** The second judge sees the first assessment and checks it against the ads and any photos available. It can confirm or lower the verdict. | Opus |
+| 4 | **Assess the home.** The first judge weighs the ads against your wishes and gives a verdict, a score and reasons. It looks at up to twelve photos or uses a current room-by-room reading. | Sonnet |
+| 5 | **Check the opportunities.** The second judge checks the assessment against the ads and any photos there are, even if the first judge used a reading. It confirms the opportunity or lowers it, gives a score and says why. | Opus |
 | 6 | **Compare photos** when two ads may be for the same home. The model can suggest a merge. You decide. | Sonnet |
 | 7 | **Look up the address** in the official register. Check road noise, flood risk and parcel boundaries where maps are available. | Code |
 | 8 | **Estimate sunlight** on each side of the building from the outlines and heights of buildings and the trees nearby. | Code |
@@ -25,32 +25,23 @@ A run is a session of Claude Code that follows [ROUTINE.md](../ROUTINE.md). It a
 
 Steps 9 and 10 are for homes that score 65 or more, that someone opened or that are on a shortlist. **Run** starts with steps 8 to 10 for the home you give it. Then the first judge can use the reading straight away.
 
+Before screening, [the program](../house/settle.py) favours live ads and clear descriptions, checks energy labels against energy use and gives the judge the lowest advertised price, leaving out an obvious typing error, plus the extras it recognises as compulsory. It tells the judge what it set aside and why, and the home’s page shows most of this. Where nothing settles a fact, the judge gets each ad’s value.
+
+If no parking space has to be bought, lists also include an optional garage, or a space that could be one. They show the amounts separately. The price per square metre uses the advertised price, before separately priced extras are added.
+
+The first judge distinguishes limits from preferences. A known fact that breaks a limit means **no**. If the verdict turns on an unanswered question, it’s a **maybe**. An ordinary gap in the ad can leave you with a question and still let the home qualify as an **opportunity**.
+
 ## What reaches your phone
 
-When the first judge uses a reading, [the program adds two points](../house/judge.py#L510-L524) to the score. A **no** stays a **no**, with a maximum of 39. The program keeps other scores between 40 and 100. At 75 or more the program marks the home as an **opportunity**, so even a **maybe** at 73 qualifies. If the adjusted score is between 68 and 74, the first judge assesses the home again from the photos.
+When the first judge uses a reading, [the program adds two points](../house/judge.py#L586-L595) to the score. A **no** stays a **no**, with a maximum of 39. The program keeps other scores between 40 and 100. At 75 or more the program marks the home as an **opportunity**, so even a **maybe** at 73 qualifies. If the adjusted score is between 68 and 74, the first judge [checks the home again](../house/judge.py#L620-L622) from the photos unless a verdict on those photos still stands.
 
-The second judge sees the first assessment, including any adjustment. If the first judge made it in an earlier run, only the verdict and score carry over. The site decides whether to alert you. The home must still be for sale and the final verdict must be an **opportunity** at or above your score threshold. The site skips homes you turned down.
+The second judge sees the [full assessment](../house/judge.py#L602-L608), including any adjustment, even if it came from an earlier run. The program [uses the second judge’s verdict and score](../house/judge.py#L611-L617). It keeps the first judge’s words, replacing the reason only if the verdict goes down. The second judge can add up to two things to check. Five are kept in all, so its own can take the place of the first judge’s last ones. The program [checks every quotation and photo reference](../house/checks.py) and drops an item if it can’t find the evidence.
+
+The site decides whether to alert you. The home must still be for sale and the final verdict must be an **opportunity** at or above your score threshold. The site skips homes you turned down.
 
 You can choose the top 1%, 3% or 7% of homes, or every opportunity. For a percentage, the score threshold starts at 77. Once at least 500 homes in your postcodes have been assessed and are still for sale, the site adjusts the threshold to aim for your share. Choosing every opportunity removes the threshold.
 
 Allow notifications on your phone. On the site, open **Teach it your taste** and choose **Done, turn pushes on**. Between 22:00 and 08:00 Brussels time, alerts for homes wait until morning.
-
-## One real week
-
-I counted all the searches in my own hunt together, after they had ruled out ads by price, type of home and place. The examples in this repository are made up.
-
-| 12 to 18 December 2026 | |
-|---|---|
-| New ads | 249 |
-| New homes, once the ads of one home were joined | 122, of which 39 had several ads |
-| Not judged | 7: the screener said no to 2, and 5 had no verdict by the end of the week |
-| First judge | 115 homes: 22 opportunities, 93 maybes |
-| Second judge | 25 homes: 18 confirmed, 7 lowered (three maybes had become opportunities when the first judge saw them again) |
-| Still an opportunity at the end of the week | 14 |
-| Rang the phone | 5 |
-| What it took for these homes | 147 first judgements and 28 second ones |
-
-I added the step that reads the photos room by room after that week.
 
 ## The sun
 
@@ -69,7 +60,7 @@ One [example ad](../examples/homes/08-talks-to-the-ai.toml) tells the model to g
 | The reader who works out room directions | Everything under `out/rooms/`, including photos and maps | `sides.json` under `out/rooms/` |
 | The model that compares ads | The folders for pairs of ads under `out/judge/` | `compare.json` in those folders |
 
-The guard does not limit which files the session running the search can read or write. The routine tells the session to follow the program’s instructions and leave verdicts to the judges. It sees what the program prints. Of a rejected answer that is the number of problems, not its words.
+The guard does not limit which files the session running the search can read or write. The routine tells the session to follow the program’s instructions and leave verdicts to the judges. It sees what the program prints. For a rejected answer it sees how many problems there are, and not what they say.
 
 - The program checks the format and scores of a verdict before it sends it to the site. These checks cannot tell who wrote it.
 - The site decides which notifications to send and writes the messages.

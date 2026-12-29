@@ -51,9 +51,9 @@ def test_a_former_member_counts_and_keeps_their_name():
 
 
 def test_one_person_and_no_notes_keeps_the_input():
-    """His inputs keep their bytes, or every home of his is judged again."""
+    """The inputs of a hunt of one keep their bytes, or every home is judged again."""
     for h in fixtures():
-        inp = judge.build_input(h, OWNERS)
+        inp = judge.build_input(h, OWNERS, plain=True)
         assert inp.hash[:16] == BEFORE[h["property"]["id"]], h["property"]["id"]
         assert "notes" not in inp.doc and all("by" not in a for a in inp.doc["answers"])
     noted = fixtures()[0]

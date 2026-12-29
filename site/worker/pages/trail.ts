@@ -2,6 +2,7 @@
 // of all, where those who speak of the home do not agree (trail.ts). It only reads: nothing on it can be tapped but links. It is one page for
 // whoever wants to check a verdict, and for whoever wants to see how the whole works on one home.
 
+import { countedOf } from '../lib/counted.ts';
 import type { Env } from '../env.ts';
 import { called, crewOf, type Crew } from '../crew.ts';
 import { hintOf } from '../shown.ts';
@@ -10,7 +11,7 @@ import { homeHuntOf } from './strip.ts';
 import { railState } from './settings.ts';
 import { capital, lower, roomsHref, whyNoSides, whyWords } from './which-building.ts';
 import { mergedInto, parseList, parseObject, trailRows, type TrailRows } from '../store.ts';
-import { clashesOf, sourceName, type Ad, type By, type Clash, type Facts, type Region, type Verdict } from '../trail.ts';
+import { assessmentOf, clashesOf, sourceName, type Ad, type By, type Clash, type Facts, type Region, type Verdict } from '../trail.ts';
 import { DIM_LABEL, readFit, type Dim } from '../lib/draw.ts';
 import { likely, type PhotoNow, type RoomNow } from '../lib/rooms.ts';
 import { K, skyAt, sunOf, underTrees, worthOf, yearAt, type Sun } from '../lib/sun.ts';
@@ -51,9 +52,9 @@ export function factsOf(t: TrailRows, s: Sun | null, crew: Crew, me: string): Fa
   const worth = s ? worthOf(s.standing.rooms, s) : null, trees = new Set(s ? underTrees(s.standing.rooms, s).map((r) => r.id) : []);
   const answer = t.answers[0];
   return {
-    region: regionOf(t.property.postcode), house: t.property.type === 'house', ads,
+    counted: countedOf(t.input?.json), region: regionOf(t.property.postcode), house: t.property.type === 'house', ads,
     verdicts: t.verdicts.map((v): Verdict => ({ id: String(v.id), home: String(v.property_id), stage: String(v.stage), tier: String(v.tier), score: Number(v.score), at: Number(v.at), models: String(v.models ?? ''), judge: String(v.judge_version ?? ''),
-      input: String(v.input_hash ?? ''), current: Number(v.current) === 1, why: String(v.why ?? ''), fit: readFit(v.fit) ?? {}, facts: (parseObject(v.raw).facts as Verdict['facts'] | undefined) ?? null })),
+      input: String(v.input_hash ?? ''), combined: v.stage === 'final' && !!parseObject(v.raw).second, current: Number(v.current) === 1, why: String(v.why ?? ''), fit: readFit(v.fit) ?? {}, facts: (parseObject(v.raw).facts as Verdict['facts'] | undefined) ?? null })),
     answer: answer && (answer.thumb === 1 || answer.thumb === -1) ? { thumb: answer.thumb, who: called(crew, String(answer.person_id), me) } : null,
     rooms: s ? s.standing.rooms.map((r) => { const w = worth!.by.get(r.id); return { name: r.name, kind: r.is[0]!, sides: waysOf(s, r.sides), ad: waysOf(s, r.ad).length ? waysOf(s, r.ad) : [...new Set((r.note?.says ?? []).map((a) => lower(K.way(a))))],
       differs: r.note?.ad === 'differs', guess: r.guess, why: r.note?.why ?? '', year: w?.year ?? null, evening: w?.evening ?? null, hours: r.sides.length ? hoursOf(s, r) : null, trees: trees.has(r.id) }; }) : [],
@@ -68,7 +69,7 @@ const BY: Record<By, string> = { form: 'Form', words: 'Words', old: 'Old ad', ph
 const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function clashCard(c: Clash, step: number): string {
   return `<li class="cl${c.open ? ' open' : ''}" id="c-${esc(c.id.replace(/[^a-z0-9]+/gi, '-'))}"><h3>${esc(c.what)} <a href="#s-${c.step}">Step ${step}</a></h3><dl>${c.says.map((s) =>
-    `<div class="by-${s.by}${s.right ? ' right' : ''}"><dt>${esc(s.who)}</dt><dd>${esc(s.says)}${s.right ? `${CHECK}<span class="vh"> (this one stands)</span>` : ''}${s.quote ? `<q>${esc(s.quote)}</q>` : ''}</dd></div>`).join('')}</dl><p class="so"><b>${c.open ? 'Open.' : 'Settled.'}</b> ${esc(c.so ?? (c.open ? 'Nothing here says which is right.' : ''))}</p></li>`;
+    `<div class="by-${s.by}${s.right ? ' right' : ''}"><dt>${esc(s.who)}</dt><dd>${esc(s.says)}${s.right ? `${CHECK}<span class="vh"> (this one stands)</span>` : ''}${s.quote ? `<q>${esc(s.quote)}</q>` : ''}</dd></div>`).join('')}</dl><p class="so"><b>${c.open ? 'Open.' : 'Settled.'}</b> ${esc(c.so ?? (c.open ? 'No rule settles it.' : ''))}</p></li>`;
 }
 
 // ---------------------------------------------------------------- the steps
@@ -116,7 +117,7 @@ function docStep(t: TrailRows, judged: boolean): Step {
   if (!t.input) return { id: 'doc', name: 'Make one document of it', who: 'Code', html: quiet(judged ? 'What this verdict read is no longer kept.' : 'Not yet.'), none: true };
   const doc = parseObject(t.input.json), home = (doc.home ?? {}) as Json, ads = new Map(t.listings.map((l) => [String(l.key), sourceName(String(l.source))]));
   const rows = Object.entries(FACT).filter(([k]) => has(home[k])).map(([k, name]) => { const apart = typeof home[k] === 'object' && !Array.isArray(home[k]); return `<div${apart ? ' class="apart"' : ''}><dt>${esc(name)}</dt><dd>${esc(told(k, home[k], ads))}</dd></div>`; });
-  return { id: 'doc', name: 'Make one document of it', who: `Code, ${dayMonth(Number(t.input.at))}`, html: `<p>${esc(`This is what the judge reads${doc.reading ? '. It opens no photo: what they show was written down before' : ', with the photos'}. Where ads differ, it gets every answer and who gave it.`)}</p><dl class="facts">${rows.join('')}</dl><details><summary>${
+  return { id: 'doc', name: 'Make one document of it', who: `Code, ${dayMonth(Number(t.input.at))}`, html: `<p>${esc(`This is what the judge reads${doc.reading ? '. It opens no photo: what they show was written down before' : ', with the photos'}. Where ads differ, the judge gets the value that counts and why. Only unresolved facts are listed by source.`)}</p><dl class="facts">${rows.join('')}</dl><details><summary>${
     esc(`The whole document, ${Math.max(1, Math.round(String(t.input.json).length / 1000))} KB`)}</summary><pre tabindex="0">${esc(JSON.stringify(doc, null, 2))}</pre></details>` };
 }
 
@@ -188,12 +189,13 @@ function again(v: Json, before: Json | undefined): string {
   const [input, judge] = [v.input_hash !== before.input_hash, v.judge_version !== before.judge_version];
   return input && judge ? 'new facts, new instructions' : input ? 'new facts' : judge ? 'the same facts, new instructions' : 'the same facts, the same instructions';
 }
-function judgeSteps(t: TrailRows): [Step, Step] {
+function judgeSteps(t: TrailRows, verdicts: Verdict[]): [Step, Step] {
   const seen = t.verdicts.filter((v) => v.stage !== 'screen'), now = seen.find((v) => Number(v.current) === 1 && v.property_id === t.property.id) ?? null;
-  const first = now?.stage === 'final' ? seen.filter((v) => v.stage === 'assess' && v.input_hash === now.input_hash && v.judge_version === now.judge_version && Number(v.at) <= Number(now.at)).at(-1) ?? null : now;
+  const pairs = new Map(verdicts.filter((v) => v.stage === 'final').map((v) => [v.id, assessmentOf(verdicts, v)?.id]));
+  const first = now?.stage === 'final' ? seen.find((v) => v.id === pairs.get(String(now.id))) : now;
   const judge = { id: 'judge' as const, name: 'Judge it against what you want' }, second = { id: 'second' as const, name: 'Check it, before it may ring' };
   const by = first ?? now, firsts = seen.filter((v) => v.stage === 'assess'), old = firsts.filter((v) => v !== by);
-  const past = old.map((v) => { const pair = seen.find((q) => q.stage === 'final' && q.property_id === v.property_id && q.input_hash === v.input_hash && q.judge_version === v.judge_version), before = firsts.slice(0, firsts.indexOf(v)).filter((q) => q.property_id === v.property_id).at(-1);
+  const past = old.map((v) => { const pair = seen.find((q) => pairs.get(String(q.id)) === v.id), before = firsts.slice(0, firsts.indexOf(v)).filter((q) => q.property_id === v.property_id).at(-1);
     return `<li><time datetime="${new Date(Number(v.at)).toISOString()}">${dayMonth(Number(v.at))}</time> ${called_(v)}${pair ? ` then ${called_(pair)}` : ''} <span class="soft">${esc(v.property_id !== t.property.id && !before ? 'as another home, before they were one' : again(v, before))}</span></li>`; });
   const history = past.length ? `<details><summary>${esc(`Judged ${many(past.length, 'time')} before`)}</summary><ul class="past">${past.join('')}</ul></details>` : '';
   if (!now || !by) {
@@ -226,7 +228,7 @@ function youStep(t: TrailRows, crew: Crew, me: string): Step {
 export function trailBody(t: TrailRows, s: Sun | null, o: { crew: Crew; me: string; tag: string | undefined }): string {
   const f = factsOf(t, s, o.crew, o.me), clashes = clashesOf(f), open = clashes.filter((c) => c.open).length, judged = t.verdicts.some((v) => v.stage !== 'screen');
   const steps: Step[] = [adsStep(t), oneStep(t, o.crew, o.me), docStep(t, judged), screenStep(t.verdicts.filter((v) => v.stage === 'screen' && Number(v.current) === 1).at(-1), judged), roomsStep(s, t, f, o.tag),
-    sidesStep(s), sunStep(s, f), ...judgeSteps(t), phoneStep(t), youStep(t, o.crew, o.me)];
+    sidesStep(s), sunStep(s, f), ...judgeSteps(t, f.verdicts), phoneStep(t), youStep(t, o.crew, o.me)];
   const at = (id: string) => steps.findIndex((q) => q.id === id) + 1, name = streetLine(t.property) || place(t.property.postcode) || 'The home';
   const top = clashes.length ? `<ul class="clashes">${[...clashes].sort((a, b) => Number(b.open) - Number(a.open)).map((c) => clashCard(c, at(c.step))).join('')}</ul>` : quiet('Everybody who speaks of this home says the same.');
   return `<div class="page trail"><a class="back" href="/p/${encodeURIComponent(String(t.property.id))}${hinted(o.tag)}">${CHEVRON_LEFT}Home</a><h1 class="title">How it was worked out</h1><p class="lead">${esc([name, streetLine(t.property) ? place(t.property.postcode) : ''].filter(Boolean).join(', '))}</p>

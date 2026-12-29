@@ -4,11 +4,13 @@ site is tried by hand, by following docs/hunt.md, and what an account answers is
 import json
 import shutil
 import stat
+import sqlite3
 import subprocess
 
 import pytest
 
-from house import doctor, settings, setup
+from house import doctor, price, settings, setup
+from house.listing import Listing
 
 SAID = "echo \"$@\" >> \"$PWD/../asked.txt\"\nenv | cut -d= -f1 >> \"$PWD/../names.txt\"\n"
 
@@ -175,7 +177,7 @@ class Account(setup.Cloudflare):
             self.databases[args[2]] = "00000000-1111-4111-8111-111111111111"
             return self._said(args, CREATED.format(args[2], self.databases[args[2]]))
         if args[:2] == ("d1", "execute"):
-            return self._said(args, json.dumps([{"results": [{"name": n} for n in self.tables], "success": True}]))
+            return self._said(args, json.dumps([{"results": [{"name": n} for n in self.tables if args[-1] == setup.APPLIED], "success": True}]))
         if args[:2] == ("deployments", "status"):
             return self._said(args, json.dumps({"versions": [{"version_id": "v1", "percentage": 100}]}))
         if args[:2] == ("versions", "view"):
@@ -500,3 +502,86 @@ def test_the_fields_of_the_task_name_the_site_and_the_repository(copy):
     subprocess.run(["git", "remote", "add", "origin", "https://github.com/you/my-hunt.git"], cwd=copy, check=True)
     assert setup.cmd_setup(fields=True, root=copy, say=said.append) == 0
     assert "Allowed websites  house.somebody.workers.dev\n" in said[1] and "you/my-hunt" in said[1] and setup.MODEL in said[1]
+
+
+def test_local_and_cloud_updates_read_ads_after_migrating(copy):
+    table_files(copy, "0051_init.sql")
+    assert made(copy)[0] == 0
+    program(copy, """case "$*" in *d1_migrations*) echo '[{"results": [{"name": "0051_init.sql"}]}]';; *execute*) echo '[{"results": []}]';; esac""")
+    assert made(copy)[0] == 0
+    asked = (copy / "asked.txt").read_text()
+    assert asked.rindex("migrations apply") < asked.index("on_top") < asked.index("extra_must")
+    assert asked.strip().endswith("--local")
+
+    there = Account(copy)
+    assert on(copy, there)[0] == 0
+    there.did.clear()
+    there.tables = ["0051_init.sql"]
+    assert on(copy, there)[0] == 0
+    steps = " ".join(there.did)
+    assert steps.index("migrations apply") < steps.index("on_top") < steps.index("extra_must") < steps.index("deploy", steps.index("parking_said"))
+    assert any("parking_said" in call and "--remote" in call for call in there.did)
+
+
+def test_setup_reads_old_ads_once_and_leaves_new_or_changed_ads_alone():
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript("""
+        CREATE TABLE listings(data TEXT, last_seen INTEGER, price INTEGER, property_id TEXT, gone INTEGER, key TEXT UNIQUE);
+        CREATE TABLE properties(id TEXT PRIMARY KEY, price INTEGER DEFAULT 310000);
+        INSERT INTO properties(id) VALUES ('one'), ('two'), ('three'), ('four');
+        CREATE TABLE data_version(data INTEGER);
+        INSERT INTO data_version VALUES (1);
+    """)
+    db.executescript((setup.ROOT / "site/migrations/0054_price_we_pay.sql").read_text())
+    old = {"description": "Staanplaats in de kelderverdieping voor € 19.000."}
+    current = {**old, "parking_said": None, "on_top": None, "price_reading": price.READING}
+    ads = [old] * 101 + [{"description": "Bicycle garage.", "garage_said": "yes"}, current, {}]
+    db.executemany("INSERT INTO listings VALUES (?, 1, 310000, 'one', 0, NULL)", [(json.dumps(ad),) for ad in ads])
+    db.executemany("INSERT INTO listings VALUES (?, 1, 310000, ?, ?, NULL)", [
+        (json.dumps({"description": words, "parking_said": None}), home, gone)
+        for words, home, gone in [
+            ("Garage must be bought for €19,000.", "one", 1),
+            ("Verplicht: garage (€ 26.000) en kelder (€ 5.000).", "two", 0),
+            ("Garage in the price (€290,000 for the flat, €20,000 for the garage).", "three", 0),
+        ]
+    ])
+    words = "De garage moet niet verplicht mee aangekocht worden: € 24.000."
+    stale = {"description": words, "parking_said": None, "on_top": [{"what": "place", "kind": "closed", "price": 24000, "must": True}]}
+    db.execute("INSERT INTO listings VALUES (?, 1, 310000, 'four', 0, NULL)", (json.dumps(stale),))
+
+    def execute(*args):
+        assert args[:4] == ("d1", "execute", "example", "--remote")
+        sql = args[-1]
+        if "--json" in args:
+            rows = [dict(r) for r in db.execute(sql)]
+            if "FROM listings" in sql:
+                db.execute("UPDATE listings SET data = '{}', last_seen = 2 WHERE rowid = 1 AND last_seen = 1")
+            return subprocess.CompletedProcess(args, 0, json.dumps([{"results": rows}]))
+        assert "Staanplaats" not in sql
+        db.executescript(sql)
+        return subprocess.CompletedProcess(args, 0, "")
+
+    setup.read_ads(execute, "example", "--remote")
+    saved = [json.loads(row[0]) for row in db.execute("SELECT data FROM listings ORDER BY rowid")]
+    assert db.execute("SELECT COUNT(*) FROM ad_on_top").fetchone()[0] == 0
+    assert saved[0] == {}
+    place = {"kind": "closed", "how": "extra", "price": 19000}
+    sold = [{"what": "place", "kind": "closed", "price": 19000, "must": None}]
+    assert saved[1:101] == [{**old, "parking_said": place, "on_top": sold, "price_reading": price.READING}] * 100
+    assert saved[101:104] == [{**ads[101], "parking_said": None, "on_top": None, "price_reading": price.READING}, current, {}]
+    assert saved[104]["on_top"][0]["must"] is True
+    assert saved[106]["parking_said"]["how"] == "included" and saved[106]["on_top"][0]["held"] is True
+    fresh = Listing(source="site-a", source_id="1", url="https://x", detail="full", price=310_000, description=words).to_dict()
+    assert saved[107] == {key: fresh[key] for key in ("description", "parking_said", "on_top", "price_reading")}
+    assert [tuple(r) for r in db.execute("SELECT extra, extra_must FROM properties ORDER BY rowid")] == [(19000, 0), (31000, 31000), (0, 0), (24000, 0)]
+    before = db.total_changes
+    setup.read_ads(execute, "example", "--remote")
+    assert db.total_changes == before
+    assert db.execute("SELECT data FROM data_version").fetchone()[0] > 1
+    # The ads were saved but setup stopped before updating prices.
+    db.execute("UPDATE properties SET extra = 0 WHERE id = 'two'")
+    version = db.execute("SELECT data FROM data_version").fetchone()[0]
+    setup.read_ads(execute, "example", "--remote")
+    assert db.execute("SELECT extra FROM properties WHERE id = 'two'").fetchone()[0] == 31000
+    assert db.execute("SELECT data FROM data_version").fetchone()[0] == version + 1

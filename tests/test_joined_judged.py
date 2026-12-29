@@ -84,8 +84,16 @@ def test_an_ad_taken_out_of_the_home_leaves_a_verdict_given_on_both():
     assert not judge.judged_on(left, OWNERS, {both.hash: both.text}.get)
 
 
-@pytest.mark.parametrize("first, second", [(dict(epc_kwh=120), dict(epc_kwh=480)), (dict(renovation_obligation=False), dict(renovation_obligation=True)),
-                                       (dict(flood_g="A"), dict(flood_g="D")), (dict(price=300_000), dict(price=340_000)), (dict(condition="GOOD"), dict(condition="TO_RENOVATE"))])
+def test_two_ads_that_contradict_each_other_leave_a_verdict_that_was_given_on_what_counts():
+    """Code settles which of the two counts (house/settle.py): a judge who had read that one has read all there is, one who had read the other has not."""
+    for counts, not_ in ((dict(price=300_000), dict(price=340_000)), (dict(epc_kwh=120), dict(epc_kwh=480))):
+        h, inputs = world(web=dict(FIRST, **counts), vlan=dict(SECOND, **not_))
+        assert judge.judged_on(h, OWNERS, inputs.get), counts
+        h, inputs = world(web=dict(FIRST, **not_), vlan=dict(SECOND, **counts))
+        assert not judge.judged_on(h, OWNERS, inputs.get), not_
+
+
+@pytest.mark.parametrize("first, second", [(dict(renovation_obligation=False), dict(renovation_obligation=True)), (dict(flood_g="A"), dict(flood_g="D")), (dict(condition="GOOD"), dict(condition="TO_RENOVATE"))])
 def test_two_ads_that_contradict_each_other_were_read_by_no_judge(first, second):
     h, inputs = world(web=dict(FIRST, **first), vlan=dict(SECOND, **second))
     assert not judge.judged_on(h, OWNERS, inputs.get)
@@ -175,6 +183,8 @@ def test_a_fact_one_of_the_two_ads_gave_is_read_and_one_neither_gave_is_not():
     h, inputs = world(web=first, vlan=second)
     assert judge.judged_on(h, OWNERS, inputs.get)
     h, inputs = world(web=first, vlan=second, vlan_now=dict(second, epc_kwh=420))
+    assert judge.judged_on(h, OWNERS, inputs.get), "a number that does not go with its label is set aside"
+    h, inputs = world(web=first, vlan=second, vlan_now=dict(second, flood_g="D"))
     assert not judge.judged_on(h, OWNERS, inputs.get)
 
 

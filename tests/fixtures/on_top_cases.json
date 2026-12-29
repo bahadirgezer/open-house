@@ -1,0 +1,509 @@
+[
+ {
+  "name": "a garage that must be bought",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 26000,
+      "must": true
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 26000,
+    "must": true
+   }
+  ],
+  "extra": 26000,
+  "must": 26000
+ },
+ {
+  "name": "a garage he may leave counts too, and not as a must",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 24000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 24000,
+    "must": false
+   }
+  ],
+  "extra": 24000,
+  "must": 0
+ },
+ {
+  "name": "a garage beside the price, and no word on whether he must",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 24000,
+      "must": null
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 24000,
+    "must": null
+   }
+  ],
+  "extra": 24000,
+  "must": 0
+ },
+ {
+  "name": "a place that may be inside counts as a garage does",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "unsaid",
+      "price": 18000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "unsaid",
+    "price": 18000,
+    "must": false
+   }
+  ],
+  "extra": 18000,
+  "must": 0
+ },
+ {
+  "name": "a place outside that he may leave does not count",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "open",
+      "price": 12000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [],
+  "extra": 0,
+  "must": 0
+ },
+ {
+  "name": "a place outside that he must take does",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "open",
+      "price": 12000,
+      "must": true
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "open",
+    "price": 12000,
+    "must": true
+   }
+  ],
+  "extra": 12000,
+  "must": 12000
+ },
+ {
+  "name": "one place in two ads is one; the ad that says must is believed",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 26000,
+      "must": true
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 26000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 26000,
+    "must": true
+   }
+  ],
+  "extra": 26000,
+  "must": 26000
+ },
+ {
+  "name": "one ad gives the parking type and another requires it at the same price",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 26000,
+      "must": null
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "unsaid",
+      "price": 26000,
+      "must": true
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 26000,
+    "must": true
+   }
+  ],
+  "extra": 26000,
+  "must": 26000
+ },
+ {
+  "name": "two ads give two amounts for it: the lower, as of two price boxes",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 28000,
+      "must": null
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 25000,
+      "must": null
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 25000,
+    "must": null
+   }
+  ],
+  "extra": 25000,
+  "must": 0
+ },
+ {
+  "name": "a garage goes before a cheaper place that may be outside",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "unsaid",
+      "price": 9000,
+      "must": false
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 24000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 24000,
+    "must": false
+   }
+  ],
+  "extra": 24000,
+  "must": 0
+ },
+ {
+  "name": "a compulsory outdoor space takes priority over an optional garage",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "open",
+      "price": 12000,
+      "must": true
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 24000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "open",
+    "price": 12000,
+    "must": true
+   }
+  ],
+  "extra": 12000,
+  "must": 12000
+ },
+ {
+  "name": "the cellar and the garage add up",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 26000,
+      "must": true
+     },
+     {
+      "what": "store",
+      "kind": null,
+      "price": 5000,
+      "must": true
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 26000,
+    "must": true
+   },
+   {
+    "what": "store",
+    "kind": null,
+    "price": 5000,
+    "must": true
+   }
+  ],
+  "extra": 31000,
+  "must": 31000
+ },
+ {
+  "name": "furniture he must take and a garage he may leave",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 24000,
+      "must": false
+     },
+     {
+      "what": "furniture",
+      "kind": null,
+      "price": 7900,
+      "must": true
+     }
+    ]
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 24000,
+    "must": false
+   },
+   {
+    "what": "furniture",
+    "kind": null,
+    "price": 7900,
+    "must": true
+   }
+  ],
+  "extra": 31900,
+  "must": 7900
+ },
+ {
+  "name": "a cellar he may leave does not count",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "store",
+      "kind": null,
+      "price": 5000,
+      "must": false
+     }
+    ]
+   }
+  ],
+  "counted": [],
+  "extra": 0,
+  "must": 0
+ },
+ {
+  "name": "one ad confirms that the common asking price includes parking",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 20000,
+      "must": null,
+      "held": true
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 20000,
+      "must": null
+     }
+    ]
+   }
+  ],
+  "counted": [],
+  "extra": 0,
+  "must": 0
+ },
+ {
+  "name": "only the higher asking price includes the garage",
+  "ads": [
+   {
+    "box": 338000,
+    "on_top": [
+     {
+      "what": "place",
+      "kind": "closed",
+      "price": 26000,
+      "must": null,
+      "held": true
+     }
+    ]
+   },
+   {
+    "box": 312000,
+    "on_top": []
+   }
+  ],
+  "counted": [
+   {
+    "what": "place",
+    "kind": "closed",
+    "price": 26000,
+    "must": null
+   }
+  ],
+  "extra": 26000,
+  "must": 0
+ },
+ {
+  "name": "nothing on top",
+  "ads": [
+   {
+    "box": 312000,
+    "on_top": []
+   },
+   {
+    "box": 312000,
+    "on_top": []
+   }
+  ],
+  "counted": [],
+  "extra": 0,
+  "must": 0
+ }
+]

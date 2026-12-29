@@ -14,6 +14,7 @@ import { townOf } from './lib/places.ts';
 import { shortName } from './crew.ts';
 import { brussels, night, SITE } from './push.ts';
 import type { Due, Find, Owed, Reader } from './store.ts';
+import { withWords } from './lib/price.ts';
 
 const HOUR = 3_600_000;
 const NAMED = 5;          // places a push for several homes names; the rest it counts
@@ -34,10 +35,13 @@ function homeWords(h: { postcode: string | null; bedrooms: number | null }): str
   return h.bedrooms ? (where ? `${h.bedrooms} bed in ${where}` : `${h.bedrooms} bed`) : where;
 }
 
+/** Include the extras in a push. */
+const priceOf = (h: { price: number | null; extras?: string | null }): string => (h.price ? [euro(h.price), withWords(h.extras)].filter(Boolean).join(' ') : '');
+
 /** A home's facts as the site writes them: "€ 310.000, 2 bedrooms, 100 m²". */
-function factsOf(h: { price: number | null; bedrooms: number | null; living_m2: number | null }): string {
+function factsOf(h: { price: number | null; extras?: string | null; bedrooms: number | null; living_m2: number | null }): string {
   return [
-    h.price === null ? '' : euro(h.price),
+    priceOf(h),
     h.bedrooms === null ? '' : plural(h.bedrooms, 'bedroom'),
     h.living_m2 === null ? '' : `${h.living_m2} m²`,
   ].filter(Boolean).join(', ');
@@ -69,7 +73,7 @@ export function opportunityText(f: Find): { title: string; message: string } {
   return { title: what ? `Opportunity: ${what}` : 'A new opportunity', message: [factsOf(f), f.why].filter(Boolean).join('. ') };
 }
 
-type Summed = Pick<Due, 'key' | 'at' | 'postcode' | 'bedrooms' | 'price' | 'score'>;
+type Summed = Pick<Due, 'key' | 'at' | 'postcode' | 'bedrooms' | 'price' | 'extras' | 'score'>;
 /** Homes best first: the highest score, then the first found, then by key. */
 const bestFirst = <H extends Summed>(homes: H[]): H[] => [...homes].sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.at - b.at || a.key.localeCompare(b.key));
 
@@ -80,7 +84,7 @@ const bestFirst = <H extends Summed>(homes: H[]): H[] => [...homes].sort((a, b) 
  *  quiet hours of one's own come later), it says when they were found. Numbers as the site writes them; no street. */
 export function summary(env: Env, homes: Summed[], now: number): { title: string; message: string } {
   const [best, ...others] = bestFirst(homes);
-  const head = [homeWords(best!) ?? 'a home', best!.price ? euro(best!.price) : ''].filter(Boolean).join(', ');
+  const head = [homeWords(best!) ?? 'a home', priceOf(best!)].filter(Boolean).join(', ');
   const counts = new Map<string, number>();
   let unnamed = 0;
   for (const h of others) {
