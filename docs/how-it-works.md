@@ -150,6 +150,7 @@ An ad can still try to talk a judge into a better score, and the guard cannot se
 | For | Folder | What is in it |
 |---|---|---|
 | **Grading homes** | `plugins/open-house/` | [The skill](../plugins/open-house/README.md) for Claude, Codex and other agents, and the prompt for any chat |
+| | `mcp/` | [The same rules from a server](../mcp/README.md), for an AI chat that takes its address |
 | | `examples/` | [The made-up homes](../examples/README.md) |
 | | `docs/` | The guides |
 | **A daily search of your own** | `house/` | The program: the ads, the joining, the judging, the sun. The parts for Python are in it too |
