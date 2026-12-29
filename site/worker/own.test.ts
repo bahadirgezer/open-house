@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { root, rows } from '../../bench/example-load.mjs';
 import { photoIn } from '../../bench/example-site.mjs';
 import { SERVICES, start, together, tries } from '../../bench/own-site.mjs';
@@ -162,6 +162,52 @@ test('an example home that was tried has its made-up street for a map, and --map
   const { page, get, said } = await shown('made', { maps: true, ask: (async () => { asked++; return new Response(null); }) as unknown as typeof fetch });
   assert.match(said.join('\n'), /Its street is made up. The town map is on this computer. No service is asked/); assert.match(await page(H), />Made-up homes\. Nothing here is for sale\.</);
   assert.match((await get('/tiles/osm-be/9/262/171')).text, /^<svg/); assert.equal((await get('/all/map')).status, 200); assert.equal(asked, 0);
+});
+
+// A home outside Flanders and Brussels (house/elsewhere.py): what bench/elsewhere.mjs makes of the site's pages.
+const HERE = /Belg|Fland|Vlaand|Flem|Brussel|flood|overstrom|noise|official map|height map|comes by itself|worked out yet|undefined/i;
+/** The example home as it stood in another country, in that country's money: what a try of there leaves behind. */
+const inLeeds = { there: { country: 'GB', name: 'United Kingdom', currency: 'GBP' }, sun: [], lacks: ['No maps of there.'] };
+
+test('the example flat in Porto opens by its one command: its own address, money, label and distances, and nobody is asked for a map', async () => {
+  let asked = 0; const { page, get, said } = await shown(relative(top, `${root}examples/elsewhere/porto`), { maps: true, ask: (async () => { asked++; return new Response(null); }) as unknown as typeof fetch });
+  const first = await page('/'), H = /href="(\/p\/p_[0-9a-f]+)"/.exec(first)![1]!, home = await page(H), trail = words(await page(`${H}/trail`)), rooms = words(await page(`${H}/rooms`));
+  for (const [what, text] of Object.entries({ first: words(first), home: words(home), trail, rooms })) assert.doesNotMatch(text, HERE, what);
+  assert.match(words(home), /Rua da Nora Quebrada 57, 3\.º Dto € 318\.000 4350-000, Portugal, apartment, 2 bedrooms, 104 m²/); assert.match(words(home), /1 Station 0,8 km Campanhã, within its 4 km By road it is farther/);
+  assert.match(words(home), /This flat is made up, and this is what came of it on 29 December 2026\./); assert.match(words(home), /The program has no maps of where this home is, so it counts no hours of sun/);
+  assert.doesNotMatch(home, /id="place"|Open the sun map|data-tab="map"|<h1 lang/); assert.match(home, /<span>Energy<\/span><b>C<\/b><\/p><\/div>/);
+  assert.match(trail, /What their words say was left to the judge\./);
+  for (const path of ['/all/map', `${H}/map`, `${H}/others`]) assert.deepEqual([(await get(path)).status, (await get(path)).headers.location], [303, '/'], path);
+  const shot = await get(/<img src="(\/photos\/[^"]+)"/.exec(home)![1]!); assert.deepEqual([shot.status, shot.headers['content-type']], [200, 'image/jpeg']);
+  assert.match(said.join('\n'), /Without a map: the program has none of where this is, and nobody is asked\./); assert.equal(asked, 0);
+  assert.equal(first.match(/<p[ >]/g)!.length, first.match(/<\/p>/g)!.length);
+});
+
+test('a home in another money has it in every place of its pages, and one in euros beside it keeps its own', async () => {
+  const id = ID['02-honest-one']!, own = (rows: any[]) => rows.filter((r) => (r.property_id ?? r.id) === id), row = own(its.properties)[0];
+  const input = JSON.stringify({ around: { places: [{ name: 'Work', km: 7.5, nearest: 'The office' }] } });
+  const L = tried('money', '02-honest-one', { input, sides: null, look: { ...inLeeds, properties: [{ ...row, street: 'Tenterbeck Rise', number: '28', box: 'Flat 3', postcode: 'LS5 0ZZ', price: 1275000 }],
+    listings: own(its.listings).map((l) => ({ ...l, price: 1275000, data: JSON.stringify({ ...JSON.parse(l.data), price: 1275000, epc_label: 'B2', epc_kwh: null, living_ft2: 1915, region: null }) })) } });
+  const E = tried('money', '04-hidden-good-one', { look: { at: AT - 1 } }), { page, get, said } = await shown('money'), home = await page(L), text = words(home);
+  assert.match(text, /28 Tenterbeck Rise, Flat 3 £1,275,000 LS5 0ZZ, United Kingdom/); assert.match(text, /\(1,915 sq ft\)/); assert.match(text, /1 Work 7\.5 km The office, farther than its 6 km limit/);
+  const ads = own(its.listings).map((l) => `/ads/${l.source_id}`), theirs = its.listings.filter((l: any) => l.property_id === E.slice(3)).map((l: any) => `/ads/${l.source_id}`);
+  for (const path of [L, `${L}/trail`, ...ads]) { const t = words(await page(path)); assert.match(t, /£1,275,000/, path); assert.doesNotMatch(t, /€ 1|\uE000/, path); }
+  for (const path of [E, `${E}/trail`, ...theirs]) { const t = words(await page(path)); assert.match(t, /€ \d{3}\.000/, path); assert.doesNotMatch(t, /£|\uE000/, path); }
+  assert.match(home, /<span>Energy<\/span><b>B2<\/b>/); assert.match(text, /LS5 0ZZ, United Kingdom, [^£]*, EPC B2 /); assert.doesNotMatch(await page('/'), /\uE000/);
+  // The one in Flanders is on the maps as ever, with the way to ask for them; the other has none in any case.
+  assert.match(said.join('\n'), /With one: node look\.mjs .* --maps/); assert.equal((await get(`${L}/map`)).headers.location, '/');
+});
+
+test('a home without a point says so, and one whose place is in another country gets its page', async () => {
+  const far = JSON.stringify([{ id: 'pl_aaaaaa', name: 'Work', limitKm: 6, added: 1, points: [{ name: null, lat: 53.79, lon: -1.55 }] }]);
+  const H = tried('nopoint', '15-quiet-one', { input: JSON.stringify({ around: { places: [{ name: 'Work', km: null }] } }), sides: null, look: { ...inLeeds, hunt: { name: 'My hunt', stations: '[]', places: far } } }), { page } = await shown('nopoint');
+  assert.match(words(await page(H)), /Its exact place is not known, so no distances\./); assert.match(words(await page('/')), /Your places Work [^.]*6 km at most/);
+});
+
+test('a home elsewhere without a judge’s answer has its page all the same, and says when its distances come', async () => {
+  const H = tried('unjudged', '02-honest-one', { verdicts: [], input: '', judge: '', sides: null, look: { ...inLeeds, failed: 'no verdict: Your limit is reached' } }), { page } = await shown('unjudged'), text = words(await page(H));
+  assert.match(text, /No judge has answered yet: Your limit is reached\./); assert.match(text, /How far, in a straight line They come with the judge’s answer\./); assert.doesNotMatch(text, /No places/);
+  for (const path of ['/', `${H}/trail`, `${H}/rooms`]) assert.doesNotMatch(words(await page(path)), /undefined|comes by itself/, path);
 });
 
 test('a folder that is not there, an empty one and a file of before are said in a sentence', () => {
