@@ -167,7 +167,7 @@ def test_without_wishes_nothing_starts_and_nobody_else_s_are_taken(mine, out, ca
 @pytest.mark.parametrize("where, words", [
     ({}, "ad.toml gives no street, so no sun and no walls are known, nor how far it is from your places. The judging goes on without."),
     ({"street": "Kaai"}, "ad.toml gives no house number, so no sun and no walls"),
-    ({"street": "Rue", "number": "1", "postcode": "5000"}, "5000 is outside Flanders and Brussels, whose maps this program reads, so no sun and no walls")])
+    ({"street": "Rue", "number": "1", "postcode": "5000"}, "The program has no maps of where this home is, so it counts no hours of sun and tells no room's direction. docs/your-region.md says how a region is added.")])
 def test_without_an_address_on_the_maps_the_judging_goes_on_and_no_service_is_asked(monkeypatch, mine, out, capsys, where, words):
     its = claude(monkeypatch, "15-quiet-one")
     assert main(["try", str(mine("15-quiet-one", where=where))]) == 0      # the services of conftest.py refuse every question

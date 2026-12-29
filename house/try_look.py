@@ -60,7 +60,9 @@ def keep(out: Path, asked: Path, home, hunt: Hunt, row: dict | None, r: dict, la
     photos = {u: copies[s] for u, s in urls.items() if s in copies}
     rows: dict = {"properties": [], "listings": [], "events": [], "sun": []}
     example_hunt.add(rows, home, row, now)
+    there = getattr(home, "there", None)      # outside Flanders and Brussels: what a page is to know, for no table of a site has it
     look = {"at": now, "name": home.name, "whose": str(asked.resolve().parent), "made_up": made_up, "lacks": [*lacks, *lacking(r)], **({"failed": failed} if failed else {}), "photos": photos, **rows,
+            **({"there": {"country": there.country, "name": there.short, "currency": there.currency}} if there else {}),
             "hunt": {"name": hunt.name, "places": example_hunt.places_of(hunt, example_hunt.PUBLIC if made_up else {})},
             "guidance": hunt.guidance}
     _write(file, {**r, "look": look})

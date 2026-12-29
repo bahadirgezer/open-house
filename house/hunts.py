@@ -167,10 +167,11 @@ def _nth(n: int) -> str:
     return f"{n}{'th' if 11 <= n % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def _point(v: Any) -> hunt_places.Point | str:
+def _point(v: Any, anywhere: bool = False) -> hunt_places.Point | str:
     """A place's location as contract 2 sends it, or why the site would not keep it: a name of none or by the stations'
     rule, a latitude and a longitude in Belgium's box, each a number before any float(), and `from` station, centre or
-    none. Its key, and any other key the run doesn't know, are ignored."""
+    none. Its key, and any other key the run doesn't know, are ignored. `anywhere`: for a home outside Belgium, of which
+    no site is told (house/my_home.py), its places may lie outside the box."""
     if not isinstance(v, dict):
         return "its location must be an object"
     name = v.get("name")
@@ -179,15 +180,17 @@ def _point(v: Any) -> hunt_places.Point | str:
     lat, lon = v.get("lat"), v.get("lon")
     if not (_number(lat) and _number(lon)):
         return "its location must have a latitude and a longitude"
-    if not (49.4 <= lat <= 51.6 and 2.5 <= lon <= 6.5):
+    if not anywhere and not (49.4 <= lat <= 51.6 and 2.5 <= lon <= 6.5):
         return "its location is not in Belgium"
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return "its location must have a latitude of -90 to 90 and a longitude of -180 to 180"
     came = v.get("from")
     if came not in (None, "station", "centre"):
         return "its location's from must be station or centre"
     return (name, float(lat), float(lon), came)
 
 
-def from_numbers(raw: Any, hunt: str) -> tuple[Place, ...]:
+def from_numbers(raw: Any, hunt: str, anywhere: bool = False) -> tuple[Place, ...]:
     """A hunt's places as contract 2 sends them (`numbers.places`), in their order of importance, held to the rules the
     site keeps them by (site/worker/numbers.ts cleanPlaces): at most 8; ids pl_ and 6 to 8 lowercase letters, none
     twice; names as the site writes them, 1 to 20, none twice in any case; a limit of none or 0,5 to 50 km in whole
@@ -218,7 +221,7 @@ def from_numbers(raw: Any, hunt: str) -> tuple[Place, ...]:
             raise HuntError(f"{the}: its added is another place's too")
         if not (isinstance(points, list) and 1 <= len(points) <= MOST_POINTS):
             raise HuntError(f"{the}: it must have 1 to {MOST_POINTS} locations")
-        kept = [_point(q) for q in points]
+        kept = [_point(q, anywhere) for q in points]
         why = next((k for k in kept if isinstance(k, str)), None)
         if why is not None:
             raise HuntError(f"{the}: {why}")
