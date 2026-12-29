@@ -16,6 +16,7 @@ from tests.homes import DAY, OWNERS, T0, WORDS, home, listing, row
 from tests.test_input_bytes import PINNED, digest
 from tests.test_input_bytes import homes as pinned_homes
 from tests.test_judge import _copy_judge_files
+from tests.test_photos import JPEG
 from tests.test_run import A_MAYBE, B_FINAL, B_OPP, BAD, OPUS, SONNET, World, drive, expected_writes, full_answers, homes, in_tmp, judges  # noqa: F401
 from tests.verdicts import verdict
 
@@ -579,7 +580,7 @@ def from_reading_writes() -> list:
 
 
 def test_on_a_home_that_was_read_is_judged_from_it_and_its_photos_are_fetched_for_the_final_call_alone(on):
-    w = read_world()
+    w = read_world(photo=JPEG)
     seen, asked = {}, {}
     call = w.call
 
@@ -592,7 +593,7 @@ def test_on_a_home_that_was_read_is_judged_from_it_and_its_photos_are_fetched_fo
 
     w.call = watch
     drive(w, full_answers())
-    assert w.site.writes == from_reading_writes()
+    assert [(path, body) for path, body in w.site.writes if "prints" not in body] == from_reading_writes(), "beside the prints of the photos that it opened"
     agent, prompt, fetched = asked["p_b", "assess"]
     assert agent == "assessor-reading" and "Photos:" not in prompt and fetched == []
     scale, given = judge.energy_scale("flanders"), judge.inputs(read_home(homes()[1]), OWNERS)[0].doc
@@ -609,7 +610,7 @@ def test_on_a_home_that_was_read_is_judged_from_it_and_its_photos_are_fetched_fo
 
 def test_on_a_thing_to_check_found_in_a_reading_is_kept_by_the_photo_s_address_and_the_final_call_told_its_own_number(on):
     """The reading counts the photos that were read, and the final call its files: photo 3 of the one need not be 03.jpg of the other."""
-    w = read_world([homes()[1]])
+    w = read_world([homes()[1]], photo=JPEG)
     url = w.site.home_reads["p_b"]["reading"]["photos"][2]["url"]
     assert url == homes()[1]["listings"][0]["data"]["photos"][0], "the third that was read is the first of the ad"
     seen, call = [], w.call

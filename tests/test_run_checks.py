@@ -9,6 +9,7 @@ import pytest
 
 from house import judge
 from tests.homes import DAY, OWNERS, WORDS
+from tests.test_photos import JPEG
 from tests.test_run import A_MAYBE, B_FINAL, B_OPP, NOW, OWNER_HUNT, RUN_ID, World, drive, homes, in_tmp, judges  # noqa: F401
 from tests.verdicts import facts, final, verdict
 
@@ -26,7 +27,7 @@ def verdicts(w: World) -> dict:
 
 
 def test_an_entry_that_points_to_nothing_is_left_out_and_said_and_the_answer_is_not_asked_again():
-    w = World(site_homes=homes()[1:])
+    w = World(site_homes=homes()[1:], photo=JPEG)
     said = "\n".join(drive(w, {("p_b", "assess"): [{**B_OPP, "tier": "maybe", "score": 70, "checks": [STAIN, GUESSED, GARDEN, NO_SUCH_PHOTO]}]}))
     sent = verdicts(w)["p_b", "assess"]
     assert sent["raw"]["checks"] == KEPT and "checks" not in {k for k in sent if k != "raw"}, "in the answer as it is stored; the site's row is as it was"
@@ -54,7 +55,7 @@ def told(w: World) -> list[dict]:
 
 
 def test_a_home_that_is_confirmed_keeps_every_word_of_the_first_judge_and_gets_what_the_second_added():
-    w = World(site_homes=homes()[1:])
+    w = World(site_homes=homes()[1:], photo=JPEG)
     seen = told(w)
     own = final(score=80, checks=[STAIN, GUESSED])
     said = "\n".join(drive(w, {("p_b", "assess"): [FIRST], ("p_b", "final"): [own]}))
@@ -69,7 +70,7 @@ def test_a_home_that_is_confirmed_keeps_every_word_of_the_first_judge_and_gets_w
 
 @pytest.mark.parametrize("tier,score", [("maybe", 66), ("no", 30)])
 def test_a_home_that_is_lowered_says_why_in_the_second_judge_s_line_and_the_rest_stays(tier, score):
-    w = World(site_homes=homes()[1:])
+    w = World(site_homes=homes()[1:], photo=JPEG)
     drive(w, {("p_b", "assess"): [FIRST], ("p_b", "final"): [final(tier=tier, score=score, why="Lowered: the garden is the neighbours'")]})
     second = verdicts(w)["p_b", "final"]
     assert (second["tier"], second["score"], second["why"]) == (tier, score, "Lowered: the garden is the neighbours'")
@@ -77,7 +78,7 @@ def test_a_home_that_is_lowered_says_why_in_the_second_judge_s_line_and_the_rest
 
 
 def test_a_whole_verdict_for_a_final_call_is_refused_and_asked_again():
-    w = World(site_homes=homes()[1:])
+    w = World(site_homes=homes()[1:], photo=JPEG)
     said = "\n".join(drive(w, {("p_b", "assess"): [B_OPP], ("p_b", "final"): [verdict(tier="opportunity", score=84), B_FINAL]}))
     problems = Path(f"out/run/{RUN_ID}/{OWNER_HUNT}/p_b/final.problems.txt").read_text()
     assert "- tradeoffs: is not a field allowed here" in problems and "tradeoffs" not in said
@@ -98,7 +99,7 @@ def test_killed_after_any_request_the_same_words_are_stored():
 
 def waiting(**raw) -> World:
     """p_b called an opportunity in an earlier run, with its final call still to come."""
-    w = World(site_homes=homes()[1:])
+    w = World(site_homes=homes()[1:], photo=JPEG)
     inp = judge.build_input(homes()[1], OWNERS)
     w.site.inputs[inp.hash] = inp.text
     w.site.verdicts["v_old"] = {"id": "v_old", "property_id": "p_b", "stage": "assess", "tier": "opportunity", "score": 81, "input_hash": inp.hash,

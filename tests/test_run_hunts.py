@@ -17,6 +17,7 @@ from tests import hunt_seed
 from tests.fake_site import OWNER, OWNER_HUNT, OWNERS_NUMBERS
 from tests.homes import DAY, WORDS, home, listing
 from tests.hunt_places_fixture import ROW
+from tests.test_photos import JPEG
 from tests.test_run import A_MAYBE, B_FINAL, B_OPP, BAD, NOW, RUN_ID, World
 
 HOUSE = "run: uv run python -m house "
@@ -135,7 +136,7 @@ def leases(w):
 # ---------------------------------------------------------------- one home, two hunts
 
 def test_one_home_two_hunts_two_verdicts():
-    w = two(site_homes=many(1))
+    w = two(site_homes=many(1), photo=JPEG)
     tries = {}
 
     def answer(hunt, home_id, stage):
