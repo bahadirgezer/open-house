@@ -15,12 +15,14 @@ Give Open House your list of homes and say what you want. An AI model reads each
 ## Install
 
 ```bash
-uv add "open-house @ git+https://github.com/bahadirgezer/open-house"
+uv add open-house
 ```
 
-With pip it is `pip install "open-house @ git+https://github.com/bahadirgezer/open-house"`. You need Python 3.11 or later. Pillow and httpx come along, with what those two need. Only the hours of sun and the prints of photos use them. The package is called `open-house`, and in Python you import `house`.
+With pip it is `pip install open-house`. You need Python 3.11 or later. It installs Pillow and httpx too, which only the hours of sun and the prints of photos use. The package is called `open-house`, and in Python you import `house`.
 
-This installs the parts that begin with `house.` in the table. The whole program reads files that stand beside it, so it [runs from a clone](../README.md#run). The first part sends your listings to an AI model and keeps the answers in a file. The others work on your data alone. They ask nothing of the internet, use no model and store nothing.
+**What the version means.** Throughout 1.x I aim to keep the commands, options, file formats and functions on this page working as they do. A version with a change that breaks one of them would be 2.0.0. What a model answers can change at any time.
+
+This installs the parts that begin with `house.` in the table. The whole program reads files that stand beside it, so it [runs from a clone](../README.md#run). `open-house rank` sends your listings to an AI model and keeps the answers in a file. In Python, `rank()` keeps them only if you name a file. The other parts work on your data alone. They ask nothing of the internet, use no model and store nothing.
 
 ## Score and rank your listings
 
@@ -28,8 +30,7 @@ This needs [Claude Code](https://code.claude.com/docs/en/setup), signed in. With
 
 ```bash
 curl -o five-homes.json https://raw.githubusercontent.com/bahadirgezer/open-house/main/examples/listings.json
-uvx --from "open-house @ git+https://github.com/bahadirgezer/open-house" \
-  open-house rank five-homes.json \
+uvx open-house rank five-homes.json \
   --must "Two bedrooms, to live in ourselves" \
   --must "At most €350,000 with everything we have to buy" \
   --prefer "Outside space"
@@ -137,7 +138,7 @@ print(homes[3].answer)
 
 - It reads words only. [The skill](../plugins/open-house/README.md) and [`house try`](../README.md#run) look at the photos too.
 - Asked again, a home can get another score. I asked about these five four times: no verdict changed, one score moved by 15 points and the others by 5 at most.
-- The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. I tested it on [101 made-up homes](../plugins/open-house/README.md#has-it-been-tested), and it isn’t always right.
+- The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. I tested it on [101 made-up homes](tests.md), and it isn’t always right.
 - It has notes on buying in Belgium, and adds them when a listing shows that the home is there. Elsewhere it goes by what the model knows. With `--notes FILE` every home gets your own notes in place of ours.
 - `to_pay` is worked out only for ads in Dutch, French or English whose price is one amount in euros. “From €350,000” gets no sum, and nor does a parking space at “€19,000 to €25,000”. The garage flat’s ad gives no price for the garage, so it isn’t in the sum.
 - An ad can hold words that are meant for the AI. The model gets no tools, so it can’t do anything with them, but they could still change its verdict.
@@ -235,7 +236,7 @@ Choose a nearby starting point. With differences in degrees, x is 111,320 × cos
 - The ground is flat, and so is every roof. A sloping roof can go in as strips, each with its own height. A balcony above a window is not counted.
 - What you leave out isn’t there, such as a hill or a tower further on.
 - A side has sun when a third of its length has. A window sees 82° to either side.
-- Compared with exact geometry on 250 made-up streets at seven latitudes, 95 in 100 of the monthly numbers for windows were within a quarter of an hour. The worst was 1.2 hours off. The numbers for a garden are rougher.
+- With the right corners and heights, 95 in 100 of the monthly numbers for windows were within a quarter of an hour of exact geometry. That was on 250 made-up streets, and the tests repeat five of them. The worst number was 1.2 hours off. The numbers for a garden are rougher.
 
 Open House uses the same rules, with outlines from official maps and heights from a scan taken from the air. That part works only in Flanders and Brussels.
 

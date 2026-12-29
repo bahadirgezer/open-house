@@ -12,9 +12,25 @@ Outside Flanders and Brussels there is no daily search, no map of noise, floods 
 
 ## When something is missing
 
+This is what each source is for. The three at the top you have everywhere:
+
+```mermaid
+flowchart LR
+  ads[Ads and photos] --> verdict[A verdict]
+  wishes[Your wishes] --> verdict
+  notes[Your notes on buying there] --> verdict
+  address[Register of addresses] --> sides
+  outlines[Outlines of buildings] --> sides
+  heights[Heights of roofs,<br/>trees and ground] --> sides[Hours of sun on each<br/>side of the building]
+  sides --> rooms[Hours of sun in rooms<br/>whose direction is known]
+  air[Photo from the air] --> rooms
+  postcodes[Postcodes with<br/>their outlines] --> daily[A daily search]
+  site[A property site<br/>that may be read] --> daily
+```
+
 | | What it gives you | Without it | What to put in its place |
 |---|---|---|---|
-| **[Notes on buying](#notes-on-buying-or-renting)** | The judges know the energy label, the taxes and the duties there | They are told that no other country's rules count, and turn what they know themselves into a question | Ten lines of your own. In an earlier test without local notes, 59 of 60 verdicts on twelve made-up homes abroad [were right](../plugins/open-house/README.md#has-it-been-tested) |
+| **[Notes on buying](#notes-on-buying-or-renting)** | The judges know the energy label, the taxes and the duties there | They are told that no other country's rules count, and turn what they know themselves into a question | Ten lines of your own. In an earlier test without local notes, 59 of 60 verdicts on twelve made-up homes abroad [were right](tests.md) |
 | **A register of addresses** | A street and a number become a point on the building | Run asks you for the point, and tells no distances without it. The daily search takes the ad's own pin, and works out no sun until you say which building it is | Click on the building with the right button on [openstreetmap.org](https://www.openstreetmap.org) and choose "Show address". That is exact if it is the right building |
 | **Outlines of buildings** | Which walls are free, and what stands before them | No hours of sun | OpenStreetMap. [A study of 2023](https://doi.org/10.1038/s41467-023-39698-6) says it has over 80% of the buildings in 1,848 cities, and under 20% in 9,163. What isn't on the map takes no sun, so look at the map first |
 | **Heights of roofs and trees** | How much sun they take | No hours of sun in Run or the daily search | The heights and floors that OpenStreetMap has, and [a guess for the rest](#buildings-but-no-heights) |

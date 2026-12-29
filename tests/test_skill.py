@@ -90,15 +90,19 @@ def test_the_plugin_meets_the_rules_of_the_directories():
 
 
 def test_every_manifest_says_the_same():
-    """Kimi reads .kimi-plugin/plugin.json and OpenAI's apps read .codex-plugin/plugin.json, which bench/pack.py writes. One field that differs would be a second version of the listing."""
-    ours, kimi = (json.loads((PLUGIN / d / "plugin.json").read_text(encoding="utf-8")) for d in (".claude-plugin", ".kimi-plugin"))
-    codex = json.loads(pack.plugin()["open-house/.codex-plugin/plugin.json"])
+    """OpenAI's apps read .codex-plugin/plugin.json, which bench/pack.py writes. One field that differs would be a second version of the listing."""
+    ours, codex = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")), json.loads(pack.plugin()["open-house/.codex-plugin/plugin.json"])
     for key in ("name", "version", "description", "homepage", "license", "keywords"):
-        assert ours[key] == kimi[key] == codex[key], key
-    assert ours["author"]["name"] == kimi["author"] == kimi["interface"]["developerName"] == codex["interface"]["developerName"]
-    assert kimi["skills"] == codex["skills"] == "./skills/"
-    assert all(codex["interface"][key] == said for key, said in kimi["interface"].items())
+        assert ours[key] == codex[key], key
+    assert ours["author"]["name"] == codex["interface"]["developerName"] and codex["skills"] == "./skills/"
     assert all(len(codex["interface"][key]) <= most for key, most in (("displayName", 30), ("shortDescription", 30), ("longDescription", 4000)))
+
+
+def test_the_plugin_holds_what_its_listing_shows_and_nothing_else():
+    """Claude's directory shows a visitor every file of the plugin. A file for another company's app stood there until 1.0.2."""
+    assert sorted(f.relative_to(PLUGIN).as_posix() for f in PLUGIN.rglob("*") if f.is_file() and f.name != ".DS_Store") == [
+        ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md", "pictures/grade-a-home.png",
+        "skills/open-house/SKILL.md", "skills/open-house/notes/belgium.md", "skills/open-house/prompt.md"]
 
 
 def test_every_blank_of_the_prompt_is_filled_and_no_key_goes_along():
