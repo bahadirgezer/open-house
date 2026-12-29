@@ -1,4 +1,4 @@
-"""The skill of plugins/open-house/skills/house-hunting/: its two copies of the judging text are one, what installs it finds it, and the twelve homes that test it hold together."""
+"""The skill of plugins/open-house/skills/open-house/: its two copies of the judging text are one, what installs it finds it, and the twelve homes that test it hold together."""
 
 import json
 import re
@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from bench import abroad, pack  # noqa: E402
 
 PLUGIN = ROOT / "plugins" / "open-house"
-HERE = PLUGIN / "skills" / "house-hunting"
+HERE = PLUGIN / "skills" / "open-house"
 SKILL, PROMPT = ((HERE / f).read_text(encoding="utf-8") for f in ("SKILL.md", "prompt.md"))
 HOMES = json.loads(abroad.HOMES.read_text(encoding="utf-8"))
 
@@ -63,8 +63,15 @@ def test_the_plugin_has_no_words_that_claudes_directory_refuses():
     assert not [(f.relative_to(PLUGIN).as_posix(), why, m[0]) for f in texts for why, words in REFUSED.items() for m in re.finditer(words, f.read_text(encoding="utf-8"))]
 
 
+def test_the_skill_names_its_project_and_has_no_web_address():
+    """Once a plugin is live, an address in any text but the README can stop its next version. The check said so on 29 December 2026."""
+    texts = {f.name: f.read_text(encoding="utf-8") for f in (PLUGIN / "skills").rglob("*.md")}
+    assert len(texts) >= 3 and "bahadirgezer/open-house" in texts["SKILL.md"]
+    assert not [(name, m[0]) for name, text in texts.items() for m in re.finditer(r"https?://\S+|\bwww\.\S+", text)]
+
+
 @pytest.mark.parametrize("why, text", [
-    ("a program that installs or downloads", "npx skills add somebody/something"), ("a command of an assistant", "/plugin install open-house"), ("an option", "add it --skill house-hunting"),
+    ("a program that installs or downloads", "npx skills add somebody/something"), ("a command of an assistant", "/plugin install open-house"), ("an option", "add it --skill open-house"),
     ("a variable", "for $610,000"), ("a variable", "$TOKEN"), ("a character code", "it&#39;s"), ("a file with settings or keys", "in .mcp.json"),
     ("a file or an event of an agent", "write it in CLAUDE.md"), ("code like an address", "window.top"), ("a link with a space in its address", "[a](b c.md)"),
 ])
@@ -75,7 +82,7 @@ def test_what_it_refuses_is_found(why, text):
 def test_the_plugin_meets_the_rules_of_the_directories():
     """claude.com/docs/plugins/pre-submission-checklist and developers.openai.com/plugins, read on 29 December 2026. Codex sees a plugin's skill only in skills/<name>/."""
     files = [f for f in PLUGIN.rglob("*") if f.is_file()]
-    assert [f.parent.name for f in PLUGIN.glob("skills/*/SKILL.md")] == ["house-hunting"]
+    assert [f.parent.name for f in PLUGIN.glob("skills/*/SKILL.md")] == ["open-house"]
     assert {f.suffix for f in files} <= {".md", ".json", ".png"} and all(f.stat().st_size < 256 * 1024 and not f.is_symlink() for f in files)
     plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert all(plugin.get(k) for k in ("description", "version", "author", "license"))
