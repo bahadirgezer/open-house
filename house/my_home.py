@@ -3,6 +3,7 @@
     my-homes/
       wishes.md            what you want, in your words: the judges read it
       hunt.toml            your places
+      notes.md             what you know of buying where the home is, if it stands outside Flanders and Brussels (house/elsewhere.py). It may be left out
       first/ad.toml        the home, and each of its ads
       first/photos/        01.jpg, 02.jpg ...
 
@@ -17,14 +18,14 @@ import io
 import re
 import shlex
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
 from PIL import Image
 
 from bench import examples
-from house import hunts, photos
+from house import elsewhere, hunts, photos
 from house.hunts import Hunt
 from house.listing import Listing
 
@@ -32,6 +33,7 @@ KINDS = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".web
 TYPES = ("apartment", "house")
 FACES = ("n", "ne", "e", "se", "s", "sw", "w", "nw")
 SITE = re.compile(r"[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?")
+POSTCODE = re.compile(r"[A-Za-z0-9]([A-Za-z0-9 -]{0,10}[A-Za-z0-9])?")      # of a country other than Belgium
 IN_AN_AD = {"site", "published", "gone_on", "shows", "words"}
 NOT_ASKED = {"source", "source_id", "url", "detail", "lat", "lon", "photos", "modified", "description", *examples.OF_THE_HOME}      # of a listing: made here, or the home's
 BOXES = {f.name: str(f.type).split(" ")[0] for f in dataclasses.fields(Listing) if f.name not in NOT_ASKED | IN_AN_AD}
@@ -56,6 +58,9 @@ AD = """# One home, as its ads give it. What an ad does not say, leave out. Line
 
 [home]
 type = "apartment"          # or "house"
+# country = "PT"            # if it is not in Belgium: two letters. What you know of buying there goes in notes.md, beside wishes.md
+# lat = 41.15               # outside Flanders and Brussels: where it is, for the distances to your places. hunt.toml says how to find these two
+# lon = -8.61
 postcode = ""
 street = ""                 # without street and number: no sun, no walls and no distances. The judging goes on
 number = ""
@@ -63,10 +68,10 @@ number = ""
 
 # Each ad of the home is one block: the same home on two sites, or put up anew at another price. Two ads that differ tell more than one.
 [[ad]]
-price = 0                   # in euros, a whole number
+price = 0                   # a whole number, in euros or the money of its country
 # published = 2026-01-31    # the day it was put up
 # bedrooms = 2
-# living_m2 = 80
+# living_m2 = 80            # outside Belgium living_ft2 too, for an ad in square feet
 # floor = 3                 # of a flat, 0 is the ground
 # build_year = 1990
 # epc_label = "C"
@@ -94,6 +99,8 @@ class MyHome(examples.Example):
     """A home in a folder of this computer, with what an example home has."""
     files: tuple[Path, ...] = ()
     folder: Path = Path()
+    there: elsewhere.There | None = None                     # where it is, outside Flanders and Brussels
+    feet: dict[str, dict] = field(default_factory=dict)      # by an ad's key: the areas that it gives in square feet
 
     @property
     def id(self) -> str:
@@ -102,6 +109,13 @@ class MyHome(examples.Example):
 
     def shot(self, url: str) -> Path:
         return self.files[int(url.rsplit("/", 1)[1].split(".")[0]) - 1]
+
+    def state(self) -> dict:
+        """As an example's. Elsewhere without what code reads in an ad's words (house/parking.py, house/price.py, a Belgian postcode): it knows how Belgian ads put it, and a chance hit is no fact."""
+        out = super().state()
+        for ad in out["listings"] if self.there else ():
+            ad["data"] |= {"region": None, "parking_said": None, "garage_said": None, "on_top": None, **self.feet.get(ad["key"], {})}
+        return out
 
 
 def _print(folder: Path) -> str:
@@ -145,8 +159,23 @@ def _toml(file: Path) -> dict:
         raise Wrong(f"{file} cannot be read: {e}") from None
 
 
-def hunt(above: Path) -> Hunt:
-    """Whose home it is to be: the wishes and the places of this folder."""
+def country(folder: Path) -> str:
+    """The country that its file gives, before anything else in it is looked at. Belgium where none can be read: what is wrong with the file is said later."""
+    try:
+        its = _toml(folder / "ad.toml").get("home")
+    except Wrong:
+        its = None
+    return elsewhere.country_of(its if isinstance(its, dict) else {})
+
+
+def notes(above: Path) -> str | None:
+    """What somebody wrote down of buying there, or None."""
+    file = above / "notes.md"
+    return re.sub(r"<!--.*?-->", "", _text(file), flags=re.S).strip() or None if file.exists() else None
+
+
+def hunt(above: Path, anywhere: bool = False) -> Hunt:
+    """Whose home it is to be: the wishes and the places of this folder. `anywhere`: whether a place may lie outside Belgium."""
     wishes, file = above / "wishes.md", above / "hunt.toml"
     words = re.sub(r"<!--.*?-->", "", _text(wishes), flags=re.S).strip() if wishes.exists() else ""
     if not words:
@@ -161,7 +190,7 @@ def hunt(above: Path) -> Hunt:
         rows.append({"id": f"pl_{'abcdefgh'[n % 8] * 6}", "name": p.get("name"), "limit_km": p.get("limit_km"), "added": n + 1,
                      "points": [{"name": name, "lat": lat, "lon": lon} for name, lat, lon in p["points"]]})
     try:
-        kept = hunts.from_numbers(rows, "mine")
+        kept = hunts.from_numbers(rows, "mine", anywhere)
     except hunts.HuntError as e:
         raise Wrong(f"{file}: {str(e).removeprefix('hunt mine: ')}") from None
     return Hunt(id="h_mine", name="My hunt", members=(), guidance_version=1, guidance=words + "\n", scope_version=None, scope=None, stations=(), ride_km=0.0,
@@ -193,11 +222,14 @@ def _is(value, kind: str) -> bool:
     return isinstance(value, {"int": int, "bool": bool, "str": str}[kind]) and (kind == "bool" or not isinstance(value, bool)) and (kind != "int" or value >= -5)
 
 
-def _ad_wrong(ad: dict, many: int) -> list[str]:
-    out = [f"{k} goes under [home]" if k in examples.OF_THE_HOME else f"not known: {k}" for k in sorted(set(ad) - set(BOXES) - IN_AN_AD)]
-    out += [f"{k} is {SAID[kind]}" for k, kind in BOXES.items() if k in ad and not _is(ad[k], kind)]
+def _ad_wrong(ad: dict, many: int, there: elsewhere.There | None = None) -> list[str]:
+    abroad = there is not None and there.country != "BE"
+    boxes = {**{k: v for k, v in BOXES.items() if k not in elsewhere.BELGIAN}, **dict.fromkeys(elsewhere.FEET, "int")} if abroad else BOXES
+    out = [f"{k} goes under [home]" if k in (*examples.OF_THE_HOME, "country", "currency") else f"not known: {k}" for k in sorted(set(ad) - set(boxes) - IN_AN_AD)]
+    out += [f"{k} is {SAID[kind]}" for k, kind in boxes.items() if k in ad and not _is(ad[k], kind)]
     if not _is(ad.get("price"), "int") or ad["price"] <= 0:
-        out = [x for x in out if not x.startswith("price ")] + ["price is missing: a whole number of euros, like 285000"]
+        money = there.currency or "its money" if abroad else "euros"
+        out = [x for x in out if not x.startswith("price ")] + [f"price is missing: a whole number of {money}, like 285000"]
     if not isinstance(ad.get("words"), str) or not ad["words"].strip():
         out.append("words is empty: copy the ad's own text there")
     out += [f"{k} is a day, like 2026-01-31, without quotes" for k in ("published", "gone_on") if k in ad and type(ad[k]) is not date]
@@ -218,19 +250,31 @@ def home(folder: Path) -> MyHome:
     if not isinstance(where, dict) or not isinstance(ads, list) or not ads or not all(isinstance(a, dict) for a in ads):
         raise Wrong(f"{file} needs one [home] and at least one [[ad]]")
     files, wrong = _pictures(folder / "photos")
-    allowed = [k for k in examples.OF_THE_HOME if k not in ("lat", "lon")]
+    there, amiss = elsewhere.there(where, notes(folder.parent))
+    allowed = [k for k in (*examples.OF_THE_HOME, "country", "currency") if there or k not in ("lat", "lon")]
+    if not there and {"lat", "lon"} & set(where):
+        allowed += ["lat", "lon"]
+        wrong.append(f"{file}: lat and lon are for a home outside Flanders and Brussels. Here the official register gives them")
     wrong += [f"{file}: not known under [home]: {k}" for k in sorted(set(where) - set(allowed))] + [f"{file}: not known: {k}" for k in sorted(set(raw) - {"home", "ad"})]
     its = {k: str(where[k]).strip() or None if where.get(k) is not None else None for k in examples.OF_THE_HOME}
+    at, off = elsewhere.pin(where) if there else ({"lat": None, "lon": None}, [])
+    its, wrong = {**its, **at}, [*wrong, *(f"{file}: {w}" for w in (*amiss, *off))]
     if its["type"] not in TYPES:
         wrong.append(f"{file}: type is \"apartment\" or \"house\"")
-    if not re.fullmatch(r"[1-9]\d{3}", its["postcode"] or ""):
-        wrong.append(f"{file}: postcode is four digits, like \"2800\"")
+    if elsewhere.country_of(where) == "BE":
+        if not re.fullmatch(r"[1-9]\d{3}", its["postcode"] or ""):
+            wrong.append(f"{file}: postcode is four digits, like \"2800\"")
+    elif its["postcode"] and not POSTCODE.fullmatch(its["postcode"]):
+        wrong.append(f"{file}: postcode is letters and figures, as its country writes it, like \"4050-123\". Or leave it out")
     for n, ad in enumerate(ads, 1):
-        wrong += [f"{file}, ad {n}: {w}" for w in _ad_wrong(ad, len(files))]
+        wrong += [f"{file}, ad {n}: {w}" for w in _ad_wrong(ad, len(files), there)]
     if all("gone_on" in a for a in ads):
         wrong.append(f"{file}: every ad is gone. One without gone_on is needed")
     if wrong:
         raise Wrong("\n  ".join(["this has to be put right first:", *wrong]))
     number = int(_print(folder)[:10], 16)      # an ad's address is made up of it: no two homes of one's own have the same
-    made = [(f"ad-{n}", examples._ad({"site": f"site-{n}", "number": f"{number}{n:02d}", **ad, "id": f"ad-{n}"}, its, len(files))) for n, ad in enumerate(ads, 1)]
-    return MyHome(folder.resolve().name, its, [f.name for f in files], made, {f"ad-{n}": a["gone_on"] for n, a in enumerate(ads, 1) if "gone_on" in a}, files=files, folder=folder)
+    feet = [{k: ad[k] for k in elsewhere.FEET if ad.get(k)} for ad in ads]
+    metres = [{**{elsewhere.FEET[k]: max(1, round(v * elsewhere.FT2)) for k, v in f.items()}, **{k: v for k, v in ad.items() if k not in elsewhere.FEET}} for f, ad in zip(feet, ads)]
+    made = [(f"ad-{n}", examples._ad({"site": f"site-{n}", "number": f"{number}{n:02d}", **ad, "id": f"ad-{n}"}, its, len(files))) for n, ad in enumerate(metres, 1)]
+    return MyHome(folder.resolve().name, its, [f.name for f in files], made, {f"ad-{n}": a["gone_on"] for n, a in enumerate(ads, 1) if "gone_on" in a}, files=files, folder=folder,
+                  there=there, feet={ad.key: f for (_, ad), f in zip(made, feet) if f})
