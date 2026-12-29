@@ -15,11 +15,15 @@ from array import array
 from bisect import bisect_left
 from dataclasses import replace
 from operator import mul
+from typing import TYPE_CHECKING, Callable, Sequence
 
 from PIL import Image, ImageDraw, ImageFilter
 
 from house.sun.building import Side, Wall, area, away, inside
-from house.sun.maps import NO_DATA, Grid, Land, Outline
+from house.sun.shapes import NO_DATA, Grid, Outline
+
+if TYPE_CHECKING:
+    from house.sun.maps import Land
 
 LOW = 2.2             # metres above the ground: lower than this shades nobody's window
 BARE = 0.5            # metres: an outline whose middle stands lower than this is not in the scan yet; a deck stands higher
@@ -55,6 +59,11 @@ def letter(degrees: float) -> str:
     if degrees > 62.5:
         return LETTERS[NEVER]
     return LETTERS[max(0, round(degrees * 2) if degrees <= 30 else 60 + round((degrees - 30) / 1.3))]
+
+
+def letters(sky: list[float]) -> str:
+    """A skyline as the site keeps it: a letter for each angle."""
+    return "".join(map(letter, sky))
 
 
 def height(of: str) -> float:
@@ -214,14 +223,14 @@ WAYS = range(FIRST, LAST + 1, STEP)
 
 
 def look(relief: Relief, x: float, y: float, eyes: list[float], turn: float, wall: tuple[float, float] | None = None, out: float = 0.0,
-         sees: float = 180.0, home: tuple[list[float], float, float] | None = None) -> tuple[list[list[float]], list[list[float]]]:
-    """For each eye height over a point, the angle the sun has to top at every STEP degrees of true azimuth, and the same without the
+         sees: float = 180.0, home: tuple[list[float], float, float] | None = None, ways: Sequence[int] = WAYS) -> tuple[list[list[float]], list[list[float]]]:
+    """For each eye height over a point, the angle the sun has to top at each true azimuth of `ways`, and the same without the
     trees. `turn`: how far the grid's north stands clockwise of true north. Beside a wall (its way out, and the point `out` metres
     from it) what is not an outline counts from OWN metres on; past `sees` degrees from straight out nothing is seen: 90. `home`: how
     far the home rises over each eye at that wall, and how far it goes to the left and to the right for who looks out, whatever the
     scan has there: where a floor stands back, that is its own terrace."""
     skies, bare = [[] for _ in eyes], [[] for _ in eyes]
-    for az in WAYS:
+    for az in ways:
         way = math.radians(az - turn)
         sin, cos = math.sin(way), math.cos(way)
         straight = 1.0 if wall is None else sin * wall[0] + cos * wall[1]        # 1: straight out of the wall, 0: along it
@@ -251,7 +260,7 @@ def look(relief: Relief, x: float, y: float, eyes: list[float], turn: float, wal
 LIT = 1 / 3           # a side has sun when at least this much of its length has; a garden, this much of its ground
 
 
-def _third(seen: list[list[float]], share: list[float]) -> str:
+def _third(seen: list[list[float]], share: list[float]) -> list[float]:
     """The skyline of many points as one: at each azimuth the height at which LIT of them have the sun."""
     need, row = sum(share) * LIT, []
     for angles in zip(*seen):
@@ -260,26 +269,25 @@ def _third(seen: list[list[float]], share: list[float]) -> str:
             lit += much
             if lit >= need - 1e-6:
                 break
-        row.append(letter(angle))
-    return "".join(row)
-
-
-NONE = LETTERS[NEVER] * len(WAYS)
+        row.append(angle)
+    return row
 
 
 def side_skies(relief: Relief, side: Side, floors: int, base: float, turn: float, storey: float = STOREY, home: Outline | None = None,
-               top: int | None = None) -> tuple[list[str], list[str], list[str]]:
+               top: int | None = None, ways: Sequence[int] = WAYS, kept: Callable = letters, every: float = EVERY) -> tuple[list, list, list]:
     """A side on each floor from the ground up, as letters: the skyline of its windows, the same without the trees, and that of a
     terrace on it. `base` is the height of the street, from which floors are counted, `storey` metres each; no eye is under the ground
-    in front of its own wall. A wall is looked at from every EVERY metres of it, on the floors where it is free.
+    in front of its own wall. A wall is looked at from every `every` metres of it, on the floors where it is free.
 
     A terrace has the home itself behind it, a floor high. Where the scan has no such floor at that wall, for an extension ends there or
     the house stands back, it hangs on the house itself, whose floors go on over it, up to the highest (`top`, where the building
-    `home` has a height). Otherwise the model would let sunlight through the house onto the terrace."""
+    `home` has a height). Otherwise the model would let sunlight through the house onto the terrace.
+
+    `ways`: the azimuths looked at. `kept`: what a skyline is kept as, letters or anything else that is made of its angles."""
     spots, windows, bare, terraces = [], [], [], []
     ends = [p for w in side.walls for p in (w.a, w.b)]
     for wall in side.walls:
-        for spot in _spots(wall):
+        for spot in _spots(wall, every):
             (x, y), (ox, oy) = spot.middle, spot.out
             along = [(px - x) * oy - (py - y) * ox for px, py in ends]           # the side's ends, to the right of who looks out
             here = relief.ground_at(x + ox * 2, y + oy * 2)
@@ -288,22 +296,23 @@ def side_skies(relief: Relief, side: Side, floors: int, base: float, turn: float
                 continue
             roof = math.inf if home is None or top is None else relief.roof(home, x, y, -ox, -oy)
             rises = [storey * (top - n + 1 if roof < z + THERE else 1) - SEAT for n, z in enumerate(stand, spot.floor)]
-            seen, plain = look(relief, x + ox * OUTSIDE, y + oy * OUTSIDE, [z + EYE for z in stand], turn, spot.out, OUTSIDE, SEES)
+            seen, plain = look(relief, x + ox * OUTSIDE, y + oy * OUTSIDE, [z + EYE for z in stand], turn, spot.out, OUTSIDE, SEES, ways=ways)
             outside, _ = look(relief, x + ox * TERRACE, y + oy * TERRACE, [z + SEAT for z in stand], turn, spot.out, TERRACE,
-                              home=(rises, min(HALF, -min(along)), min(HALF, max(along))))
+                              home=(rises, min(HALF, -min(along)), min(HALF, max(along))), ways=ways)
             spots.append(spot)
             windows.append(seen), bare.append(plain), terraces.append(outside)
-    out: tuple[list[str], list[str], list[str]] = ([], [], [])
+    out: tuple[list, list, list] = ([], [], [])
     for n in range(floors):
         free = [k for k, spot in enumerate(spots) if spot.floor <= n]
         for into, rows in zip(out, (windows, bare, terraces)):
-            into.append(_third([rows[k][n - spots[k].floor] for k in free], [spots[k].length for k in free]) if free else NONE)
+            into.append(kept(_third([rows[k][n - spots[k].floor] for k in free], [spots[k].length for k in free]) if free else [90.0] * len(ways)))
     return out
 
 
-def garden_sky(relief: Relief, side: Side, outlines: list[Outline], streets: list[Outline], turn: float) -> str | None:
+def garden_sky(relief: Relief, side: Side, outlines: list[Outline], streets: list[Outline], turn: float, ways: Sequence[int] = WAYS,
+               kept: Callable = letters):
     """The skyline of the ground before a side, from 2 to 10 metres out and as far as the first building or street: all round, for the
-    sun reaches a garden over its own house too. None where there is no such ground."""
+    sun reaches a garden over its own house too. None where there is no such ground. `ways`, `kept`: as `side_skies` takes them."""
     reach = DEEP + 2
     near = [o for o in outlines if any(away(*w.middle, o) < reach + w.length for w in side.walls)]
     roads = [s for s in streets if any(away(*w.middle, s) < reach + w.length for w in side.walls)]
@@ -319,12 +328,12 @@ def garden_sky(relief: Relief, side: Side, outlines: list[Outline], streets: lis
     if len(points) < 3:
         return None
     points = [points[k * len(points) // MOST] for k in range(MOST)] if len(points) > MOST else points
-    return _third([look(relief, x, y, [relief.ground_at(x, y) + SEAT], turn)[0][0] for x, y in points], [1.0] * len(points))
+    return kept(_third([look(relief, x, y, [relief.ground_at(x, y) + SEAT], turn, ways=ways)[0][0] for x, y in points], [1.0] * len(points)))
 
 
-def _spots(wall: Wall) -> list[Wall]:
-    """A wall in pieces of some EVERY metres, each looked at from its middle."""
-    n = max(1, round(wall.length / EVERY))
+def _spots(wall: Wall, every: float = EVERY) -> list[Wall]:
+    """A wall in pieces of some `every` metres, each looked at from its middle."""
+    n = max(1, round(wall.length / every))
     (ax, ay), (bx, by) = wall.a, wall.b
     cut = [(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) for k in range(n + 1)]
     return [replace(wall, a=p, b=q, length=wall.length / n) for p, q in zip(cut, cut[1:])]

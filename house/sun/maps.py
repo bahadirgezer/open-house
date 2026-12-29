@@ -16,7 +16,7 @@ import re
 import struct
 import time
 from array import array
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable, NamedTuple
 
 import httpx
@@ -25,6 +25,7 @@ from house import registers
 from house.fetch import once_more
 from house.place import USER_AGENT, NoAnswer, region
 from house.sun.lambert import to_lambert, to_wgs
+from house.sun.shapes import NO_DATA, Grid, Outline, Ring
 
 ADDRESS = "https://api.basisregisters.vlaanderen.be/v2/adressen/"
 GRB = "https://geo.api.vlaanderen.be/GRB/wfs"
@@ -34,21 +35,8 @@ SURFACE, GROUND = "DHMVII_DSM_1m", "DHMVII_DTM_1m"
 LAYERS = {"be-vl": (GRB, "GRB:GBG", "GRB:WBN"), "be-bru": (URBIS, "urbisvector:Buildings", "urbisvector:StreetSurfaces")}
 TIMEOUT = 20               # seconds; a square of heights takes 0.3 to 3
 TRIES = 3                  # times a square of heights is asked for, unless nothing came at all: that took its time already
-NO_DATA = -100.0           # below this a height is none: the service writes -9999 where the scan has nothing, or leaves the block out
 NONE = -9999.0             # as the service writes it
 WIDER = 400.0              # metres: where no street is near a home, one is looked for this far before the map is believed
-
-Ring = list                # [(x, y), …] in Lambert metres, not closed
-
-
-@dataclass
-class Outline:
-    """One building, or one stretch of street: its outer ring and the holes in it."""
-    id: str
-    ring: Ring
-    holes: list = field(default_factory=list)
-    outbuilding: bool = False
-    since: int | None = None        # the year its outline was surveyed, where the map says (Flanders)
 
 
 class TooLong(NoAnswer):
@@ -180,32 +168,6 @@ def around(x: float, y: float, reach: float, client: httpx.Client | None = None,
     if not streets and not ask(1, WIDER):              # a farm lies far from its road, but not that far
         raise NoAnswer(f"no street within {WIDER:g} m of an address")
     return houses, streets
-
-
-class Grid:
-    """Heights on a square grid: `n` by `n` cells of `cell` metres, the first at the north-west corner (west, north)."""
-
-    def __init__(self, west: float, north: float, n: int, cell: float, values: array):
-        self.west, self.north, self.n, self.cell, self.values = west, north, n, cell, values
-
-    def at(self, x: float, y: float) -> float | None:
-        """The height of the cell a point is in; None outside the grid, and where the scan has nothing."""
-        i, j = int((x - self.west) // self.cell), int((self.north - y) // self.cell)
-        if not (0 <= i < self.n and 0 <= j < self.n):
-            return None
-        v = self.values[j * self.n + i]
-        return v if v > NO_DATA else None
-
-    def smooth(self, x: float, y: float) -> float | None:
-        """The height at a point between the four cells round it: for the ground, whose cells are 4 m."""
-        a, b = (x - self.west) / self.cell - 0.5, (self.north - y) / self.cell - 0.5
-        i, j = min(max(math.floor(a), 0), self.n - 2), min(max(math.floor(b), 0), self.n - 2)
-        f, g = min(max(a - i, 0.0), 1.0), min(max(b - j, 0.0), 1.0)
-        v = self.values
-        k = j * self.n + i
-        four = ((v[k], (1 - f) * (1 - g)), (v[k + 1], f * (1 - g)), (v[k + self.n], (1 - f) * g), (v[k + self.n + 1], f * g))
-        share = sum(w for h, w in four if h > NO_DATA)
-        return sum(h * w for h, w in four if h > NO_DATA) / share if share > 0.2 else None
 
 
 def read_heights(body: bytes, n: int) -> array:

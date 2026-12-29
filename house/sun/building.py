@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from house.sun.maps import Outline, Ring
+from house.sun.shapes import Outline, Ring
 
 BIGGEST = 2000.0      # m²: in an outline over this a point does not say where in it the home is
 SMALLEST = 20.0       # m²: under this an outline is a shed, or a very small house
@@ -261,9 +261,9 @@ def _near(w: Wall, x: float, y: float, reach: float = REACH) -> Wall | None:
     return replace(w, a=(w.a[0] + ux * p, w.a[1] + uy * p), b=(w.a[0] + ux * q, w.a[1] + uy * q), length=q - p) if q - p >= WALL else None
 
 
-def _around(found: list[Wall], x: float, y: float) -> list[Wall]:
+def _around(found: list[Wall], x: float, y: float, reach: float = REACH) -> list[Wall]:
     """The walls near the home's own point, and of each way that none of them faces the nearest: a deep building's back is its too."""
-    near = [w for w in (_near(w, x, y) for w in found) if w is not None]
+    near = [w for w in (_near(w, x, y, reach) for w in found) if w is not None]
     if not near:
         return found
     for w in sorted((w for w in found if not w.court), key=lambda w: to_line(x, y, w.a, w.b)):
@@ -275,12 +275,12 @@ def _around(found: list[Wall], x: float, y: float) -> list[Wall]:
     return near
 
 
-def sides(found: list[Wall], x: float, y: float) -> list[Side]:
+def sides(found: list[Wall], x: float, y: float, reach: float = REACH) -> list[Side]:
     """Its sides, clockwise from the north: free walls that face one way, those on the street apart from those that are not, each
-    courtyard's by themselves, and of a long block only what is near the home's own point. A side has SIDE metres of wall on the
-    first floor it is on, and no wall of it is free before that."""
+    courtyard's by themselves, and of a long block only what is near the home's own point, within `reach`. A side has SIDE metres of
+    wall on the first floor it is on, and no wall of it is free before that."""
     made: list[Side] = []
-    for w in sorted(_around(found, x, y), key=lambda w: -w.length):
+    for w in sorted(_around(found, x, y, reach), key=lambda w: -w.length):
         fits = [s for s in made if s.on_street == w.on_street and s.walls[0].court == w.court
                 and turn(s.az, w.az) <= (CORNER if w.length < SHORT * s.length else SAME_WAY)]
         if fits:
