@@ -1,0 +1,52 @@
+[
+  {
+    "id": "a17",
+    "home": "Bright flat",
+    "city": "2800 Mechelen",
+    "price": 342000,
+    "bedrooms": 2,
+    "m2": 86,
+    "energy": "387 kWh/m² a year, label D",
+    "ad": "Te koop in Mechelen: appartement van 86 m² met lift, op de vierde verdieping van een gebouw uit 1988.\n\nAchteraan liggen de keuken, met plaats voor een ontbijttafel, en twee slaapkamers van 15 en 10 m². De leefruimte van 35 m² neemt de hele voorkant in. Een schuifdeur geeft toegang tot het balkon aan de straatkant.\n\nDe staanplaats in de kelderverdieping wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs. Zo komt u altijd thuis op uw eigen plek: een luxe in de binnenstad!"
+  },
+  {
+    "id": "a18",
+    "home": "Station flat",
+    "city": "2800 Mechelen",
+    "price": 335000,
+    "bedrooms": 2,
+    "m2": 84,
+    "energy": "118 kWh/m² a year, label B",
+    "ad": "Appartement met twee slaapkamers en een terras op het zuidwesten. Het ligt twee hoog in een gebouw van 2011, en er is een lift.\n\nLeefruimte van 34 m² met open keuken, slaapkamers van 14 en 11 m², badkamer met douche en een aparte wasplaats. Op het terras van 9 m² zit u 's middags en 's avonds in de zon.\n\nEen kelder en een plaats in de gesloten fietsenstalling zijn in de prijs inbegrepen. Gemeenschappelijke kosten: € 120 per maand. Vrij bij akte."
+  },
+  {
+    "id": "b03",
+    "home": "Garage flat",
+    "city": "1030 Schaarbeek",
+    "price": 338000,
+    "bedrooms": 2,
+    "m2": 82,
+    "energy": "132 kWh/m² par an, PEB C",
+    "ad": "Appartement de 82 m² avec deux chambres et une terrasse de 7 m². Il est au troisième, avec ascenseur, et l'immeuble date de 2004.\n\nSéjour lumineux de 32 m², cuisine équipée, chambres de 14 et 10 m², salle de douche. Charges communes : 140 € par mois. Libre à l'acte.\n\nUn box de garage fermé au sous-sol est vendu obligatoirement avec l'appartement, en plus du prix. Prix du box sur demande."
+  },
+  {
+    "id": "c22",
+    "home": "Garden flat",
+    "city": "Breda, the Netherlands",
+    "price": 289000,
+    "bedrooms": 2,
+    "m2": 79,
+    "energy": "label C",
+    "ad": "Ground-floor flat with two bedrooms and a garden of 40 m² to the south, in a quiet street near the park.\n\nLiving room with doors to the garden, separate kitchen, bathroom with a bath, storage room.\n\nThe flat is let to a tenant with a contract for an indefinite time, for €1,150 a month. The tenant stays after the sale."
+  },
+  {
+    "id": "a21",
+    "home": "Top-floor flat",
+    "city": "2800 Mechelen",
+    "price": 319000,
+    "bedrooms": 2,
+    "m2": 78,
+    "energy": "214 kWh/m² a year, label C",
+    "ad": "Two-bedroom flat, ten minutes' walk from the centre. It has the whole top floor, and the building dates from 1996.\n\nLiving room of 30 m² with a separate kitchen, bedrooms of 13 and 10 m², bathroom with a bath. There is no balcony and no garden. New gas boiler in 2023.\n\nA cellar goes with the flat and is included in the price. Monthly charges: €95. Vacant when the deed is signed."
+  }
+]
