@@ -7,6 +7,9 @@ out/
 /eval/
 # Homes of your own, for `house try`: an address and your wishes are nobody else's. Never commit them.
 /my-homes/
+# What the skill keeps when it works in this folder: your wishes and its answers. Never commit them.
+/wishes.md
+/homes/
 node_modules
 .wrangler/
 worker-configuration.d.ts
