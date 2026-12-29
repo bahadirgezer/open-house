@@ -101,6 +101,11 @@ MAX_DETAILS = 250             # ads a source reads in full in one run; the rest 
 UPKEEP = ("dedupe", "compare", "addresses", "place", "sun", "readings", "rooms")   # a collecting run's upkeep: dedupe after the load, the others after the judging
 AFTER_JUDGING = ("compare", "addresses", "place", "sun", "readings", "rooms")
 # Steps a run takes only when the site names them: one from before a step refuses its report, and one that holds a step back leaves it out (site/worker/store.ts HELD_BACK).
+# All that the session of a run types after `python -m house`: the routine's first step, and what `next` prints (`instruction`). For a * stand the homes or the reason
+# that `next` puts there. `house run` gives its session the right to these and no others (house/here.py), and with SESSION in its environment the program itself
+# refuses it every other command: in a folder that somebody trusts, the repository's own settings would allow them all.
+TYPED = ("start", "start --collect", "next", "gather", "screen", "photos *", "verdicts", "compared", *(f"{name} --run" for name in UPKEEP), "finish", "fail *")
+SESSION = "HOUSE_RUN_SESSION"
 ASKED_FOR = ("compare", "sun", "readings", "rooms")
 ASK_TIMEOUT = 10              # seconds the register or a map service gets to answer the run (by hand: 20 and 30)
 LEFT = "a run begun by an older version of this program was left; start again"
@@ -168,11 +173,16 @@ def _code_moved(ctx: Ctx, st: dict) -> str | None:
             "The next step would run it, so nothing more is done; start again from a clean checkout")
 
 
+def may_type(words: list[str]) -> bool:
+    """Whether the session of a run types this after `python -m house`."""
+    return any(words == typed.split() or typed.endswith(" *") and len(words) > 1 and words[0] == typed.split()[0] for typed in TYPED)
+
+
 def _spawn(argv: list[str], log: Path) -> int:
-    """Start a command that outlives the step that started it: its own session, its output to `log`."""
+    """Start a command that outlives the step that started it: its own session, its output to `log`. It is the program's own, so the session's limits are not its."""
     log.parent.mkdir(parents=True, exist_ok=True)
     with open(log, "ab") as f:
-        p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+        p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, start_new_session=True, env={k: v for k, v in os.environ.items() if k != SESSION})
     return p.pid
 
 
