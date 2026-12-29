@@ -29,15 +29,17 @@ def run(*command, cwd: Path, **more: str) -> subprocess.CompletedProcess:
 
 
 def done(command: subprocess.CompletedProcess) -> None:
-    """A step that needs PyPI went well; without a connection there is nothing to test."""
-    if "Failed to fetch" in command.stderr or "network was disabled" in command.stderr:
+    """A step that needs PyPI went well; without a connection there is nothing to test, unless this very wheel is about to go out."""
+    if ("Failed to fetch" in command.stderr or "network was disabled" in command.stderr) and not os.environ.get("OPEN_HOUSE_WHEEL"):
         pytest.skip("PyPI does not answer")
     assert command.returncode == 0, command.stderr
 
 
 @pytest.fixture(scope="module")
 def wheel(tmp_path_factory) -> Path:
-    """Built from the files that the project file names, and no others."""
+    """Built from the files that the project file names, and no others. Before a version goes to PyPI, the very one that goes there."""
+    if given := os.environ.get("OPEN_HOUSE_WHEEL"):
+        return Path(given)
     if not (uv := shutil.which("uv")):
         pytest.skip("uv is not on this computer")
     source = tmp_path_factory.mktemp("source")
@@ -63,7 +65,7 @@ def test_the_wheel_holds_the_parts_and_nothing_else(wheel):
         names, about = z.namelist(), z.read(next(n for n in z.namelist() if n.endswith("/METADATA"))).decode()
     parts = {n for n in names if ".dist-info/" not in n}
     assert parts == set(INSTALLED.values()) and all(n.startswith("house/") for n in parts)
-    assert {n.rsplit("/", 1)[1] for n in names if "/licenses/" in n} == set(PROJECT["project"]["license-files"])
+    assert {n.partition("/licenses/")[2] for n in names if "/licenses/" in n} == set(PROJECT["project"]["license-files"])
     assert wheel.name == f"{PROJECT['project']['name'].replace('-', '_')}-{PROJECT['project']['version']}-py3-none-any.whl"
     assert about.endswith(PAGE) and f"Summary: {PROJECT['project']['description']}\n" in about
 
@@ -102,7 +104,9 @@ FLOW = file(".github/workflows/publish.yml").read_text(encoding="utf-8")
 
 
 def test_nothing_is_published_unless_a_person_starts_it():
-    assert re.search(r"^on:\n  workflow_dispatch:\n\n", FLOW, re.M) and "schedule" not in FLOW and "push:" not in FLOW
+    assert re.search(r"^on:\n  release:\n    types: \[published\]\n  workflow_dispatch:\n\n", FLOW, re.M) and "schedule" not in FLOW and "push:" not in FLOW
+    assert FLOW.index('"$GITHUB_REF" = "refs/tags/v$(uv version --short)"') < FLOW.index("uv build") < FLOW.index("OPEN_HOUSE_WHEEL=") < FLOW.index("gh-action-pypi-publish")
+    assert "!github.event.release.prerelease" in FLOW and FLOW.index("tests/test_wheel.py\n") < FLOW.index("run: perl") < FLOW.index("uv build")
     assert re.search(r"^permissions: \{\}$", FLOW, re.M) and FLOW.count("id-token: write") == 1 and "secrets." not in FLOW
 
 

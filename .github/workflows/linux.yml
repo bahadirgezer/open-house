@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "linux-*"]
-    paths: [".github/workflows/linux.yml", "deploy/**", "docs/deploy.md", "site/host/**"]
+    paths: [".github/workflows/linux.yml", "deploy/**", "docs/deploy.md", "site/**", "house/**", "schema/**", "config/**", ".claude/**", "ROUTINE.md", "pyproject.toml", "uv.lock"]
   pull_request:
-    paths: [".github/workflows/linux.yml", "deploy/**", "docs/deploy.md", "site/host/**"]
+    paths: [".github/workflows/linux.yml", "deploy/**", "docs/deploy.md", "site/**", "house/**", "schema/**", "config/**", ".claude/**", "ROUTINE.md", "pyproject.toml", "uv.lock"]
 
 permissions:
   contents: read
