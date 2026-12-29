@@ -1,0 +1,47 @@
+# Puts mcp/server.json into the official registry of MCP servers, https://registry.modelcontextprotocol.io. Nothing starts it but a person, once the server online is that version:
+#     gh workflow run registry.yml --ref v1.2.0
+# The registry takes each version once. It knows this project by what GitHub says of the workflow, so there is no key to keep.
+name: Registry
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'bahadirgezer/open-house'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PUBLISHER: v1.8.28
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version in server.json
+        run: test "$GITHUB_REF" = "refs/tags/v$(jq -r .version server.json)"
+      - name: The server online says what this version says
+        run: python3 run.py --same "$(jq -r '.remotes[0].url' server.json)"
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      # As the registry's own page does it: its program comes from its releases, and has to be signed by its own workflow.
+      - name: The registry's program
+        run: |
+          file=mcp-publisher_linux_amd64.tar.gz
+          for one in "$file" "$file.sigstore.json"; do
+            curl --fail --location --silent --show-error --output "$one" "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER/$one"
+          done
+          cosign verify-blob \
+            --bundle "$file.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$PUBLISHER" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$file"
+          tar -xzf "$file" mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
