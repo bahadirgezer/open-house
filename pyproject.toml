@@ -1,19 +1,31 @@
 [project]
 name = "open-house"
-version = "1.0.2"
-description = "Score and rank property listings with an AI model. And from the ads: what a home costs with everything that must be bought, which ads are of one home, what counts when they disagree, and the hours of sun on each side of a building."
+version = "1.1.0"
+description = "Score and rank property listings against your wishes with an AI model. Also the full price behind an ad, ads of the same home, and hours of sun."
+keywords = ["house-hunting", "apartment-hunting", "real-estate", "property-listings", "home-buying", "llm", "ranking"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 readme = "docs/parts.md"
-license = "MIT"
-license-files = ["LICENSE", "NOTICE.md"]
+# The names of towns and their points (house/towns.json) come from OpenStreetMap, under its own licence. NOTICE.md says what is whose.
+license = "MIT AND ODbL-1.0"
+license-files = ["LICENSE", "NOTICE.md", "docs/licences/odbl-1.0.txt"]
 requires-python = ">=3.11"
 # Pillow reads a photo's picture for its print (house/photos.py): the prints tell an ad's photos in
 # another ad. Held to one major version, as a print depends on how the picture is scaled.
-dependencies = ["httpx>=0.28,<0.29", "pillow>=12.3,<13"]
+dependencies = ["httpx>=0.28,<0.29", "pillow>=13,<14"]
 
 [project.urls]
 Repository = "https://github.com/bahadirgezer/open-house"
 Documentation = "https://github.com/bahadirgezer/open-house/blob/main/docs/parts.md"
 Example = "https://open-house.bgezer.com"
+Changelog = "https://github.com/bahadirgezer/open-house/releases"
+Issues = "https://github.com/bahadirgezer/open-house/issues"
 
 [project.scripts]
 open-house = "house.command:main"
@@ -63,7 +75,7 @@ only-include = [
 
 [tool.uv]
 # Release-age cut-off, nothing published after this date gets in.
-exclude-newer = "2026-10-15T00:00:00Z"
+exclude-newer = "2026-12-01T00:00:00Z"
 package = false
 
 [tool.pytest.ini_options]
