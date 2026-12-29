@@ -83,7 +83,7 @@ def test_the_page_has_no_slanted_words_since_the_page_online_shows_their_asteris
 
 def test_the_command_prints_what_the_page_shows(tmp_path):
     """On the same answers. Which of them comes first is a matter of luck, and the page has them as they came."""
-    typed, shown = re.search(r'^uvx --from "[^"]+" \\\n  open-house (rank .*?)\n```\n\n```text\n(.*?)```', PAGE, re.M | re.S).groups()
+    typed, shown = re.search(r'^uvx open-house (rank .*?)\n```\n\n```text\n(.*?)```', PAGE, re.M | re.S).groups()
     env = {**os.environ, **for_the_ranking("house.grade", tmp_path), "PYTHONPATH": str(ROOT), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1", "COLUMNS": "84"}
     done = subprocess.run([sys.executable, "-m", "house.command", *shlex.split(typed.replace("\\\n", " "))], cwd=tmp_path, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=120)
     live = re.compile(r"^ +\[\d/5\] ", re.M)
@@ -125,7 +125,6 @@ def test_the_leash_holds_an_agent_when_it_is_put_in_place_as_the_page_says(tmp_p
 
 
 def test_the_page_installs_what_the_project_file_names():
-    asked = re.findall(r'"([\w-]+) @ git\+(https://\S+?)"', PAGE)
-    assert len(asked) == 3 and {name for name, _ in asked} == {PROJECT["project"]["name"]}
-    assert {url for _, url in asked} == set(re.findall(r"^git clone (\S+)$", file("README.md").read_text(encoding="utf-8"), re.M))
+    asked = re.findall(r"\b(?:uv add|pip install|uvx) ([\w-]+)", PAGE + file("README.md").read_text(encoding="utf-8"))
+    assert len(asked) == 5 and set(asked) == {PROJECT["project"]["name"]} and "git+https" not in PAGE
     assert "Python " + PROJECT["project"]["requires-python"].removeprefix(">=") in PAGE
