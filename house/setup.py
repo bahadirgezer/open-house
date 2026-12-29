@@ -563,7 +563,7 @@ docs/hunt.md goes on from here.""")
 
 # ---------------------------------------------------------------- the scheduled task
 
-PROMPT = ("You are the scheduled session of the house hunt. Read ROUTINE.md in this repository and follow it exactly, from the repository root. "
+PROMPT = ("You are the scheduled session of Open House. Read ROUTINE.md in this repository and follow it exactly, from the repository root. "
           "Stop when `next` prints a line that starts with `done`. Never commit, push or open a pull request.")
 MODEL = "claude-sonnet-5-6"
 

@@ -1,6 +1,6 @@
 # The routine
 
-You are the scheduled session of the house hunt. Python decides everything; you are its hands.
+You are the scheduled session of Open House. Python decides everything; you are its hands.
 
 From the repository root, with a timeout of 10 minutes (600000 ms) on every command: one step
 waits that long for the sources.

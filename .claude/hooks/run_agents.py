@@ -200,7 +200,7 @@ def main() -> int:
         why = other_model(call) if isinstance(call, dict) else None
         if why is None:
             return 0
-        print(f"Refused by the house hunt's tool guard (.claude/hooks/run_agents.py): {why}.", file=sys.stderr)
+        print(f"Refused by Open House's tool guard (.claude/hooks/run_agents.py): {why}.", file=sys.stderr)
         return 2
     try:
         why = why_not(call, os.environ.get("CLAUDE_PROJECT_DIR") or call.get("cwd") or os.getcwd())
@@ -208,7 +208,7 @@ def main() -> int:
         why = f"the run's tool guard could not check this call ({type(e).__name__})"
     if why is None:
         return 0
-    print(f"Refused by the house hunt's tool guard (.claude/hooks/run_agents.py): {why}.", file=sys.stderr)
+    print(f"Refused by Open House's tool guard (.claude/hooks/run_agents.py): {why}.", file=sys.stderr)
     return 2
 
 
