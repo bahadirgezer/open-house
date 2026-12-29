@@ -1,0 +1,52 @@
+# MADE UP. This flat does not exist, and neither do its street and its postcode. Its photos are drawn ones, those of home 02 of the examples.
+#
+#     uv run python -m house try examples/elsewhere/porto       lets it go through: Claude Code has to be signed in
+#     node look.mjs examples/elsewhere/porto                    shows what came of it on 29 December 2026 (result.json), without asking anybody
+[home]
+type = "apartment"
+country = "PT"
+postcode = "4350-000"
+street = "Rua da Nora Quebrada"
+number = "57"
+box = "3.º Dto"
+lat = 41.155
+lon = -8.590
+
+[[ad]]
+price = 318000
+published = 2026-12-04
+bedrooms = 2
+living_m2 = 104
+floor = 3
+build_year = 2008
+epc_label = "C"
+terrace = true
+words = '''
+Apartamento T2 com terraço, no 3.º andar de um prédio de 2008 com elevador, na zona do Bonfim.
+
+Sala de 36 m² com cozinha aberta e saída para o terraço de 10 m². Dois quartos, de 15 e 11 m², o maior com roupeiro embutido. Casa de banho com banheira, duche e janela. Chão em mosaico, caixilharia de alumínio com vidro duplo e aquecimento central a gás. Precisa apenas de uma pintura.
+
+Área bruta privativa: 104 m². Área útil: 88 m². Classe energética: C. Condomínio: 62 € por mês.
+
+Lugar de garagem no piso -1 disponível por mais 18.000 €. Livre à data da escritura.
+
+Morada: Rua da Nora Quebrada, 57, 3.º Dto, 4350-000 Porto. Marque a sua visita com a nossa agência.
+'''
+
+[[ad]]
+price = 325000
+published = 2026-10-06
+gone_on = 2026-11-20
+bedrooms = 2
+living_m2 = 104
+floor = 3
+build_year = 2008
+epc_label = "C"
+shows = [1, 2, 6]
+words = '''
+T2 no Bonfim com terraço e lugar de garagem.
+
+Prédio de 2008, 3.º andar com elevador. Sala com cozinha aberta, dois quartos, casa de banho com banheira e duche. 104 m² de área bruta. Classe energética C.
+
+O preço inclui um lugar de garagem e uma arrecadação na cave.
+'''

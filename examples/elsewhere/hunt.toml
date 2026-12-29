@@ -1,0 +1,5 @@
+# MADE UP. Marta and Rui's places. The stations are real ones.
+[[place]]
+name = "Station"
+limit_km = 4.0
+points = [["São Bento", 41.1456, -8.6104], ["Campanhã", 41.1486, -8.5855]]
