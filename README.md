@@ -1,12 +1,16 @@
 # Open House
 
-**Open House uses AI to score homes for sale or rent against your own wishes.** It reads the ads and photos of a house or a flat and compares them with each other and with your wishes. The answer is *opportunity*, *maybe* or *no*, with a score out of 100, the reason and what to ask the agent.
+[![Tests](https://github.com/bahadirgezer/open-house/actions/workflows/tests.yml/badge.svg)](https://github.com/bahadirgezer/open-house/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/open-house)](https://pypi.org/project/open-house/)
 
-**[Make a prompt to grade a home](https://open-house.bgezer.com/grade-a-home)** · **[See fifteen homes graded](https://open-house.bgezer.com)** · **[Rank your own list](#rank-your-own-list)**
+**Is this home worth a visit?** Give an AI the listing, its photos and what you want. It answers *opportunity*, *maybe* or *no*, with a score out of 100, what doesn't add up and what to ask the agent. It works for homes to buy or to rent, in any country and any language that the AI reads.
+
+Take a made-up house in Florida. Its ad calls it "high and dry". An older ad for the same house names its flood zone, and $4,380 a year for flood insurance. With that the house costs more a month than the buyer can pay, and the answer is *no*.
+
+**[Check a home you found](https://open-house.bgezer.com/grade-a-home)** · **[Add it to Claude](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory)** · **[Rank your own list](#rank-your-own-list)** · **[See fifteen homes graded](https://open-house.bgezer.com)**
 
 [![Three home buyers with the homes that fit each of them best and worst, out of fifteen. Each home has a score out of 100, a verdict and a red flag.](docs/pictures/homes-ranked.png)](https://open-house.bgezer.com)
 
-It is for home buyers and renters in any country, with ads in any language that your AI model reads. You can use it as a prompt for any AI chat, a skill for Claude Code, Codex and other agents, one command for a list of homes, or Python code. I tested the prompt with Claude Sonnet 5.6 on 101 made-up homes whose right answer was written down first. The verdict was right for 73 of 89 in Belgium. For twelve abroad, asked five times each on 29 December 2026, it was right 60 times out of 60. On three of those twelve, *no* and *maybe* both count as right. [See what it got wrong](plugins/open-house/README.md#has-it-been-tested). Open House is open source under the [MIT licence](LICENSE), and I look after it myself.
+I tested the prompt with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 73. [How I tested it, and what it got wrong](docs/tests.md). Open House is open source under the [MIT licence](LICENSE), and I look after it myself.
 
 ## Would you visit at €361,000?
 
@@ -57,11 +61,13 @@ flowchart TD
 | **[Run](#run)** | One home for sale through every step, on a page of its own | Anywhere. The hours of sun are for Flanders and Brussels | macOS or Linux, uv, Node, and Claude Code, signed in |
 | **[Hunt](#hunt)** | A daily search of the property sites you choose, on a site that you host yourself. In the cloud, also alerts on your phone | Flanders and Brussels | On your computer: what Run needs. In the cloud: a paid Claude plan, GitHub, and Cloudflare at $5 a month. [Other places](docs/deploy.md) |
 
-[Bring it to your region](docs/your-region.md) says what the sun and the daily search need where you live. For AI agents, [AGENTS.md](AGENTS.md) has the same choices with their commands.
+[Bring it to your region](docs/your-region.md) says what the sun and the daily search need where you live. For AI agents, [AGENTS.md](AGENTS.md) has the same choices with their commands. For everybody else who opens the code, here is [what is in each folder](docs/how-it-works.md#where-things-are).
 
 ## Grade a home
 
-**In your browser:** paste the ad [on this page](https://open-house.bgezer.com/grade-a-home) and take the prompt to ChatGPT, Claude or another AI chat. [Grade a home with any AI](docs/any-ai.md) has the way for each app, and how well four models did.
+**In your browser:** paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and ask ChatGPT or Claude from there. For another AI chat, copy the prompt. [Grade a home with any AI](docs/any-ai.md) has the way for each app, and how well four models did.
+
+**In Claude,** on the web or the desktop: open [Open House in Claude's directory](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) and press **Add**. Then give Claude the ad, and ask whether the home is worth a visit.
 
 **In Claude Code,** type this line:
 
@@ -84,7 +90,7 @@ Then start a new session and name the skill: "Use open-house. Is this home one f
 npx skills add bahadirgezer/open-house --skill open-house
 ```
 
-**On ChatGPT's website,** if Plugins offers **Add ZIP file**, choose `open-house-plugin.zip` from [the latest release](https://github.com/bahadirgezer/open-house/releases/latest).
+**On ChatGPT's website,** if your account has **Plugins > Add > Upload plugin archive**, choose `open-house-plugin.zip` from [the latest release](https://github.com/bahadirgezer/open-house/releases/latest).
 
 Then paste the ad, add the photos and say what you are looking for. The skill can also rank several homes. The page in your browser makes a prompt for one home at a time. What you give it goes to the AI that you use. It is all [one prompt](plugins/open-house/skills/open-house/prompt.md), which you can also build into something of your own.
 
@@ -101,8 +107,7 @@ One command grades every home in a JSON or CSV file and puts them in order. You 
 
 ```bash
 curl -o five-homes.json https://raw.githubusercontent.com/bahadirgezer/open-house/main/examples/listings.json
-uvx --from "open-house @ git+https://github.com/bahadirgezer/open-house" \
-  open-house rank five-homes.json \
+uvx open-house rank five-homes.json \
   --must "Two bedrooms, to live in ourselves" \
   --must "At most €350,000 with everything we have to buy" \
   --prefer "Outside space"
@@ -146,7 +151,7 @@ print(cost(342000, after).to_pay)
 It uses no AI model, no key and no network. It goes by patterns in the words, so it can miss a sentence. To install it:
 
 ```bash
-pip install "open-house @ git+https://github.com/bahadirgezer/open-house"
+pip install open-house
 ```
 
 [Score and rank property listings in Python](docs/parts.md) has an example of every part, such as which ads are of one home, and the hours of sun on any building on earth. You can also [rank the example homes](examples/README.md#rank-the-homes-in-python) by their saved scores.
