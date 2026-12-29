@@ -11,6 +11,7 @@ import { readMessage, siteKey, testDevice, type TestDevice } from '../lib/testpu
 import type { Env } from '../env.ts';
 import { OWNER } from '../people.ts';
 import { SITE } from '../push.ts';
+import { ALARM } from '../lib/site-address.ts';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const MIN = 60_000;
@@ -247,11 +248,11 @@ test('the page: what this device can do for the script to show, the site’s key
   const d = await testDevice();
   made.raw.prepare(`INSERT INTO subscriptions (endpoint, p256dh, auth, label, at, proven_at) VALUES (?, ?, ?, 'iPhone', ?, ?)`).run(d.endpoint, d.p256dh, d.auth, now - HOUR, now - 50 * MIN);
   row('s1', Date.UTC(2026, 10, 26, 9, 17), 'opportunity', 'Opportunity: 1 bed in Brussels', 'ntfy', Date.UTC(2026, 10, 26, 7, 40));      // found 08:40, sent 10:17
-  row('s2', Date.UTC(2026, 10, 23, 17, 17), 'silence', 'house-hunt: nothing collected for 36 h', 'ntfy', Date.UTC(2026, 10, 23, 2, 0));  // found in his night: from 08:00
-  row('s3', Date.UTC(2026, 10, 22, 13, 17), 'silence', 'house-hunt: no run finished for 24 h', 'ntfy', Date.UTC(2026, 10, 22, 13, 17));  // at once
+  row('s2', Date.UTC(2026, 10, 23, 17, 17), 'silence', `${ALARM}nothing collected for 36 h`, 'ntfy', Date.UTC(2026, 10, 23, 2, 0));  // found in his night: from 08:00
+  row('s3', Date.UTC(2026, 10, 22, 13, 17), 'silence', `${ALARM}no run finished for 24 h`, 'ntfy', Date.UTC(2026, 10, 22, 13, 17));  // at once
   row('s4', now - 50 * MIN, 'test', 'Notifications are on', 'app', now - 50 * MIN, 0, now - 50 * MIN, d.endpoint);
   row('s5', now - 20 * MIN, 'opportunity', '3 new opportunities', 'app', now - 21 * MIN, 3, now - 19 * MIN);
-  made.raw.prepare(`INSERT INTO pushes (kind, key, at, title, message) VALUES ('source', 'site-e', ?, 'house-hunt: Site E needs a look', 'm')`).run(Date.UTC(2026, 10, 26, 7, 40));
+  made.raw.prepare(`INSERT INTO pushes (kind, key, at, title, message) VALUES ('source', 'site-e', ?, '${ALARM}Site E needs a look', 'm')`).run(Date.UTC(2026, 10, 26, 7, 40));
   const page = await html(made.env, '/notifications');
   const text = strip(page);
   assert.match(text, /<a class="back[^"]*" href="\/settings">/);

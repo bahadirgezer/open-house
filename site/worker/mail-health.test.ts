@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cron, sourceReport } from './push.ts';
 import { ntfyInbox, post, testDb } from './lib/testdb.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const MIN = 60_000;
 
@@ -95,7 +96,7 @@ test('Site E that stops mailing is said once five days of runs pass without a ma
   assert.match(z.problem ?? '', /no alert mail/i);
   assert.match(z.problem ?? '', /5 days/);
   assert.equal(z.outcome, 'ok', 'Health says Needs a look');
-  assert.deepEqual(inbox.map((m) => m.title), ['house-hunt: Site E needs a look']);
+  assert.deepEqual(inbox.map((m) => m.title), [`${ALARM}Site E needs a look`]);
   await run(at(32, 8), NO_NEW_MAIL);
   assert.equal(inbox.length, 1, 'the same outage: no second push');
   await run(at(33, 8), mail(9));                                         // mail again
@@ -119,7 +120,7 @@ test('Site E mails it cannot read are said after five days, though the run at 13
   assert.match(z.problem ?? '', /no alert mail/i);
   assert.match(z.problem ?? '', /5 days/);
   assert.equal(z.last_ok, at(26, 8), 'Health: not working since the last mail it read, not since a run that found none');
-  assert.deepEqual(inbox.map((m) => m.title), ['house-hunt: Site E needs a look']);
+  assert.deepEqual(inbox.map((m) => m.title), [`${ALARM}Site E needs a look`]);
 });
 
 test('a run that found no new mail does not make Site E well again, so one outage pushes once', async () => {

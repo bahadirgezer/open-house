@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { cron, sourceReport } from './push.ts';
 import { ntfyInbox, post, testDb } from './lib/testdb.ts';
 import { OWNER_HUNT } from './people.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -44,7 +45,7 @@ test('searches that stop being read to the end are said the second run, though t
   await s.run(7, [well({ seen: 400, covered: 0 })]);
   assert.deepEqual(s.said(), [], 'one odd run is no alarm');
   await s.run(8, [well({ seen: 400, covered: 0 })]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C misses homes: It read 0 of the 50 parts of your search to the end, usually 50.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C misses homes: It read 0 of the 50 parts of your search to the end, usually 50.`]);
   assert.match((await s.problem(8))!, /0 of the 50 parts/, 'and the screens say the same');
 });
 
@@ -86,7 +87,7 @@ test('one town a source never reads to the end is said after four runs, by its n
   await s.runs(1, 3, [unread('2050 house', '2050 apartment')]);
   assert.deepEqual(s.said(), []);
   await s.run(4, [unread('2050 house', '2050 apartment')]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C cannot read 1 town: It has not read these parts of your search to the end in 4 runs: 2050 house, 2050 apartment.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C cannot read 1 town: It has not read these parts of your search to the end in 4 runs: 2050 house, 2050 apartment.`]);
 });
 
 test('another part short each run is the portal moving under the reader, not a town it cannot read', async () => {
@@ -103,7 +104,7 @@ test('far fewer rows than usual is said the second run', async () => {
   await s.run(7, [well({ seen: 200 })]);
   assert.deepEqual(s.said(), []);
   await s.run(8, [well({ seen: 200 })]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C misses homes: Its searches returned 200 rows, usually 400.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C misses homes: Its searches returned 200 rows, usually 400.`]);
 });
 
 test('a search made narrower returns fewer rows, and that is no fault', async () => {
@@ -171,7 +172,7 @@ test('rows that come and that our own filter then drops are missed homes too', a
   const s = site();   // a postcode sent as a number in place of a word: every row is "outside your search"
   await s.runs(1, 6, [well()]);
   await s.runs(7, 8, [well({ results: 0 })]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C misses homes: Of what its searches returned, your search takes 0 rows, usually 350.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C misses homes: Of what its searches returned, your search takes 0 rows, usually 350.`]);
 });
 
 // ---------------------------------------------------------------- ads that are still there
@@ -180,7 +181,7 @@ test('ads its search lost and whose own pages still show them are said: the sear
   const s = site();
   await s.runs(1, 6, [well({ missed: 20, checked: 6, gone: 6 })]);
   await s.run(7, [well({ missed: 60, checked: 30, gone: 3 })]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C misses homes: Of the last 30 ads its searches no longer returned, 3 were gone by their own pages. The others are for sale, or could not be read.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C misses homes: Of the last 30 ads its searches no longer returned, 3 were gone by their own pages. The others are for sale, or could not be read.`]);
 });
 
 test('ads that left the search because they were sold are no fault, and a handful proves nothing', async () => {
@@ -256,7 +257,7 @@ test('a push says what went wrong with a page, not every town it cost', async ()
   await s.runs(1, 6, [well()]);
   const towns = Array.from({ length: 30 }, (_, i) => `${2000 + i} house`).join(', ');
   await s.runs(7, 8, [well({ outcome: 'parse_error', detail: `none of the 400 rows of its searches states its price; not read to the end: ${towns} and 12 more` })]);
-  assert.deepEqual(s.said(), ["house-hunt: Site C's pages changed: Its pages could not be read two runs running: none of the 400 rows of its searches states its price."]);
+  assert.deepEqual(s.said(), [`${ALARM}Site C's pages changed: Its pages could not be read two runs running: none of the 400 rows of its searches states its price.`]);
 });
 
 // ---------------------------------------------------------------- what a healthy week looks like
@@ -299,7 +300,7 @@ test('eight new flats with no map pin are a building, not a page that changed', 
   await s.run(9, [well({ read: 8, fill: { price: 1, lat: 0 } })]);
   assert.deepEqual(s.said(), []);
   await s.runs(10, 11, [well({ read: 8, fill: { price: 1, lat: 0 } })]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C needs a look: Of its last 21 ads 18% state a map pin, usually 75%.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C needs a look: Of its last 21 ads 18% state a map pin, usually 75%.`]);
 });
 
 test('a source no longer read at all leaves the page after three days', async () => {
@@ -324,7 +325,7 @@ test('a source that shows an old copy of its search brings nothing new, and that
   await s.runs(9, 16, [siteA(0)]);
   assert.deepEqual(s.said(), [], 'three days and a half');
   await s.run(17, [siteA(0)]);
-  assert.deepEqual(s.said(), ['house-hunt: Site A misses homes: None of its ads was new or changed in the last 9 runs, usually 150 a run.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site A misses homes: None of its ads was new or changed in the last 9 runs, usually 150 a run.`]);
   await s.run(18, [siteA(40)]);
   await s.run(19, [siteA(150)]);
   assert.equal(await s.problem(19), null);
@@ -397,7 +398,7 @@ test('Site E\'s mails that keep their links and lose their prices are said', asy
   const siteE = (price: number) => ({ ...well({ requests: 0, seen: 12, results: 12, read: 12, fill: { price }, cells: null, covered: null, missed: null, checked: null, gone: null }), source: 'site-e' });
   await s.runs(1, 6, [siteE(1)]);
   await s.runs(7, 8, [siteE(0)]);
-  assert.deepEqual(s.said(), ['house-hunt: Site E needs a look: Of its last 24 ads 0% state a price, usually 100%.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site E needs a look: Of its last 24 ads 0% state a price, usually 100%.`]);
 });
 
 test('ads that stop being what their rows said are said once twenty came, however few a run', async () => {
@@ -405,7 +406,7 @@ test('ads that stop being what their rows said are said once twenty came, howeve
   const siteC = (as_listed: number) => well({ read: 5, fill: { price: 1, as_listed } });
   await s.runs(1, 6, [siteC(1)]);
   await s.runs(7, 10, [siteC(0)]);
-  assert.deepEqual(s.said(), ['house-hunt: Site C needs a look: Of its last 20 ads 25% state the same as their row in its search, usually 100%.']);
+  assert.deepEqual(s.said(), [`${ALARM}Site C needs a look: Of its last 20 ads 25% state the same as their row in its search, usually 100%.`]);
 });
 
 test('eight or nine homes its search lost ring once, sold ones among them or not', async () => {

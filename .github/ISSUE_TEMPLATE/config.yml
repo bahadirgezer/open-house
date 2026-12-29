@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How Open House works
+    url: https://github.com/bahadirgezer/open-house/blob/main/docs/how-it-works.md
+    about: Every step from the ads to the verdict, with links to the code.

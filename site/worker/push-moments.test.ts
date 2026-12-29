@@ -14,6 +14,7 @@ import { WRANGLER } from './lib/wrangler-fixture.ts';
 import type { Env } from './env.ts';
 import { OWNER, OWNER_HUNT } from './people.ts';
 import { SITE } from './push.ts';
+import { ALARM } from './lib/site-address.ts';
 
 /** The owner, in the owner's hunt: whose reads these are. */
 const OWNERS = { person: OWNER, hunt: OWNER_HUNT };
@@ -313,7 +314,7 @@ test('an alarm waits for the morning too, and goes out on its own', async () => 
   assert.equal((await push.cron(env, WINTER.burst)).silence, 'alarmed', 'claimed at 01:06');
   assert.equal(inbox.length, 0, 'and not sent');
   await push.morning(env, WINTER.dawn);
-  assert.deepEqual(inbox.map((m) => m.title), ['house-hunt: no run finished for 24 h']);
+  assert.deepEqual(inbox.map((m) => m.title), [`${ALARM}no run finished for 24 h`]);
 });
 
 test('a note from the run at night is held, and the answer is as before', async (t) => {

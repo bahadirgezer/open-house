@@ -27,7 +27,7 @@ from house import agents, hunts, try_home  # noqa: E402
 from house.sun import orient  # noqa: E402
 
 RESULTS = examples.EXAMPLES / "results"
-COUNTED = examples.EXAMPLES / "readers" / "house-hunt"
+COUNTED = examples.EXAMPLES / "readers" / "open-house"
 CALLED = try_home.CALLED
 
 

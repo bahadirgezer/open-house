@@ -12,6 +12,7 @@ import { siteKey, testDevice } from './lib/testpush.ts';
 import { claimPush, claimPushes, dropUnsentPushes, dueAndDevices, lastSends, MOST_DEVICES, settleFaults, subscriptions, waitingFor } from './store.ts';
 import { ROOM, sendDue } from './push.ts';
 import { OWNER, OWNER_HUNT, whoIs } from './people.ts';
+import { ALARM } from './lib/site-address.ts';
 
 ntfyInbox(() => false);   // ntfy refuses: what the run's batch claims stays due, for the tests to send
 const MOM = 'u_mom0000000';
@@ -128,9 +129,9 @@ test('each hunt\'s claims go to its own people, and another hunt\'s alarms are n
   }
   // Five alarms of Mom's hunt, older than his one: as many as a pass sends.
   for (const key of ['site-a', 'site-e', 'site-f', 'site-h', 'site-g']) {
-    add(raw, 'pushes', { hunt_id: MOMS, kind: 'source', key, at: DAY - 3 * HOUR, title: 'house-hunt: MOMS', message: 'hers', click: '/health' });
+    add(raw, 'pushes', { hunt_id: MOMS, kind: 'source', key, at: DAY - 3 * HOUR, title: `${ALARM}MOMS`, message: 'hers', click: '/health' });
   }
-  assert.equal(await claimPush(env, { kind: 'source', key: 'site-a', title: 'house-hunt: Site A needs a look', message: 'his', click: '/health' }, DAY - 2 * HOUR), true,
+  assert.equal(await claimPush(env, { kind: 'source', key: 'site-a', title: `${ALARM}Site A needs a look`, message: 'his', click: '/health' }, DAY - 2 * HOUR), true,
     'his own claim, though another hunt claimed the same');
   assert.deepEqual((await waitingFor(env, (await whoIs(env, OWNER))!)).map((w) => [w.kind, w.n]).sort(), [['opportunity', 1], ['source', 1]], 'what waits for him is his');
   // A home Mom & Dad's hunt would tell of, claimed through claimPushes.
@@ -148,7 +149,7 @@ test('each hunt\'s claims go to its own people, and another hunt\'s alarms are n
     { person_id: DAD, kind: 'opportunity', items: 1 },
     { person_id: OWNER, kind: 'opportunity', items: 1 }, { person_id: OWNER, kind: 'opportunity', items: 1 }, { person_id: OWNER, kind: 'source', items: 1 },
     { person_id: MOM, kind: 'opportunity', items: 1 }], 'one home told to each, once');
-  assert.deepEqual(rows(raw, `SELECT title FROM sends WHERE kind = 'source'`), [{ title: 'house-hunt: Site A needs a look' }], 'his alarm, in its own words');
+  assert.deepEqual(rows(raw, `SELECT title FROM sends WHERE kind = 'source'`), [{ title: `${ALARM}Site A needs a look` }], 'his alarm, in its own words');
   await settleFaults(env, { claims: [], well: ['site-a'], unsure: [] }, 'https://house.test/health', DAY);
   await dropUnsentPushes(env, 'source', '%');
   assert.deepEqual(rows(raw, `SELECT hunt_id, kind, key, sent_at IS NOT NULL AS sent FROM pushes WHERE kind = 'opportunity' OR hunt_id = '${OWNER_HUNT}' ORDER BY hunt_id, kind, key`), [

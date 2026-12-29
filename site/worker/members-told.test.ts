@@ -17,6 +17,7 @@ import { addMember, removePerson } from './admin.ts';
 import { noteKey } from './alarm.ts';
 import type { Env } from './env.ts';
 import { OWNER, OWNER_HUNT } from './people.ts';
+import { ALARM } from './lib/site-address.ts';
 
 ntfyInbox();   // a send that should have gone to `wire` reaches no network
 
@@ -143,16 +144,16 @@ test('someone who cannot be told gets nothing to catch up on', async () => {
 test('the alarms reach the owner alone', async () => {
   const { env, raw, devices } = await pushHunts();
   helping(raw, MOM, OWNER_HUNT);
-  await claimPush(env, { kind: 'source', key: 'site-e', title: 'house-hunt: Site E needs a look', message: 'No alert mail from it was read for 3 days.', click: `${SITE}/health` }, T - MIN);
+  await claimPush(env, { kind: 'source', key: 'site-e', title: `${ALARM}Site E needs a look`, message: 'No alert mail from it was read for 3 days.', click: `${SITE}/health` }, T - MIN);
   const w = wire(devices);
   await sendDue(env, T, ROOM, w.send, { waitMs: WAIT });
-  assert.deepEqual(await read(w, devices), [[OWNER, 'house-hunt: Site E needs a look']], 'the owner\'s device alone');
+  assert.deepEqual(await read(w, devices), [[OWNER, `${ALARM}Site E needs a look`]], 'the owner\'s device alone');
   delete (env as { QUIET_NIGHT?: string }).QUIET_NIGHT;
-  await claimPush(env, { kind: 'silence', key: 'r_9', title: 'house-hunt: no run finished for 24 h', message: 'm', click: `${SITE}/health` }, LATE);
+  await claimPush(env, { kind: 'silence', key: 'r_9', title: `${ALARM}no run finished for 24 h`, message: 'm', click: `${SITE}/health` }, LATE);
   const night = wire(devices);
   assert.deepEqual(await sendDue(env, LATE + 30 * MIN, ROOM, night.send, { waitMs: WAIT }), { sent: 0, failed: 0 }, 'raised at night, held');
   await morning(env, MORNING, night.send);
-  assert.deepEqual(await read(night, devices), [[OWNER, 'house-hunt: no run finished for 24 h']], 'until 08:00, to the owner alone');
+  assert.deepEqual(await read(night, devices), [[OWNER, `${ALARM}no run finished for 24 h`]], 'until 08:00, to the owner alone');
 });
 
 test('an alarm the owner\'s devices answer later ends the alarms of that pass, so everyone else is still told', async (t) => {
@@ -245,7 +246,7 @@ test('without the site\'s key only the owner is told, by ntfy', async () => {
 test('a failed ntfy is logged by its error\'s name alone', async (t) => {
   const { env } = testDb();
   (env as { NTFY_TOPIC?: string }).NTFY_TOPIC = 'hidden-topic-4f2';
-  await claimPush(env, { kind: 'source', key: 'site-e', title: 'house-hunt: Site E needs a look', message: 'm', click: `${SITE}/health` }, T - MIN);
+  await claimPush(env, { kind: 'source', key: 'site-e', title: `${ALARM}Site E needs a look`, message: 'm', click: `${SITE}/health` }, T - MIN);
   const logged = t.mock.method(console, 'error', () => {});
   const send = (async () => { throw new TypeError('fetch failed: https://ntfy.sh/hidden-topic-4f2'); }) as typeof fetch;
   assert.deepEqual(await sendDue(env, T, ROOM, send, { waitMs: WAIT }), { sent: 0, failed: 1 });

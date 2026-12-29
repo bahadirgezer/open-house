@@ -1,4 +1,4 @@
-// Look: House Hunt with fifteen made-up homes, on your own computer.
+// Look: Open House with fifteen made-up homes, on your own computer.
 //
 //   node look.mjs [port]
 //   node look.mjs out/try [port] [--maps]      what `house try` made of a home of your own, in the same pages. With --maps they ask the official map services for its surroundings
@@ -7,7 +7,7 @@
 // Nothing to install, no account, and nothing leaves this computer but what --maps asks. It needs Node 22.18 or a later 22, or Node 24 or later.
 // This file holds nothing that an old Node cannot read, so that an old one is told what to do.
 
-var need = 'House Hunt needs Node 22.18 or later (22 or 24). This is Node ' + process.versions.node + '. Get a newer one at https://nodejs.org and type the same again.';
+var need = 'Open House needs Node 22.18 or later (22 or 24). This is Node ' + process.versions.node + '. Get a newer one at https://nodejs.org and type the same again.';
 var at = process.versions.node.split('.').map(Number);
 var ask = globalThis.fetch;      // before the site's code is read, which shuts it (site/worker/lib/testdb.ts)
 var words = process.argv.slice(2), maps = words.indexOf('--maps') >= 0;
@@ -34,6 +34,6 @@ if (!(at[0] >= 24 || (at[0] === 22 && at[1] >= 18))) {
 function example(site) {
   return site.start(asked && !check ? +asked : undefined).then(function (up) {
     if (check) return site.check(up.url).then(function (seen) { console.log('Look works: ' + seen + '.'); process.exit(0); });
-    console.log('House Hunt, with fifteen made-up homes. Open this in your browser:\n\n  ' + up.url + '\n\nTo stop: Ctrl-C.');
+    console.log('Open House, with fifteen made-up homes. Open this in your browser:\n\n  ' + up.url + '\n\nTo stop: Ctrl-C.');
   });
 }

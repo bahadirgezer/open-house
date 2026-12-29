@@ -1,6 +1,6 @@
 # The property sites
 
-House Hunt has readers for four property sites. All four are off by default. Look and Run use none of them.
+Open House has readers for four property sites. All four are off by default. Look and Run use none of them.
 
 ## Before you switch one on
 
@@ -40,7 +40,7 @@ The address registers limit how often you may ask them, so do not run the progra
 
 Your database keeps the ad's words, facts and photo addresses. If a reader cannot make sense of a page, the run can keep the first such page per site in full to help you find the fault. With `collect --raw-dir`, you also save each page that answered successfully.
 
-House Hunt sends the ads, photos and your wishes to Claude to judge the homes.
+Open House sends the ads, photos and your wishes to Claude to judge the homes.
 
 ## In the code
 

@@ -22,6 +22,7 @@ import {
 import { b64u, webPush, type Answer, type Device, type Vapid } from '../webpush.ts';
 import { railState } from './settings.ts';
 import { whoseOf } from './switch.ts';
+import { ALARM } from '../lib/site-address.ts';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -145,7 +146,7 @@ export async function postNotifications(request: Request, env: Env, who: Who, no
 // ---------------------------------------------------------------- what was sent
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const titled = (kind: string, title: string) => (kind === 'test' ? 'Test' : title.replace(/^house-hunt: /, 'Alarm: ').replace(/^Opportunity: /, ''));
+const titled = (kind: string, title: string) => (kind === 'test' ? 'Test' : (title.startsWith(ALARM) ? `Alarm: ${title.slice(ALARM.length)}` : title).replace(/^Opportunity: /, ''));
 function lateWords(ms: number): string {
   const m = Math.round(ms / MIN);
   if (m < 60) return `${m} min late`;

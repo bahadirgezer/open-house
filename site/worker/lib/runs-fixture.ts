@@ -4,6 +4,7 @@ import { behind, HISTORY, type HealthPoint } from '../faults.ts';
 import { cron } from '../push.ts';
 import { ntfyInbox, testDb } from './testdb.ts';
 import { OWNER_HUNT } from '../people.ts';
+import { ALARM } from './site-address.ts';
 
 const MIN = 60_000;
 export const HOUR = 60 * MIN;
@@ -56,7 +57,7 @@ export async function replay(list: Run[], from: number, until: number, searches:
   for (let at = Math.ceil((from - 17 * MIN) / HOUR) * HOUR + 17 * MIN; at <= until; at += HOUR) {
     while (next < events.length && events[next]![0] <= at) events[next++]![1]();
     await cron(env, at);
-    for (const m of inbox.splice(0)) out.push(`${brussels.format(at)} ${m.title.replace('house-hunt: ', '')}: ${m.message}`);
+    for (const m of inbox.splice(0)) out.push(`${brussels.format(at)} ${m.title.replace(ALARM, '')}: ${m.message}`);
   }
   return out;
 }

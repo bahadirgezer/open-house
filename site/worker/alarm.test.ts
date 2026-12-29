@@ -4,6 +4,7 @@ import { ntfy } from './alarm.ts';
 import { checkRuns, cron, SITE } from './push.ts';
 import { ntfyInbox, post, testDb } from './lib/testdb.ts';
 import { runMarks } from './store.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const DAY = 86_400_000;
 const inbox = ntfyInbox();
@@ -20,7 +21,7 @@ test('24 hours without a finished run pushes once per silence', async () => {
   const { env, raw } = testDb();
   raw.exec(`INSERT INTO runs (id, kind, started, finished, status) VALUES ('r_1', 'normal', ${DAY}, ${DAY}, 'done')`);
   assert.equal((await cron(env, 2 * DAY + 1)).silence, 'alarmed');
-  assert.equal(inbox[0]!.title, 'house-hunt: no run finished for 24 h');
+  assert.equal(inbox[0]!.title, `${ALARM}no run finished for 24 h`);
   assert.equal(inbox[0]!.click, `${SITE}/health`);
   assert.equal((await cron(env, 3 * DAY)).silence, 'already');
   raw.exec(`INSERT INTO runs (id, kind, started, finished, status) VALUES ('r_2', 'normal', ${3 * DAY}, ${3 * DAY}, 'done')`);

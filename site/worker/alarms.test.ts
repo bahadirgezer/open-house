@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { MAX_WAIT, pushWait } from './alarm.ts';
 import { CRON_BUDGET, CRON_WAIT, cron, HOLD, ROOM, sendDue, sourceReport } from './push.ts';
 import { INPUT, ntfyInbox, OWNERS, post, T0, taught, testDb, verdict } from './lib/testdb.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const MIN = 60_000;
 const HOUR = 3_600_000;
@@ -55,7 +56,7 @@ test('a source missing from a run in which others reported is still missed', asy
   await send(env, { run: done(2, 6), health: [health('site-b')] });
   await send(env, { run: done(3, 7) });                                                            // and then a run that only judged
   await cron(env, T0 + 8 * HOUR);
-  assert.deepEqual(inbox.map((m) => [m.title, m.message]), [['house-hunt: Site A needs a look', 'It did not report in the last run.']]);
+  assert.deepEqual(inbox.map((m) => [m.title, m.message]), [[`${ALARM}Site A needs a look`, 'It did not report in the last run.']]);
 });
 
 test('an alarm queued for a reason that is gone is dropped, not sent', async () => {
@@ -65,7 +66,7 @@ test('an alarm queued for a reason that is gone is dropped, not sent', async () 
   // Claimed when a source that was not read counted as missing, and never sent.
   for (const key of ['site-a', 'site-e']) {
     raw.prepare(`INSERT INTO pushes (kind, key, at, title, message) VALUES ('source', ?, ?, ?, 'It did not report in the last run.')`)
-      .run(key, T0 + HOUR, `house-hunt: ${key} needs a look`);
+      .run(key, T0 + HOUR, `${ALARM}${key} needs a look`);
   }
   await cron(env, T0 + 2 * HOUR);
   assert.deepEqual(queued(raw), [], 'Site E too, though its last answer was not OK: one quiet mail day is no problem');
@@ -114,7 +115,7 @@ test('when nothing has been collected for 36 hours it says so, once, though runs
     await send(env, { run: done(i, (i - 1) * 6) });
     await cron(env, T0 + (i - 1) * 6 * HOUR + 10 * MIN);
   }
-  assert.deepEqual(inbox.map((m) => m.title), ['house-hunt: nothing collected for 36 h']);
+  assert.deepEqual(inbox.map((m) => m.title), [`${ALARM}nothing collected for 36 h`]);
   assert.match(inbox[0]!.message, /read a source/);
   await send(env, { run: done(9, 48), health: [health('site-a'), health('site-b')] });     // collecting again
   await cron(env, T0 + 49 * HOUR);

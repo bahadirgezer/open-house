@@ -14,6 +14,7 @@ import { readMessage, siteKey, testDevice, type TestDevice } from './lib/testpus
 import type { Env } from './env.ts';
 import { OWNER, OWNER_HUNT } from './people.ts';
 import { SITE } from './push.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const MIN = 60_000;
 const T = Date.UTC(2026, 10, 26, 13, 0);   // a Thursday, 14:00 in Brussels: his day
@@ -61,7 +62,7 @@ async function device(made: ReturnType<typeof testDb>, name: string, { proven = 
 
 /** One alarm due: a source that needs a look, claimed at `at`. */
 async function alarm(env: Env, source = 'site-e', at = T - 10 * MIN): Promise<void> {
-  await claimPush(env, { kind: 'source', key: source, title: `house-hunt: ${source} needs a look`, message: 'No alert mail from it was read for 3 days.', click: `${SITE}/health` }, at);
+  await claimPush(env, { kind: 'source', key: source, title: `${ALARM}${source} needs a look`, message: 'No alert mail from it was read for 3 days.', click: `${SITE}/health` }, at);
 }
 
 type Row = Record<string, unknown>;
@@ -79,11 +80,11 @@ test('with no device proven, a push goes by ntfy as before, and what was sent is
   const w = wire(new Map());
   assert.deepEqual(await push.sendDue(made.env, T, push.ROOM, w.send, { waitMs: WAIT }), { sent: 1, failed: 0 });
   assert.equal(w.app.length, 0, 'nothing by the app');
-  assert.deepEqual(w.ntfy, [{ title: 'house-hunt: site-e needs a look', message: 'No alert mail from it was read for 3 days.', click: `${SITE}/health` }]);
+  assert.deepEqual(w.ntfy, [{ title: `${ALARM}site-e needs a look`, message: 'No alert mail from it was read for 3 days.', click: `${SITE}/health` }]);
   const [row] = sends(made);
   assert.ok(typeof row!.id === 'string' && (row!.id as string).length >= 16);
   assert.deepEqual({ ...row, id: 'x' }, {
-    id: 'x', at: T, kind: 'source', title: 'house-hunt: site-e needs a look', message: 'No alert mail from it was read for 3 days.',
+    id: 'x', at: T, kind: 'source', title: `${ALARM}site-e needs a look`, message: 'No alert mail from it was read for 3 days.',
     click: `${SITE}/health`, via: 'ntfy', found: T - 10 * MIN, items: 1, endpoint: null, seen_at: null, person_id: OWNER,
   });
   assert.deepEqual(pushRow(made, 'site-e'), { sent_at: T, sending_until: null });
@@ -156,9 +157,9 @@ test('with a device proven, a push goes by the app alone: the device reads its w
   assert.equal(w.ntfy.length, 0, 'not by ntfy too');
   assert.equal(w.app.length, 1);
   const [row] = sends(made);
-  assert.deepEqual(await readMessage(w.app[0]!.body, d), { id: row!.id, title: 'house-hunt: site-e needs a look', body: 'No alert mail from it was read for 3 days.', url: '/health' });
+  assert.deepEqual(await readMessage(w.app[0]!.body, d), { id: row!.id, title: `${ALARM}site-e needs a look`, body: 'No alert mail from it was read for 3 days.', url: '/health' });
   assert.deepEqual({ ...row, id: 'x' }, {
-    id: 'x', at: T, kind: 'source', title: 'house-hunt: site-e needs a look', message: 'No alert mail from it was read for 3 days.',
+    id: 'x', at: T, kind: 'source', title: `${ALARM}site-e needs a look`, message: 'No alert mail from it was read for 3 days.',
     click: `${SITE}/health`, via: 'app', found: T - 10 * MIN, items: 1, endpoint: null, seen_at: null, person_id: OWNER,
   });
   assert.deepEqual(pushRow(made, 'site-e'), { sent_at: T, sending_until: null });
@@ -188,7 +189,7 @@ test('410 or 404: the device is gone and never tried again; with none left, the 
     const w = wire(new Map([[d.endpoint, status]]));
     assert.deepEqual(await push.sendDue(made.env, T, push.ROOM, w.send, { waitMs: WAIT }), { sent: 2, failed: 0 }, `${status}`);
     assert.equal(w.app.length, 1, `${status}: the second alarm is not tried by the app: the device is gone`);
-    assert.deepEqual(w.ntfy.map((m) => m.title), ['house-hunt: site-e needs a look', 'house-hunt: site-a needs a look']);
+    assert.deepEqual(w.ntfy.map((m) => m.title), [`${ALARM}site-e needs a look`, `${ALARM}site-a needs a look`]);
     assert.deepEqual(sends(made).map((r) => r.via), ['ntfy', 'ntfy']);
     assert.equal(goneAt(made, d), T);
     await alarm(made.env, 'site-f', T + MIN);

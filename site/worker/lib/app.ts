@@ -5,6 +5,7 @@
 // worker that shows the site's own pushes (lib/sw.ts), which is served here with them.
 
 import { SW } from './sw.ts';
+import { APP } from './site-address.ts';
 
 export const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#14181f"/><path d="M124 246 256 140l132 106v134a16 16 0 0 1-16 16H140a16 16 0 0 1-16-16z" fill="#fff"/><rect x="220" y="282" width="72" height="72" rx="10" fill="#e3ab52"/></svg>';
 
@@ -18,8 +19,8 @@ const PNG: Record<string, string> = {
 // is added to the home screen, so this address stays / for the apps there are; what / answers to a
 // launch is the server's (reopenTo).
 const MANIFEST = JSON.stringify({
-  name: 'house',
-  short_name: 'house',
+  name: APP,
+  short_name: APP,
   start_url: '/',
   scope: '/',
   display: 'standalone',

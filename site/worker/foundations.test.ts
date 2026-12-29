@@ -9,6 +9,7 @@ import { cron, ROOM, sendDue, sourceReport, SITE } from './push.ts';
 import { addReaction, markCalibrated, REASONS } from './store.ts';
 import { browse, get, INPUT, input, ntfyInbox, OWNERS, post, session, setStep, stepNow, T0, taught, testDb, verdict } from './lib/testdb.ts';
 import { OWNER, OWNER_HUNT } from './people.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const MIN = 60_000;
 const HOUR = 3_600_000;
@@ -328,7 +329,7 @@ test('a source bad twice running pushes once, and again only after it recovered'
   assert.equal(inbox.length, 0, 'once is not yet a pattern');
   await runWith(env, 3, [bad, health('site-b')]);
   assert.equal(inbox.length, 1);
-  assert.equal(inbox[0]!.title, 'house-hunt: Site A needs a look');
+  assert.equal(inbox[0]!.title, `${ALARM}Site A needs a look`);
   assert.match(inbox[0]!.message, /challenge/);
   assert.equal(inbox[0]!.click, `${SITE}/health`);
   await runWith(env, 4, [bad, health('site-b')]);
@@ -378,7 +379,7 @@ test('a source that stops reporting pushes', async () => {
   const { env } = fresh();
   for (let i = 1; i <= 4; i++) await runWith(env, i, [health('site-a'), health('site-d')]);
   await runWith(env, 5, [health('site-d')]);                           // Site A wrote no row at all
-  assert.deepEqual(inbox.map((m) => m.title), ['house-hunt: Site A needs a look']);
+  assert.deepEqual(inbox.map((m) => m.title), [`${ALARM}Site A needs a look`]);
   assert.match(inbox[0]!.message, /did not report/);
   await send(env, { run: { id: 'r_mac', kind: 'mac', started: T0 + 31 * HOUR, finished: T0 + 31 * HOUR + MIN }, health: [health('site-e')] });
   await cron(env, T0 + 32 * HOUR);

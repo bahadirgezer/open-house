@@ -7,6 +7,7 @@ import { cron, runReport } from './push.ts';
 import { ntfyInbox, post, seedHunt, testDb } from './lib/testdb.ts';
 import { HELD_BACK, UPKEEP_STEPS } from './store.ts';
 import { OWNER, OWNER_HUNT } from './people.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -41,7 +42,7 @@ test('a step that stops early three runs running is said once, with how many hom
   await s.run(2, { steps: { place: stuck } });
   assert.deepEqual(s.said(), []);
   await s.run(3, { steps: { place: stuck } });
-  assert.deepEqual(s.said(), ['house-hunt: The look-up of places keeps stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 200 homes wait for their noise and flood facts.']);
+  assert.deepEqual(s.said(), [`${ALARM}The look-up of places keeps stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 200 homes wait for their noise and flood facts.`]);
   for (let n = 4; n <= 9; n++) await s.run(n, { steps: { place: stuck } });
   assert.equal(s.inbox.length, 1);
 });
@@ -49,7 +50,7 @@ test('a step that stops early three runs running is said once, with how many hom
 test('the hours of sun are a step like the others: three runs that stop early are said', async () => {
   const s = site();
   for (const n of [1, 2, 3]) await s.run(n, { steps: { place: fine, sun: { ...stuck, left: 4_097 } } });
-  assert.deepEqual(s.said(), ['house-hunt: The hours of sun keep stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 4097 homes wait for their hours of sun.']);
+  assert.deepEqual(s.said(), [`${ALARM}The hours of sun keep stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 4097 homes wait for their hours of sun.`]);
 });
 
 /** The steps the site holds back, as a test wants them and until it ends, whichever they are in this version. */
@@ -63,7 +64,7 @@ function holding(t: { after: (then: () => void) => void }) {
 test('the reading of homes is a step like the others, but nothing rings for it while the site holds it back', async (t) => {
   const [s, hold] = [site(), holding(t)];
   const readings = { ...stuck, left: 111 };
-  const words = 'house-hunt: The reading of homes from their photos keeps stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 111 homes wait for their rooms to be read.';
+  const words = `${ALARM}The reading of homes from their photos keeps stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 111 homes wait for their rooms to be read.`;
   hold();
   for (const n of [1, 2, 3]) await s.run(n, { steps: { place: fine, readings } });
   assert.deepEqual(s.said(), [words]);
@@ -137,8 +138,8 @@ test('each step is said by itself, and a skipped one is as stuck as a stopped on
   const skipped = step('skipped', null, "skipped: the site's homes could not be read: server_error");
   for (let n = 1; n <= 3; n++) await s.run(n, { steps: { place: stuck, addresses: skipped, dedupe: fine } });
   assert.deepEqual(s.said().sort(), [
-    "house-hunt: The look-up of addresses keeps stopping: Three runs running it did not run. New homes still arrive and are judged.",
-    'house-hunt: The look-up of places keeps stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 200 homes wait for their noise and flood facts.',
+    `${ALARM}The look-up of addresses keeps stopping: Three runs running it did not run. New homes still arrive and are judged.`,
+    `${ALARM}The look-up of places keeps stopping: Three runs running it stopped before its end. New homes still arrive and are judged; 200 homes wait for their noise and flood facts.`,
   ]);
 });
 
@@ -156,7 +157,7 @@ test('a home or two the site will not store is for the Health page: true, and no
 test('ten homes or more refused, run after run, is a rule that broke, and is pushed', async () => {
   const s = site();
   for (let n = 1; n <= 3; n++) await s.run(n, { steps: { load: refused(14) } });
-  assert.deepEqual(s.said(), ['house-hunt: Some homes are not updated: Three runs running the site refused 14 homes: their new prices and photos are not seen.']);
+  assert.deepEqual(s.said(), [`${ALARM}Some homes are not updated: Three runs running the site refused 14 homes: their new prices and photos are not seen.`]);
 });
 
 test('a refusal of something other than a home says so, and counts no home', async () => {
@@ -174,7 +175,7 @@ test('two runs that judge next to nothing while homes wait are said', async () =
   await s.run(2, { reports: [report(0, 400)] });
   assert.deepEqual(s.said(), []);
   await s.run(3, { reports: [report(2, 480)] });
-  assert.deepEqual(s.said(), ['house-hunt: The judges have nearly stopped: The last two runs judged 0 and 2 homes, and 480 wait.']);
+  assert.deepEqual(s.said(), [`${ALARM}The judges have nearly stopped: The last two runs judged 0 and 2 homes, and 480 wait.`]);
 });
 
 test('few homes judged because few are left is a quiet day, not a fault', async () => {
@@ -235,7 +236,7 @@ test('an area of which the screener let no home through, ever, is said once whil
   judged(s.raw, 2, '2000', 'screen', 17);
   judged(s.raw, 2, '2050', 'screen', 3);
   await cron(s.env, at(2) + 137 * MIN);
-  assert.deepEqual(s.said(), ['house-hunt: No home around Antwerp gets through: The screener left out all 20 homes it read there (2000, 2050), and none ever got through. Does the guidance name the area?']);
+  assert.deepEqual(s.said(), [`${ALARM}No home around Antwerp gets through: The screener left out all 20 homes it read there (2000, 2050), and none ever got through. Does the guidance name the area?`]);
   await s.run(3, { reports: FEW });
   judged(s.raw, 3, '2000', 'screen', 14);
   judged(s.raw, 3, '2200', 'screen', 21);
@@ -294,7 +295,8 @@ test('with more than one hunt, a push of a shut area says whose', async () => {
   await s.run(1, { reports: FEW });
   judged(s.raw, 1, '2300', 'screen', 22);
   await cron(s.env, at(1) + 137 * MIN);
-  assert.match(s.said()[0]!, /^house-hunt: No home around Turnhout gets through: \S.*: The screener left out all 22/);
+  assert.ok(s.said()[0]!.startsWith(ALARM));
+  assert.match(s.said()[0]!.slice(ALARM.length), /^No home around Turnhout gets through: \S.*: The screener left out all 22/);
 });
 
 test('the look for a home that got through reads the area\'s homes, not every verdict of the hunt', async () => {

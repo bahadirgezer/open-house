@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { browse, seedVerdicts, session, testDb } from '../lib/testdb.ts';
+import { APP } from '../lib/site-address.ts';
 
 const as = async (env: Parameters<typeof browse>[0], path: string) =>
   browse(env, path, { headers: { cookie: await session(env) } });
@@ -42,7 +43,7 @@ test('every page, the login too, links the manifest and the touch icon and asks 
     assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/);
     assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/);
     assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/);
-    assert.match(html, /<meta name="apple-mobile-web-app-title" content="house">/);
+    assert.ok(html.includes(`<meta name="apple-mobile-web-app-title" content="${APP}">`));
     assert.match(html, /<meta name="apple-mobile-web-app-status-bar-style" content="default">/);
   }
 });

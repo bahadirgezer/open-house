@@ -10,7 +10,7 @@ import type { Env } from './env.ts';
 import { behind, CAUSES, HISTORY, lastGood, runFaults, sourceFaults, type Cause, type Fault, type HealthPoint, type OldAds, type RunFault } from './faults.ts';
 import { SOURCE_LABEL } from './lib/html.ts';
 import { municipalityOf } from './lib/places.ts';
-import { SITE } from './lib/site-address.ts';
+import { ALARM, SITE } from './lib/site-address.ts';
 import { moveLines } from './push-line.ts';
 import { opportunityText, pushWords } from './push-words.ts';
 import {
@@ -275,7 +275,7 @@ export async function checkRuns(env: Env, now: number, marks?: RunMarks): Promis
     'Nothing has been checked since.',
   ].filter(Boolean).join(' ');
   const claimed = await claimPush(env, {
-    kind: 'silence', key: done?.id ?? 'none', title: 'house-hunt: no run finished for 24 h', message, click: `${SITE}/health`,
+    kind: 'silence', key: done?.id ?? 'none', title: `${ALARM}no run finished for 24 h`, message, click: `${SITE}/health`,
   }, now);
   return claimed ? 'alarmed' : 'already';
 }
@@ -293,7 +293,7 @@ export async function checkCollect(env: Env, now: number): Promise<'quiet' | 'al
     return 'quiet';
   }
   const claimed = await claimPush(env, {
-    kind: 'silence', key: `collect:${last.id}`, title: 'house-hunt: nothing collected for 36 h',
+    kind: 'silence', key: `collect:${last.id}`, title: `${ALARM}nothing collected for 36 h`,
     message: `The last run that read a source started ${stamp(last.at)}. No run since then read one, so no new listing has been seen.`,
     click: `${SITE}/health`,
   }, now);
@@ -369,8 +369,8 @@ export async function checkFaults(env: Env, now: number): Promise<{ sources: str
       ...sources.flatMap((s) => s.faults
         // A town it never reads to the end is no news beside most of the search: it is said once that is put right.
         .filter((f) => f.cause !== 'parts' || !s.faults.some((other) => other.cause === 'misses'))
-        .map((f) => ({ key: key(s.source, f.cause), title: `house-hunt: ${TITLE[f.cause](SOURCE_LABEL[s.source] ?? s.source, f)}`, message: f.said }))),
-      ...run.faults.filter((f) => !f.quiet).map((f) => ({ key: f.key, title: `house-hunt: ${f.title}`, message: f.said })),
+        .map((f) => ({ key: key(s.source, f.cause), title: `${ALARM}${TITLE[f.cause](SOURCE_LABEL[s.source] ?? s.source, f)}`, message: f.said }))),
+      ...run.faults.filter((f) => !f.quiet).map((f) => ({ key: f.key, title: `${ALARM}${f.title}`, message: f.said })),
     ],
     well: [...sources.flatMap((s) => s.well.map((cause) => key(s.source, cause))), ...run.well],
     // Not a fault by the rules, and not well either (bad once, a quiet mail day, a run that found no new

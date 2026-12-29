@@ -18,6 +18,7 @@ import { claimOpportunities, cron, CRON_MOST, CRON_ROOM, INGEST_ROOM, morning, M
 import { siteKey, testDevice } from './lib/testpush.ts';
 import { FX, GARDEN, seedSun } from './lib/sun-fixture.ts';
 import { keyOf } from './lib/sun.ts';
+import { ALARM } from './lib/site-address.ts';
 
 const LIMIT = 50;      // D1, free plan: queries per Worker invocation
 const BUDGET = 30;     // ours, for the run's messages and the hourly job, which use the database as it is
@@ -709,7 +710,7 @@ test('a batch of verdicts with two taught hunts, five alarms and three to tell s
     raw.exec(`UPDATE hunts SET calibrated_at = 1 WHERE id = '${OWNER_HUNT}'`);
     await threeToTell(made);   // Mom & Dad's hunt taught too
     for (const key of ['site-a', 'site-b', 'site-c', 'site-d', 'site-e']) {
-      raw.prepare(`INSERT INTO pushes (hunt_id, kind, key, at, title, message, click) VALUES (?, 'source', ?, ?, ?, 'm', '/health')`).run(OWNER_HUNT, key, T0, `house-hunt: ${key} needs a look`);
+      raw.prepare(`INSERT INTO pushes (hunt_id, kind, key, at, title, message, click) VALUES (?, 'source', ?, ?, ?, 'm', '/health')`).run(OWNER_HUNT, key, T0, `${ALARM}${key} needs a look`);
     }
     if (at === NIGHT_AT) delete (env as { QUIET_NIGHT?: string }).QUIET_NIGHT;
     ntfyInbox();

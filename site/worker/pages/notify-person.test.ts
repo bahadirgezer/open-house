@@ -17,6 +17,7 @@ import { add, DAD, MOM, MOMS, pushHunts, twoHunts } from '../lib/hunts-fixture.t
 import { OWNER, OWNER_HUNT } from '../people.ts';
 import { keepSubscription } from '../store.ts';
 import type { Env } from '../env.ts';
+import { ALARM } from '../lib/site-address.ts';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -72,7 +73,7 @@ test('what waits is your own, across your hunts', async () => {
   judged(raw, 'p_71', OWNER_HUNT, 85, LATE - HOUR);
   judged(raw, 'p_72', MOMS, 85, LATE - HOUR);
   await claimOpportunities(env, LATE);
-  add(raw, 'pushes', { hunt_id: OWNER_HUNT, kind: 'source', key: 'site-e', at: LATE, title: 'house-hunt: Site E needs a look', message: 'No new ads for two days' });
+  add(raw, 'pushes', { hunt_id: OWNER_HUNT, kind: 'source', key: 'site-e', at: LATE, title: `${ALARM}Site E needs a look`, message: 'No new ads for two days' });
   assert.deepEqual(waitingOf(await html(env, OWNER, '/notifications')), ['Alarm: Site E needs a look', 'Mom & Dad: 2 bed in Hombeek', 'Yours: 2 bed in Hombeek'],
     'the owner: the alarm, and a row for each hunt, worded as it will go');
   assert.deepEqual(waitingOf(await html(env, OWNER, `/notifications?c=${MOMS}`)), ['Alarm: Site E needs a look', 'Mom & Dad: 2 bed in Hombeek', 'Yours: 2 bed in Hombeek'],
@@ -86,7 +87,7 @@ test('a helper in the owner\'s hunt sees no alarm', async () => {
   await keyed(env);
   seedPerson(raw, { id: MOM, email: 'mom@example.com', name: 'Mom' });
   add(raw, 'members', { hunt_id: OWNER_HUNT, person_id: MOM, for_them: 0, added_by: OWNER, joined: T0 });
-  add(raw, 'pushes', { hunt_id: OWNER_HUNT, kind: 'source', key: 'site-e', at: T, title: 'house-hunt: Site E needs a look', message: 'No new ads for two days' });
+  add(raw, 'pushes', { hunt_id: OWNER_HUNT, kind: 'source', key: 'site-e', at: T, title: `${ALARM}Site E needs a look`, message: 'No new ads for two days' });
   assert.deepEqual(waitingOf(await html(env, MOM, '/notifications')), []);
   assert.deepEqual(waitingOf(await html(env, OWNER, '/notifications')), ['Alarm: Site E needs a look']);
 });
