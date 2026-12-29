@@ -1,6 +1,6 @@
 [project]
 name = "open-house"
-version = "1.1.0"
+version = "1.1.1"
 description = "Score and rank property listings against your wishes with an AI model. Also the full price behind an ad, ads of the same home, and hours of sun."
 keywords = ["house-hunting", "apartment-hunting", "real-estate", "property-listings", "home-buying", "llm", "ranking"]
 classifiers = [
@@ -46,6 +46,7 @@ dev-mode-dirs = ["."]
 only-include = [
     "house/__init__.py",
     "house/ads.py",
+    "house/agents.py",
     "house/ask.py",
     "house/command.py",
     "house/fetch.py",
