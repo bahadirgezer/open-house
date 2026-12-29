@@ -243,3 +243,17 @@ def test_when_no_run_came_it_names_the_three_reasons_in_order(pushed):
 
 def test_every_agent_names_its_model():
     assert {a for who in doctor.named_models(setup.ROOT).values() for a in who} >= {"screener", "assessor", "final-call"}
+
+
+def test_it_says_what_the_models_answers_cost_before_it_asks_them(tmp_path, monkeypatch):
+    said = []
+    for name in ("programs", "services"):
+        monkeypatch.setattr(doctor, name, lambda: iter(()))
+    monkeypatch.setattr(doctor, "models", lambda root: said.append("asked") or iter(()))
+    monkeypatch.setattr(doctor.shutil, "which", lambda name: name)
+    doctor.cmd_doctor(True, root=tmp_path, say=said.append, cloud=object())
+    at = said.index("asked")
+    assert "asked for one word" in said[at - 1] and "$0.10 at list price" in said[at - 1] and "--no-models" in said[at - 1], said
+    said.clear()
+    doctor.cmd_doctor(True, False, root=tmp_path, say=said.append, cloud=object())
+    assert said and not any("asked" in line for line in said)
