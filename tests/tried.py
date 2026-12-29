@@ -32,6 +32,9 @@ class Claude:
             self.wishes += [f.read_text(encoding="utf-8") for f in cwd.glob("out/judge/*/guidance.md")]
             self.inputs += [json.loads(f.read_text(encoding="utf-8")) for f in cwd.glob("out/judge/*/*/input.json")]
         answer = self.answers[f"{who}.{sum(w == who for w, _ in self.started)}"]
+        # Replay older final calls in the shorter form the second judge writes now.
+        if who == "final-call" and "fit" in (old := json.loads(answer["wrote"])):
+            answer = {**answer, "wrote": json.dumps({k: old[k] for k in ("tier", "score", "why")})}
         (cwd / task.split(" to ")[-1].split(". Then")[0]).write_text(answer["wrote"], encoding="utf-8")
         return subprocess.CompletedProcess(argv, 0, json.dumps(answer["said"]), "")
 

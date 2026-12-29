@@ -70,7 +70,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from house import hunts, judge, load as loader, photos, place as places, reading, registers, rules, schema, screen, settings, site, sources
+from house import checks, hunts, judge, judge_reading, load as loader, photos, place as places, reading, registers, rules, schema, screen, settings, site, sources
 from house.fetch import USER_AGENT
 from house.site import Site
 from house.sources.base import LISTED
@@ -376,10 +376,27 @@ def stage(ctx: Ctx, st: dict, hunt: str, homes: list[str]) -> None:
     for home_id in homes:
         h = _home(st, hunt, home_id)
         s = owed(h, st)
-        names = ["input.json", *(["assessor.json"] if s == "final" else []),
-                 *([f"{s}.problems.txt"] if h["stages"][s]["refused"] else [])]
-        for name in names:
+        for name in ("input.json", *([f"{s}.problems.txt"] if h["stages"][s]["refused"] else [])):
             _copy(home_dir(ctx, st, hunt, home_id) / name, judge_dir(ctx, st, hunt, home_id) / name)
+        if s == "final":      # the photos by the numbers of its own files: an assessor who opened none counted the reading's
+            v = _assessors(ctx, st, h)
+            if v.get("checks"):
+                v["checks"] = checks.given(v["checks"], _shown(ctx, st, h, s)[1])
+            _write(judge_dir(ctx, st, hunt, home_id) / "assessor.json", json.dumps(v, indent=2, ensure_ascii=False) + "\n")
+
+
+def _assessors(ctx: Ctx, st: dict, h: dict) -> dict:
+    """The assessor's verdict that a home's final call weighs, its things to check looked up already: of this run, or of the one that gave it."""
+    return json.loads((home_dir(ctx, st, h["hunt"], h["id"]) / "assessor.json").read_text(encoding="utf-8"))
+
+
+def _shown(ctx: Ctx, st: dict, h: dict, stage: str) -> tuple[dict, dict]:
+    """The document a home's judge reads, and the address of each photo it is shown, or told of, by the photo's number."""
+    d = home_dir(ctx, st, h["hunt"], h["id"])
+    doc, home = (json.loads((d / name).read_text(encoding="utf-8")) for name in ("input.json", "home.json"))
+    if stage == "assess" and h.get("from_reading"):
+        return doc, judge_reading.numbers(home["reading"]["reading"])["urls"]
+    return doc, checks.numbered(doc.get("photos"), photos.photo_urls(home))
 
 
 def stage_compare(ctx: Ctx, st: dict, readers: tuple) -> None:
@@ -1012,6 +1029,7 @@ def _hunt_entry(ctx: Ctx, st: dict, h: hunts.Hunt | hunts.Unreadable, only: str 
     return {**hunts.to_state(h), "skipped": skipped,
             "judge_version": judge.judge_version(h.guidance, ctx.root), "screen_version": judge.screen_version(h.guidance, ctx.root),
             "reading_version": judge.reading_version(h.guidance, ctx.root) if judge.FROM_READING else None,
+            "standing": judge.standing(h.guidance, ctx.root),   # the judges before whose verdicts are not given again
             "rules_version": rules.version(h.guidance),
             "guidance_sha": hashlib.sha256(h.guidance.encode("utf-8")).hexdigest(),
             "scope_read": None,   # the version of its search the collect read, once loaded
@@ -1059,14 +1077,14 @@ def _decide(ctx: Ctx, st: dict, head: str, step: str) -> int:
         finals = max(0, finals_left - sum(kept[i + 1:]) - sum(max(0, kept[n] - planned[n]) for n in range(i)))
         rows = for_hunt(props.data, hunt.id)
         q = judge.queue(rows, hunt, e["judge_version"], budget,
-                        screens=(e["screen_version"], e["rules_version"]), postcodes=postcodes,
-                        also=(e["reading_version"],) if e.get("reading_version") else ())
+                        screens=(e["screen_version"], e["rules_version"], *(e.get("standing") or {}).get("screens", ())), postcodes=postcodes,
+                        also=(*((e["reading_version"],) if e.get("reading_version") else ()), *(e.get("standing") or {}).get("judges", ())))
         in_turn = [i for i, _ in sorted(q.now + q.rest, key=lambda x: x[1] != "unsettled")] + list(q.check)   # as settle asks for them
         with ahead(lambda home_id, hunt=hunt: ctx.site.home(home_id, hunt.id, reading=judge.FROM_READING), in_turn) as read_home:
             plan = judge.settle(q, read_home, hunt, budget, finals,
                                 prefilter=lambda h, hunt=hunt: rules.check(judge.build_input(h, hunt).doc, hunt.guidance),
                                 read_input=lambda judged: _judged_text(ctx, judged),
-                                reread=judge.photo_judged(rows, e["reading_version"]) if st.get("from_readings") else frozenset())
+                                reread=judge.photo_judged(rows, e["reading_version"], tuple((e.get("standing") or {}).get("readings", ()))) if st.get("from_readings") else frozenset())
         if plan.error is not None:
             return _trouble(ctx, st, f"{step}: reading a home failed: {_describe(ctx, plan.error)}")
         # The homes its own lines leave out, each with the input it was read on: sent now, so the site
@@ -1351,12 +1369,8 @@ def cmd_photos(ctx: Ctx, pairs: list[str]) -> int:
             printed.update({r["url"]: r for r in photos.prints_of(records[home_id]) if r.get("print")})
         record = records[home_id]
         _write(d / "input.json", json.dumps(judge.for_judge(judge.build_input(home, hunt), record), indent=2, ensure_ascii=False) + "\n")
-        if h["mode"] == "final":
-            v = h["assessor_verdict"]
-            _write(d / "assessor.json", json.dumps({
-                "id": v.get("id"), "tier": v.get("tier"), "score": v.get("score"),
-                "note": f"Made in an earlier run {'from the reading of its photos, by a judge who opened none' if inp.from_reading else 'on this same input and judge'}. The site keeps only its tier and score "
-                        "for the run to read; weigh the home yourself."}, indent=2) + "\n")
+        if h["mode"] == "final":      # its assessor's was given in an earlier run: whole, as the site gave it
+            _write(d / "assessor.json", json.dumps(judge.assessors(h["assessor_verdict"]), indent=2, ensure_ascii=False) + "\n")
         h.update(photos=True, photos_note=record["note"], input_hash=inp.hash, places_read=inp.places, from_reading=inp.from_reading, unseen=False)
         save(ctx, st)
         said.append(f"photos {hunt_id}:{home_id}: {record['note']}")
@@ -1439,6 +1453,7 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
     h = _home(st, hunt, home_id)
     hs = h["stages"][stage]
     on_scale = judge.on_the_scale if stage == "assess" and h.get("from_reading") else lambda v: v
+    d = home_dir(ctx, st, hunt, home_id)
     vid = f"{home_id}:{st['id']}:{stage}:{hunt}"   # contract 2's id: the hunt last
 
     try:
@@ -1448,14 +1463,14 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
         return 1
     except (ValueError, RecursionError) as err:
         return _reject(ctx, st, h, stage, file, [f"the file is not JSON: {err}"], say)
-    problems = schema.check_verdict(v, stage, _assessor_tier(h))
+    problems = schema.check_answer(v, stage, _assessor_tier(h))
     if problems:
         return _reject(ctx, st, h, stage, file, problems, say)
 
     if hs["pending"]:  # a send was under way when the run stopped: did it land?
         a = ctx.site.home(home_id, hunt)
         if a.ok and (a.data.get("verdict") or {}).get("id") == vid:
-            v = on_scale(v)
+            v = on_scale(_verdict(ctx, st, h, stage, v)[0])
             _sent(ctx, st, h, stage, v)
             say(f"already on the site: {hunt}:{home_id} {stage} {v['tier']} ({int(v['score'])}); nothing sent again")
             return 0
@@ -1466,9 +1481,15 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
     moved = _code_moved(ctx, st) or _guidance_moved(ctx, st, hunt)
     if moved:
         return f"verdict: {moved}"
-    text = (home_dir(ctx, st, hunt, home_id) / "stored.json").read_text(encoding="utf-8")
+    text = (d / "stored.json").read_text(encoding="utf-8")
     if judge.input_hash(text) != h["input_hash"]:
         return f"verdict: the stored input of {hunt}:{home_id} was changed after it was built"
+    wrote = v
+    v, left = _verdict(ctx, st, h, stage, wrote)
+    if left:              # said without a word of the ad; what the judge wrote is kept beside its answer
+        _write(d / f"{stage}.left-out.json", json.dumps({"why": left, "checks": wrote["checks"]}, indent=2, ensure_ascii=False) + "\n")
+        for line in left:
+            say(f"left out of {hunt}:{home_id} {stage}: {line}")
     raw, v = v, on_scale(v)
     if stage == "assess" and h.get("from_reading") and judge.photos_decide(v):
         return _look(ctx, st, h, v, say)
@@ -1481,14 +1502,23 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
     return _Ready(h, stage, file, v, text, row, say)
 
 
+def _verdict(ctx: Ctx, st: dict, h: dict, stage: str, answer: dict) -> tuple[dict, list[str]]:
+    """What a judge's answer makes of the home, and why each thing to check that is not in it was left out: every place looked up (house/checks.py), and a
+    final call's put on its assessor's verdict (judge.after_final)."""
+    v, left = checks.look_up(answer, *_shown(ctx, st, h, stage)) if "checks" in answer else (answer, [])
+    return (judge.after_final(_assessors(ctx, st, h), v) if stage == "final" else v), left
+
+
 def _look(ctx: Ctx, st: dict, h: dict, v: dict, say) -> int:
     """A maybe from a reading that comes too near the opportunities to be kept (judge.photos_decide). Nothing is sent, and the home owes its assessment
     anew, on its photos, as one that nobody read. A run cut off before that has said nothing of the home, and the next one judges it again."""
     d = home_dir(ctx, st, h["hunt"], h["id"])
     _write(d / "assess.reading.json", json.dumps(v, indent=2, ensure_ascii=False) + "\n")   # kept: out/judge/ is wiped
     home = json.loads((d / "home.json").read_text(encoding="utf-8"))
-    today, stands = judge.build_input(home, hunt_of(st, h["hunt"])).hash, home.get("verdict") or {}
-    if (stands.get("input_hash"), stands.get("judge_version")) == (today, _entry(st, h["hunt"])["judge_version"]):   # these photos have decided, on these facts
+    now = [i.hash for i in judge.inputs(home, hunt_of(st, h["hunt"])) if not i.from_reading]
+    today, stands, e = now[0], home.get("verdict") or {}, _entry(st, h["hunt"])
+    looked = {e["judge_version"], *(e.get("standing") or {}).get("judges", ())} - {*(e.get("standing") or {}).get("readings", ())}
+    if stands.get("input_hash") in now and stands.get("judge_version") in looked:   # these photos have decided, on these facts
         h["stages"]["assess"].update(sent=True, tier=stands["tier"], score=stands["score"])
         save(ctx, st)
         say(f"not sent: {h['hunt']}:{h['id']}: the verdict on its photos stands")

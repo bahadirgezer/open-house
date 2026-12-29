@@ -36,8 +36,14 @@ def verdict(**over) -> dict:
     return base
 
 
+def final(**over) -> dict:
+    """What the second judge writes: a tier, a score and one line (schema/final.schema.json)."""
+    return {"tier": "opportunity", "score": 84, "why": "Confirmed: garage in the ad's facts, 1.4 km to centre, EPC B", **copy.deepcopy(over)}
+
+
 def facts(**over) -> dict:
-    return {"parking": "unknown", "parking_price": None, "tenancy": "unknown", "let_until": None, **over}
+    kind = "closed" if over.get("parking") in ("included", "extra") else None
+    return {"parking": "unknown", "parking_price": None, "parking_kind": kind, "tenancy": "unknown", "let_until": None, **over}
 
 
 def screen(**over) -> dict:

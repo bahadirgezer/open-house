@@ -99,7 +99,8 @@ def _run(job: dict, base: Path, folder: Path, target: Path) -> dict:
             continue
         try:
             v = json.loads(a["text"])
-            problems = schema.check_verdict(v, job["stage"], (job.get("assessor") or {}).get("tier"))
+            now = (base / "schema" / "final.schema.json").exists()      # earlier final calls wrote a whole verdict
+            problems = (schema.check_answer if now else schema.check_verdict)(v, job["stage"], (job.get("assessor") or {}).get("tier"))
         except ValueError as e:
             v, problems = None, [f"the file is not JSON: {e}"]
         asks[-1]["problems"] = problems

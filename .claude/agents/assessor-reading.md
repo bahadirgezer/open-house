@@ -45,5 +45,7 @@ the path to write your answer to. You write one JSON file there and answer "ok".
 - `outside`: a line for each photo of the front, the back, the view, the neighbourhood and the
   building's shared parts.
 - `flags`: damage and other things a buyer should know, with the room.
+  A line of these two starts with its photo's number (`photo 7, …`): that is the place `{"photo": 7}` in
+  `checks`. Of a photo that no line numbers you know nothing, and never name one.
 - `missing`: what a set of photos usually shows and this one does not. `unsure`: what its reader
   could not make out.

@@ -30,7 +30,7 @@ from typing import Callable, NamedTuple
 
 import httpx
 
-from house import agents, hunt_places, hunts, judge, photos, readings, registers, run, schema, try_look
+from house import agents, checks, hunt_places, hunts, judge, photos, readings, registers, run, schema, try_look
 from house import reading as readers
 from house.hunts import Hunt
 from house.sun import orient, rooms, step, sums
@@ -130,7 +130,10 @@ class Judging:
         for f in (file, problems):
             (self.base / f).unlink(missing_ok=True)
         if above:
-            self.write("assessor.json", above)
+            shown = dict(above)
+            if above.get("checks"):
+                shown["checks"] = checks.given(above["checks"], self.urls)
+            self.write("assessor.json", shown)
         for _ in range(run.MAX_ASKS):
             task = run.task(self.home["id"], stage, self.called, self.guidance, self.here / "input.json", self.shots if note else None, note, file,
                             assessor=self.here / "assessor.json" if above else None, problems=problems if (self.base / problems).exists() else None, unseen=unseen)
@@ -141,11 +144,11 @@ class Judging:
             self.calls.append(agents.priced(agent, said, seconds))
             try:
                 answer = json.loads((self.base / file).read_text(encoding="utf-8"))
-                wrong = schema.check_verdict(answer, stage, (above or {}).get("tier"))
+                wrong = schema.check_answer(answer, stage, (above or {}).get("tier"))
             except (OSError, ValueError) as e:
                 answer, wrong = None, [f"the file is not JSON: {e}"]
             if not wrong:
-                return answer
+                return checks.look_up(answer, self.doc, self.urls)[0]
             (self.base / problems).write_text("".join(f"- {p}\n" for p in wrong), encoding="utf-8")
         raise Failed(f"no verdict: {str(said.get('result'))[:200] if said.get('is_error') else f'the {agent} gave no answer that could be, asked twice ({wrong[0][:200]})'}")
 
@@ -155,7 +158,9 @@ class Judging:
         record = photos.fetch_photos(today.photo_urls, self.base / self.shots, client=self.camera, sleep=lambda _: None)
         (self.base / self.shots / "photos.json").unlink(missing_ok=True)
         record["files"] = [str(self.shots / Path(f).name) for f in record["files"]]
-        self.write("input.json", judge.for_judge(today, record))
+        self.doc = judge.for_judge(today, record)
+        self.urls = checks.numbered(record["files"], today.photo_urls)
+        self.write("input.json", self.doc)
         return record["note"]
 
     def keep(self, stage: str, v: dict, raw: dict) -> None:
@@ -164,7 +169,9 @@ class Judging:
     def all(self) -> tuple[judge.Input, str]:
         given, unseen, near = judge.inputs(self.home, self.hunt)[0], False, None
         if given.from_reading:
-            self.write("input.json", judge.for_judge(given, None))
+            self.doc = judge.for_judge(given, None)
+            self.urls = given.numbers["urls"]
+            self.write("input.json", self.doc)
             raw = self.ask("assess", judge.READING_ASSESSOR, None, None, False)
             v, unseen = judge.on_the_scale(raw), True
             if judge.photos_decide(v):
@@ -176,7 +183,8 @@ class Judging:
         self.keep("assess", v, raw)
         if v["tier"] == "opportunity":
             final = self.ask("final", run.AGENTS["final"], self.look(), v, unseen)
-            self.keep("final", final, final)
+            combined = judge.after_final(v, final)
+            self.keep("final", {k: value for k, value in combined.items() if k != "second"}, combined)
         version = judge.reading_version if unseen else judge.judge_version
         return given, version(self.hunt.guidance)
 

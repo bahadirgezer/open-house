@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERDICT_SCHEMA = ROOT / "schema" / "verdict.schema.json"
+FINAL_SCHEMA = ROOT / "schema" / "final.schema.json"
 
 TIERS = ("no", "maybe", "opportunity")  # low to high
 STAGES = ("screen", "assess", "final")
@@ -33,6 +34,11 @@ def verdict_schema() -> dict:
     return json.loads(VERDICT_SCHEMA.read_text(encoding="utf-8"))
 
 
+@cache
+def final_schema() -> dict:
+    return json.loads(FINAL_SCHEMA.read_text(encoding="utf-8"))
+
+
 def validate(instance, schema: dict) -> list[str]:
     """Every way `instance` breaks `schema`, as sentences."""
     out: list[str] = []
@@ -46,13 +52,30 @@ def check_verdict(verdict, stage: str, assessor_tier: str | None = None) -> list
     return found or rules(verdict, stage, assessor_tier)
 
 
+def check_answer(answer, stage: str, assessor_tier: str | None = None) -> list[str]:
+    """What is wrong with what a judge wrote: the final call's small answer by its own schema, any other judge's as the verdict it is."""
+    if stage != "final":
+        return check_verdict(answer, stage)
+    return validate(answer, final_schema()) or [*_one_line(answer), *_not_above(answer["tier"], assessor_tier)]
+
+
+def _one_line(v: dict) -> list[str]:
+    texts = {"why": v["why"], **{f"checks[{i}].{name}": r[name] for i, r in enumerate(v.get("checks") or []) for name in ("remark", "check")}}
+    return [f"{at}: is more than one line; write one line" for at, text in texts.items() if "\n" in text or "\r" in text]
+
+
+def _not_above(tier: str, assessor_tier: str | None) -> list[str]:
+    if assessor_tier not in TIERS:
+        return ["a final verdict needs the assessor's tier to be checked against"]
+    return [f'tier: "{tier}" is above the assessor\'s "{assessor_tier}"; a final call may confirm or lower, never raise'] * (TIERS.index(tier) > TIERS.index(assessor_tier))
+
+
 def rules(v: dict, stage: str, assessor_tier: str | None = None) -> list[str]:
     """What the schema cannot say. Assumes `v` already fits the schema."""
     out = []
     if stage not in STAGES:
         return [f"stage: {stage!r} is not one of {', '.join(STAGES)}"]
-    if "\n" in v["why"] or "\r" in v["why"]:
-        out.append("why: is more than one line; write one line")
+    out += _one_line(v)
     for name, d in (v.get("fit") or {}).items():
         if d["score"] is not None and d["basis"] is None:
             out.append(f"fit.{name}.basis: is null, but score is {d['score']}; "
@@ -61,7 +84,7 @@ def rules(v: dict, stage: str, assessor_tier: str | None = None) -> list[str]:
             out.append(f"fit.{name}.basis: is {d['basis']}, but score is null; "
                        "an unknown rests on nothing, so basis must be null")
     if stage == "screen":
-        for name in ("fit", "standout", "facts"):
+        for name in ("fit", "standout", "facts", "checks"):
             if name in v:
                 out.append(f"{name}: a screen verdict carries no {name}")
         if v["tier"] != "no":
@@ -85,13 +108,7 @@ def rules(v: dict, stage: str, assessor_tier: str | None = None) -> list[str]:
     for name in ("rule", "evidence"):
         if name in v:
             out.append(f"{name}: only a screen verdict names {'a rule' if name == 'rule' else 'evidence'}")
-    if stage == "final":
-        if assessor_tier not in TIERS:
-            out.append("a final verdict needs the assessor's tier to be checked against")
-        elif TIERS.index(v["tier"]) > TIERS.index(assessor_tier):
-            out.append(f'tier: "{v["tier"]}" is above the assessor\'s "{assessor_tier}"; '
-                       "a final call may confirm or lower, never raise")
-    return out
+    return out + (_not_above(v["tier"], assessor_tier) if stage == "final" else [])
 
 
 # ---------------------------------------------------------------- standout and facts
@@ -159,6 +176,12 @@ def _facts(f: dict) -> list[str]:
     if f["parking_price"] is not None and f["parking"] != "extra":
         out.append(f'facts.parking_price: is {_show(f["parking_price"])}, but parking is {_show(f["parking"])}; '
                    'a price goes only with "extra", else null')
+    named = f["parking"] in ("included", "extra")
+    if "parking_kind" not in f:            # the schema lets it be, for the verdicts given before the judges were asked it
+        out.append("facts.parking_kind: is missing; say which place it is (closed, open or unsaid), or null where parking is none or unknown")
+    elif named != (f["parking_kind"] is not None):
+        out.append(f'facts.parking_kind: is {_show(f["parking_kind"])}, but parking is {_show(f["parking"])}; '
+                   + ('say which place it is: closed, open, or unsaid when nobody says' if named else 'a kind goes only with "included" or "extra", else null'))
     until = f["let_until"]
     if until is not None and f["tenancy"] != "let":
         out.append(f'facts.let_until: is {_show(until)}, but tenancy is {_show(f["tenancy"])}; '

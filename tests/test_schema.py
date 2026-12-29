@@ -1,12 +1,13 @@
 """The verdict schema and the checker: schema/verdict.schema.json, house/schema.py."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 from house import schema
-from tests.verdicts import FIT_UNKNOWN, facts, fit, screen, verdict
+from tests.verdicts import FIT_UNKNOWN, facts, final, fit, screen, verdict
 
 
 def problems(v, stage="assess", assessor=None):
@@ -216,6 +217,18 @@ def test_facts_say_what_the_ad_says_and_nothing_else():
     assert problems(verdict(facts=without(facts(), "let_until"))) == ["facts.let_until: is missing"]
 
 
+def test_which_kind_of_place_goes_with_a_place_and_is_asked_of_every_new_verdict():
+    for kind in ("closed", "open", "unsaid"):
+        assert problems(verdict(facts=facts(parking="extra", parking_kind=kind))) == []
+    assert problems(verdict(facts=facts(parking="included", parking_kind=None))) == [
+        'facts.parking_kind: is null, but parking is "included"; say which place it is: closed, open, or unsaid when nobody says']
+    assert problems(verdict(facts=facts(parking="none", parking_kind="closed"))) == [
+        'facts.parking_kind: is "closed", but parking is "none"; a kind goes only with "included" or "extra", else null']
+    old = without(facts(parking="extra"), "parking_kind")
+    assert schema.validate(verdict(facts=old), schema.verdict_schema()) == [], "a verdict given before the change still fits"
+    assert problems(verdict(facts=old)) == ["facts.parking_kind: is missing; say which place it is (closed, open or unsaid), or null where parking is none or unknown"]
+
+
 def test_a_parking_price_goes_only_with_extra_and_a_lease_end_only_with_let_as_a_month():
     assert problems(verdict(facts=facts(parking="included", parking_price=25000))) == [
         'facts.parking_price: is 25000, but parking is "included"; a price goes only with "extra", else null']
@@ -226,10 +239,46 @@ def test_a_parking_price_goes_only_with_extra_and_a_lease_end_only_with_let_as_a
             f'facts.let_until: "{wrong}" is not a month as YYYY-MM; write it as "2027-06", or null when the ad names no end']
 
 
-def test_the_assessors_own_example_passes_the_check():
-    """The example in its prompt is what a judge copies the shape from: it must pass, as a final too."""
+def test_the_form_the_assessor_is_told_is_the_schema_s_and_a_little_stricter():
+    """The prompt gives the form with limits of its own, under the schema's: a text that runs over by a few characters costs no answer."""
     text = (schema.ROOT / ".claude" / "agents" / "assessor.md").read_text(encoding="utf-8")
-    example = json.loads(text.split("```json\n", 1)[1].split("```", 1)[0])
-    assert {"standout", "facts"} <= set(example)
-    assert problems(example, "assess") == []
-    assert problems(example, "final", "maybe") == []
+    form = text.split("```\n{", 1)[1].split("```", 1)[0]
+    named = [k for k in schema.verdict_schema()["properties"] if k not in ("rule", "evidence")]     # a screen's, and no assessor's
+    assert [k for k in re.findall(r'^  "(\w+)":', form, re.M)] == ["tier", "score", "why", "tradeoffs", "unknowns", "red_flags", "energy", "standout", "facts", "fit", "checks"]
+    assert set(named) == set(re.findall(r'^  "(\w+)":', form, re.M)), "a field of the schema that it is not told of, or the other way round"
+    limit = {name: int(re.search(rf'"{name}": [^(]*\((\d+)', form).group(1)) for name in ("why", "tradeoffs", "unknowns", "red_flags", "energy", "standout", "note", "remark", "check")}
+
+    def said(more: int) -> dict:
+        x = {name: "x" * (n + more) for name, n in limit.items()}
+        return verdict(why=x["why"], energy=x["energy"], standout=x["standout"], **{k: [x[k]] * 4 for k in ("tradeoffs", "unknowns", "red_flags")},
+                       fit=fit(light={"score": 4, "basis": "photos", "note": x["note"]}),
+                       checks=[{"where": [{"photo": 4}], "remark": x["remark"], "check": x["check"]}] * 5)
+    assert problems(said(5)) == [], "five characters over what it is told still fits"
+    assert len(problems(said(90))) >= 9, "and the schema holds a limit on every one of them"
+    empty = verdict(tradeoffs=[], unknowns=[], red_flags=[], energy=None, checks=[], score=88, tier="opportunity")
+    assert problems(empty) == [], "any list may be empty, whatever the score"
+
+
+def test_the_examples_in_the_final_call_s_prompt_pass_its_check():
+    text = (schema.ROOT / ".claude" / "agents" / "final-call.md").read_text(encoding="utf-8")
+    examples = [json.loads(part.split("```", 1)[0]) for part in text.split("```json\n")[1:]]
+    assert [e["tier"] for e in examples] == ["opportunity", "maybe"]
+    assert [schema.check_answer(e, "final", "opportunity") for e in examples] == [[], []]
+
+
+def test_a_final_call_writes_a_tier_a_score_and_one_line_and_little_more():
+    check = lambda answer, tier="opportunity": schema.check_answer(answer, "final", tier)
+    assert check(final()) == [] and check(final(tier="maybe", score=60)) == [] and check(final(tier="no", score=20)) == []
+    assert "tradeoffs: is not a field allowed here" in check(verdict(tier="opportunity", score=80)), "a verdict rewritten is refused: the assessor's words stay"
+    assert check(final(why="x" * 141)) == ["why: is 141 characters; at most 140"]
+    assert check(final(why="One.\nTwo.")) == ["why: is more than one line; write one line"]
+    assert check(final(), "maybe") == ['tier: "opportunity" is above the assessor\'s "maybe"; a final call may confirm or lower, never raise']
+    assert check(final(), None) == ["a final verdict needs the assessor's tier to be checked against"]
+    found = {"where": [{"photo": 4}], "remark": "A crack runs from the window to the ceiling.", "check": "Ask what caused it."}
+    assert check(final(checks=[found] * 2)) == [] and len(check(final(checks=[found] * 3))) == 1
+    assert check(final(checks=[{**found, "remark": "One.\nTwo."}])) == ["checks[0].remark: is more than one line; write one line"]
+
+
+def test_the_two_judges_say_where_a_thing_is_to_be_seen_in_the_same_way():
+    of = lambda s: (s["properties"]["checks"]["items"], s["$defs"]["place"])
+    assert of(schema.final_schema()) == of(schema.verdict_schema())

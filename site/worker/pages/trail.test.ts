@@ -80,6 +80,16 @@ test('every verdict of this hunt, why it was judged again, and none of another h
   assert.ok(!text.includes('Not theirs'));
 });
 
+test('the second judge can check an opportunity from before an upgrade', async () => {
+  const m = await roomsHome();
+  verdict(m, { score: 78, tier: 'opportunity', why: 'Space for a desk' });
+  verdict(m, { stage: 'final', score: 66, judge_version: 'j2', why: 'No window', raw: '{"second":{"tier":"maybe"}}', current: 1 });
+  const { html, text } = await words(m);
+  assert.match(step(html, 'judge'), /Opportunity, 78 Space for a desk/);
+  assert.match(step(html, 'second'), /Maybe, 66 No window/);
+  assert.match(text, /The first judge Opportunity, 78 The second judge Maybe, 66/);
+});
+
 test('an answer, by whom, and a judge who thought otherwise', async () => {
   const m = await roomsHome();
   verdict(m, { current: 1 });
@@ -124,4 +134,13 @@ test('the first reader is sure to stand only where the third settled the point a
 test('two remarks on one photo are both kept', async () => {
   const m = await roomsHome({ read: { ...HOME, flags: [{ photo: 4, what: 'damp patch by the window' }, { photo: 4, what: 'crack in the ceiling' }] } });
   assert.match(step((await words(m)).html, 'rooms'), /What it noticed Damp patch by the window; crack in the ceiling \(photo 4\)/);
+});
+
+test('a settled bedroom count has one explanation even without a match in the page’s own rules', async () => {
+  const m = await roomsHome({ ad: { bedrooms: 3, description: 'Two-bedroom flat.' } });
+  verdict(m, { current: 1 });
+  m.raw.prepare('UPDATE inputs SET json = ?').run(JSON.stringify({ home: { bedrooms: 2 }, settled: ['bedrooms: 2, in the text; the form says 3.'] }));
+  const { html, text } = await words(m);
+  assert.equal(html.match(/id="c-bedrooms"/g)?.length, 1);
+  assert.match(text, /Bedrooms Step 2 Settled\. 2, in the text; the form says 3\./);
 });

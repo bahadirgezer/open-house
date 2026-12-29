@@ -20,18 +20,19 @@ import hashlib
 import json
 import math
 import statistics
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
 from house import scope
-from house import hunt_places, judge_reading
+from house import checks, hunt_places, judge_reading
 from house.hunt_places import km
 from house.hunts import Hunt, Station
 from house.listing import region_of
 from house.photos import note as photo_note, photo_urls
+from house.settle import settle as settle_facts
 
 ROOT = Path(__file__).resolve().parent.parent
 INPUT_VERSION = 2   # 2: `around` names the nearest of the major stations
@@ -61,6 +62,11 @@ FACTS = ("type", "postcode", "street", "number", "box", "region", "price", "bedr
          "parking_outdoor", "garage_box", "flood_g", "flood_p", "flood_zone", "build_year", "condition")
 # What the property row (the matcher's merge) can fill when no listing states it.
 ROW_FACTS = ("type", "postcode", "street", "number", "box", "price", "bedrooms", "living_m2", "plot_m2")
+
+# What the agency filled in for this ad alone. The judge reads it beside the ad's own words.
+FORM = ("floor", "balcony", "terrace", "terrace_m2", "terrace_faces", "garden", "garden_m2", "garden_faces", "front_faces", "back_faces")
+SIDES = {"n": "north", "ne": "north-east", "e": "east", "se": "south-east",
+         "s": "south", "sw": "south-west", "w": "west", "nw": "north-west"}
 
 # Each city's centre, (lat, lon) in WGS84, by the word a judge reads for the city. The judges of a hunt from before places read the nearest
 # of the hunt's own cities, the ones in its Centre (_cities), and the nearest of its Station's stations (build_input).
@@ -92,11 +98,7 @@ READING_JUDGES = (*PHOTO_JUDGES, READING_ASSESSOR)
 # A fact set right in a judge's file that moves no tier and no score: (the file, its words now, the words the standing verdicts were given by). The
 # versions are taken over the old words, so no home is judged again for it. Never for what a judge weighs. With the next edit that makes the file a
 # new judge all the same, its entries go; taken out alone, they send back the homes `queue` names after a change of judge.
-# Flanders' term is six years since December 2025, for running and new purchases (vlaanderen.be, "Renovatieverplichting").
-CORRECTED = (
-    ("config/context.md", "renovating it to D or better within six years of the deed.", "renovating it to a better label within five years."),
-    (".claude/agents/assessor.md", "renovation to D within 6 years", "renovation to D within 5 years"),
-)
+CORRECTED: tuple = ()
 
 
 def _as_judged(path: str, body: bytes) -> bytes:
@@ -108,24 +110,41 @@ def _as_judged(path: str, body: bytes) -> bytes:
 
 
 def judge_files(root: Path = ROOT, agents: tuple = PHOTO_JUDGES) -> list[Path]:
-    """In a fixed order: the context, the judging agents' prompts by name, the schema. The guidance
-    is the hunt's, not a file of the repository: `judge_version` takes it as text."""
-    agents = [root / ".claude" / "agents" / f"{name}.md" for name in sorted(agents)]
-    agents = [a for a in agents if a.exists()]
-    return [root / "config" / "context.md", *agents, root / "schema" / "verdict.schema.json"]
+    """In a fixed order: the context, the judging agents' prompts by name, the schema, and with a final call among them the schema of
+    its answer. The guidance is the hunt's, not a file of the repository: `judge_version` takes it as text."""
+    files = [root / ".claude" / "agents" / f"{name}.md" for name in sorted(agents)]
+    return [root / "config" / "context.md", *(f for f in files if f.exists()), root / "schema" / "verdict.schema.json",
+            *(f for f in [root / "schema" / "final.schema.json"] if "final-call" in agents and f.exists())]
 
 
 def judge_version(guidance: str, root: Path = ROOT, agents: tuple = PHOTO_JUDGES) -> str:
     """The first 12 hex of a SHA-256 over a hunt's guidance, then the judge's files: each part's
     name (for a file, its path in the repo), then its bytes. A changed comma in the guidance, a new
     agent or a changed model name changes it; the hunt's name, people and numbers do not, nor does a fact set right (CORRECTED)."""
+    return _version(guidance, [(path, _as_judged(path, f.read_bytes())) for f in judge_files(root, agents) for path in [f.relative_to(root).as_posix()]])
+
+
+def _version(guidance: str, files: list[tuple[str, bytes]]) -> str:
     h = hashlib.sha256()
-    parts = [("guidance", guidance.encode("utf-8"))]
-    parts += [(path, _as_judged(path, f.read_bytes())) for f in judge_files(root, agents) for path in [f.relative_to(root).as_posix()]]
-    for name, body in parts:
+    for name, body in [("guidance", guidance.encode("utf-8")), *files]:
         h.update(b"%d:%s\n%d:" % (len(name.encode()), name.encode(), len(body)))
         h.update(body)
     return h.hexdigest()[:12]
+
+
+def standing(guidance: str, root: Path = ROOT) -> dict:
+    """The versions of the judges before whose verdicts still stand (schema/judges-before.json): {"judges": those that judged a home, on its photos or from its
+    reading; "readings": of these, the ones that went by a reading; "screens": those that left one out}. A home they judged gets the judge of now when its input changes, as any home does, and not before."""
+    file, out = root / "schema" / "judges-before.json", {"judges": [], "readings": [], "screens": []}
+    if not file.exists():
+        return out
+    for before in json.loads(file.read_text(encoding="utf-8"))["judges"]:
+        files = before["files"]
+        for kind, agents in (("judges", PHOTO_JUDGES), ("judges", READING_JUDGES), ("readings", READING_JUDGES), ("screens", SCREENER)):
+            names = ["config/context.md", *(f".claude/agents/{a}.md" for a in sorted(agents)), "schema/verdict.schema.json",
+                     *(["schema/final.schema.json"] if "final-call" in agents else [])]
+            out[kind].append(_version(guidance, [(n, files[n].encode("utf-8")) for n in names if n in files]))
+    return out
 
 
 def screen_version(guidance: str, root: Path = ROOT) -> str:
@@ -148,6 +167,11 @@ class Input:
     # What it read of the hunt's places, [{"id", "km"}] in their order of importance: each verdict on it carries this
     # (the site's verdicts.places). Never where a place is.
     places: list[dict] = field(default_factory=list)
+    material: bool = False   # A settlement that changes what a judge weighs.
+
+    # Photo numbers for the judge’s copy of a reading. They stay out of the stored text
+    # so a change of numbering alone leaves the verdict in place.
+    numbers: dict | None = None
 
     @property
     def from_reading(self) -> bool:
@@ -163,7 +187,19 @@ def input_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
 
 
-def build_input(home: dict, h: Hunt) -> Input:
+def _form(data: dict) -> dict:
+    """Only the boxes filled in, including a ground floor (0) and an explicit no."""
+    form = {}
+    for name in FORM:
+        value = data.get(name)
+        if name.endswith("_faces"):
+            value = SIDES.get(value)
+        if value not in (None, ""):
+            form[name] = value
+    return form
+
+
+def build_input(home: dict, h: Hunt, plain: bool = False) -> Input:
     """From one home as GET /api/state?kind=home returns it, for one hunt: its nearest station is
     among the hunt's, its answers and notes are the hunt's (the site gives no other). Who gave each
     answer is named once the hunt has two people or more, helpers and former members counted, and
@@ -180,20 +216,23 @@ def build_input(home: dict, h: Hunt) -> Input:
     datas = [(l, l.get("data") or {}) for l in live]
 
     facts: dict = {"status": prop.get("status")}
+    count = None if plain else _settled(prop, listings)
+    plain, count = count is None, count or {"facts": {}, "settled": []}
     for name in FACTS:
-        facts[name] = _merge(name, datas, prop)
+        facts[name] = _merge(name, datas, prop) if plain else count["facts"].get(name, prop.get(name) if name in ROW_FACTS else None)
     if facts["region"] is None and isinstance(facts["postcode"], str):
         facts["region"] = region_of(facts["postcode"])
     facts["sources"] = sorted({l["source"] for l in live})
+    alone = {**facts, "price": count["alone"]} if count.get("alone") else facts  # Price per m² excludes extras.
 
     if hunt_places.from_before(h.places):
         stations_place, centres_place = hunt_places.by_added(h.places)
-        around = _around(prop, datas, facts, tuple((name or "", lat, lon) for name, lat, lon, _ in stations_place.points),
+        around = _around(prop, datas, alone, tuple((name or "", lat, lon) for name, lat, lon, _ in stations_place.points),
                          _cities(centres_place))
         version = INPUT_VERSION
         read = [{"id": p.id, "km": around["station_km"] if p is stations_place else around["centre_km"]} for p in h.places]
     else:
-        around, read = _around_places(prop, datas, facts, h.places)
+        around, read = _around_places(prop, datas, alone, h.places)
         version = PLACES_INPUT
 
     doc = {
@@ -204,6 +243,7 @@ def build_input(home: dict, h: Hunt) -> Input:
             "source": l["source"], "key": l["key"], "url": l.get("url"), "detail": d.get("detail"),
             "price": l.get("price", d.get("price")), "status": l.get("status", d.get("status")), "gone": bool(l.get("gone")),
             "published": d.get("published"), "description": d.get("description"),
+            **({"form": form} if (form := _form(d)) else {}),
             "photos": len(d.get("photos") or []), "photo_urls": list(d.get("photos") or []),
         } for l in listings for d in [l.get("data") or {}]],
         "history": [{"at": _day(e["at"]), "kind": e["kind"], "old": e.get("old"), "new": e.get("new"),
@@ -213,10 +253,12 @@ def build_input(home: dict, h: Hunt) -> Input:
                      **({"by": _who(h, a.get("by"))} if len(h.members) > 1 else {})}
                     for a in home.get("answers") or []],
     }
+    if count["settled"]:
+        doc["settled"] = count["settled"]
     if home.get("notes"):
         doc["notes"] = [{"at": _day(n.get("at")), "by": _who(h, n.get("by")), "text": n.get("text")} for n in home["notes"]]
     text = canonical(doc)
-    return Input(doc, text, input_hash(text), photo_urls(home), read)
+    return Input(doc, text, input_hash(text), photo_urls(home), read, material=count.get("material", False))
 
 
 def _by_reading(home: dict, today: Input) -> Input | None:
@@ -229,7 +271,29 @@ def _by_reading(home: dict, today: Input) -> Input | None:
     doc = {**today.doc, "v": READING_INPUT, "reading": judge_reading.told(read["reading"]),
            "listings": [{k: v for k, v in l.items() if k not in ("url", "photos", "photo_urls")} for l in today.doc["listings"]]}
     text = canonical(doc)
-    return Input(doc, text, input_hash(text), today.photo_urls, today.places)
+    return Input(doc, text, input_hash(text), today.photo_urls, today.places,
+                 numbers=judge_reading.numbers(read["reading"]), material=today.material)
+
+
+def _settled(prop: dict, listings: list[dict]) -> dict | None:
+    """Fall back to the facts by source if the ads cannot be settled."""
+    live = [l for l in listings if not l.get("gone")] or listings
+    try:
+        return settle_facts(prop, listings, _scale(prop, [(l, l.get("data") or {}) for l in live]))
+    except (ArithmeticError, AttributeError, LookupError, TypeError, ValueError):
+        return None
+
+
+def _scale(prop: dict, datas: list) -> tuple | None:
+    """The energy scale of the region a home is in, by its own postcode, else by its ads'."""
+    return ENERGY_SCALES.get(next((r for pc in (prop.get("postcode"), *(d.get("postcode") for _, d in datas)) if (r := region_of(pc))), None))
+
+
+def _without_form(inp: Input) -> Input:
+    """The same input as it was before each ad carried its form."""
+    doc = {**inp.doc, "listings": [{k: v for k, v in ad.items() if k != "form"} for ad in inp.doc["listings"]]}
+    text = canonical(doc)
+    return replace(inp, doc=doc, text=text, hash=input_hash(text))
 
 
 def inputs(home: dict, h: Hunt) -> list[Input]:
@@ -237,13 +301,22 @@ def inputs(home: dict, h: Hunt) -> list[Input]:
     verdict given on either stands (`judged_on`). So a home judged on its photos is not judged a second time because its reading came, and one
     judged from its reading is judged again when that says something else, and not when a portal moves its photos. A home that stands as an
     opportunity, or that a final call has looked at, is judged on its photos as before: the judge of a reading loses some opportunities
-    in its test, and one that was shown as such is not lost that way."""
+    in its test, and one that was shown as such is not lost that way.
+
+    Where code settled nothing that weighs, a verdict given on the same facts told by source stands too (`build_input` plain): an address written two ways is no reason to
+    judge a home again. Where it did, the judge had not been told what to count on, and the home is judged again.
+    For each of these inputs a verdict given without the ads' forms stands too. A new judgement gets them."""
     today = build_input(home, h)
-    read = _by_reading(home, today)
-    if read is None:
-        return [today]
-    v = home.get("verdict") or {}
-    return [today, read] if v.get("tier") == "opportunity" or v.get("stage") == "final" else [read, today]
+    before = [] if today.material else [build_input(home, h, plain=True)]
+    each = [i for t in (today, *before) for i in (_by_reading(home, t), t) if i is not None]
+    if any(i.from_reading for i in each):
+        v = home.get("verdict") or {}
+        photos_first = v.get("tier") == "opportunity" or v.get("stage") == "final"
+        each.sort(key=lambda i: i.from_reading if photos_first else not i.from_reading)
+    each = list({i.hash: i for i in each}.values())
+    if any("form" in ad for ad in today.doc["listings"]):
+        each += [_without_form(i) for i in each]
+    return each
 
 
 def given_on(home: dict, h: Hunt, judged: str | None) -> Input:
@@ -269,9 +342,9 @@ def judged_on(home: dict, h: Hunt, read_input: Callable | None = None) -> bool:
         return True
     if not verdict.get("input_hash") or read_input is None:
         return False
-    if (verdict.get("tier") == "opportunity" or verdict.get("stage") == "final") and (now := next((i for i in each if i.from_reading), None)):
+    if (verdict.get("tier") == "opportunity" or verdict.get("stage") == "final") and (reads := [i for i in each if i.from_reading]):
         was = json.loads(read_input(verdict["input_hash"]) or "{}")      # its reading put otherwise, and no fact: no news of a home that stands so
-        if was.get("v") == READING_INPUT and {**was, "reading": None} == json.loads(canonical({**now.doc, "reading": None})):
+        if was.get("v") == READING_INPUT and any({**was, "reading": None} == json.loads(canonical({**now.doc, "reading": None})) for now in reads):
             return True
     return any(_all_read(home, now, read_input) for now in each)
 
@@ -420,11 +493,14 @@ def energy_scale(region) -> str:
 
 
 def for_judge(inp: Input, photos: dict | None) -> dict:
-    """What the judge reads: the input, its region's energy scale, the local photo files, and how many could be read. With a reading, no photos.
-    The scale is here and not in `build_input` or config/context.md: it is the same for every home of a region, and there it would be a new input
-    or a new judge, which sends homes back to be judged."""
-    doc = {**inp.doc, "energy_scale": energy_scale(inp.doc["home"].get("region"))}
+    """What the judge reads: the input, its region's energy scale, each ad's number, the local photo files, and how many could be read. With a reading, no
+    photos, but the number of the photo a line tells of. The scale is here and not in `build_input` or config/context.md: it is the same for every home of
+    a region, and there it would be a new input or a new judge, which sends homes back to be judged. So with the numbers, by which a judge says where a
+    thing to check is to be seen (house/checks.py)."""
+    doc = {**inp.doc, "energy_scale": energy_scale(inp.doc["home"].get("region")), "listings": [{"ad": n, **l} for n, l in enumerate(inp.doc["listings"], 1)]}
     if inp.from_reading:
+        if inp.numbers:
+            doc["reading"] = {**doc["reading"], **{k: [f"photo {n}, {line}" for n, line in zip(inp.numbers[k], doc["reading"][k])] for k in ("outside", "flags")}}
         return doc
     photos = photos or {"files": [], "of": len(inp.photo_urls), "read": 0}
     return {**doc, "photos": list(photos["files"]), "photos_read": photo_note(photos["read"], photos["of"])}
@@ -517,6 +593,28 @@ def on_the_scale(v: dict) -> dict:
     low, high = (0, 39) if no else (40, 100)
     score = max(low, min(high, int(v["score"]) + READING_ADDS))
     return {**v, "score": score, "tier": "no" if no else "opportunity" if score >= 75 else "maybe"}
+
+
+# What an assessor says of a home beside its tier and its score, and a final call leaves as it is.
+WORDS = ("why", "tradeoffs", "unknowns", "red_flags", "energy", "standout", "facts", "fit")
+
+
+def assessors(verdict: dict | None) -> dict | None:
+    """The assessor's whole answer behind a verdict that still waits for its final call, from what the site gives of it: its words as it wrote them
+    (`raw`), and the tier and score that stand (`on_the_scale`). None where the site gives no whole one."""
+    raw = (verdict or {}).get("raw")
+    if not isinstance(raw, dict) or any(k not in raw for k in WORDS):
+        return None
+    return {**raw, "tier": verdict["tier"], "score": verdict["score"]}
+
+
+def after_final(first: dict, own: dict) -> dict:
+    """A home's verdict once its final call is made: what the assessor said of it, word for word, with the second judge's tier and score, and behind the
+    assessor's things to check the ones it added. Its line stands in the place of the assessor's only where it lowers the home, since that line is then
+    why. All that it wrote itself is kept beside it (`second`), which no page shows."""
+    found = checks.joined(first.get("checks"), own.get("checks"))
+    return {**first, "tier": own["tier"], "score": own["score"], "why": first["why"] if own["tier"] == first["tier"] else own["why"],
+            **({"checks": found} if found or "checks" in first else {}), "second": own}
 
 
 def photos_decide(v: dict) -> bool:
@@ -618,7 +716,7 @@ def queue(properties: list[dict], h: Hunt, judge_version: str, budget: int = 30,
     by its own pin, as the site's lists read it: one with no pin of its own, or pinned by an
     ad alone, is never left out by a limit. The last group, judged by this judge and read only to see
     whether its input changed, goes by what it is worth (`_kept`), then by the rings. `also`: the versions
-    of the hunt's judge beside `judge_version`: the one of the homes judged from their reading (FROM_READING)."""
+    of the hunt's judge beside `judge_version`: the one of the homes judged from their reading (FROM_READING), and those of the judges before whose verdicts stand (`standing`)."""
     certain, check = [], []
     for p in properties:
         if p.get("merged_into") or p.get("status") in ("gone", "under_option"):   # under option: not worth a judge
@@ -704,7 +802,8 @@ def settle(q: Queue, read_home: Callable, h: Hunt, budget: int = 30, finals: int
     """Read the homes the queue names, in order, each once, until the budget of assessments is
     full; a home read is kept for its judge. Every unsettled opportunity is read: whose input is
     unchanged owes only its final call, and the best `finals` of them by assessor score get it,
-    the rest wait without taking the budget; whose input changed is assessed again, first. A
+    the rest wait without taking the budget; whose input changed is assessed again, first, and so is
+    one of which the site gives no whole verdict (`assessors`), for a final call only checks one. A
     home `prefilter` leaves out (the hunt's lines, before any judge) is a drop and takes no budget. A
     home judged by this judge, or a maybe below the line from another, is judged again only when
     its input changed (`judged_on`); once the budget is full, the rest are not read. Of those whose
@@ -721,7 +820,7 @@ def settle(q: Queue, read_home: Callable, h: Hunt, budget: int = 30, finals: int
             return plan
         if home is None:
             continue
-        if (home.get("verdict") or {}).get("input_hash") in {i.hash for i in inputs(home, h)}:
+        if (home.get("verdict") or {}).get("input_hash") in {i.hash for i in inputs(home, h)} and assessors(home["verdict"]):
             best.append(((home.get("verdict") or {}).get("score") or 0, home_id, home))
         else:
             again.append((home_id, "input", home))
@@ -767,9 +866,9 @@ def settle(q: Queue, read_home: Callable, h: Hunt, budget: int = 30, finals: int
     return plan
 
 
-def photo_judged(properties: list[dict], reading_version: str | None) -> frozenset:
+def photo_judged(properties: list[dict], reading_version: str | None, before: tuple = ()) -> frozenset:
     """The homes whose verdict is an assessor's who looked at the photos. A final call's is not: it looks at them itself, whoever judged first."""
-    return frozenset(p["id"] for p in properties if (v := p.get("verdict")) and v.get("stage") == "assess" and v.get("judge_version") != reading_version)
+    return frozenset(p["id"] for p in properties if (v := p.get("verdict")) and v.get("stage") == "assess" and v.get("judge_version") not in (reading_version, *before))
 
 
 def _take(plan: Plan, home_id: str, why: str, home: dict, prefilter: Callable | None) -> int:

@@ -7,7 +7,8 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-from house.garage import said as garage_said
+from house.parking import said as parking_said
+from house.price import READING, on_top
 
 # The facts a run counts: how many of the ads it read give each. It is a source's pulse: a parser
 # whose page changed still parses, with these empty.
@@ -54,7 +55,7 @@ class Listing:
     bedrooms: int | None = None
     living_m2: int | None = None
     plot_m2: int | None = None
-    # What the ad's own fields say of its outdoor space, beside its words: a side is n, ne, e, se, s, sw, w or nw. No judge is given them.
+    # What the ad's own fields say of its outdoor space, beside its words: a side is n, ne, e, se, s, sw, w or nw.
     terrace: bool | None = None
     terrace_m2: int | None = None
     terrace_faces: str | None = None
@@ -103,10 +104,13 @@ class Listing:
                          ",".join(str(i) for i, word in enumerate(STATUS_WORDS) if word in text)))
 
     def to_dict(self) -> dict:
-        # garage_said: what the description says of a garage (house/garage.py), which the site's
-        # Garage filter reads beside the portal's figures.
-        return {**dataclasses.asdict(self), "key": self.key, "region": self.region,
-                "garage_said": garage_said(self.description)}
+        # parking_said: which place for a car the description names (house/parking.py), which the site's
+        # Garage filter reads before the portal's figures.
+        # Keep garage_said for sites still running the previous version.
+        said = parking_said(self.description, self.price)
+        before = None if said is None else "no" if said["how"] == "none" else {"included": "yes", "extra": "extra"}[said["how"]] if said["kind"] == "closed" else None
+        return {**dataclasses.asdict(self), "key": self.key, "region": self.region, "parking_said": said, "garage_said": before,
+                "on_top": on_top(self.description, self.price) or None, "price_reading": READING}
 
     @classmethod
     def from_dict(cls, d: dict) -> Listing:

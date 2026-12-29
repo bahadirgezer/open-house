@@ -68,7 +68,8 @@ def settled(w, pid, h, tier="maybe", score=50):
     w.site.inputs[inp.hash] = inp.text
     vid = f"{pid}:r_old:assess:{h.id}"
     w.site.verdicts[vid] = {"id": vid, "property_id": pid, "hunt": h.id, "stage": "assess", "tier": tier, "score": score,
-                            "input_hash": inp.hash, "judge_version": judge.judge_version(h.guidance), "run_started": NOW - DAY}
+                            "input_hash": inp.hash, "judge_version": judge.judge_version(h.guidance), "run_started": NOW - DAY,
+                            "raw": {**B_OPP, "tier": tier, "score": score}}
 
 
 def blocks(out):

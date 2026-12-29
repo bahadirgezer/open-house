@@ -49,6 +49,13 @@ def told(reading: dict) -> dict:
     }
 
 
+def numbers(reading: dict) -> dict:
+    """Which photo each line of `outside` and of `flags` tells of, in the order of `told`, and the address of each photo by its number."""
+    photos = reading["photos"]
+    return {"outside": [n for kind in OUTSIDE for n, p in enumerate(photos, 1) if p["in"] == kind and _both(p)], "flags": [f["photo"] for f in reading["flags"]],
+            "urls": {n: p["url"] for n, p in enumerate(photos, 1)}}
+
+
 def _room(r: dict, photos: list[dict]) -> str:
     """`Living room and kitchen (stairs), floor 0, 34 m², 5 photos. Seen: … Light: … Looks on: … The ad says: …`"""
     more = [k for k in r["is"] if k not in r["name"].lower()]

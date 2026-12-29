@@ -60,6 +60,11 @@ def reading(urls: list[str]) -> dict:
         "missing": ["bathroom"], "unsure": ["whether the cellar is its own"], "rang": ["bedrooms"], "all": 5}
 
 
+def numbered(told: dict) -> dict:
+    """What the judge is given of `reading`: the lines that tell of one photo start with its number."""
+    return {**told, "outside": [f"photo 1, {told['outside'][0]}"], "flags": [f"photo 4, {told['flags'][0]}"]}
+
+
 def read_home(h: dict, at: int = T0) -> dict:
     """The home as the site gives it to a run that asks for its reading too."""
     ads = {l["key"]: len(l["data"]["photos"]) for l in h["listings"]}
@@ -94,14 +99,14 @@ def test_off_no_home_s_input_moves_by_a_byte_whether_its_photos_were_read_or_not
     hs = pinned_homes()
     assert {hid: digest(read_home(h)) for hid, h in hs.items()} == PINNED
     for h in hs.values():
-        (only,) = judge.inputs(read_home(h), OWNERS)
-        assert only == judge.build_input(h, OWNERS) and not only.from_reading
-        assert judge.judged_on(read_home({**h, "verdict": {"input_hash": only.hash}}), OWNERS)
+        only = judge.inputs(read_home(h), OWNERS)
+        assert only[0] == judge.build_input(h, OWNERS) and not any(i.from_reading for i in only)
+        assert judge.judged_on(read_home({**h, "verdict": {"input_hash": only[0].hash}}), OWNERS)
 
 
 def test_the_new_judge_s_file_is_no_part_of_today_s_judge(tmp_path):
-    """Today's version hangs on the four files it hung on, and the judge of a reading on one more, so an edit of the assessor's is news to both."""
-    assert [f.name for f in judge.judge_files()] == ["context.md", "assessor.md", "final-call.md", "verdict.schema.json"]
+    """Today's version hangs on the same files without it, and the judge of a reading on one more, so an edit of the assessor's is news to both."""
+    assert [f.name for f in judge.judge_files()] == ["context.md", "assessor.md", "final-call.md", "verdict.schema.json", "final.schema.json"]
     root = _copy_judge_files(tmp_path)
     today = judge.judge_version(WORDS, root)
     file = root / ".claude/agents/assessor-reading.md"
@@ -169,7 +174,22 @@ def test_a_home_with_a_reading_is_judged_on_today_s_facts_and_what_was_read_and_
     assert ad == {k: v for k, v in was.items() if k not in ("url", "photos", "photo_urls")} and ad["description"]
     assert "https://" not in read.text
     assert (read.photo_urls, read.places) == (today.photo_urls, today.places), "the final call looks at the photos, and the verdict says what it read of the places"
-    assert judge.for_judge(read, None) == {**read.doc, "energy_scale": judge.energy_scale("flanders")}, "no folder, and no count of photos that could not be read"
+    given = judge.for_judge(read, None)
+    assert given == {**read.doc, "energy_scale": judge.energy_scale("flanders"), "listings": [{"ad": 1, **ad}], "reading": numbered(read.doc["reading"])}, \
+        "no folder, and no count of photos that could not be read; but which photo a line tells of, for its judge alone"
+
+
+def test_a_reading_keeps_the_form_and_a_verdict_from_before_it_stands(on):
+    h = read_home(home())
+    was = judge.inputs(h, OWNERS)[0]
+    h["verdict"] = {"input_hash": was.hash}
+    h["listings"][0]["data"].update(floor=2, balcony=True, terrace_faces="sw")
+    assert judge.judged_on(h, OWNERS) and judge.given_on(h, OWNERS, was.hash) == was
+    read = judge.given_on(h, OWNERS, None)
+    assert read.from_reading and "https://" not in read.text
+    assert judge.for_judge(read, None)["listings"][0]["form"] == {"floor": 2, "balcony": True, "terrace_faces": "south-west"}
+    h["answers"].append({"at": T0, "thumb": 1})
+    assert not judge.judged_on(h, OWNERS, {was.hash: was.text}.get)
 
 
 NEWS = {"rooms.0.name": "Kitchen", "rooms.0.floor": 3, "rooms.0.m2": 30, "rooms.0.seen": "oak floor, mould by the window", "rooms.0.says": None, "rooms.0.light": "dark",
@@ -442,7 +462,7 @@ def judged_world(**scores) -> World:
         inp = judge.inputs(full, OWNERS)[0] if by_reading else judge.build_input(full, OWNERS)
         w.site.verdicts[f"v_{home_id}"] = {"id": f"v_{home_id}", "property_id": home_id, "stage": stage, "tier": tier, "score": score,
                                            "input_hash": "0" * 64 if "changed" in how else inp.hash, "judge_version": judge.reading_version(WORDS) if by_reading else JV,
-                                           "run_started": T0 - DAY, "places": inp.places}
+                                           "run_started": T0 - DAY, "places": inp.places, "raw": {**B_OPP, "tier": tier, "score": score}}
     return w
 
 
@@ -526,14 +546,15 @@ def test_two_homes_judged_from_their_readings_and_joined_are_judged_as_one(on):
     nearer = copy.deepcopy(h)
     nearer["verdict"] = joined["verdict"]
     nearer["listings"][0]["data"].update(street="Voorbeeldstr.")
-    assert judge.inputs(nearer, OWNERS)[0].hash != first.hash and judge.judged_on(nearer, OWNERS, texts.get), "its street spelt otherwise, at the same pin"
+    assert judge.inputs(nearer, OWNERS)[0].hash == first.hash, "its street spelt otherwise in an ad is no other fact: the home's own row says where it is"
+    assert judge.judged_on(nearer, OWNERS, texts.get)
 
 
 def test_the_queue_keeps_what_either_judge_has_given_and_takes_the_reading_s_back_once_the_switch_is_off(on, monkeypatch):
     mine = judge.reading_version(WORDS)
     hs = [read_home(home(home_id=f"p_{i}")) for i in range(3)]
     for h, version, on_ in zip(hs, (mine, JV, "0" * 12), (0, 1, 1)):
-        h["verdict"] = {"id": 1, "stage": "assess", "tier": "opportunity", "score": 80, "judge_version": version, "input_hash": judge.inputs(h, OWNERS)[on_].hash}
+        h["verdict"] = {"id": 1, "stage": "assess", "tier": "opportunity", "score": 80, "judge_version": version, "input_hash": judge.inputs(h, OWNERS)[on_].hash, "raw": B_OPP}
     rows = [row(h) for h in hs]
     q = judge.queue(rows, OWNERS, JV, also=(mine,))
     assert sorted(q.now) == [("p_0", "unsettled"), ("p_1", "unsettled"), ("p_2", "judge")], "only the one another judge gave is judged again"
@@ -574,8 +595,8 @@ def test_on_a_home_that_was_read_is_judged_from_it_and_its_photos_are_fetched_fo
     assert w.site.writes == from_reading_writes()
     agent, prompt, fetched = asked["p_b", "assess"]
     assert agent == "assessor-reading" and "Photos:" not in prompt and fetched == []
-    scale = judge.energy_scale("flanders")
-    assert seen["p_b", "assess"] == {**judge.inputs(read_home(homes()[1]), OWNERS)[0].doc, "energy_scale": scale}
+    scale, given = judge.energy_scale("flanders"), judge.inputs(read_home(homes()[1]), OWNERS)[0].doc
+    assert seen["p_b", "assess"] == {**given, "listings": [{"ad": 1, **l} for l in given["listings"]], "energy_scale": scale, "reading": numbered(given["reading"])}
     agent, prompt, fetched = asked["p_b", "final"]
     assert agent == "final-call" and "Photos: " in prompt and "(2 of 2 photos could be read)" in prompt and len(fetched) == 2
     assert "opened no photo" in prompt, "it is told that the assessor it checks went by what was written down"
@@ -584,6 +605,28 @@ def test_on_a_home_that_was_read_is_judged_from_it_and_its_photos_are_fetched_fo
     assert final["energy_scale"] == seen["p_a", "assess"]["energy_scale"] == scale, "every judge of a home is told how its label is read"
     assert asked["p_a", "assess"][0] == "assessor" and "Photos: " in asked["p_a", "assess"][1] and "photos_read" in seen["p_a", "assess"]
     assert w.site.current("p_b")["stage"] == "final", "the site takes the final call: it stands on the input its assessor judged"
+
+
+def test_on_a_thing_to_check_found_in_a_reading_is_kept_by_the_photo_s_address_and_the_final_call_told_its_own_number(on):
+    """The reading counts the photos that were read, and the final call its files: photo 3 of the one need not be 03.jpg of the other."""
+    w = read_world([homes()[1]])
+    url = w.site.home_reads["p_b"]["reading"]["photos"][2]["url"]
+    assert url == homes()[1]["listings"][0]["data"]["photos"][0], "the third that was read is the first of the ad"
+    seen, call = [], w.call
+
+    def watch(argv):
+        code, out = call(argv)
+        if argv == ["next"] and out.startswith("judge p_b final"):
+            seen.append(json.loads(next(Path("out/judge").rglob("assessor.json")).read_text(encoding="utf-8"))["checks"])
+        return code, out
+
+    w.call = watch
+    found = {"remark": "A stain below the window.", "check": "Ask what caused it."}
+    said = "\n".join(drive(w, {("p_b", "assess"): [{**B_OPP, "checks": [{"where": [{"photo": 3}], **found}, {"where": [{"photo": 9}], **found}]}], ("p_b", "final"): [B_FINAL]}))
+    (first, second) = [v["raw"]["checks"] for body in w.site.ingests() for v in body.get("verdicts", [])]
+    assert first == second == [{"where": [{"photo": 3, "url": url}], **found}]
+    assert seen == [[{"where": [{"photo": 1, "url": url}], **found}]], "01.jpg among its files"
+    assert "checks[1]: there is no photo 9" in said
 
 
 def test_on_a_run_killed_after_any_request_sends_the_same(on):
@@ -603,27 +646,31 @@ def waiting_final(on_reading: bool) -> World:
     w = read_world([homes()[1]])
     inp = judge.inputs(read_home(homes()[1]), OWNERS)[0 if on_reading else 1]
     w.site.verdicts["v1"] = {"id": "v1", "property_id": "p_b", "stage": "assess", "tier": "opportunity", "score": 86, "input_hash": inp.hash,
-                             "judge_version": judge.reading_version(WORDS) if on_reading else JV, "run_started": T0 - DAY, "places": inp.places}
+                             "judge_version": judge.reading_version(WORDS) if on_reading else JV, "run_started": T0 - DAY, "places": inp.places, "raw": B_OPP}
     return w
 
 
 @pytest.mark.parametrize("on_reading", [True, False])
 def test_on_a_final_call_left_from_an_earlier_run_goes_with_its_assessor_s(on, on_reading):
     w = waiting_final(on_reading)
-    call, tasks, notes = w.call, [], []
+    w.site.homes["p_b"]["listings"][0]["data"]["terrace_faces"] = "sw"
+    call, tasks, told = w.call, [], []
 
     def watch(argv):
         code, out = call(argv)
         if argv == ["next"] and out.startswith("judge p_b final"):
             tasks.append(out)
-            notes.append(json.loads(next(Path("out/judge").rglob("assessor.json")).read_text(encoding="utf-8"))["note"])
+            path = next(Path("out/judge").rglob("assessor.json"))
+            told.append(json.loads(path.read_text(encoding="utf-8")))
+            assert json.loads(path.with_name("input.json").read_text(encoding="utf-8"))["listings"][0]["form"] == {"terrace_faces": "south-west"}
         return code, out
 
     w.call = watch
     drive(w, {("p_b", "final"): [B_FINAL]})
     assert ("opened no photo" in tasks[0]) is on_reading, "only of an assessor who saw none"
-    assert ("same input" in notes[0]) is not on_reading
+    assert told == [B_OPP], "its whole answer, from the site"
     (sent,) = [v for body in w.site.ingests() for v in body.get("verdicts", [])]
+    assert sent["raw"] == {**B_OPP, "score": B_FINAL["score"], "second": B_FINAL}
     was = w.site.verdicts["v1"]
     assert sent["stage"] == "final" and sent["models"] == OPUS
     assert (sent["input_hash"], sent["judge_version"]) == (was["input_hash"], was["judge_version"])

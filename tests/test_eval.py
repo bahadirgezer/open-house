@@ -24,7 +24,7 @@ from house.site import Site
 from tests.fake_site import FakeSite
 from tests.homes import OWNERS, T0, home, listing
 from tests.test_run import judges
-from tests.verdicts import fit, verdict
+from tests.verdicts import final, fit, verdict
 
 JPEG = b"\xff\xd8\xff\xe0" + b"j" * 50
 NOW = T0 + 60_000
@@ -47,7 +47,7 @@ def stub(doc: dict, words: str, stage: str, assessor: dict | None = None) -> dic
             tier, score = "maybe", 70
         if schema.TIERS.index(tier) > schema.TIERS.index(assessor["tier"]):
             tier, score = assessor["tier"], assessor["score"]
-    return verdict(tier=tier, score=score, why=f"{price} euro against at most {limit}")
+    return (final if stage == "final" else verdict)(tier=tier, score=score, why=f"{price} euro against at most {limit}")
 
 
 # The 20 cases: id, price, bedrooms, the stage of the verdict that was answered, and the answer. On the
@@ -160,7 +160,7 @@ def seed(w):
     words = WORDS.format(OLD)
     for n, (hid, price, beds, stage, thumb) in enumerate(CASES, 1):
         h = a_home(n, hid, price, beds)
-        inp = judge.build_input(h, OWNERS)
+        inp = judge.build_input(h, OWNERS, plain=True)
         w.site.homes[hid] = h
         w.site.inputs[inp.hash] = inp.text
         if stage == "screen":
@@ -180,7 +180,7 @@ def seed(w):
             w.answer(hid, vid, -thumb, T0 + 1000 * n + 5, undone_at=T0 + 1000 * n + 6)
     # p_c09 has been judged again since, on a price cut: the answer stays on the verdict it was given on.
     cut = a_home(9, "p_c09", 430_000, 3)
-    inp = judge.build_input(cut, OWNERS)
+    inp = judge.build_input(cut, OWNERS, plain=True)
     w.site.inputs[inp.hash] = inp.text
     w.site.verdicts["p_c09:r_new:assess"] = {"id": "p_c09:r_new:assess", "property_id": "p_c09", "stage": "assess",
                                              "tier": "maybe", "score": 61, "input_hash": inp.hash,
@@ -390,6 +390,7 @@ def test_the_judge_reads_the_kept_input_and_photos_as_the_run_gives_them():
     stored = Path("eval/p_c01/stored.json").read_text(encoding="utf-8")
     assert stored == w.site.inputs[w.site.verdicts["p_c01:r_old:final"]["input_hash"]], "the input byte for byte"
     seen = json.loads(Path(f"{d}/input.json").read_text(encoding="utf-8"))
+    assert [l.pop("ad") for l in seen["listings"]] == [1], "its ads by number, for what is copied from them"
     assert seen == {**json.loads(stored), "photos": [f"{d}/photos/01.jpg", f"{d}/photos/02.jpg"],
                     "photos_read": "2 of 2 photos could be read", "energy_scale": judge.energy_scale("flanders")}
     assert Path(f"{d}/photos/02.jpg").read_bytes() == Path("eval/p_c01/photos/02.jpg").read_bytes(), "the kept photo, in its folder"
@@ -422,6 +423,7 @@ def test_nothing_an_eval_s_judge_reads_says_what_was_answered():
     staged = Path(f"out/eval/{st['id']}")
     seen = json.loads((staged / "p_c01" / "input.json").read_text(encoding="utf-8"))
     assert seen["answers"] == [] and "notes" not in seen, "the hunt's own words on the home are not the judge's to read here"
+    assert [l.pop("ad") for l in seen["listings"]] == [1], "its ads by number, for what is copied from them"
     assert {k: v for k, v in seen.items() if k not in ("answers", "photos", "photos_read", "energy_scale")} == \
         {k: v for k, v in doc.items() if k not in ("answers", "notes")}, "all else is as it was judged"
     for p in staged.rglob("*"):
@@ -509,7 +511,7 @@ def test_the_final_call_reads_the_new_assessment_and_its_tier_is_the_case_s_new_
 
     def judge_with(b, v):    # p_c03's final call lowers it to no; p_c01's assessment is no opportunity any more
         if (b["id"], b["stage"]) == ("p_c03", "final"):
-            return verdict(tier="no", score=30, why="Lowered: damp in every photo")
+            return final(tier="no", score=30, why="Lowered: damp in every photo")
         if (b["id"], b["stage"]) == ("p_c01", "assess"):
             return verdict(tier="maybe", score=70)
         return v
@@ -670,7 +672,7 @@ def test_the_photos_an_input_names_are_the_ones_its_judge_was_given():
     c["listings"][0]["gone"] = True                     # every ad gone: theirs
     d = home(home_id="p_d", listings=[listing(source_id="5", n_photos=30), listing(source="site-e", source_id="6", n_photos=30)])
     for h, n in ((a, 5), (b, 3), (c, 3), (d, 40)):
-        inp = judge.build_input(h, OWNERS)
+        inp = judge.build_input(h, OWNERS, plain=True)
         assert evals.photos_named(json.loads(inp.text)) == inp.photo_urls and len(inp.photo_urls) == n, h["property"]["id"]
 
 
@@ -727,7 +729,7 @@ def test_a_case_from_a_reading_keeps_its_facts_and_takes_its_photos_from_the_sit
     doc = from_reading(w, "p_c04")
     w.call(["eval", "cases"])
     looks = json.loads(Path("eval/p_c04/looks.json").read_text(encoding="utf-8"))
-    assert looks == json.loads(judge.canonical(judge.build_input(w.site.homes["p_c04"], OWNERS).doc)), "what an assessor who looks would have been given"
+    assert looks == json.loads(judge.canonical(judge.build_input(w.site.homes["p_c04"], OWNERS, plain=True).doc)), "what an assessor who looks would have been given"
     assert doc["home"] == looks["home"]
 
 

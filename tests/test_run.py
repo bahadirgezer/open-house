@@ -14,7 +14,7 @@ from house.__main__ import main
 from house.site import Site
 from tests.fake_site import OWNER_HUNT, FakeSite, Killed
 from tests.homes import OWNERS, T0, WORDS, home, listing
-from tests.verdicts import facts, fit, verdict
+from tests.verdicts import facts, final, fit, verdict
 
 NOW = T0 + 60_000
 STEADY = {"head": "0" * 40, "files": {}}   # the run's code, the same at every step (tests/test_run_code.py measures a real one)
@@ -124,7 +124,7 @@ def drive(w, answers, transcript=None, limit=100, screen_answer=None):
 BAD = verdict(fit=fit(light={"score": 5, "basis": "photos", "note": "bright"}), why="x" * 141)
 A_MAYBE = verdict(tier="maybe", score=58)
 B_OPP = verdict(tier="opportunity", score=86, why="Garage and 1.4 km from Mechelen centre, EPC B, kitchen recent")
-B_FINAL = verdict(tier="opportunity", score=84, why="Confirmed: garage in the ad's facts, 1.4 km to centre, EPC B")
+B_FINAL = final()
 
 
 SONNET, OPUS = "claude-sonnet-5-6", "claude-opus-5-6"   # as the agents' files name them, the exact version
@@ -154,7 +154,8 @@ def expected_writes():
         ("/api/ingest", {"contract": 2, "run": running, "inputs": [{"hash": a.hash, "json": a.text}],
                          "verdicts": [row("p_a", a, "assess", A_MAYBE, SONNET)]}),
         ("/api/ingest", {"contract": 2, "run": running, "inputs": [{"hash": b.hash, "json": b.text}],
-                         "verdicts": [row("p_b", b, "final", B_FINAL, OPUS)]}),
+                         # The assessor's words, with the second judge's score; its own small answer beside them.
+                         "verdicts": [row("p_b", b, "final", {**B_OPP, "score": 84, "second": B_FINAL}, OPUS)]}),
         ("/api/ingest", {"contract": 2, "run": {**running, "status": "done", "finished": NOW,
                                                 "summary": "Lena&Tom: judged 2 (1 opportunity, 1 maybe), 0 waiting, 0 failed"},
                          # Its report of the hunt, in the finish's batch.
@@ -205,21 +206,19 @@ def test_killed_between_any_two_steps_the_run_carries_on():
 
 
 def test_the_site_gets_the_standout_and_the_facts_in_raw_as_the_judge_wrote_them():
-    """The rows of the site's lists read both from the verdict as the judge wrote it (`raw`); the final call's
-    are its own, and its verdict is the home's current one."""
+    """The final verdict keeps the assessor’s standout and facts in raw for the list."""
     let = facts(parking="extra", parking_price=25000, tenancy="let", let_until="2027-06")
     answers = full_answers()
     answers[("p_b", "assess")] = [{**B_OPP, "standout": "Top floor, terrace over the park", "facts": let}]
-    answers[("p_b", "final")] = [{**B_FINAL, "standout": "Terrace over the park", "facts": {**let, "parking_price": None}}]
     w = World()
     drive(w, answers)
     sent = {(v["property_id"], v["stage"]): v for body in w.site.ingests() for v in body.get("verdicts", [])}
     assert {k: (v["raw"]["standout"], v["raw"]["facts"]) for k, v in sent.items()} == {
         ("p_a", "assess"): (A_MAYBE["standout"], A_MAYBE["facts"]),
         ("p_b", "assess"): ("Top floor, terrace over the park", let),
-        ("p_b", "final"): ("Terrace over the park", {**let, "parking_price": None})}
+        ("p_b", "final"): ("Top floor, terrace over the park", let)}
     assert not any({"standout", "facts"} & set(v) for v in sent.values()), "only in raw: the site's verdict row is as it was"
-    assert w.site.current("p_b")["raw"]["standout"] == "Terrace over the park"
+    assert (w.site.current("p_b")["stage"], w.site.current("p_b")["raw"]["standout"]) == ("final", "Top floor, terrace over the park")
 
 
 @pytest.mark.parametrize("stage", ["screen", "assess", "final"])
@@ -234,7 +233,7 @@ def test_only_the_judge_reads_the_problems(stage, capsys):
         assert code == 1
         notes = folder / "screen.problems.txt"
     else:
-        bad = {**B_OPP, sentence: True, "tier": sentence, "score": [sentence]}
+        bad = {**(B_FINAL if stage == "final" else B_OPP), sentence: True, "tier": sentence, "score": [sentence]}
         answers["p_b", stage].insert(0, bad)
         said = "\n".join(drive(w, answers))
         notes = folder / "p_b" / f"{stage}.problems.txt"
@@ -428,12 +427,15 @@ def test_an_unsettled_opportunity_owes_only_its_final_call():
     inp = judge.build_input(b, OWNERS)
     w.site.inputs[inp.hash] = inp.text
     w.site.verdicts["p_b:r_old:assess"] = {"id": "p_b:r_old:assess", "property_id": "p_b", "stage": "assess",
-                                          "tier": "opportunity", "score": 81, "input_hash": inp.hash,
+                                          "tier": "opportunity", "score": 81, "input_hash": inp.hash, "raw": {**B_OPP, "tier": "maybe", "score": 79},
                                           "judge_version": judge.judge_version(WORDS), "run_started": NOW - 86_400_000}
-    transcript = drive(w, {("p_b", "final"): [verdict(tier="maybe", why="Lowered: the garage is named in no photo")]})
+    transcript = drive(w, {("p_b", "final"): [final(tier="maybe", score=62, why="Lowered: the garage is named in no photo")]})
     assert [(v["stage"], v["tier"]) for body in w.site.ingests() for v in body.get("verdicts", [])] == [("final", "maybe")]
     assessor = json.loads(Path(f"out/run/{RUN_ID}/{OWNER_HUNT}/p_b/assessor.json").read_text())   # kept: out/judge/ goes when the run ends
-    assert (assessor["tier"], assessor["score"]) == ("opportunity", 81)
+    assert assessor == {**B_OPP, "score": 81}, "its assessor's whole answer, with the tier and the score that stand on the site"
+    (sent,) = [v for body in w.site.ingests() for v in body.get("verdicts", [])]
+    assert sent["raw"] == {**B_OPP, "tier": "maybe", "score": 62, "why": "Lowered: the garage is named in no photo",
+                           "second": final(tier="maybe", score=62, why="Lowered: the garage is named in no photo")}
     assert any(f"judge p_b final {OWNER_HUNT}" in t and "assessor.json" in t for t in transcript)
     assert not any("judge screen" in t for t in transcript), "a home owed only its final call is not screened again"
     assert transcript[-1].endswith("done: Lena&Tom: judged 1 (1 maybe), 0 waiting, 0 failed")
@@ -452,7 +454,7 @@ def test_a_run_says_which_homes_it_judged_again_for_a_new_judge_and_what_they_we
                                          "judge_version": "0123456789ab", "run_started": NOW - 86_400_000}
     transcript = drive(w, {("p_a", "assess"): [verdict(tier="maybe")],
                            ("p_b", "assess"): [verdict(tier="opportunity", score=78)],
-                           ("p_b", "final"): [verdict(tier="opportunity", score=77)]})
+                           ("p_b", "final"): [final(score=77)]})
     assert transcript[-1].endswith("done: Lena&Tom: judged 2 (1 opportunity, 1 maybe), 1 of them again for a new judge "
                                    "(1 opportunity before), 0 waiting, 0 failed"), transcript[-1]
 
@@ -466,15 +468,15 @@ def test_opportunities_beyond_the_finals_of_a_run_wait_without_taking_the_budget
         w.site.inputs[inp.hash] = inp.text
         w.site.verdicts[f"{hid}:r_old:assess"] = {
             "id": f"{hid}:r_old:assess", "property_id": hid, "stage": "assess", "tier": "opportunity",
-            "score": score, "input_hash": inp.hash, "judge_version": judge.judge_version(WORDS), "run_started": NOW - 86_400_000}
-    transcript = drive(w, {("p_b", "final"): [verdict(tier="maybe", why="Lowered: the garage is named in no photo")]})
+            "score": score, "input_hash": inp.hash, "raw": B_OPP, "judge_version": judge.judge_version(WORDS), "run_started": NOW - 86_400_000}
+    transcript = drive(w, {("p_b", "final"): [final(tier="maybe", score=62, why="Lowered: the garage is named in no photo")]})
     assert [(v["property_id"], v["stage"]) for body in w.site.ingests() for v in body.get("verdicts", [])] == [("p_b", "final")]
     assert transcript[-1].endswith("done: Lena&Tom: judged 1 (1 maybe), 0 waiting, 0 failed, 1 opportunity waits for a final call")
 
 
 def test_a_final_may_not_raise_what_the_assessor_said():
     w = World(site_homes=homes()[1:])
-    answers = {("p_b", "assess"): [verdict(tier="opportunity")], ("p_b", "final"): [verdict(tier="opportunity")]}
+    answers = {("p_b", "assess"): [verdict(tier="opportunity")], ("p_b", "final"): [final()]}
     drive(w, answers)  # confirming is fine
     assert [v["stage"] for body in w.site.ingests() for v in body.get("verdicts", [])] == ["assess", "final"]
 
@@ -694,7 +696,7 @@ def test_final_calls_wait_for_every_assessment_and_go_to_the_best_first(monkeypa
     monkeypatch.setattr(run, "AT_ONCE", 1)     # one home at a time: p_a's opportunity is known before p_b is judged
     w = World()
     answers = {("p_a", "assess"): [verdict(tier="opportunity", score=79)], ("p_b", "assess"): [B_OPP],
-               ("p_b", "final"): [B_FINAL], ("p_a", "final"): [verdict(tier="opportunity", score=77)]}
+               ("p_b", "final"): [B_FINAL], ("p_a", "final"): [final(score=77)]}
     transcript = drive(w, answers)
     assert [(v["property_id"], v["stage"]) for b in w.site.ingests() for v in b.get("verdicts", [])] == [
         ("p_a", "assess"), ("p_b", "assess"), ("p_b", "final")]

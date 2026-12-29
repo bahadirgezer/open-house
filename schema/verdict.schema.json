@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://house.example/schema/verdict-1.json",
   "title": "A judge's verdict on one home",
-  "description": "What a judge writes, one JSON object per home and stage (screen, assess or final). Checked by `python -m house verdict` before it is sent, and by the site again. Rules this file cannot say, checked beside it in house/schema.py: `why` and `standout` are one line; `standout` names none of the home's bedrooms, m², energy label, kWh, distance or price; in `fit`, `basis` is null exactly when `score` is; in `facts`, `parking_price` goes only with \"extra\" and `let_until` only with \"let\", as YYYY-MM; assess and final carry `fit`, `standout` and `facts`, a screen does not; a screen is always `no` and names `rule` and `evidence`, which assess and final leave out; a final never ranks the home above the assessor's tier.",
+  "description": "A verdict for one home and stage (screen, assess or final). The second judge writes a shorter answer (final.schema.json), which the program combines with the assessment. Checked by `python -m house verdict` before it is sent, and by the site again. Rules this file cannot say, checked beside it in house/schema.py: `why` and `standout` are one line; `standout` names none of the home's bedrooms, m², energy label, kWh, distance or price; in `fit`, `basis` is null exactly when `score` is; in `facts`, `parking_price` goes only with \"extra\" and `let_until` only with \"let\", as YYYY-MM; assess and final carry `fit`, `standout` and `facts`, a screen does not, nor `checks`; every place that `checks` names is looked up (house/checks.py), and an entry with one that does not hold is left out, never refused; a screen is always `no` and names `rule` and `evidence`, which assess and final leave out; a final never ranks the home above the assessor's tier.",
   "type": "object",
   "additionalProperties": false,
   "required": ["tier", "score", "why", "tradeoffs", "unknowns", "red_flags", "energy"],
@@ -75,13 +75,17 @@
       "required": ["parking", "parking_price", "tenancy", "let_until"],
       "properties": {
         "parking": {
-          "description": "included: a garage or parking place comes with the home, even when another is offered on top. extra: one is offered on top of the price. none: the ad says there is none. unknown: it does not say.",
+          "description": "included: a garage or parking place comes with the home, even when another of the same kind is offered on top. extra: one is offered on top of the price. none: the ad says there is none. unknown: it does not say.",
           "enum": ["included", "extra", "none", "unknown"]
         },
         "parking_price": {
           "description": "The euros the ad asks for that place: only with \"extra\", and only when the ad names a price; else null.",
           "type": ["integer", "null"],
           "minimum": 1
+        },
+        "parking_kind": {
+          "description": "Required for new assessments. Of the place in parking, only with \"included\" or \"extra\": closed (a garage, a box, a place in or under a building, covered or locked), open (a carport, a driveway, a courtyard, outside), unsaid (neither the words nor a photo say). When both can be had, closed, and parking and parking_price speak of that one. Else null.",
+          "enum": ["closed", "open", "unsaid", null]
         },
         "tenancy": {
           "description": "free: no tenant stays after the sale. let: it is sold with a tenant in it. unknown: the ad does not say.",
@@ -90,6 +94,35 @@
         "let_until": {
           "description": "The month the lease ends, as YYYY-MM (\"2027-06\"): only with \"let\", and only when the ad names an end; else null.",
           "type": ["string", "null"]
+        }
+      }
+    },
+    "checks": {
+      "description": "Assess and final only. Things to check: what the ads or the photos show that the hunt would else find out too late, each with where it is to be seen. The weightiest first; none is an answer too. Older verdicts have no such field.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["where", "remark", "check"],
+        "properties": {
+          "where": {
+            "description": "One place, or two when two things clash.",
+            "type": "array",
+            "items": {"$ref": "#/$defs/place"}
+          },
+          "remark": {
+            "description": "The thing itself, in one sentence.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "check": {
+            "description": "What to ask the agent, or to look at on a visit.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
         }
       }
     },
@@ -107,6 +140,10 @@
     }
   },
   "$defs": {
+    "place": {
+      "description": "Where a thing to check is to be seen: {\"ad\": 1, \"words\": \"...\"}, the ad's number and at most 200 characters copied from its description in one unbroken piece; or {\"photo\": 4}, a photo's number. Code adds `listing` (the ad's key) or `url` (the photo's address); a judge that keeps another's entry copies them with it, and never writes its own.",
+      "type": "object"
+    },
     "tag": {
       "description": "A short label the site draws as a tag.",
       "type": "string",

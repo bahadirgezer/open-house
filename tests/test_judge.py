@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from house import judge, run
 from tests.homes import HOME_ID, OWNERS, T0, WORDS, home, listing, row
 from tests.test_listing import OUTDOORS
+from tests.verdicts import verdict
 
 JV = "0123456789ab"
 
@@ -16,7 +17,7 @@ JV = "0123456789ab"
 # ---------------------------------------------------------------- who the judge is
 
 def _copy_judge_files(tmp_path):
-    for rel in ("config/context.md", "schema/verdict.schema.json"):
+    for rel in ("config/context.md", "schema/verdict.schema.json", "schema/final.schema.json"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(judge.ROOT / rel, tmp_path / rel)
     agents = tmp_path / ".claude" / "agents"
@@ -32,7 +33,7 @@ def test_the_judge_version_is_12_hex_and_a_changed_comma_changes_it(tmp_path):
     assert len(first) == 12 and int(first, 16) >= 0
     assert judge.judge_version(WORDS, root) == first
     assert judge.judge_version(WORDS.replace(".", ",", 1), root) != first, "a changed comma in the guidance"
-    for rel in ("config/context.md", ".claude/agents/final-call.md", "schema/verdict.schema.json"):
+    for rel in ("config/context.md", ".claude/agents/final-call.md", "schema/verdict.schema.json", "schema/final.schema.json"):
         f = root / rel
         before = f.read_bytes()
         f.write_bytes(before.replace(b".", b",", 1))
@@ -125,14 +126,34 @@ def test_the_input_is_the_documented_document():
     assert doc["answers"] == [{"at": "2026-11-16", "thumb": -1, "reason": "price", "because": "too dear for the area"}]
 
 
-def test_facts_are_merged_preferring_a_stated_value_and_disagreements_are_kept_by_source():
-    a = listing(epc_kwh=None, garage_box=None, bedrooms=3)
-    b = listing(source="site-e", source_id="MK40A", detail="mail", epc_kwh=118, garage_box=1, bedrooms=4, living_m2=None)
+def test_facts_are_merged_preferring_a_stated_value_and_unsettled_values_are_kept_by_source():
+    a = listing(epc_kwh=None, garage_box=None, bedrooms=3, description="Een ruime woning.")
+    b = listing(source="site-e", source_id="MK40A", description="Een ruime woning.", epc_kwh=118, garage_box=1, bedrooms=4, living_m2=None)
     facts = judge.build_input(home(listings=[a, b]), OWNERS).doc["home"]
     assert facts["epc_kwh"] == 118 and facts["garage_box"] == 1, "a stated value wins over none"
     assert facts["bedrooms"] == {"site-a": 3, "site-e": 4}, "never picked silently"
     assert facts["living_m2"] == 140 and facts["sources"] == ["site-a", "site-e"]
     assert facts["street"] == "Voorbeeldstraat"
+    mail = listing(source="site-e", detail="mail", epc_kwh=118, bedrooms=4, description=None)
+    facts = judge.build_input(home(listings=[a, mail]), OWNERS).doc["home"]
+    assert facts["bedrooms"] == 3 and facts["epc_kwh"] == 118, "an alert fills gaps only"
+
+
+def test_what_the_ads_contradict_is_settled_and_said_and_only_what_weighs_sends_a_home_back():
+    """Keep the earlier verdict where only the spelling changed."""
+    said = home(listings=[listing(epc_label="A", epc_kwh=60, description="Appartement met EPC C, nabij het station.")])
+    now, before = judge.build_input(said, OWNERS), judge.build_input(said, OWNERS, plain=True)
+    assert (now.doc["home"]["epc_label"], now.doc["home"]["epc_kwh"]) == ("C", None) and (before.doc["home"]["epc_label"], before.doc["home"]["epc_kwh"]) == ("A", 60)
+    assert now.doc["settled"][0] == "energy label: C, in the text; Site A's form says A." and "settled" not in before.doc
+    assert [i.hash for i in judge.inputs(said, OWNERS)] == [now.hash], "a verdict given on an A is given again"
+    spelt = home(listings=[listing(condition="GOOD"), listing(source="site-b", source_id="1", condition="Zeer goede staat", street="Voorbeeldstraat 12")])
+    now, before = judge.build_input(spelt, OWNERS), judge.build_input(spelt, OWNERS, plain=True)
+    assert now.hash != before.hash and [i.hash for i in judge.inputs(spelt, OWNERS)] == [now.hash, before.hash], "an address written two ways sends nobody back"
+    assert judge.judged_on({**spelt, "verdict": {"input_hash": before.hash}}, OWNERS)
+    for h, stands in ((said, False), (spelt, True)):
+        h["verdict"] = {"input_hash": judge.build_input(h, OWNERS, plain=True).hash}
+        h["listings"][0]["data"]["floor"] = 2
+        assert judge.judged_on(h, OWNERS) is stands, "the same rule for a verdict given before the ads carried their forms"
 
 
 def test_the_property_row_fills_what_no_listing_states():
@@ -175,16 +196,40 @@ def test_the_hash_is_the_same_on_any_machine_and_changes_with_the_price(tmp_path
     assert judge.build_input(home(listings=[listing(photos=["https://img/x.jpg"])]), OWNERS).hash != here.hash, "photo URLs are"
 
 
-def test_an_ads_own_facts_on_its_outdoor_space_are_no_part_of_what_a_judge_sees():
-    """They came to an ad's record later: a home whose ads are read again with them is not judged again for it. Its words are, and a
-    home judged without them is."""
-    plain, told = listing(), listing(**OUTDOORS)
-    was = judge.build_input(home(listings=[plain]), OWNERS)
-    assert judge.build_input(home(listings=[told]), OWNERS).text == was.text
-    verdict = {"input_hash": was.hash}
-    assert judge.judged_on(home(listings=[told], verdict=verdict), OWNERS)
+def test_a_verdict_before_form_stands_until_a_new_price_ad_or_answer():
+    was = judge.build_input(home(), OWNERS)
+    before = judge.standing(WORDS)["judges"]
+    verdict = v(jv=before[-2], input_hash=was.hash, score=70)
+    ad = listing(**OUTDOORS)
+    same = home(listings=[ad], verdict=verdict)
+    q = judge.queue([row(same)], OWNERS, judge.judge_version(WORDS), also=tuple(before))
+    assert not judge.settle(q, Homes([same]), OWNERS).items
+    for changed in (home(listings=[listing(price=470000, **OUTDOORS)], price=470000, verdict=verdict),
+                    home(listings=[ad, listing(source="site-b", source_id="V2")], verdict=verdict),
+                    home(listings=[ad], answers=[{"at": T0, "thumb": 1}], verdict=verdict)):
+        plan = judge.settle(q, Homes([changed]), OWNERS, read_input={was.hash: was.text}.get)
+        assert [(i.mode, i.reason) for i in plan.items] == [("assess", "input")]
+        assert judge.given_on(changed, OWNERS, None).doc["listings"][0]["form"]["terrace_faces"] == "south-west"
     mute = {"input_hash": judge.build_input(home(listings=[listing(description=None)]), OWNERS).hash}
-    assert not judge.judged_on(home(listings=[plain], verdict=mute), OWNERS)
+    assert not judge.judged_on(home(listings=[ad], verdict=mute), OWNERS)
+
+
+def test_each_ad_keeps_its_own_form_even_when_gone():
+    h = home(listings=[listing(floor=0, **OUTDOORS),
+                       listing(source_id="2", terrace=False, garden=False, front_faces="ne", back_faces=""),
+                       listing(source_id="3", garden_faces="")])
+    h["listings"][1]["gone"] = True
+    inp = judge.build_input(h, OWNERS)
+    live, gone, empty = judge.for_judge(inp, None)["listings"]
+    expected = dict(floor=0, balcony=False, terrace=True, terrace_m2=12, terrace_faces="south-west",
+                    garden=True, garden_m2=63, garden_faces="south", front_faces="north", back_faces="south")
+    assert list(live["form"].items()) == list(expected.items())
+    assert gone["gone"] and gone["form"] == {"terrace": False, "garden": False, "front_faces": "north-east"}
+    assert "form" not in empty and not expected.keys() & inp.doc["home"].keys()
+    assert json.loads(inp.text)["listings"][0]["form"] == expected
+    h["verdict"] = {"input_hash": inp.hash}
+    h["listings"][0]["data"]["terrace_faces"] = "nw"
+    assert not judge.judged_on(h, OWNERS, {inp.hash: inp.text}.get)
 
 
 def test_what_the_judge_reads_says_how_many_photos_could_be_read():
@@ -192,6 +237,7 @@ def test_what_the_judge_reads_says_how_many_photos_could_be_read():
     doc = judge.for_judge(inp, {"files": ["out/photos/p/01.jpg"] * 12, "of": 20, "read": 12})
     assert doc["photos_read"] == "12 of 12 photos could be read (the ad has 20; only the first 12 are fetched)"
     assert judge.for_judge(inp, {"files": [], "of": 7, "read": 5})["photos_read"] == "5 of 7 photos could be read"
+    assert [l.pop("ad") for l in doc["listings"]] == [1], "the number that a judge calls the ad by"
     assert {k: v for k, v in doc.items() if k not in ("photos", "photos_read", "energy_scale")} == inp.doc
 
 
@@ -339,7 +385,7 @@ def test_settling_reads_each_home_once_and_judges_only_a_changed_input():
     for h, price in ((same, 445000), (moved, 430000), (opp_same, 445000), (opp_moved, 420000)):
         judged_on = judge.build_input(home(home_id=h["property"]["id"]), OWNERS).hash
         h["listings"][0]["data"]["price"] = price
-        h["verdict"] = {"id": "x", "stage": "assess", "score": 80, "judge_version": JV, "input_hash": judged_on,
+        h["verdict"] = {"id": "x", "stage": "assess", "score": 80, "judge_version": JV, "input_hash": judged_on, "raw": verdict(),
                         "tier": "opportunity" if h in (opp_same, opp_moved) else "maybe"}
     new = home(home_id="p_e")
     homes = Homes([same, moved, opp_same, opp_moved, new])
@@ -474,7 +520,7 @@ def test_only_the_best_unsettled_opportunities_get_a_final_and_the_rest_take_no_
     unsettled = []
     for name, score in (("p_x", 70), ("p_y", 90), ("p_z", 81)):
         h = home(home_id=name)
-        h["verdict"] = {"id": "x", "stage": "assess", "score": score, "judge_version": JV, "tier": "opportunity",
+        h["verdict"] = {"id": "x", "stage": "assess", "score": score, "judge_version": JV, "tier": "opportunity", "raw": verdict(),
                         "input_hash": judge.build_input(h, OWNERS).hash}
         unsettled.append(h)
     fresh = home(home_id="p_new")
@@ -512,7 +558,7 @@ def test_the_photo_judges_know_both_shapes_of_around():
     for words in ("`city`", "`station`", "`places`", "`name`", "`km`", "`nearest`",
                   "in the order they were added", "weighs nothing", "straight line"):
         assert words in bullet, words
-    assert "| `location` | Straight-line km to the places in `around`" in assessor
+    assert "`location`: the straight-line km to the places in `around`" in assessor
     final = flat(".claude/agents/final-call.md")
     assert "`around.places`" in final and "weighs nothing" in final
 

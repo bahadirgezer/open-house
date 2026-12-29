@@ -59,7 +59,7 @@ BEFORE = {"p_answered": "8be8c11bf40500c7", "p_quiet": "b4d99845c8aa2932"}
 
 def test_the_owners_input_is_unchanged():
     for h in fixtures():
-        assert judge.build_input(h, OWNERS).hash[:16] == BEFORE[h["property"]["id"]], h["property"]["id"]
+        assert judge.build_input(h, OWNERS, plain=True).hash[:16] == BEFORE[h["property"]["id"]], h["property"]["id"]
 
 
 def test_a_guidance_edit_changes_that_hunts_judge(tmp_path):
@@ -86,7 +86,7 @@ def test_the_guidance_is_hashed_as_a_part_named_guidance():
         h.update(b"%d:%s\n%d:" % (len(name), name.encode(), len(body)))
         h.update(body)
     assert judge.judge_version("Ground floor.\n") == h.hexdigest()[:12]
-    assert [f.name for f in judge.judge_files()] == ["context.md", "assessor.md", "final-call.md", "verdict.schema.json"]
+    assert [f.name for f in judge.judge_files()] == ["context.md", "assessor.md", "final-call.md", "verdict.schema.json", "final.schema.json"]
 
 
 def test_stations_change_only_the_homes_they_move():
@@ -263,6 +263,6 @@ def test_the_floor_is_in_no_input():
     at_80 = replace(OWNERS, alert_floor=80)
     for h in fixtures():
         assert judge.build_input(h, at_80).hash == judge.build_input(h, OWNERS).hash, h["property"]["id"]
-        assert judge.build_input(h, at_80).hash[:16] == BEFORE[h["property"]["id"]], h["property"]["id"]
+        assert judge.build_input(h, at_80, plain=True).hash[:16] == BEFORE[h["property"]["id"]], h["property"]["id"]
     assert judge.judge_version(at_80.guidance) == judge.judge_version(OWNERS.guidance)
     assert judge.screen_version(at_80.guidance) == judge.screen_version(OWNERS.guidance)

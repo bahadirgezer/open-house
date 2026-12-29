@@ -97,6 +97,8 @@ hidden	tests/fixtures/names.json	U+202E	the test is that it is refused
 hidden	tests/fixtures/names.json	U+FEFF	the test is that it is refused
 e-mail	tests/test_reading.py	jan@voorbeeld.be	made up
 phone	tests/test_reading.py	09 123 45 67	made up
+phone	tests/test_checks.py	0470 12 34 56	made up, to be refused in a check
+phone	tests/test_checks.py	+32 470 12 34 56	made up, to be refused in a check
 e-mail	tools/leakcheck-allow.txt	*	this list
 coordinates	tests/test_plot.py	4.00002, 50.00001	corners of made-up plots at 50.0, 4.0, in a field
 coordinates	tests/test_plot.py	4.0001, 50.00005	corners of made-up plots at 50.0, 4.0, in a field

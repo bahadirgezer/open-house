@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://house.example/schema/final-1.json",
+  "title": "The second judge's answer on one home",
+  "description": "What the final call writes: it confirms the assessor's opportunity or lowers it, and rewrites nothing. Code makes the home's verdict of the two (house/judge.py after_final): the assessor's words, with this tier and score, and this `why` in the place of the assessor's where it lowers the home. Checked by `python -m house verdicts` before anything is sent. A rule this file cannot say, checked beside it in house/schema.py: the tier is the assessor's or below it, and every text is one line.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tier", "score", "why"],
+  "properties": {
+    "tier": {
+      "description": "The assessor's tier, or one below it.",
+      "enum": ["opportunity", "maybe", "no"]
+    },
+    "score": {
+      "description": "A whole number: 75 to 100 for an opportunity, 40 to 74 for a maybe, 0 to 39 for a no.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "why": {
+      "description": "One line: what was checked, or the reason the home is lowered, which its people then read in the place of the assessor's.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "checks": {
+      "description": "Only where the assessor missed something that weighs: at most two entries, each with where it is to be seen. Left out when there is none.",
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "where",
+          "remark",
+          "check"
+        ],
+        "properties": {
+          "where": {
+            "description": "One place, or two when two things clash.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/place"
+            }
+          },
+          "remark": {
+            "description": "The thing itself, in one sentence.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "check": {
+            "description": "What to ask the agent, or to look at on a visit.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "place": {
+      "description": "Where a thing to check is to be seen: {\"ad\": 1, \"words\": \"...\"}, the ad's number and at most 200 characters copied from its description in one unbroken piece; or {\"photo\": 4}, a photo's number. Code adds `listing` (the ad's key) or `url` (the photo's address); a judge that keeps another's entry copies them with it, and never writes its own.",
+      "type": "object"
+    }
+  }
+}

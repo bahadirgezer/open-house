@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from house import judge, schema, screen
+from house import checks, judge, schema, screen
 from house.sun import orient
+from tests.verdicts import verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,21 +34,20 @@ def test_the_phrases_that_a_standout_may_be_are_taken(read):
 
 def test_the_assessor_is_shown_answers_that_stand(read):
     text = read(".claude/agents/assessor.md")
-    example = json.loads(text.split("```json\n", 1)[1].split("```", 1)[0])
-    assert schema.check_verdict(example, "assess") == []
-    standouts = re.findall(r"`([^`]+)`", between(text, "- `standout`:", "Never its"))
-    whys = re.findall(r"`([^`]+)`", between(text, "  Good:", "Bad:"))
-    labels = re.findall(r"`([^`]+)`", between(text, "sentences, no full stops:", "`unknowns` are"))
-    notes = re.findall(r'"([^"]+)"', between(text, "at most 80 characters, not a sentence:", "**What to look"))
-    energy = re.findall(r"`(Flanders[^`]+)`", re.sub(r"\n +", " ", text))
-    assert [len(x) for x in (standouts, whys, labels, notes, energy)] == [2, 1, 3, 3, 2]
-    for key, some in (("standout", standouts), ("why", whys), ("energy", energy)):
-        for phrase in some:
-            assert schema.check_verdict({**example, key: phrase}, "assess") == [], phrase
-    for phrase in labels:
-        assert schema.check_verdict({**example, "tradeoffs": [phrase]}, "assess") == [], phrase
-    for phrase in notes:
-        assert schema.check_verdict({**example, "fit": {**example["fit"], "location": {"score": 3, "basis": "facts", "note": phrase}}}, "assess") == [], phrase
+    shape = between(text, '"tier": "opportunity"', '```')
+
+    def phrase(key):
+        return "x" * int(re.search(rf'"{key}": [^(]*\((\d+)', shape)[1])
+
+    example = verdict(why=phrase("why"), standout=phrase("standout"), energy=phrase("energy"),
+                      **{k: [phrase(k)] * 4 for k in ("tradeoffs", "unknowns", "red_flags")})
+    example["fit"]["location"]["note"] = phrase("note")
+    where = {"ad": 1, "words": phrase("words")}
+    example["checks"] = [{"where": [where], "remark": phrase("remark"), "check": phrase("check")}] * 5
+    assert len(where["words"]) <= checks.MOST
+    assert schema.check_answer(example, "assess") == []
+    energy, = re.findall(r"`(Flanders[^`]+)`", " ".join(text.split()))
+    assert schema.check_answer(verdict(energy=energy), "assess") == []
 
 
 def test_the_ads_that_disagree_stand_in_an_input_as_the_assessor_is_told(read):

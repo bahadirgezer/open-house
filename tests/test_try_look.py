@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+from subprocess import run as run_node
 
 import pytest
 
@@ -21,6 +22,29 @@ def test_an_example_home_leaves_the_rows_that_the_example_has_of_it(monkeypatch,
     of = {t: [r for r in rows[t] if r.get("property_id", r.get("id")) == own] for t in ("properties", "listings", "events", "sun")}
     assert {t: [{**r, "looked_up_at": 0} if t == "sun" else r for r in look[t]] for t in of} == {t: [{**r, "looked_up_at": 0} if t == "sun" else r for r in of[t]] for t in of}
     assert look["made_up"] and look["guidance"] == rows["guidance"] and look["hunt"]["places"] == rows["hunt"]["places"] and look["lacks"] == []
+
+
+def test_things_to_check_from_the_judges_files_to_the_page(monkeypatch, out):
+    name = "02-honest-one"
+    answers = claude(monkeypatch, name).answers
+    first = answers["assessor-reading.1"]
+    words = {"where": [{"ad": 1, "words": "met lift"}], "remark": "The lift is shared.", "check": "Ask about the service charge."}
+    first["wrote"] = json.dumps({**json.loads(first["wrote"]), "checks": [words, {**words, "where": [{"photo": 99}]}]})
+    photo = {"where": [{"photo": 1}], "remark": "The window is low.", "check": "Measure the sill."}
+    answers["final-call.1"]["wrote"] = json.dumps({"tier": "opportunity", "score": 83, "why": "Confirmed.", "checks": [photo]})
+    assert main(["try", f"examples/{name}"]) == 0
+    file, = out.glob(f"{name}-*.json")
+    # Use Look's database and the site's page without opening a socket.
+    page = run_node(["node", "--import", "./site/worker/lib/text-modules.mjs", "--input-type=module", "-e", """
+        import { fill, rows } from './bench/example-load.mjs';
+        import { browse, session } from './site/worker/lib/testdb.ts';
+        const env = await fill(rows(), [process.argv[1]]);
+        const res = await browse(env, '/p/' + process.argv[2], { headers: { cookie: await session(env) } });
+        console.log(await res.text());
+    """, str(file), HOMES[name].id], cwd=examples.EXAMPLES.parent, check=True, text=True, stdout=subprocess.PIPE).stdout
+    block = page.split("<h3>Things to check</h3>", 1)[1].split("</ul>", 1)[0]
+    assert block.count("<li>") == 2 and "“met lift”" in block and 'href="#ph-1"' in block
+    assert words["check"] in block and photo["check"] in block
 
 
 def test_a_home_of_one_s_own_leaves_its_wishes_places_and_photos(monkeypatch, mine, out):  # noqa: F811

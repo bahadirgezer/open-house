@@ -748,7 +748,7 @@ def cmd_verdicts(ctx: run.Ctx) -> int:
         except (ValueError, UnicodeDecodeError) as e:
             code = max(code, _reject(ctx, st, c, stage, file, [f"the file is not JSON: {e}"], said.append))
             continue
-        problems = schema.check_verdict(v, stage, c["stages"]["assess"]["tier"] if stage == "final" else None)
+        problems = schema.check_answer(v, stage, c["stages"]["assess"]["tier"] if stage == "final" else None)
         if problems:
             code = max(code, _reject(ctx, st, c, stage, file, problems, said.append))
             continue

@@ -131,6 +131,7 @@ class FakeSite:
         self.unread = False               # kind=readings hands out homes only where a test says so: else every home of every test would have its photos fetched
         self.home_reads: dict = {}        # home id -> its `home_reads` row, as POST /api/readings left it
         self.gives_reading = True         # whether kind=home hands the reading out where it is asked for; a site from before says nothing of it
+        self.gives_raw = True             # whether kind=home gives an opportunity's whole answer with it until its final call; a site from before gives its tier and score
         self.refuse_reads: set = set()    # homes whose reading, as it was read from their photos, is refused
         self.stale = 0                    # scores that no longer stand: `rescore` makes eight anew
         self.writes: list = []            # (path, body) of every write that landed
@@ -783,7 +784,8 @@ class FakeSite:
                 read = self.home_reads.get(h["property"]["id"]) or {}
                 home["reading"] = copy.deepcopy({k: read[k] for k in ("at", "ads", "reading")}) if read.get("reading") and not read.get("why") else None
             return 200, {**home, "notes": notes, "verdict": None if v is None else
-                         {**{k: v[k] for k in ("id", "stage", "tier", "score", "input_hash", "judge_version")}, "places": v.get("places")},
+                         {**{k: v[k] for k in ("id", "stage", "tier", "score", "input_hash", "judge_version")}, "places": v.get("places"),
+                          **({"raw": copy.deepcopy(v["raw"])} if self.gives_raw and v.get("raw") and (v["stage"], v["tier"]) == ("assess", "opportunity") else {})},
                          "judged": [{k: x[k] for k in ("stage", "tier", "input_hash", "judge_version")} for x in self.given(h["property"]["id"], params["hunt"])[1:]]}
         if kind == "answers":    # as store.ts stateAnswers: the hunt's latest answer not taken back, per home, with its verdict
             stands: dict = {}
