@@ -42,17 +42,17 @@ def leads(files: dict[str, bytes], folder: str, link: str) -> bool:
 
 
 def test_there_are_two(zips):
-    assert set(zips) == {"house-hunting-skill.zip", "open-house-plugin.zip"}
+    assert set(zips) == {"open-house-skill.zip", "open-house-plugin.zip"}
 
 
 def test_the_skill_is_one_folder_with_the_words_that_were_tested(zips):
-    its = zips["house-hunting-skill.zip"]
-    assert {name.split("/")[0] for name in its} == {"house-hunting"} and its["house-hunting/SKILL.md"] == (pack.SKILL / "SKILL.md").read_bytes()
-    assert {name for name in its if "/notes/" in name} == {f"house-hunting/notes/{f.name}" for f in (pack.SKILL / "notes").iterdir()}
-    assert all(name.endswith((".md", ".txt")) and "/." not in name for name in its) and b"MIT License" in its["house-hunting/LICENSE.txt"]
-    head = dict(line.split(": ", 1) for line in re.match(rb"---\n(.*?)\n---\n", its["house-hunting/SKILL.md"], re.S)[1].decode().splitlines())
-    assert head["name"] == "house-hunting" and len(head["description"]) <= 1024 and not re.search(r"[<>]", head["description"])
-    assert all(leads(its, "house-hunting", link) for link in links(its["house-hunting/SKILL.md"]))
+    its = zips["open-house-skill.zip"]
+    assert {name.split("/")[0] for name in its} == {"open-house"} and its["open-house/SKILL.md"] == (pack.SKILL / "SKILL.md").read_bytes()
+    assert {name for name in its if "/notes/" in name} == {f"open-house/notes/{f.name}" for f in (pack.SKILL / "notes").iterdir()}
+    assert all(name.endswith((".md", ".txt")) and "/." not in name for name in its) and b"MIT License" in its["open-house/LICENSE.txt"]
+    head = dict(line.split(": ", 1) for line in re.match(rb"---\n(.*?)\n---\n", its["open-house/SKILL.md"], re.S)[1].decode().splitlines())
+    assert head["name"] == "open-house" and len(head["description"]) <= 1024 and not re.search(r"[<>]", head["description"])
+    assert all(leads(its, "open-house", link) for link in links(its["open-house/SKILL.md"]))
 
 
 def test_the_plugin_is_one_folder_with_everything_of_ours(zips):
@@ -61,7 +61,7 @@ def test_the_plugin_is_one_folder_with_everything_of_ours(zips):
     for f in pack.PLUGIN.rglob("*"):
         if f.is_file() and f.name != ".DS_Store":
             assert its[f"open-house/{f.relative_to(pack.PLUGIN).as_posix()}"] == f.read_bytes()
-    assert [name for name in its if name.endswith("/SKILL.md")] == ["open-house/skills/house-hunting/SKILL.md"]
+    assert [name for name in its if name.endswith("/SKILL.md")] == ["open-house/skills/open-house/SKILL.md"]
     assert all(leads(its, "open-house", link) for link in links(its["open-house/README.md"]))
 
 
@@ -88,7 +88,7 @@ def test_the_same_files_give_the_same_zip(tmp_path):
 def test_what_a_mac_leaves_in_a_folder_stays_out(tmp_path, monkeypatch):
     shutil.copytree(pack.PLUGIN, tmp_path / "open-house")
     (tmp_path / "open-house" / ".DS_Store").write_bytes(b"\0")
-    (tmp_path / "open-house" / "skills" / "house-hunting" / "notes" / ".DS_Store").write_bytes(b"\0")
+    (tmp_path / "open-house" / "skills" / "open-house" / "notes" / ".DS_Store").write_bytes(b"\0")
     monkeypatch.setattr(pack, "PLUGIN", tmp_path / "open-house")
-    monkeypatch.setattr(pack, "SKILL", tmp_path / "open-house" / "skills" / "house-hunting")
+    monkeypatch.setattr(pack, "SKILL", tmp_path / "open-house" / "skills" / "open-house")
     assert not [name for name in [*pack.skill(), *pack.plugin()] if ".DS_Store" in name]

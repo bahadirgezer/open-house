@@ -14,7 +14,7 @@ A listing is a dict with the fields you have, whatever they are called: the mode
     id                                  comes back with the answer, and isn't sent
     price, asking_price, vraagprijs …   what the home costs (PRICES), for the sum with what has to be bought along with it (house/ads.py). `currency`, if you have it, says in what
 
-The question is the prompt of the skill, plugins/open-house/skills/house-hunting/prompt.md, word for word, with the notes on buying in the home's country where there are any. The model
+The question is the prompt of the skill, plugins/open-house/skills/open-house/prompt.md, word for word, with the notes on buying in the home's country where there are any. The model
 reads words only: links to photos stay out. It gets no tools, and what it answers is printed without the signs that steer a terminal. docs/parts.md says the rest. It needs Python alone."""
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ from house.ask import HOME, Refused, clean, plain
 
 HERE = Path(__file__).resolve().parent
 # The prompt and the notes have one place, the skill. The wheel takes them from there (pyproject.toml), and then they lie beside this file.
-SKILL = next((at for at in (HERE / "skill", HERE.parent / "plugins" / "open-house" / "skills" / "house-hunting") if (at / "prompt.md").is_file()), HERE / "skill")
+SKILL = next((at for at in (HERE / "skill", HERE.parent / "plugins" / "open-house" / "skills" / "open-house") if (at / "prompt.md").is_file()), HERE / "skill")
 BLANK, MARK = re.compile(r"\{\{(\w+)\}\}"), re.compile(r"<(?=/?(?:what_we_want|notes|home|ads|photos)>)", re.I)
 NAMES = ("home", "name", "title", "address", "naam", "titel", "adres", "nom", "titre", "adresse", "url")
 PRICES = ("price", "askingprice", "saleprice", "listprice", "priceeur", "vraagprijs", "prijs", "verkoopprijs", "koopprijs", "prix", "prixdevente", "preis", "kaufpreis", "precio", "prezzo")

@@ -1,7 +1,7 @@
 {
   "name": "open-house",
   "owner": { "name": "Bahadir Gezer", "url": "https://bgezer.com" },
-  "description": "House hunting with an AI agent: grade a home for sale or rent against your own wishes, from its listing and photos.",
+  "description": "Open House grades a home for sale or rent against your own wishes, from its listing and photos.",
   "plugins": [
     {
       "name": "open-house",

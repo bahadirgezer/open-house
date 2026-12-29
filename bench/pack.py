@@ -2,7 +2,7 @@
 
     python3 bench/pack.py [DIR]
 
-house-hunting-skill.zip  the skill alone, in one folder: for "upload a skill"
+open-house-skill.zip  the skill alone, in one folder: for "upload a skill"
 open-house-plugin.zip    the whole plugin, in one folder: for "upload a plugin", and for the directories of plugins
 
 Both are made from plugins/open-house/, and nothing in them is written by hand twice. The plugin also gets the file that OpenAI's apps read, .codex-plugin/plugin.json: Claude's own manifest with
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "open-house"
-SKILL = PLUGIN / "skills" / "house-hunting"
+SKILL = PLUGIN / "skills" / "open-house"
 LICENCE = next(f for f in (ROOT / "public" / "files" / "LICENSE", ROOT / "LICENSE") if f.exists())
 LISTING = {
     "displayName": "Open House",
@@ -65,7 +65,7 @@ def pack(to: Path, files: dict[str, bytes]) -> None:
 def main() -> None:
     to = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     to.mkdir(parents=True, exist_ok=True)
-    for name, files in (("house-hunting-skill.zip", skill()), ("open-house-plugin.zip", plugin())):
+    for name, files in (("open-house-skill.zip", skill()), ("open-house-plugin.zip", plugin())):
         pack(to / name, files)
         print(f"{to / name}: {len(files)} files, {(to / name).stat().st_size:,} bytes")
 

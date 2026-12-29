@@ -1,6 +1,6 @@
 [project]
 name = "open-house"
-version = "1.0.1"
+version = "1.0.2"
 description = "Score and rank property listings with an AI model. And from the ads: what a home costs with everything that must be bought, which ads are of one home, what counts when they disagree, and the hours of sun on each side of a building."
 readme = "docs/parts.md"
 license = "MIT"
@@ -58,8 +58,8 @@ only-include = [
 [tool.hatch.build.targets.wheel.force-include]
 "schema/sources.json" = "house/sources/sources.json"
 # The question and the notes that house/grade.py takes to the model are the skill's own.
-"plugins/open-house/skills/house-hunting/prompt.md" = "house/skill/prompt.md"
-"plugins/open-house/skills/house-hunting/notes" = "house/skill/notes"
+"plugins/open-house/skills/open-house/prompt.md" = "house/skill/prompt.md"
+"plugins/open-house/skills/open-house/notes" = "house/skill/notes"
 
 [tool.uv]
 # Release-age cut-off, nothing published after this date gets in.

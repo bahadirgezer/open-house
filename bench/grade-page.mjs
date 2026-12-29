@@ -1,8 +1,8 @@
-// The page /grade-a-home of the example online: whoever found a home pastes its ad and their own wishes, and gets the prompt of plugins/open-house/skills/house-hunting/prompt.md, filled in, to paste into an AI chat.
+// The page /grade-a-home of the example online: whoever found a home pastes its ad and their own wishes, and gets the prompt of plugins/open-house/skills/open-house/prompt.md, filled in, to paste into an AI chat.
 // It works without Open House, an account or a program. Nothing typed on it is sent anywhere: the prompt is put together in the browser, and the page's policy lets it reach no address.
 
-import belgium from '../plugins/open-house/skills/house-hunting/notes/belgium.md';
-import prompt from '../plugins/open-house/skills/house-hunting/prompt.md';
+import belgium from '../plugins/open-house/skills/open-house/notes/belgium.md';
+import prompt from '../plugins/open-house/skills/open-house/prompt.md';
 import { esc } from '../site/worker/lib/html.ts';
 import abroad from './abroad.json' with { type: 'json' };
 import { command, GRADE, maker, openPage, policyOf, ways } from './open-page.mjs';
@@ -99,8 +99,8 @@ const body = (repo) => `${ways(repo, GRADE)}
 <p>I tested the prompt on made-up homes whose right answer was written down first, with Claude Sonnet 5.6. On 89 homes in Belgium the verdict was right for 73, and it named every fault that decided the answer. On 6 it said something that isn’t so. On 12 homes in ten other countries, asked five times each, all 60 verdicts were right. <a href="${repo}/blob/main/plugins/open-house/README.md#has-it-been-tested">How I tested it</a></p>
 <p>It knows what the ads say and the photos show, and nothing else. It doesn’t replace a visit, a survey or a lawyer. What you paste goes to the AI that you choose.</p>
 <h2>With an AI agent</h2>
-<p>With Claude Code or Codex, you can install the house-hunting skill instead of copying the prompt each time. Install it once, then paste an ad and ask whether this home is one for you.</p>
-${command(`npx skills add ${repo.replace('https://github.com/', '')} --skill house-hunting`)}
+<p>With Claude Code or Codex, you can install the Open House skill instead of copying the prompt each time. Install it once, then paste an ad and ask whether this home is one for you.</p>
+${command(`npx skills add ${repo.replace('https://github.com/', '')} --skill open-house`)}
 <p>In Claude Code you can also type:</p>
 ${command(`/plugin install open-house --marketplace ${repo.replace('https://github.com/', '')}`)}
 <p>With Codex you can also run these two:</p>

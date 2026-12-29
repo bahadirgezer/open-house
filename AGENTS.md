@@ -4,9 +4,9 @@ Open House grades homes for sale or rent against somebody's own wishes, from the
 
 | You were asked to | Do this |
 |---|---|
-| grade a home, rank several, say whether one is worth seeing, or find what is wrong with an ad | Follow [`plugins/open-house/skills/house-hunting/SKILL.md`](plugins/open-house/skills/house-hunting/SKILL.md). It needs no installation and works for a home in any country. |
+| grade a home, rank several, say whether one is worth seeing, or find what is wrong with an ad | Follow [`plugins/open-house/skills/open-house/SKILL.md`](plugins/open-house/skills/open-house/SKILL.md). It needs no installation and works for a home in any country. |
 | score or rank a file of listings | `uv run python -m house rank listings.json --must "…" --prefer "…"`. Ask first: it is about $0.02 a home at list price. `--show` asks no model. [`docs/parts.md`](docs/parts.md#score-and-rank-your-listings) |
-| set that up for somebody | Claude Code: `claude plugin install open-house --marketplace bahadirgezer/open-house`. Codex: `codex plugin marketplace add bahadirgezer/open-house`, then `codex plugin add open-house@open-house`. Other agents: `npx skills add bahadirgezer/open-house --skill house-hunting`. |
+| set that up for somebody | Claude Code: `claude plugin install open-house --marketplace bahadirgezer/open-house`. Codex: `codex plugin marketplace add bahadirgezer/open-house`, then `codex plugin add open-house@open-house`. Other agents: `npx skills add bahadirgezer/open-house --skill open-house`. |
 | calculate compulsory extras, match ads for one home, settle conflicting details, or restrict a Claude Code agent's file access | [`docs/parts.md`](docs/parts.md) has an example of each. `pip install "open-house @ git+https://github.com/bahadirgezer/open-house"` |
 | take one home through every step and show it on a page | `uv run python -m house try --new my-homes/first` makes the files to fill in. Then `uv run python -m house try my-homes/first` and `node look.mjs out/try`. Ask permission before running `uv run python -m house try my-homes/first`. It starts at once and usually costs $0.20 to $0.75 at list price. |
 | show what Open House does | <https://open-house.bgezer.com>, or `node look.mjs` for the same on this computer |

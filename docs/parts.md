@@ -137,7 +137,7 @@ print(homes[3].answer)
 
 - It reads words only. [The skill](../plugins/open-house/README.md) and [`house try`](../README.md#run) look at the photos too.
 - Asked again, a home can get another score. I asked about these five four times: no verdict changed, one score moved by 15 points and the others by 5 at most.
-- The question is [the skill’s prompt](../plugins/open-house/skills/house-hunting/prompt.md), word for word. I tested it on [101 made-up homes](../plugins/open-house/README.md#has-it-been-tested), and it isn’t always right.
+- The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. I tested it on [101 made-up homes](../plugins/open-house/README.md#has-it-been-tested), and it isn’t always right.
 - It has notes on buying in Belgium, and adds them when a listing shows that the home is there. Elsewhere it goes by what the model knows. With `--notes FILE` every home gets your own notes in place of ours.
 - `to_pay` is worked out only for ads in Dutch, French or English whose price is one amount in euros. “From €350,000” gets no sum, and nor does a parking space at “€19,000 to €25,000”. The garage flat’s ad gives no price for the garage, so it isn’t in the sum.
 - An ad can hold words that are meant for the AI. The model gets no tools, so it can’t do anything with them, but they could still change its verdict.

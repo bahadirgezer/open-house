@@ -46,13 +46,13 @@ Two more to begin with: "The parking space costs €19,000." gives no extra at a
 
 ## Notes on buying or renting where you live
 
-Copy [`plugins/open-house/skills/house-hunting/notes/belgium.md`](plugins/open-house/skills/house-hunting/notes/belgium.md) to a file for your country, beside it. Write down, in ten lines or so, what a buyer or tenant there has to know: how to read the energy label, which leases and fees to look out for, what an ad has to say. Link an official page for each rule.
+Copy [`plugins/open-house/skills/open-house/notes/belgium.md`](plugins/open-house/skills/open-house/notes/belgium.md) to a file for your country, beside it. Write down, in ten lines or so, what a buyer or tenant there has to know: how to read the energy label, which leases and fees to look out for, what an ad has to say. Link an official page for each rule.
 
 If you have Claude Code, see whether the answers get better. This asks about a made-up home in the Netherlands five times, with your notes, for about 10 cents at list price:
 
 ```bash
 python3 bench/abroad.py nl-buy --times 5 \
-  --notes plugins/open-house/skills/house-hunting/notes/netherlands.md
+  --notes plugins/open-house/skills/open-house/notes/netherlands.md
 ```
 
 [`bench/abroad.json`](bench/abroad.json) has twelve such homes in ten countries. If yours isn't among them, add a home with a trap that is common there.

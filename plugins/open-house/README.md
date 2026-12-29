@@ -1,4 +1,4 @@
-# House hunting: is this home worth an evening?
+# Open House: is this home worth an evening?
 
 I wrote Open House while looking for a home of my own. Give your AI assistant the listing and say what you want, in your own words. If you have an older ad for the same home, give it that one too. It looks for disagreements between the ads and the photos. The answer is *opportunity*, *maybe* or *no*, with a score out of 100 and what to ask the agent.
 
@@ -18,7 +18,7 @@ It works for homes for sale and to rent, in any country and any language that yo
 
 I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) says how to get it there, and into Claude, ChatGPT and more than 70 other apps and agents that take a skill.
 
-In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/house-hunting/prompt.md) yourself.
+In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/open-house/prompt.md) yourself.
 
 ## Try it
 
@@ -49,7 +49,7 @@ The wrong verdicts on the 89 were mostly too careful: ten times it said *maybe* 
 
 ## What it can't do
 
-It can't check whether the seller is telling the truth. It can't replace a survey or legal advice, and it can be wrong. Local rules come from the notes in [notes/](skills/house-hunting/notes), so far for Belgium, and elsewhere from what the model knows: check anything that decides for you. [Notes on your own country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) are very welcome.
+It can't check whether the seller is telling the truth. It can't replace a survey or legal advice, and it can be wrong. Local rules come from the notes in [notes/](skills/open-house/notes), so far for Belgium, and elsewhere from what the model knows: check anything that decides for you. [Notes on your own country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) are very welcome.
 
 ## Your data
 

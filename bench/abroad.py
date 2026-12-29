@@ -1,4 +1,4 @@
-"""Twelve made-up homes in ten countries: how well does a model judge them, and does a change to the prompt of plugins/open-house/skills/house-hunting/ make it better or worse?
+"""Twelve made-up homes in ten countries: how well does a model judge them, and does a change to the prompt of plugins/open-house/skills/open-house/ make it better or worse?
 
     python3 bench/abroad.py [HOME ...] [--times 1] [--model claude-sonnet-5-6] [--notes FILE] [--words] [--keep DIR]
     python3 bench/abroad.py --api URL --model NAME [--key-from API_KEY] [--price IN OUT] [--with JSON] [--at-once N] [--wait 600] [...]
@@ -15,7 +15,7 @@ It asks Claude through Claude Code, which has to be installed and signed in. Wit
 --with      more settings for the model, as JSON: '{"reasoning_effort": "high"}'
 --at-once   how many homes are asked at the same time: 6, or 1 when the model runs on your own computer
 --wait      how many seconds an answer may take
---notes     a file with notes on buying or renting there, like those in plugins/open-house/skills/house-hunting/notes/. Without it the model is told that there are none
+--notes     a file with notes on buying or renting there, like those in plugins/open-house/skills/open-house/notes/. Without it the model is told that there are none
 --words     shows the answers too
 --keep      a folder where each answer is written as it comes
 
@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from house.ask import Answer, Refused, chosen, options, plain, verdict  # noqa: E402
 
-HOMES, PROMPT = ROOT / "bench" / "abroad.json", ROOT / "plugins" / "open-house" / "skills" / "house-hunting" / "prompt.md"
+HOMES, PROMPT = ROOT / "bench" / "abroad.json", ROOT / "plugins" / "open-house" / "skills" / "open-house" / "prompt.md"
 BLANK = re.compile(r"\{\{(\w+)\}\}")
 
 

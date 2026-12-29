@@ -30,7 +30,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 export const ways = (repo, here) => `<nav class="top" aria-label="Open House">${[['/', 'Fifteen example homes'], [STORY, 'One flat, three buyers'], ...(repo ? [[GRADE, 'Grade a home'], [CODE, 'Use it in Python'], [repo, 'The code']] : [])]
   .filter(([to]) => to !== here).map(([to, name]) => `<a href="${esc(to)}">${name}</a>`).join('')}</nav>`;
 
-/** A command to copy. Where it is too long for one line, it goes on in the next with an option (--skill house-hunting), not in the middle of a word. */
+/** A command to copy. Where it is too long for one line, it goes on in the next with an option (--skill open-house), not in the middle of a word. */
 export const command = (text) => `<pre>${text.split(/ (?=--)/).map((part, n) => (n ? `<span>${esc(part)}</span>` : esc(part))).join(' ')}</pre>`;
 
 /** Who made it, at the foot of each. */

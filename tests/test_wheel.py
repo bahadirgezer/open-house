@@ -81,7 +81,7 @@ def test_the_command_ranks_a_file_where_only_the_wheel_is(python, tmp_path):
     ran = run(program, "rank", "listings.json", "--must", "Two bedrooms", "--out", "ranked.csv", cwd=tmp_path, PATH=f"{claude}:{os.environ['PATH']}", COLUMNS="100")
     assert ran.returncode == 0, ran.stderr
     assert " 14  no           Bright flat  (row 1, id a17)\n     Too dear.\n" in ran.stdout and ran.stdout.count("  maybe  ") == 4 and (tmp_path / "ranked.csv").is_file()
-    skill = ROOT / "plugins" / "open-house" / "skills" / "house-hunting"
+    skill = ROOT / "plugins" / "open-house" / "skills" / "open-house"
     its = next(x["text"] for x in asked(claude) if x["home"] == "Bright flat")
     assert (skill / "prompt.md").read_text(encoding="utf-8").rsplit("}}", 1)[1] in its and (skill / "notes" / "belgium.md").read_text(encoding="utf-8").strip() in its
     ran = run(program, "try", "examples/02-honest-one", cwd=tmp_path)

@@ -73,12 +73,12 @@ There is no single place in the code yet where a region plugs in. The addresses 
 
 ### Notes on buying or renting
 
-This is the smallest step, and it takes no code. The judges get a short text on what a buyer has to know in that place: [Belgium's](../plugins/open-house/skills/house-hunting/notes/belgium.md) is ten lines long. Write yours beside it, with a link to an official page for each rule. The skill reads the file of the place a home is in.
+This is the smallest step, and it takes no code. The judges get a short text on what a buyer has to know in that place: [Belgium's](../plugins/open-house/skills/open-house/notes/belgium.md) is ten lines long. Write yours beside it, with a link to an official page for each rule. The skill reads the file of the place a home is in.
 
 Then see whether it helps. With Claude Code installed and signed in, this sends the same notes to Claude for all twelve made-up homes in ten countries and checks the verdicts against the key.
 
 ```bash
-python3 bench/abroad.py --notes plugins/open-house/skills/house-hunting/notes/your-place.md
+python3 bench/abroad.py --notes plugins/open-house/skills/open-house/notes/your-place.md
 ```
 
 ### Ads
