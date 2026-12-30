@@ -49,7 +49,7 @@ In a chat or an agent, everything you give goes to the company that runs the mod
 
 ## How well each model does
 
-I ask every model about [twelve made-up homes](../bench/abroad.json) to buy or rent in ten countries. The right verdict was written down first. Eight homes have a fault that decides, such as a lease that is too short or a tenant who can't be given notice, and one sentence or an older ad gives it away. The other four are what they seem, and there the right verdict is *opportunity*. The model sees the prompt and the ads, without photos and without notes on the country.
+I ask every model about [twelve made-up homes](../bench/abroad.json) to buy or rent in ten countries. England and Scotland are two of them, because homes are sold by different rules there. The right verdict was written down first. Eight homes have a fault that decides, such as a lease that is too short or a tenant who can't be given notice, and one sentence or an older ad gives it away. The other four are what they seem, and there the right verdict is *opportunity*. The model sees the prompt and the ads, without photos and without notes on the country.
 
 | Model | Asked through | Rounds | Right | Wrong | One home | Date |
 |---|---|---|---|---|---|---|
