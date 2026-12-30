@@ -17,6 +17,10 @@ PATH = "/mcp"
 PAGES = {"/privacy": "privacy.md", "/terms": "terms.md"}        # the pages of the folder mcp/ that are shown to people
 # How a directory sees that this address is ours: the path where it looks, and the setting that holds the word it gave us. Without a word there is nothing there.
 PROOFS = {"/.well-known/openai-apps-challenge": "OPENAI_PROOF"}
+# How a program that knows only this address finds the server: the list of what is here (the AI Catalog, 0.9) leads to the server's card (modelcontextprotocol.io/seps/2127).
+LIST, CARD = "/.well-known/ai-catalog.json", f"{PATH}/server-card"
+KIND = {LIST: "application/ai-catalog+json", CARD: "application/mcp-server-card+json"}
+MAY_LOOK = {"access-control-allow-methods": "GET", "access-control-allow-headers": "Content-Type, If-None-Match", "access-control-expose-headers": "ETag"}
 LONGEST = 20_000        # bytes of a message: a question is some hundreds
 ORIGIN = re.compile(r"null|[a-z][a-z0-9+.-]*://[^\s/?#]+", re.I)       # where a page in a browser comes from: any may ask, but it has to be one
 OPEN = {"access-control-allow-origin": "*", "access-control-expose-headers": "mcp-protocol-version"}        # a page in a browser may ask too: there is nothing here that is anybody's own
@@ -82,8 +86,12 @@ def answer(method: str, path: str, here: str, headers: dict[str, str], body: byt
         except (ValueError, RecursionError, InvalidOperation):
             return _message(400, talk.error(None, -32700, "That is no JSON"))
         return _message(*talk.answer(said, headers))
+    if path in KIND and method == "OPTIONS":
+        return 204, {**OPEN, **MAY_LOOK}, b""
     if method not in ("GET", "HEAD"):
-        return 405, {**OPEN, "allow": "GET, HEAD"}, b""
+        return 405, {**OPEN, "allow": "GET, HEAD, OPTIONS" if path in KIND else "GET, HEAD"}, b""
+    if path in KIND:
+        return _found(path, here, headers.get("if-none-match", ""))
     if path == "/":
         return _page(path, FRONT.replace("HERE", here))
     if (page := path.rstrip("/")) in PAGES:
@@ -91,6 +99,19 @@ def answer(method: str, path: str, here: str, headers: dict[str, str], body: byt
     if word := (proofs or {}).get(PROOFS.get(path, ""), ""):
         return _text(200, word)
     return _text(404, "There is nothing here")
+
+
+def _found(path: str, here: str, seen: str) -> Answer:
+    """The list or the card. `seen`: the marks of those that the asker has already. If this is one of them, the asker only hears that it is still the same."""
+    if path == LIST:
+        said = {"specVersion": "0.9", "entries": [{"identifier": f"urn:air:{urlsplit(here).hostname}:open-house:mcp", "type": KIND[CARD], "url": f"{here}{CARD}"}]}
+    else:
+        said = {"$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json", **talk.CARD,
+                "remotes": [{"type": "streamable-http", "url": f"{here}{PATH}", "supportedProtocolVersions": [talk.NEW, *talk.OLD]}]}
+    body = json.dumps(said, ensure_ascii=False).encode()
+    mark = f'"{hashlib.sha256(body).hexdigest()[:16]}"'
+    back = {**OPEN, **MAY_LOOK, "content-type": KIND[path], "cache-control": "public, max-age=3600", "etag": mark, "x-content-type-options": "nosniff"}
+    return (304, back, b"") if seen.strip() == "*" or mark in re.findall(r'"[^"]*"', seen) else (200, back, body)
 
 
 def busy() -> Answer:

@@ -30,7 +30,7 @@ I tried these ways on a Mac, and not on Windows or Linux.
 
 ## Online, at Cloudflare
 
-You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org) 22 or 24, and a Cloudflare account. If others will use your server, first put your own name and address into [privacy.md](privacy.md), [terms.md](terms.md) and `FRONT` in [web.py](src/open_house/web.py). The server shows them at `/privacy`, `/terms` and `/`.
+You need [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org) 22 or 24, and a Cloudflare account. If others will use your server, first put your own name and address into [privacy.md](privacy.md), [terms.md](terms.md), `FRONT` in [web.py](src/open_house/web.py) and `CARD` in [talk.py](src/open_house/talk.py). The server shows the first three at `/privacy`, `/terms` and `/`. `CARD` is for directories, which find it through `/.well-known/ai-catalog.json`.
 
 From the folder `open-house`:
 

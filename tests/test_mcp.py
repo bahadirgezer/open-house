@@ -169,7 +169,7 @@ def test_the_new_version_says_what_it_can_do_without_a_handshake():
     status, got = talk.answer(said, headers(said))
     its = got["result"]
     assert status == 200 and its["supportedVersions"] == ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"] and its["capabilities"] == {"tools": {}, "resources": {}} and its["instructions"] == talk.INSTRUCTIONS
-    assert its["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "open-house" and its["cacheScope"] == "public" and its["ttlMs"] > 0 and its["resultType"] == "complete"
+    assert its["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == CARD["name"] and its["cacheScope"] == "public" and its["ttlMs"] > 0 and its["resultType"] == "complete"
 
 
 def test_the_new_version_lists_the_tool_and_answers_it():
@@ -290,6 +290,23 @@ def test_a_directory_sees_that_the_address_is_ours():
     assert http("GET", path)[0] == http("GET", path, proofs={"OPENAI_PROOF": ""})[0] == http("GET", "/elsewhere", proofs={"OPENAI_PROOF": "abc"})[0] == 404
     status, back, body = http("GET", path, proofs={"OPENAI_PROOF": "word-of-theirs_1"})
     assert (status, body) == (200, b"word-of-theirs_1") and back["content-type"].startswith("text/plain"), "the very word and nothing else"
+
+
+def test_a_program_that_knows_only_the_address_finds_the_server():
+    """The list at the domain leads to the card, and the card to the server: the AI Catalog, 0.9, and the server cards of SEP-2127."""
+    here = "https://open.example"
+    status, back, body = http("GET", "/.well-known/ai-catalog.json", here=here)
+    assert (status, back["content-type"]) == (200, "application/ai-catalog+json")
+    assert json.loads(body) == {"specVersion": "0.9", "entries": [{"identifier": "urn:air:open.example:open-house:mcp", "type": "application/mcp-server-card+json", "url": f"{here}/mcp/server-card"}]}
+    status, back, body = http("GET", "/mcp/server-card", here=here)
+    card = json.loads(body)
+    assert (status, back["content-type"], back["access-control-allow-origin"]) == (200, "application/mcp-server-card+json", "*")
+    assert card["remotes"] == [{"type": "streamable-http", "url": f"{here}/mcp", "supportedProtocolVersions": [talk.NEW, *talk.OLD]}]
+    assert all(card[k] == CARD[k] for k in ("name", "title", "version", "description", "repository", "icons")), "as in the registry's file"
+    assert all(card[k] == said for k, said in talk.WHO.items()), "and as the server says of itself"
+    for seen, status in ((back["etag"], 304), (f'"another", W/{back["etag"]}', 304), ("*", 304), ('"another"', 200), (back["etag"].strip('"'), 200)):
+        assert http("GET", "/mcp/server-card", here=here, if_none_match=seen)[0] == status, seen
+    assert http("OPTIONS", "/mcp/server-card")[0] == 204 and http("POST", "/mcp/server-card")[1]["allow"] == "GET, HEAD, OPTIONS"
 
 
 # ---------------------------------------------------------------- the pages for people

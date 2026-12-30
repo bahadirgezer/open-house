@@ -41,9 +41,9 @@ class Page(BaseHTTPRequestHandler):
         headers = {k.lower(): v for k, v in self.headers.items()}
         long = headers.get("content-length", "0")
         body = self.rfile.read(min(int(long), web.LONGEST + 1)) if re.fullmatch("[0-9]{1,18}", long) else b""
-        status, back, said = web.answer(self.command, self.path.partition("?")[0], f"http://{headers.get('host', '')}", headers, body, here_only=True)
+        status, back, said = web.answer(self.command, self.path.partition("?")[0], f"http://{headers.get('host') or f'127.0.0.1:{self.server.server_port}'}", headers, body, here_only=True)
         self.send_response(status)
-        for name, value in {**back, "content-length": str(len(said))}.items():
+        for name, value in {**back, **({} if status in (204, 304) else {"content-length": str(len(said))})}.items():
             self.send_header(name, value)
         self.end_headers()
         if self.command != "HEAD":
