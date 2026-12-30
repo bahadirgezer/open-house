@@ -2,45 +2,50 @@
 
 **Is this home worth a visit?** Give your AI assistant the listing and say what you want in a home. It answers *opportunity*, *maybe* or *no*, with a score out of 100, what doesn't add up and what to ask the agent.
 
-[Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) shows this in one picture.
-
 ## Try it
 
-Paste a listing, or give a link, a PDF, screenshots or photos, and ask:
+Once you have added Open House, send your assistant a listing in the chat, as text, a link, a PDF, screenshots or photos, and ask:
 
 - *"Is this home one for us? We want two bedrooms near a station, and we can pay 380,000 with a place for the car."*
 - *"Compare these three listings against my wishes, and rank them."*
 - *"What are the red flags in this ad?"*
 
-If it doesn't know yet what you want, it asks once.
+If it doesn't know yet what you want, it asks once. If it can't open a link, paste the ad and attach the photos.
 
-You can ask about a home anywhere. Rules on buying and renting are in [notes/](skills/open-house/notes), so far for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. The skill goes by where the home is, whatever language you use. Each rule has an official source. You can [add your country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) too.
+No listing at hand? Try a made-up one: [a flat](https://open-house.bgezer.com/ads/2277103), [another flat](https://open-house.bgezer.com/ads/2284416) or [a house with a garden](https://open-house.bgezer.com/ads/2280015). They are in Dutch, and you can ask in English.
+
+Without the plugin, [this page](https://open-house.bgezer.com/grade-a-home) writes the question for any AI chat. It leaves out the notes on your country.
 
 ## An example
 
-The house is made up, and the answer came from Claude Sonnet 5.6. A buyer can pay 2,700 dollars a month for a house in Florida, with the loan, the tax and the insurance. The new ad calls the house "high and dry". An older ad for the same house names flood zone AE, and 4,380 dollars a year for flood insurance.
+A buyer can pay 2,700 dollars a month for a house in Florida, with the loan, the tax and the insurance, and has two ads for the same house. The new one calls it "high and dry". The older one names flood zone AE, and 4,380 dollars a year for flood insurance.
 
-The answer is *no*: the month comes to about 2,880 dollars. It also says what to ask for, the elevation certificate, because a buyer needs it to get a flood quote of their own. On [this page](https://open-house.bgezer.com/grade-a-home), you can read that answer or check a home of yours.
+With that the month comes to about 2,880 dollars, so the answer is *no*. The house is made up. The answer came from Claude Sonnet 5.6.
+
+## In which countries?
+
+In any country, and in any language that your assistant reads. It has [notes/](skills/open-house/notes) on buying and renting in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States, and each rule there has an official source. For the rest it goes by what the model knows. Check any rule that decides for you.
 
 ## How good is it?
 
-I tested it with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve homes in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 70 to 73, in four rounds. This is [what I did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does).
+I tested it with Claude Sonnet 5.6 on made-up homes whose right answer was written down first. On twelve homes in ten countries, without photos and asked five times each, the verdict was right 60 times out of 60. On three of them both *no* and *maybe* count as right. On 89 harder ones in Belgium, with photos, it was right for 70 to 73, in four rounds. A plain question had 69 right, so chance may explain the difference. What the skill adds is the same form for every home, so that you can compare them, and the notes. This is [what I did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does).
 
 ## What it can't do
 
-It doesn't search property sites. It can't check whether the seller is telling the truth, and it can be wrong. It doesn't replace a survey or legal advice. Where there are no notes it goes by what the model knows. Check any local rule that decides for you.
+It doesn't search property sites. It can't check whether the seller is telling the truth, and it can be wrong. It doesn't replace a survey or legal advice.
 
 ## Your data
 
-The company behind your assistant receives what you share with it: the listing, the photos, your wishes and your budget. That company's terms apply. I receive nothing. If you give a link, your assistant opens that page.
+The company behind your assistant receives what you share: the listing, the photos, your wishes and your budget. Its terms apply, and its settings say whether it may train its AI on them. The plugin sends me nothing.
 
-When your assistant works in a folder, it offers to keep your wishes there in `wishes.md` and its answers in `homes/`. It should write nothing before you say yes. Keep those files out of public repositories.
+If you let your assistant work in a folder, it reads your wishes there from `wishes.md`, if you have that file. It offers to keep them there, and its answers in `homes/`. It should write nothing before you say yes. Keep those files out of public repositories.
 
-## Where it runs
+## More
 
-I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) says how to add it there, to Claude, to ChatGPT and to many other apps. For any other chat, open [this page](https://open-house.bgezer.com/grade-a-home), which writes the prompt for you.
-
-## Help
+- [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) shows how it works in one picture, and says how to add it to Claude, ChatGPT, Claude Code, Codex and many other apps.
+- [prompt.md](skills/open-house/prompt.md) is the whole prompt, with blanks to fill in yourself.
+- You can [test your own model](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#test-your-own-model) on the twelve homes, and [add your country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live).
+- It grew out of a longer prompt: [Can one prompt replace six weeks of work?](https://bgezer.com/writing/six-weeks/)
 
 Something is wrong, or not clear? [Open an issue](https://github.com/bahadirgezer/open-house/issues). Everybody can read it, so leave out your address. [SECURITY.md](https://github.com/bahadirgezer/open-house/blob/main/SECURITY.md) says how to report a security problem in private.
 
