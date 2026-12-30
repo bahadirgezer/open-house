@@ -22,7 +22,7 @@ The answer is *no*: the month comes to about 2,880 dollars. It also says what to
 
 ## How good is it?
 
-I tested it with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve homes in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 73. [How I tested it](https://github.com/bahadirgezer/open-house/blob/main/docs/tests.md).
+I tested it with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve homes in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 73. [How I tested it](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does).
 
 ## What it can't do
 

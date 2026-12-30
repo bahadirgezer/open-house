@@ -73,6 +73,17 @@ def test_the_skill_names_its_project_and_has_no_web_address():
     assert not [(name, m[0]) for name, text in texts.items() for m in re.finditer(r"https?://\S+|\bwww\.\S+", text)]
 
 
+def test_an_update_names_no_new_web_address():
+    """Claude's directory refuses a version that names a web address the live one doesn't have, in the README too. It did so on 30 December 2026. These are the addresses of 1.0.2, the one that is live."""
+    plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    code, author = plugin["repository"], plugin["author"]["url"]
+    page, guide = author.replace("://", "://open-house."), f"{code}/blob/main/docs/any-ai.md"
+    live = {code, f"{code}/tree/main/plugins/open-house", f"{code}/issues", f"{code}/blob/main/SECURITY.md", f"{code}/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live",
+            guide, f"{guide}#how-well-each-model-does", f"{guide}#test-your-own-model", page, f"{page}/grade-a-home", author, f"{author}/writing/six-weeks/"}
+    named = {m[0].rstrip(".,;:") for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json") for m in re.finditer(r"""https?://[^\s)>\]"'`]+""", f.read_text(encoding="utf-8"))}
+    assert len(named) >= 5 and not named - live
+
+
 @pytest.mark.parametrize("why, text", [
     ("a block of code", "One.\n\n```mermaid\nflowchart LR\n```"), ("a block of code", "One.\n\n    two"),
     ("a program that installs or downloads", "npx skills add somebody/something"), ("a command of an assistant", "/plugin install open-house"), ("an option", "add it --skill open-house"),
