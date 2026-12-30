@@ -38,7 +38,7 @@ wheels = [
 
 [[package]]
 name = "open-house-mcp"
-version = "1.7.6"
+version = "1.7.7"
 source = { virtual = "." }
 
 [package.dev-dependencies]
