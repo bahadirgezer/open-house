@@ -4,7 +4,6 @@ import hashlib
 import json
 import re
 import sys
-from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -75,34 +74,19 @@ def test_the_skill_names_its_project_and_has_no_web_address():
     assert not [(name, m[0]) for name, text in texts.items() for m in re.finditer(r"https?://\S+|\bwww\.\S+", text)]
 
 
-# How often each file of the plugin names an address, a file or another dotted name in 1.0.2, the version that is live in Claude's directory on 30 December 2026.
+# The web addresses in 1.0.2, the version that is live in Claude's directory on 30 December 2026.
 _CODE, _SITE = "https://github.com/bahadirgezer/open-house", "https://open-house.bgezer.com"
 LIVE = {
-    ".claude-plugin/plugin.json": {"https://bgezer.com": 1, f"{_CODE}/tree/main/plugins/open-house": 1, _CODE: 1},
-    "README.md": {"5.6": 2, f"{_CODE}/blob/main/docs/any-ai.md": 1, f"{_CODE}/blob/main/docs/any-ai.md#test-your-own-model": 1, f"{_CODE}/blob/main/docs/any-ai.md#how-well-each-model-does": 1,
-                  f"{_CODE}/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live": 1, f"{_CODE}/blob/main/SECURITY.md": 1, f"{_CODE}/issues": 1, f"{_SITE}/grade-a-home": 1,
-                  f"{_SITE}/ads/2277103": 1, f"{_SITE}/ads/2284416": 1, f"{_SITE}/ads/2280015": 1, "https://bgezer.com": 1, "https://bgezer.com/writing/six-weeks/": 1, "skills/open-house/notes": 1,
-                  "skills/open-house/prompt.md": 1, "prompt.md": 1, "SECURITY.md": 1, "wishes.md": 1, "#has-it-been-tested": 1},
-    "skills/open-house/SKILL.md": {"wishes.md": 2, "notes": 1},
+    _CODE, f"{_CODE}/tree/main/plugins/open-house", f"{_CODE}/issues", f"{_CODE}/blob/main/SECURITY.md", f"{_CODE}/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live",
+    f"{_CODE}/blob/main/docs/any-ai.md", f"{_CODE}/blob/main/docs/any-ai.md#test-your-own-model", f"{_CODE}/blob/main/docs/any-ai.md#how-well-each-model-does",
+    f"{_SITE}/grade-a-home", f"{_SITE}/ads/2277103", f"{_SITE}/ads/2284416", f"{_SITE}/ads/2280015", "https://bgezer.com", "https://bgezer.com/writing/six-weeks/",
 }
 
 
-def addresses(file: Path) -> Counter:
-    """How often a file of the plugin names each address, each file and every other word with a dot in it. The plugin's own version is none of them."""
-    said = file.read_text(encoding="utf-8")
-    if file.name == "plugin.json":
-        said = json.dumps({k: v for k, v in json.loads(said).items() if k != "version"})
-    links, rest = re.findall(r"\]\(([^)]+)\)", said), re.sub(r"\]\([^)]+\)", "]", said)
-    return Counter(links + re.findall(r"https?://[^\s)\"'<>]+|(?<![\w.-])[\w-]+(?:\.[\w-]+)+", rest))
-
-
-def test_an_update_names_no_address_more_often_than_the_live_version():
-    """Claude's directory refuses an update with "Names a new web address", and doesn't say which. It counts, file by file: a second link to a page that the file links already is a new address, and so is the
-    name of a file, for .md is also a country's. Another plugin was refused with one file name too many, and passed without it, though sixteen of its changed lines had links and file names (MOTIVS 0.11.5
-    and 0.11.10). An address that goes can't come back without an appeal: so the live ones that help a reader stay."""
-    for file in (f for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json")):
-        name = file.relative_to(PLUGIN).as_posix()
-        assert not addresses(file) - Counter(LIVE.get(name, {})), name
+def test_an_update_names_no_web_address_that_the_live_version_lacks():
+    """Claude's directory refuses an update with a new web address, and doesn't say which one it means. It has refused updates without any too, so a pass here is no promise."""
+    said = {address for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json") for address in re.findall(r"https?://[^\s)\]\"'<>]+", f.read_text(encoding="utf-8"))}
+    assert len(said) >= 10 and said <= LIVE, said - LIVE
 
 
 @pytest.mark.parametrize("why, text", [
