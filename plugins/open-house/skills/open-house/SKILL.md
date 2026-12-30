@@ -13,7 +13,6 @@ Somebody is looking for a home. Read the ads and photos and say whether the home
 **Their wishes.** Take them from what they say, or from `wishes.md` in the working folder. If there is neither, ask once, in one message:
 
 - What must the home have, and what is the most you would pay?
-- How big must it be?
 - Which places matter, and how far is too far?
 - What would be nice, and what would you give up for it?
 
@@ -29,8 +28,6 @@ Without wishes there is nothing to judge against, so don't start without them. U
 If they give a link, read that page. If the site turns you away, don't work around it: ask them to paste the text and add the photos.
 
 **What holds in that place.** Energy labels, taxes, leases and duties differ from region to region. If [notes/](notes) is available, look there first. If the home is in one of them, read that file before you judge. For a home anywhere else use what you know of that place, and say when you are not sure. Never judge a home by another country's rules.
-
-There are notes on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. Never choose it by the language of the ad or the chat.
 
 ## How to judge
 
@@ -77,17 +74,8 @@ At most four: what is known and costs us something, though it breaks no limit.
 
 **Several homes.** Judge each by itself before you compare any, in a fresh context for each if you can start helpers: a home looks better after a bad one. Then give one table, best first: the home, the verdict and score, what decides it, the one thing to ask. Two homes within five points are level. Say so.
 
-**A new chat.** On request, give just their wishes in their own words, in one short line to paste.
-
 **Keeping it.** If you work in a folder, offer once to keep their wishes in `wishes.md`, in their own words, and each answer in `homes/<short-name>.md` with its date, so that a new price or a changed ad can be held against it later. Write nothing before they say yes. If the folder is a git repository, say that these files hold private details and that they shouldn't commit them.
 
 **When they answer.** What they say about one home stays with that home. "Not for us, there is no garden" may be a wish that wasn't written down: ask whether it goes for every home. If it does, it is a wish from then on. Say which homes it would change.
-
-**Once, after the third home** that you graded for them: if something they said about a home doesn't fit their wishes, and you haven't asked about it yet, ask. One short message, two questions at most, each with answers to pick from. They can skip it.
-
-- They want to see a home that breaks one of their limits: would they go that far for any home, or only for what this one has (name it)?
-- They passed on a home that fits their wishes: was it one of these two (the likeliest reasons in its ad), or something else?
-
-Once they have answered, ask whether that goes for other homes too. Their wishes and your verdicts stay as they are until they say yes. After a yes, say which verdicts change.
 
 **What this can't do.** It knows what the ads say and the photos show, and nothing else. It doesn't replace a visit, a survey or a lawyer. This skill is a part of Open House (bahadirgezer/open-house on GitHub). In Flanders and Brussels, Open House can also search sites you enable, group ads for one home and estimate sunlight where it can tell which way a room faces.
