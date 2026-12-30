@@ -43,9 +43,11 @@ def test_the_marketplace_leads_to_it():
     assert f"]({plugin['repository']}/blob/main/docs/any-ai.md)" in (PLUGIN / "README.md").read_text(encoding="utf-8"), "the plugin's own page may not hold that line, so it leads to it"
 
 
-# After a submission, Claude's directory reads every text file of a plugin by its words. On 29 December 2026 it refused our README for its install commands, and its finding named the rest.
+# After a submission, Claude's directory reads every text file of a plugin by its words. On 29 December 2026 it refused our README for its install commands, and its finding named the rest. A day later it refused
+# a drawing made of text: every block of code counts, whatever is in it.
 # $610,000 is refused here too: it may be read as a variable.
 REFUSED = {
+    "a block of code": r"(?m)^[ >]*(?:```|~~~).*|^(?: {4}|\t)\S.*",
     "a program that installs or downloads": r"\b(?:npm|npx|pnpm|yarn|bunx?|deno|pip3?|pipx|uvx?|brew|apt|apt-get|curl|wget|sudo|chmod|bash|zsh|python3?|node|docker)\b",
     "a command of an assistant": r"/plugin\b|\bplugin (?:marketplace|install|add)\b|\bmarketplace add\b|\bgit (?:clone|pull|push|commit|config)\b|\bclaude (?:-p|--)",
     "an option": r"(?<![\w-])--[a-z][\w-]*",
@@ -61,7 +63,7 @@ REFUSED = {
 def test_the_plugin_has_no_words_that_claudes_directory_refuses():
     texts = [f for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json", ".txt")]
     assert len(texts) >= 5
-    assert not [(f.relative_to(PLUGIN).as_posix(), why, m[0]) for f in texts for why, words in REFUSED.items() for m in re.finditer(words, f.read_text(encoding="utf-8"))]
+    assert not [(f.relative_to(PLUGIN).as_posix(), why, m[0]) for f in texts for why, words in REFUSED.items() if f.suffix == ".md" or why != "a block of code" for m in re.finditer(words, f.read_text(encoding="utf-8"))]
 
 
 def test_the_skill_names_its_project_and_has_no_web_address():
@@ -72,6 +74,7 @@ def test_the_skill_names_its_project_and_has_no_web_address():
 
 
 @pytest.mark.parametrize("why, text", [
+    ("a block of code", "One.\n\n```mermaid\nflowchart LR\n```"), ("a block of code", "One.\n\n    two"),
     ("a program that installs or downloads", "npx skills add somebody/something"), ("a command of an assistant", "/plugin install open-house"), ("an option", "add it --skill open-house"),
     ("a variable", "for $610,000"), ("a variable", "$TOKEN"), ("a character code", "it&#39;s"), ("a file with settings or keys", "in .mcp.json"),
     ("a file or an event of an agent", "write it in CLAUDE.md"), ("code like an address", "window.top"), ("a link with a space in its address", "[a](b c.md)"),
@@ -100,9 +103,9 @@ def test_every_manifest_says_the_same():
 
 def test_the_plugin_holds_what_its_listing_shows_and_nothing_else():
     """Claude's directory shows a visitor every file of the plugin. It refuses an update whose pictures aren't those of the version that is live there, byte for byte: so the icon stays as it is, and no other picture comes in."""
-    assert sorted(f.relative_to(PLUGIN).as_posix() for f in PLUGIN.rglob("*") if f.is_file() and f.name != ".DS_Store") == [
+    assert {f.relative_to(PLUGIN).as_posix() for f in PLUGIN.rglob("*") if f.is_file() and f.name != ".DS_Store"} == {
         ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md",
-        "skills/open-house/SKILL.md", "skills/open-house/notes/belgium.md", "skills/open-house/prompt.md"]
+        "skills/open-house/SKILL.md", "skills/open-house/prompt.md", *(f.relative_to(PLUGIN).as_posix() for f in (HERE / "notes").glob("*.md"))}
     assert hashlib.sha256((PLUGIN / ".claude-plugin" / "icon.png").read_bytes()).hexdigest() == "05e16b3b0aae88a76f7d3ee863e8bec544365b5337f666c5b2ce331bb4ada4fe"
 
 
