@@ -40,7 +40,7 @@ It doesn't search property sites. It can't check whether the seller is telling t
 
 The company behind your assistant receives what you share: the listing, the photos, your wishes and your budget. Its terms apply, and its settings say whether it may train its AI on them. The plugin sends me nothing.
 
-If you let your assistant work in a folder, it reads your wishes there from `wishes.md`, if you have that file. It offers to keep them there, and its answers in `homes/`. It should write nothing before you say yes. Keep those files out of public repositories.
+If you let your assistant work in a folder, it looks there for the wishes you kept the last time. It offers to keep them there, and its answers too. It should write nothing before you say yes. Keep those files out of public repositories.
 
 ## Without the plugin
 

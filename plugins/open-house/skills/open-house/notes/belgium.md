@@ -2,7 +2,7 @@
 
 Use a note only when a fact in the ad calls for it and it matters to this household. What the ad leaves out is no reason to bring one up. Keep taxes, fees, deposits and bills separate unless the budget includes them.
 
-- **Regional energy grades.** Each number is the highest score for that grade unless stated otherwise. Scores measure primary energy in kWh/m² a year. If a mismatch matters, check the certificate version. Flemish scores without labels give only a rough grade. Brussels and Wallonia call the certificate *PEB*.
+- **Regional energy grades.** Each number is the highest score for that grade unless stated otherwise. Scores measure primary energy in kWh per m² a year. If a mismatch matters, check the certificate version. Flemish scores without labels give only a rough grade. Brussels and Wallonia call the certificate *PEB*.
   - **Flanders (*EPC*).** A+ 0, A 100, B 200, C 300, D 400, E 500, then F.
   - **Brussels.** A++ below 0, A+ 15, A 30, A− 45. B+ 62, B 78, B− 95. C+ 113, C 132, C− 150. D+ 170, D 190, D− 210. E+ 232, E 253, E− 275. F 345, then G. Keep any sign shown. A bare letter can cover the whole group. An ad saying D can mean D− at 200.
   - **Wallonia.** A++ 0, A+ 45, A 85, B 170, C 255, D 340, E 425, F 510, then G.

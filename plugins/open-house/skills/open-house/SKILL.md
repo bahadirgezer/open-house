@@ -27,7 +27,9 @@ Without wishes there is nothing to judge against, so don't start without them. U
 
 If they give a link, read that page. If the site turns you away, don't work around it: ask them to paste the text and add the photos.
 
-**What holds in that place.** Energy labels, taxes, leases and duties differ from region to region. There are [notes/](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. Never choose it by the language of the ad or the chat. For a home anywhere else use what you know of that place, and say when you are not sure. Never judge a home by another country's rules.
+**What holds in that place.** Energy labels, taxes, leases and duties differ from region to region. If [notes/](notes) is available, look there first. If the home is in one of them, read that file before you judge. For a home anywhere else use what you know of that place, and say when you are not sure. Never judge a home by another country's rules.
+
+The notes are on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. Go by the country the home is in, never by the language of the ad or the chat.
 
 ## How to judge
 
@@ -87,4 +89,4 @@ At most four: what is known and costs us something, though it breaks no limit.
 
 Once they have answered, ask whether that goes for other homes too. Their wishes and your verdicts stay as they are until they say yes. After a yes, say which verdicts change.
 
-**What this can't do.** It knows what the ads say and the photos show, and nothing else. It doesn't replace a visit, a survey or a lawyer. This skill is a part of Open House (bahadirgezer/open-house on GitHub).
+**What this can't do.** It knows what the ads say and the photos show, and nothing else. It doesn't replace a visit, a survey or a lawyer. This skill is a part of Open House (bahadirgezer/open-house on GitHub). In Flanders and Brussels, Open House can also search sites you enable, group ads for one home and estimate sunlight where it can tell which way a room faces.
