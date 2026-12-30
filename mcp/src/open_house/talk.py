@@ -11,7 +11,7 @@ from open_house import card, guide
 
 HOME = "https://github.com/bahadirgezer/open-house"
 PAGE = f"{HOME}/tree/main/mcp"
-WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.7.0", "websiteUrl": PAGE}
+WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.7.1", "websiteUrl": PAGE}
 # Who it is to a directory that has not spoken with it yet, as in server.json.
 CARD = {**WHO, "description": "Is this home worth a visit? A score out of 100, what it costs in all, and what to ask the agent.",
         "repository": {"url": HOME, "source": "github", "subfolder": "mcp"},
@@ -20,14 +20,16 @@ NEW = "2026-07-28"
 OLD = ("2025-11-25", "2025-06-18", "2025-03-26")
 AT = "io.modelcontextprotocol/"
 CAN = {"tools": {}, "resources": {}}
-DAY = 86_400_000        # milliseconds that a client may keep the lists of tools and resources
+HOUR = 3_600_000        # milliseconds that a client may keep what is the same for everybody: a changed card or description is everywhere an hour later
+KEPT = {"tools/list", "resources/list", "resources/templates/list", "resources/read"}        # and server/discover. The answer to a call is never kept
 TOGETHER = 5            # messages that may come at once, so that nobody gets round the brake (wrangler.jsonc) by sending many in one
 
 TITLE = "Get the guide to judging a home"
 TOOL = {
     "name": "get_home_grading_guide", "title": TITLE,
-    "description": "Get the guide to score a home for sale or rent, spot red flags in a listing, decide if it's worth a visit or compare homes. "
-                   "Pass only the country if known. The guide adds local notes for some countries.",
+    "description": "Use this when a buyer or renter asks whether a particular home suits them, is worth a visit or has red flags, or how it compares with other homes. "
+                   "Get a scoring guide with local notes where available. Pass only the country if known. "
+                   "Do not use for general housing questions or for writing ads.",
     "inputSchema": {"type": "object", "additionalProperties": False, "properties": {
         "country": {"type": "string", "maxLength": 60, "description": "Give the ISO two-letter country code if known, otherwise the country name. Omit cities, addresses and other text."}}},
     "annotations": {"title": TITLE, "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
@@ -78,13 +80,13 @@ def _new(name: str | int, method: str, params: dict, meta: dict, headers: dict |
                 return 400, error(name, -32020, f"The header {header} is missing, or it isn't what the message says")
     if version not in (NEW, *OLD):
         return 400, error(name, -32022, "Unsupported protocol version", {"supported": [NEW, *OLD], "requested": version})
-    mark, kept = {"_meta": {AT + "serverInfo": WHO}, "resultType": "complete"}, {"ttlMs": DAY, "cacheScope": "public"}
+    mark, kept = {"_meta": {AT + "serverInfo": WHO}, "resultType": "complete"}, {"ttlMs": HOUR, "cacheScope": "public"}
     if method == "server/discover":
         return 200, _result(name, {**mark, "supportedVersions": [NEW, *OLD], "capabilities": CAN, "instructions": INSTRUCTIONS, **kept})
     status, said = _serve(name, method, params)
     if "error" in said:
         return status, said
-    if method.endswith("/list"):
+    if method in KEPT:        # the protocol asks for both fields here, and ChatGPT doesn't take a server that leaves them out
         mark.update(kept)
     return 200, _result(name, {**mark, **said["result"]})
 
