@@ -102,6 +102,7 @@ The daily search also needs the postcodes of the region with their outlines ([ho
 ### What else is Belgian
 
 - **The energy label.** Flanders and Brussels each have their own scale ([`house/judge.py`](../house/judge.py)). A label means nothing without the scale of its region.
+- **VAT.** The judge is asked about VAT only when a live ad mentions it. The rates in [`house/vat.py`](../house/vat.py) are Belgian and don’t change with the country of the ad. Elsewhere, let `names` in that file return `False` before your first run, and VAT stays out of the price. Other rates also need a change in the site, its table and the judge’s schema.
 - **Words in the ads** for parking, extra costs and what a home has ([`house/parking.py`](../house/parking.py), [`house/words.py`](../house/words.py)). Code knows them in Dutch and French, and some in English. The judges read an ad in any language that the model knows.
 - **Money and time.** The site writes euros and square metres, and it keeps alerts back at night by the clock in Brussels.
 
