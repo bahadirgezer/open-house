@@ -1,7 +1,7 @@
 import dataclasses
 import json
 
-from house import fetch
+from house import fetch, parking
 from house.collect import collect
 from house.config import load
 from house.listing import Listing
@@ -99,6 +99,29 @@ def test_a_crash_in_one_source_is_recorded_and_the_others_still_run():      # 2
     health = {h["source"]: h for h in out["health"]}
     assert health["broken"]["outcome"] == fetch.PARSE_ERROR and "AttributeError" in health["broken"]["detail"]
     assert health["fake"]["outcome"] == "ok" and len(out["listings"]) == 1
+
+
+def test_one_bad_description_and_one_failed_pattern_leave_the_other_ads_intact(monkeypatch, capsys):
+    class Offers(Fake):
+        def detail(self, stub, get):
+            words = {"b": ["Flat"], "c": "Unreadable"}.get(stub.source_id, "A mandatory garage for €21,000.")
+            return dataclasses.replace(super().detail(stub, get), description=words)
+
+    read = parking.mentions
+
+    def mentions(text):
+        if text == "Unreadable":
+            raise ValueError("bad amount\non a second line")
+        return read(text)
+
+    monkeypatch.setattr(parking, "mentions", mentions)
+    out = run(Offers("abcd"))
+    a, c, d = out["listings"]
+    assert [a["key"], c["key"], d["key"]] == ["fake:a", "fake:c", "fake:d"]
+    assert out["health"][0]["parse_failures"] == 1 and "fake:b" not in out["row_hashes"]
+    assert c["on_top"] is c["parking_said"] is None
+    assert a["on_top"] == d["on_top"] and d["on_top"][0]["price"] == 21000
+    assert sorted(line.split(": ")[0] for line in capsys.readouterr().err.splitlines()) == ["fake:b", "fake:c"]
 
 
 def test_a_crash_on_one_listing_page_is_counted_and_the_rest_are_read():      # 2

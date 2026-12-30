@@ -7,6 +7,7 @@ from house.listing import Listing
 from house.parking import best, said
 
 INSIDE = [
+    "A parking bay below the building.", "Eigen autostaanplaats in het gebouw.", "Parkeerplaats gelegen in de kelder.", "Emplacement de parking dans l'immeuble.",
     "Deze woning heeft een eigen garage achter in de tuin.",
     "Ruime villa met zwembad en garage voor 3 wagens.",
     "The house has a private garage and a dry cellar.",
@@ -28,6 +29,7 @@ INSIDE = [
 ]
 
 ON_TOP = [
+    ("No parking included, not optional.", "unsaid", None),
     ("Een ondergrondse staanplaats is optioneel te koop voor 24.000 euro.", "closed", 24000),
     ("De garagebox kan optioneel worden aangekocht aan € 33.000.", "closed", 33000),
     ("Possibilité d'acquérir un garage en supplément ( 28.000 €).", "closed", 28000),
@@ -86,6 +88,7 @@ NONE_OF_IT = [
 ]
 
 SAYS_NOTHING = [
+    "Bathroom with a shower stall.",
     None, "", "Een droge kelder en een berging.",
     "Parkeren kan vlot in de straat; geen parkeerproblemen.",
     "Makkelijk parkeren in de straat voor de deur",
@@ -147,7 +150,7 @@ def test_a_place_of_the_home_beside_words_that_name_none():
     for text, kind in (("Zoekt u een flat met garage? Dan is dit iets voor u.", "closed"), ("Een garage is er niet, wel een overdekte staanplaats.", "closed"), ("Vraag ons naar de garagebox die te koop is voor € 24.000.", "closed"),
                        ("In de omgeving van het station, met eigen staanplaats.", "unsaid"), ("In de buurt van scholen, autostaanplaats inbegrepen.", "unsaid"), ("Er is een garage bij.", "closed"), ("De garage wordt niet apart verkocht.", "closed"),
                        ("Oprit met plaats voor 2 wagens, vlot bereikbaar via de E40.", "open"), ("Eigen oprit en tuin.", "open"), ("Gemeenschappelijke garage met een staanplaats voor uw wagen en ruimte voor fietsen.", "closed"),
-                       ("Garage voor 1 wagen en fietsen.", "closed"), ("Private parking in the building, and a public car park nearby.", "unsaid"), ("Ondergrondse parking in het gebouw.", "closed"), ("Dubbele gesloten box.", "closed")):
+                       ("Garage voor 1 wagen en fietsen.", "closed"), ("Private parking in the building, and a public car park nearby.", "closed"), ("Ondergrondse parking in het gebouw.", "closed"), ("Dubbele gesloten box.", "closed")):
         assert (said(text) or {}).get("kind") == kind, text
     assert said("A nearby parking space can be purchased for €24,000.") == {"kind": "unsaid", "how": "extra", "price": 24000}, "one near by that is sold with the home"
     assert said("Garagebox op 150 m te koop voor € 24.000.") == {"kind": "closed", "how": "extra", "price": 24000}

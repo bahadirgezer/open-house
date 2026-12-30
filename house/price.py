@@ -1,10 +1,12 @@
-"""Read separately priced purchases from Dutch, French and English ads.
+"""Read separately priced purchases and flag those included in the asking price.
 The site adds the garage. The judge counts compulsory purchases only.
 """
 
 from __future__ import annotations
 
+import functools
 import re
+import sys
 
 from house import parking
 from house.parking import must
@@ -12,6 +14,22 @@ from house.parking import must
 READING = 2  # Setup refreshes older readings of parking and prices.
 WHAT = ("place", "store", "furniture", "other")
 ELSE_PRICE = (1_000, 40_000)        # what a cellar or the furniture costs
+
+
+@functools.lru_cache(maxsize=256)
+def log_once(line: str) -> None:
+    """One line even when several readers encounter the same ad."""
+    print(" ".join(line.splitlines())[:300], file=sys.stderr)
+
+
+def read_ad(key: str, text: str | None, box: int | None) -> tuple[dict | None, list[dict]]:
+    """Read parking and extra purchases together. A failed pattern leaves this ad its price box."""
+    try:
+        text = parking.euros(text)
+        return parking.said(text, box), on_top(text, box)
+    except Exception as e:
+        log_once(f"{key}: cannot read parking and prices ({type(e).__name__}: {e})")
+        return None, []
 
 
 def _first(things: list[dict]) -> dict:

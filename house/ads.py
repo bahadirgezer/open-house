@@ -69,7 +69,8 @@ class Settled:
 def cost(price: int, words: str) -> Cost:
     """What a home costs at this asking price, by the words of its ad. What they say is in the price already is not counted again
     (house/price.py)."""
-    extras = [Extra(NAMED[t["what"]], t["price"], t["must"]) for t in prices.together([(price, prices.on_top(words, price))], price)]
+    _, sold = prices.read_ad("ad", words, price)
+    extras = [Extra(NAMED[t["what"]], t["price"], t["must"]) for t in prices.together([(price, sold)], price)]
     return Cost(price + sum(extra.price for extra in extras if extra.must), extras)
 
 

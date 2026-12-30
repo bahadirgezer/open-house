@@ -237,8 +237,8 @@ def read_ads(execute: Callable, name: str, *options: str) -> None:
             values = []
             for row in rows:
                 words, box = row["words"], row["price"]
-                place = json.dumps(parking.said(words, box))
-                sold = json.dumps(price.on_top(words, box) or None)
+                said, extras = price.read_ad(f"listing {row['id']}", words, box)
+                place, sold = json.dumps(said), json.dumps(extras or None)
                 values.append(f"({int(row['id'])},{int(row['last_seen'])},'{place}','{sold}')")
             after = int(rows[-1]["id"])
         except (ValueError, LookupError, TypeError):

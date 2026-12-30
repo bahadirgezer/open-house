@@ -7,8 +7,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-from house.parking import said as parking_said
-from house.price import READING, on_top
+from house.price import READING, log_once, read_ad
 
 # The facts a run counts: how many of the ads it read give each. It is a source's pulse: a parser
 # whose page changed still parses, with these empty.
@@ -107,10 +106,10 @@ class Listing:
         # parking_said: which place for a car the description names (house/parking.py), which the site's
         # Garage filter reads before the portal's figures.
         # Keep garage_said for sites still running the previous version.
-        said = parking_said(self.description, self.price)
+        said, sold = read_ad(self.key, self.description, self.price)
         before = None if said is None else "no" if said["how"] == "none" else {"included": "yes", "extra": "extra"}[said["how"]] if said["kind"] == "closed" else None
         return {**dataclasses.asdict(self), "key": self.key, "region": self.region, "parking_said": said, "garage_said": before,
-                "on_top": on_top(self.description, self.price) or None, "price_reading": READING}
+                "on_top": sold or None, "price_reading": READING}
 
     @classmethod
     def from_dict(cls, d: dict) -> Listing:
@@ -121,6 +120,10 @@ class Listing:
 def filled_in(l: Listing) -> Listing:
     """The ad without the zeros nobody filled in: a page writes 0 too for a price, a plot and an energy use it does not say. An energy use of 0 is true
     where the ad's own label is an A of any kind: others said 0 beside an E and a G."""
+    if not isinstance(l.description, str | None):
+        problem = f"{l.key}: expected text for the description, got {type(l.description).__name__}"
+        log_once(problem)
+        raise TypeError(problem)
     uses_none = str(l.epc_label or "").upper().startswith("A")
     return dataclasses.replace(l, price=l.price or None, plot_m2=l.plot_m2 or None, epc_kwh=l.epc_kwh if l.epc_kwh or uses_none else None)
 

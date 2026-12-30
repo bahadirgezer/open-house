@@ -55,7 +55,18 @@ class _Ads:
         # An ad known only from an alert mail is as it was on the day of the mail: nobody reads it again, so it speaks where no ad on a site does.
         read = [l for l in live if (l.get("data") or {}).get("detail") != "mail"]
         self.mails, live = [(l, l.get("data") or {}) for l in live if l not in read] if read else [], read or live
-        self.ads = [(l, l.get("data") or {}, words.of((l.get("data") or {}).get("description"))) for l in live]
+        self.ads = []
+        for l in live:
+            data = l.get("data") or {}
+            try:
+                text = data.get("description")
+                if not isinstance(text, str | None):
+                    raise TypeError(f"expected text, got {type(text).__name__}")
+                facts = words.of(text)
+            except Exception as e:
+                price.log_once(f"{l['key']}: cannot read description ({type(e).__name__}: {e})")
+                data, facts = {**data, "description": None}, words.of(None)
+            self.ads.append((l, data, facts))
         self.old = sum(bool(l.get("gone")) for l in listings) if any(not l.get("gone") for l in listings) else 0
         self.several = any("several" in w for _, _, w in self.ads)
 
@@ -129,7 +140,14 @@ def settle(home: dict, listings: list[dict], scale=None) -> dict:
     typed = price.slips([(v, d.get("description")) for _, d, _ in a.ads if (v := _given("price", d))])
     kept = [(s, v) for s, v in box if v not in typed]
     alone = min((v for _, v in kept), default=None)
-    sold = price.together([(_given("price", d), price.on_top(d.get("description"), _given("price", d))) for _, d, _ in a.ads], alone)
+    places, purchases = [], []
+    for l, d, _ in a.ads:
+        v = _given("price", d)
+        place, extras = price.read_ad(l["key"], d.get("description"), v)
+        if place:
+            places.append(place)
+        purchases.append((v, extras))
+    sold = price.together(purchases, alone)
     owed = [t for t in sold if t["must"]]
     if box:
         facts["price"] = pay = alone + sum(t["price"] for t in owed)
@@ -258,7 +276,6 @@ def settle(home: dict, listings: list[dict], scale=None) -> dict:
             tell(f"state: {facts['condition']}, the more cautious description ({', '.join(f'{_site(s)} {c}' for s, c in states)}). Check the photos.", False)
 
     # ---- a place for the car: the words, over the forms' counts
-    places = [p for _, d, _ in a.ads if (p := parking.said(d.get("description"), _given("price", d)))]
     best = parking.best([p for p in places if p["kind"]])
     counts = {n: a.form(n) for n in ("garage_box", "parking_indoor", "parking_outdoor")}
     for name, form in counts.items():
