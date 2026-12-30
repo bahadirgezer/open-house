@@ -75,15 +75,15 @@ def test_the_skill_names_its_project_and_has_no_web_address():
 
 
 def test_an_update_has_no_new_word_that_looks_like_an_address():
-    """Claude's directory refuses a version with a web address that the live one doesn't have, and reads word by word: a comma or a full stop behind the bracket makes a new one, and so does the name of a
-    file in a link, for .md is also a country's. These are the words of 1.0.2, the version that was live on 30 December 2026."""
+    """Claude's directory refuses a version with a web address that the live one doesn't have, and reads word by word: a comma or a full stop behind the bracket makes a new one, and so does a link to a
+    file or a folder of the plugin itself. These are the words of 1.0.2, the version that was live on 30 December 2026."""
     plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     code, author, name = plugin["repository"], plugin["author"]["url"], plugin["author"]["name"].split()[-1]
     page, guide = author.replace("://", "://open-house."), f"{code}/blob/main/docs/any-ai.md"
     live = {f'"{author}"', f'"{code}",', f'"{code}/tree/main/plugins/open-house",', f"AI]({guide})", f"did]({guide}#how-well-each-model-does).", f"model]({guide}#test-your-own-model)",
             f"country]({code}/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live)", f"[SECURITY.md]({code}/blob/main/SECURITY.md)", f"issue]({code}/issues).",
-            f"page]({page}/grade-a-home),", f"{name}]({author}).", "[prompt.md](skills/open-house/prompt.md)", "wishes.md", "`wishes.md`", "`wishes.md`,"}
-    words = {w for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json") for w in f.read_text(encoding="utf-8").split() if "://" in w or re.search(r"\w\.[A-Za-z]", w)}
+            f"page]({page}/grade-a-home),", f"{name}]({author}).", "[prompt.md](skills/open-house/prompt.md)", "[notes/](skills/open-house/notes),", "[notes/](notes)", "wishes.md", "`wishes.md`", "`wishes.md`,"}
+    words = {w for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json") for w in f.read_text(encoding="utf-8").split() if "://" in w or "](" in w or re.search(r"\w\.[A-Za-z]", w)}
     assert len(words) >= 10 and not words - live
 
 

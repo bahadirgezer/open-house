@@ -27,7 +27,7 @@ Without wishes there is nothing to judge against, so don't start without them. U
 
 If they give a link, read that page. If the site turns you away, don't work around it: ask them to paste the text and add the photos.
 
-**What holds in that place.** Energy labels, taxes, leases and duties differ from region to region. There are [notes](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. Never choose it by the language of the ad or the chat. For a home anywhere else use what you know of that place, and say when you are not sure. Never judge a home by another country's rules.
+**What holds in that place.** Energy labels, taxes, leases and duties differ from region to region. There are [notes/](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. Never choose it by the language of the ad or the chat. For a home anywhere else use what you know of that place, and say when you are not sure. Never judge a home by another country's rules.
 
 ## How to judge
 

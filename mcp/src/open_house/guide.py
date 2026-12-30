@@ -11,7 +11,7 @@ START = "## Before you judge"
 # Keys are verbatim passages. The two short joins keep the surrounding sentences grammatical.
 LEFT_OUT = {
     ", or from `wishes.md` in the working folder. If there is neither": ". If they haven't said",
-    " There are [notes](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. "
+    " There are [notes/](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. "
     "Never choose it by the language of the ad or the chat. For a home anywhere else": " Use any local notes below. Otherwise",
     ", in a fresh context for each if you can start helpers": "",
     """**Keeping it.** If you work in a folder, offer once to keep their wishes in `wishes.md`, in their own words, and each answer in `homes/<short-name>.md` with its date, so that a new price or a changed ad can be held against it later. Write nothing before they say yes. If the folder is a git repository, say that these files hold private details and that they shouldn't commit them.

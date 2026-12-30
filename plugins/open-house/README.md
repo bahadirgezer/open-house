@@ -14,7 +14,7 @@ Paste a listing, or give a link, a PDF, screenshots or photos, and ask:
 
 If it doesn't know yet what you want, it asks once.
 
-You can ask about a home anywhere. The skill has [notes on buying and renting](skills/open-house/notes) in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. It goes by where the home is, whatever language you use. Each rule has an official source. You can [add your country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) too.
+You can ask about a home anywhere. Rules on buying and renting are in [notes/](skills/open-house/notes), so far for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. The skill goes by where the home is, whatever language you use. Each rule has an official source. You can [add your country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) too.
 
 ## An example
 
