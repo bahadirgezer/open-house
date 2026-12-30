@@ -2,12 +2,13 @@
 
 ## On your computer
 
-You need Python 3.9 or later and no other package. Get the code, and look at what an AI assistant gets for a home in Belgium:
+You need Python 3.9 or later and no other package. Get the code and see which countries your server lists. Add a country to see what the assistant gets for a home there.
 
 ```bash
 git clone https://github.com/bahadirgezer/open-house
 cd open-house
-python3 mcp/run.py --guide Belgium
+python3 mcp/run.py --guide
+python3 mcp/run.py --guide US
 ```
 
 Then add it to the program you use, still in the folder `open-house`. The first line is for Claude Code, the second for Codex. The `--scope user` option makes it available in every Claude Code project.
@@ -54,3 +55,5 @@ python3 run.py --same https://YOUR-SERVER.workers.dev/mcp
 ## Change what it says
 
 It gives out [the text of the skill](../plugins/open-house/skills/open-house/SKILL.md), so your server says what you change there.
+
+It also gives out the [notes](../plugins/open-house/skills/open-house/notes) on the home’s country, if there are any. To add a country, [write its notes and list their sources](../CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live), and name the file after the country.

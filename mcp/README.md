@@ -58,7 +58,7 @@ Expect **No**. The total is $413,000, or $13,000 over your limit. [Five more exa
 
 ## What your chat shares
 
-Your chat sends Open House the country for [local notes](../plugins/open-house/skills/open-house/notes). For a card it also sends the text, scores, costs and any firm limit covering those costs. Say **“text only”** to skip the card. In a terminal or code editor you get the answer in text.
+Your chat sends Open House the home’s country, because it has [notes](../plugins/open-house/skills/open-house/notes) on six: Belgium, France, Germany, the Netherlands, the United Kingdom and the United States. For a card it also sends the text, scores, costs and any firm limit covering those costs. Say **“text only”** to skip the card. In a terminal or code editor you get the answer in text.
 
 Open House keeps no copy. Your chat provider may keep the conversation.
 
