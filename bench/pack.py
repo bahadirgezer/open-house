@@ -21,12 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "open-house"
 SKILL = PLUGIN / "skills" / "open-house"
 LICENCE = next(f for f in (ROOT / "public" / "files" / "LICENSE", ROOT / "LICENSE") if f.exists())
-OPENING = "Paste a listing and your budget to catch costs like compulsory parking before you book a viewing."
+OPENING = "For people who want to buy or rent a home. Paste a listing, your budget and your wishes to get a score out of 100, the costs you could miss and what to ask the agent."
 LISTING = {
     "displayName": "Open House",
-    "shortDescription": "Is this home worth a visit?",
+    # On 30 December 2026 the search of ChatGPT's directory went by the name, this line and, it seems, the keywords. It passed over the long description.
+    "shortDescription": "Check homes for sale or rent",
     "longDescription": OPENING + "\n\n"
-    "Give your assistant the ad, any photos and your wishes. It checks each home against your limits, tells you what to ask the agent and puts your shortlist in order. "
+    "Give your assistant the ad, any photos and your wishes. It checks each home against your limits and puts your shortlist in order. "
     "An older ad for the same home can show what changed.\n\n"
     "It can’t search property sites, verify a listing or replace a visit, a survey or a lawyer.\n\n"
     "Your AI provider handles what you share. In a working folder your assistant can offer to save your wishes and answers.",
@@ -47,10 +48,10 @@ MCP = ROOT / "mcp"
 SERVER = "https://mcp.open-house.bgezer.com"
 SERVED = LISTING | {
     "longDescription": OPENING + "\n\n"
-    "Open House adds required extras to the price or rent and checks the total against your firm limit. It shows what you might owe if a bill falls to you. "
-    "Compare up to three homes on a card. Add an older ad for the same home to see what changed.\n\n"
+    "It adds required extras to the price or rent, and shows what you might owe if a bill falls to you. "
+    "Compare up to three homes on a card. Add an older ad to see what changed.\n\n"
     "It can’t search property sites, verify a listing or replace a visit, a survey or a lawyer.\n\n"
-    "For a card, your chat shares its text and scores, costs and any matching firm limit with Open House. Open House keeps no copy. Say “text only” to skip the card.",
+    "For a card, your chat shares its text, scores, costs and any matching firm limit with Open House, which keeps no copy. Say “text only” to skip the card.",
     "supportURL": f"{SERVER}/",
     "privacyPolicyURL": f"{SERVER}/privacy",
     "termsOfServiceURL": f"{SERVER}/terms",
