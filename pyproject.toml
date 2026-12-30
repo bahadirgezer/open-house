@@ -1,6 +1,6 @@
 [project]
 name = "open-house"
-version = "1.3.0"
+version = "1.4.0"
 description = "Score and rank property listings against your wishes with an AI model. Also the full price behind an ad, ads of the same home, and hours of sun."
 keywords = ["house-hunting", "apartment-hunting", "real-estate", "property-listings", "home-buying", "llm", "ranking"]
 classifiers = [
@@ -49,6 +49,7 @@ only-include = [
     "house/agents.py",
     "house/ask.py",
     "house/command.py",
+    "house/countries.py",
     "house/fetch.py",
     "house/grade.py",
     "house/identity.py",

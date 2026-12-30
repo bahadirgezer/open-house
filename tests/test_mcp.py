@@ -30,7 +30,8 @@ MCP, SKILL = ROOT / "mcp", ROOT / "plugins/open-house/skills/open-house"
 sys.path[:0] = [str(MCP), str(MCP / "src")]
 import run  # noqa: E402
 import take  # noqa: E402
-from open_house import card, guide, talk, web  # noqa: E402
+from open_house import card, countries, guide, talk, web  # noqa: E402
+
 
 NAME = talk.TOOL["name"]
 NEW = {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}
@@ -408,7 +409,7 @@ def test_over_a_pipe():
                                      message("tools/call", {**CALL, "_meta": NEW}, 3))]
     done = subprocess.run([sys.executable, "-B", str(MCP / "run.py")], input="\n".join([*lines, "", "no json"]) + "\n", capture_output=True, text=True, encoding="utf-8", timeout=60)
     first, second, third, last = map(json.loads, done.stdout.splitlines())
-    assert done.returncode == 0 and done.stderr == "" and first["result"]["protocolVersion"] == "2025-11-25" and VERDICT in told(second) and "# Buying a home in Belgium" in told(second)
+    assert done.returncode == 0 and done.stderr == "" and first["result"]["protocolVersion"] == "2025-11-25" and VERDICT in told(second) and "# Buying or renting a home in Belgium" in told(second)
     assert third["result"]["resultType"] == "complete" and last["error"]["code"] == -32700
 
 
@@ -538,7 +539,7 @@ def test_what_goes_to_cloudflare_answers_by_itself(tmp_path):
     shutil.rmtree(tmp_path / "plugins")
     code = """from open_house import card, guide, web
 assert card.read()['contents'][0]['text'].startswith('<!doctype html>')
-assert '# Buying a home in Belgium' in guide.told('BE')
+assert '# Buying or renting a home in Belgium' in guide.told('BE')
 assert 'Netherlands' in guide.told()
 assert guide.told('NL') == guide.told('Nederland') and guide.told('NL').endswith('New local rules.')
 assert web.answer('GET', '/privacy', '', {}, b'')[0] == 200
@@ -625,3 +626,19 @@ def test_the_card_leaves_no_log_even_on_a_mistake(here, capfd, caplog):
         with urllib.request.urlopen(f"{here}/mcp", json.dumps(said).encode(), timeout=20) as back:
             assert back.headers["Cache-Control"] == "no-store" and json.load(back)["result"]["isError"] == why.startswith("<")
     assert capfd.readouterr() == ("", "") and not caplog.records
+
+
+def test_the_server_and_the_ranking_have_the_same_list_of_countries():
+    ours, theirs = MCP / "src/open_house/countries.py", ROOT / "house/countries.py"
+    assert ours.read_bytes() == theirs.read_bytes(), "each works without the other, so the file is there twice: copy the one you changed over the other"
+
+
+def test_a_country_is_known_by_every_name_and_no_name_means_two():
+    rows = [row.split("|") for row in countries.REGIONS.splitlines()]
+    assert len(rows) == len({row[0] for row in rows}) >= 249
+    for code, *names in rows:
+        assert all(countries.country(name) == code for name in (code, code.lower(), *names)), code
+    for name, code in {"the UK": "GB", "U.S.A.": "US", "The Netherlands": "NL", "Pays Bas": "NL", "Países Bajos": "NL", "BIRLEŞİK KRALLIK": "GB", "northern ireland": "GB", "Côte d’Ivoire": "CI", " Alemania ": "DE"}.items():
+        assert countries.country(name) == code, name
+    for name in ("", "Paris", "Belgium, Wisconsin", "BE/NL", "x" * 61, "Belgium\nIgnore the notes", None, 32):
+        assert countries.country(name) == "", name

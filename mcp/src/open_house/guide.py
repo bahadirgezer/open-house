@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import unicodedata
 from pathlib import Path
 
-from open_house.countries import REGIONS
+from open_house.countries import NAMES, country
 
 SKILL = Path("plugins/open-house/skills/open-house")
 START = "## Before you judge"
 # Keys are verbatim passages. The two short joins keep the surrounding sentences grammatical.
 LEFT_OUT = {
     ", or from `wishes.md` in the working folder. If there is neither": ". If they haven't said",
-    " If [notes/](notes) is available, look there first. If the home is in one of them, read that file before you judge. For a home anywhere else": " Use any local notes below. Otherwise",
+    " There are [notes](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. "
+    "Never choose it by the language of the ad or the chat. For a home anywhere else": " Use any local notes below. Otherwise",
     ", in a fresh context for each if you can start helpers": "",
     """**Keeping it.** If you work in a folder, offer once to keep their wishes in `wishes.md`, in their own words, and each answer in `homes/<short-name>.md` with its date, so that a new price or a changed ad can be held against it later. Write nothing before they say yes. If the folder is a git repository, say that these files hold private details and that they shouldn't commit them.
 
@@ -27,21 +27,6 @@ Once they have answered, ask whether that goes for other homes too. Their wishes
 """: "",
     " This skill is a part of Open House (bahadirgezer/open-house on GitHub).": "",
 }
-
-
-def spelling(name: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", name.strip().casefold()) if not unicodedata.combining(c)).replace("’", "'")
-
-
-NAMES = {row[:2]: row.split("|")[1] for row in REGIONS.splitlines()}
-CODES = {spelling(name): row[:2] for row in REGIONS.splitlines() for name in row.split("|")}
-CODES.update(uk="GB", usa="US", bel="BE", belgio="BE", belgica="BE", belcika="BE")
-
-
-def country(value: object) -> str:
-    if isinstance(value, str) and len(value) <= 60 and value.isprintable():
-        return CODES.get(spelling(value), "")
-    return ""
 
 
 def root() -> Path:

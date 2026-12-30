@@ -1,6 +1,11 @@
-"""ISO 3166-1 alpha-2, with the corresponding English, Dutch, French and German country names.
-Offline snapshot from tzdata's iso3166.tab and Intl.DisplayNames (ICU 79.1). Keep distinct spellings only.
-"""
+"""Every country by its two letters and by its names in English, Dutch, French and German, with a few more names for those that have notes on buying or renting.
+
+The server (mcp/src/open_house/countries.py) and `open-house rank` (house/countries.py) each have this file, because each has to work without the other. A test holds them the same, byte for byte.
+From tzdata's iso3166.tab and Intl.DisplayNames (ICU 79.1). Distinct spellings only."""
+
+from __future__ import annotations
+
+import unicodedata
 
 REGIONS = """\
 AD|Andorra|Andorre
@@ -253,3 +258,22 @@ ZA|South Africa|Zuid-Afrika|Afrique du Sud|Südafrika
 ZM|Zambia|Zambie|Sambia
 ZW|Zimbabwe|Simbabwe
 """
+
+
+def spelling(name: str) -> str:
+    """A name without its capitals, accents, full stops, hyphens and "the"."""
+    plain = "".join(c for c in unicodedata.normalize("NFD", name.casefold()) if not unicodedata.combining(c))
+    return " ".join(plain.replace("ı", "i").replace("’", "'").replace(".", "").replace("-", " ").split()).removeprefix("the ")
+
+
+NAMES = {row[:2]: row.split("|")[1] for row in REGIONS.splitlines()}
+CODES = {spelling(name): row[:2] for row in REGIONS.splitlines() for name in row.split("|")} | {
+    name: code for code, names in {        # what else people call the countries that have notes
+        "BE": "bel|belgio|belgica|belcika", "NL": "nld|holland|holanda|olanda|hollande|hollanda|paises bajos|paises baixos|paesi bassi",
+        "DE": "deu|alemania|germania|alemanha|almanya", "FR": "fra|francia|franca|fransa", "US": "usa|united states of america|estados unidos|stati uniti|amerika birlesik devletleri",
+        "GB": "uk|gbr|great britain|britain|england|scotland|wales|northern ireland|reino unido|regno unito|birlesik krallik"}.items() for name in names.split("|")}
+
+
+def country(value: object) -> str:
+    """The two letters of the country that this is a name of, or "" for everything else."""
+    return CODES.get(spelling(value), "") if isinstance(value, str) and len(value) <= 60 and value.isprintable() else ""
