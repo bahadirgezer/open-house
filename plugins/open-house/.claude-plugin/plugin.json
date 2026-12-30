@@ -1,8 +1,8 @@
 {
   "name": "open-house",
   "displayName": "Open House",
-  "description": "Is this home worth a visit? Give your assistant the listing and its photos and say what you want. It scores the home out of 100 against your wishes, points out what doesn't add up, and says what to ask the agent. If you have an older listing of the same home, add it: the two may disagree about a cost. For house hunting and apartment hunting, to buy or to rent. It doesn't search property sites.",
-  "version": "1.0.5",
+  "description": "Is this house or apartment worth a visit? Give it the listing, the photos and what you want. You get a score out of 100, the red flags and the costs that the headline leaves out, and what to ask the agent. For buying or renting.",
+  "version": "1.6.0",
   "author": {
     "name": "Bahadir Gezer",
     "url": "https://bgezer.com"
