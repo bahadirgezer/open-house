@@ -11,7 +11,7 @@ from open_house import card, guide
 
 HOME = "https://github.com/bahadirgezer/open-house"
 PAGE = f"{HOME}/tree/main/mcp"
-WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.7.2", "websiteUrl": PAGE}
+WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.7.3", "websiteUrl": PAGE}
 # Who it is to a directory that has not spoken with it yet, as in server.json.
 CARD = {**WHO, "description": "Is this home worth a visit? A score out of 100, what it costs in all, and what to ask the agent.",
         "repository": {"url": HOME, "source": "github", "subfolder": "mcp"},
