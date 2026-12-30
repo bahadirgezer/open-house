@@ -11,6 +11,7 @@ VAT = ("on_top", "in_price", "none", "unsaid")
 PARTS = ("whole", "building", "unsaid")
 RATES, LOWER = (6, 12, 21), (6, 12)
 FULL = 21  # Belgian standard rate when the ad gives none.
+OWN, OWN_MOST_M2 = 6, 175  # For a buyer's only home (config/my.toml only_home), up to this living area. The site has the same two: site/worker/lib/vat.ts.
 NEAR = 0.01  # Allow for rounding in the land and building prices.
 EMPTY = {"rate": None, "lower": None, "part": "unsaid", "land": None, "building": None, "share": None, "total": None}
 _EUROS = {"type": ["integer", "null"], "minimum": 1}
@@ -41,11 +42,19 @@ MEANS = """A new building is sold under VAT: all of its price, or the building a
 
 "quote": the words of the ad that the answer rests on, copied exactly, letter for letter, from one place in the text, at most 200 characters, with its word for VAT among them. Do not translate, shorten with dots or join two places."""
 
-FOR_JUDGE = """An ad names VAT. The assessor says in `facts.vat` what that ad says of the VAT (btw, TVA) on the sale of this home; a final call only reads it there. The answer is {"ad": its number, "vat": ..., "rate": ..., "lower": ..., "part": ..., "land": ..., "building": ..., "share": ..., "total": ..., "quote": "..."}. Where several ads name VAT, take the one with the lowest `price`, and of the same price the one that says most of it; none that is gone. "box" is that ad's `price`.
+_FOR_JUDGE = """An ad names VAT. The assessor says in `facts.vat` what that ad says of the VAT (btw, TVA) on the sale of this home; a final call only reads it there. The answer is {"ad": its number, "vat": ..., "rate": ..., "lower": ..., "part": ..., "land": ..., "building": ..., "share": ..., "total": ..., "quote": "..."}. Where several ads name VAT, take the one with the lowest `price`, and of the same price the one that says most of it; none that is gone. "box" is that ad's `price`.
 
 """ + MEANS + """
 
 Say nothing that the ad does not say, and work nothing out: our code looks up the quote, the rates and the amounts in that ad, makes the sum and adds it to the price on our page. What does not hold is lost. Nothing was added yet to the price in `home`: where VAT comes on top, judge the home at the price with it."""
+_ONLY_HOME = f"""
+
+This buyer owns no other home and will live in this one, so they get the {OWN}% that an ad offers to some buyers, up to {OWN_MOST_M2} m² of living area. Where "lower" is {OWN}, judge the home at the price with {OWN}%. The answer itself says what the ad says, as before."""
+
+
+def for_judge(only_home: bool) -> str:
+    return _FOR_JUDGE + (_ONLY_HOME if only_home else "")
+
 
 QUOTE = 200
 _AMOUNT = re.compile(r"(?<!\d)(\d{1,3}(?:[.,\s'’]\d{3}){1,3}|\d{1,10})(?:[.,]\d{1,2})?(?!\d)")

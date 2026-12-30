@@ -149,7 +149,7 @@ def expected_writes():
                 "places": inp.places}   # what its input read of the hunt's places: Station's km and Centre's
 
     return [
-        ("/api/run/start", {**head, "contract": 2, "lease_minutes": 45}),
+        ("/api/run/start", {**head, "contract": 2, "lease_minutes": 45, "only_home": False}),
         ("/api/ingest", {"contract": 2, "run": running, "inputs": [{"hash": b.hash, "json": b.text}],
                          "verdicts": [row("p_b", b, "assess", B_OPP, SONNET)]}),
         ("/api/ingest", {"contract": 2, "run": running, "inputs": [{"hash": a.hash, "json": a.text}],

@@ -85,8 +85,9 @@ class Site:
 
     def start(self, head: dict, lease_minutes: int) -> Answer:
         """Take the lease, or renew it: the same run id again renews. `head` is run.lease_head's: the
-        run, and each hunt's versions (`hunts`)."""
-        return self._call("POST", "/api/run/start", body={**head, "contract": CONTRACT, "lease_minutes": lease_minutes})
+        run, and each hunt's versions (`hunts`). With it goes what config/my.toml says of the buyer, by
+        which the site counts the VAT of a new home."""
+        return self._call("POST", "/api/run/start", body={**head, "contract": CONTRACT, "lease_minutes": lease_minutes, "only_home": settings.read().only_home})
 
     def meta(self) -> Answer:
         return self._call("GET", "/api/state", params={"kind": "meta"})

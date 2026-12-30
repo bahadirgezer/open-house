@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,17 @@ def collecting(w):
 
 
 # ---------------------------------------------------------------- the order of a collecting run
+
+@pytest.mark.parametrize("older", [False, True])
+def test_a_run_says_when_the_site_does_not_count_its_only_home_yet(monkeypatch, older):
+    ours = replace(run.settings.read(), only_home=True)
+    monkeypatch.setattr(run.settings, "read", lambda: ours)
+    w = Cloud()
+    w.site.older = older
+    code, said = w.call(["start", "--collect"])
+    assert code == 0 and [body["only_home"] for path, body in w.site.writes if path == "/api/run/start"] == [True]
+    assert ("the site counts the full VAT: its code is older" in said) is older
+
 
 def test_a_collecting_run_takes_its_lease_before_reading_any_home():
     w = Cloud()

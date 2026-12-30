@@ -4,6 +4,8 @@
     on = ["…"]                the readers that are on, by their names in schema/sources.json; none until you name one
     contact = "…"             said with every request beside the program's name, so that a site can ask you to stop:
                               an e-mail address, or a page that has one. A reader that is on needs it
+    only_home = true          in Belgium: the home will be your only one and you will live in it, so the 6% VAT
+                              that an ad offers for a new build counts, and not the 21%. The next run tells the site
 
 Without the file nothing is on, and a step that needs one of these says which.
 """
@@ -16,7 +18,7 @@ from pathlib import Path
 
 FILE = Path(__file__).resolve().parent.parent / "config" / "my.toml"
 AGENT = "open-house/0.1"
-KEYS = ("site", "on", "contact")
+KEYS = ("site", "on", "contact", "only_home")
 
 
 class ConfigError(ValueError):
@@ -28,6 +30,7 @@ class Settings:
     site: str | None = None
     on: tuple[str, ...] = ()
     contact: str | None = None
+    only_home: bool = False
 
 
 def read(path: Path | None = None) -> Settings:
@@ -44,6 +47,9 @@ def read(path: Path | None = None) -> Settings:
     on = raw.get("on", [])
     if not isinstance(on, list) or not all(isinstance(name, str) for name in on) or len(set(on)) < len(on):
         raise ConfigError(f"{path}: on must be a list of readers' names, each once")
+    only_home = raw.get("only_home", False)
+    if not isinstance(only_home, bool):
+        raise ConfigError(f"{path}: only_home must be true or false")
     words = {}
     for key in ("site", "contact"):
         value = raw.get(key)
@@ -54,7 +60,7 @@ def read(path: Path | None = None) -> Settings:
         raise ConfigError(f"{path}: site must be an address that starts with https://")
     if on and words["contact"] is None:
         raise ConfigError(f"{path}: a reader that is on needs a contact, which every request carries: contact = \"you@example.com\"")
-    return Settings(on=tuple(on), **words)
+    return Settings(on=tuple(on), only_home=only_home, **words)
 
 
 def agent(path: Path | None = None) -> str:

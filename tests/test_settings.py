@@ -26,7 +26,13 @@ def test_the_file_says_the_site_the_readers_and_who_asks(written):
     assert settings.agent(file) == f"{settings.AGENT} (you@example.com)"
 
 
+@pytest.mark.parametrize("text, own", [("", False), ("only_home = false\n", False), ("only_home = true\n", True)])
+def test_a_buyer_says_that_this_will_be_their_only_home(written, text, own):
+    assert settings.read(written(text)).only_home is own
+
+
 @pytest.mark.parametrize("text, word", [
+    ('only_home = "yes"', "true or false"), ("only_home = 1", "true or false"),
     ('on = ["site-a"]', "contact"), ('on = ["site-a"]\ncontact = " "', "contact"),      # who asks is said to every site that is asked
     ('on = "site-a"', "on must be a list"), ("on = [1]", "on must be a list"), ('on = ["site-a", "site-a"]\ncontact = "x"', "each once"),
     ('contact = "a\\nb"', "contact"), ("contact = 3", "contact"), ('contact = "é"', "contact"),       # it goes into a header

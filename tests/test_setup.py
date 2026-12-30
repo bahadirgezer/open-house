@@ -620,7 +620,8 @@ def test_setup_reads_old_ads_once_and_leaves_new_or_changed_ads_alone():
     db.row_factory = sqlite3.Row
     db.executescript("""
         CREATE TABLE listings(data TEXT, last_seen INTEGER, price INTEGER, property_id TEXT, gone INTEGER, key TEXT UNIQUE);
-        CREATE TABLE properties(id TEXT PRIMARY KEY, price INTEGER DEFAULT 310000);
+        CREATE TABLE properties(id TEXT PRIMARY KEY, price INTEGER DEFAULT 310000, living_m2 INTEGER);
+        CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         INSERT INTO properties(id) VALUES ('one'), ('two'), ('three'), ('four');
         CREATE TABLE data_version(data INTEGER);
         INSERT INTO data_version VALUES (1);

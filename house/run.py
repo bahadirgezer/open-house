@@ -1013,6 +1013,8 @@ def cmd_start(ctx: Ctx, budget: int = BUDGET, collect: bool = False, finals: int
         if not a.ok:
             return _not_started(ctx, st, f"start: {_describe(ctx, a)}")
         st["lease_until"] = a.data.get("lease_until")
+        if settings.read().only_home and "only_home" not in a.data:
+            ctx.say("config/my.toml says only_home, and the site counts the full VAT: its code is older. Update it: uv run python -m house setup")
     st["leased"] = True
     if st.get("collect"):
         st["phase"] = "collecting"

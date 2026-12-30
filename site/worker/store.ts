@@ -436,9 +436,13 @@ export function runHuntStatement(db: D1Database, runId: string, h: RunHunt): D1P
 const otherContract = (said: unknown, what: string) =>
   new Refused(400, `this site speaks contract ${CONTRACT}; ${what} says ${said === undefined ? 'none' : `contract ${JSON.stringify(said)}`}`);
 
+const ONLY_HOME_SAID = `SELECT value FROM settings WHERE key = 'only_home'`;
+
 /** A run announces itself and takes the lease; the same run again renews it. A run that ended
  *  cannot start again: its id is spent. It says the contract it speaks, which must be this site's,
- *  and each hunt's versions (`hunts`, as a batch's run.hunts). */
+ *  and each hunt's versions (`hunts`, as a batch's run.hunts). `only_home`, where a new run says so: whether
+ *  the buyer owns no other home (lib/vat.ts). When that changes, every stored price is worked out anew. A run
+ *  that renews its lease changes nothing of it: its homes are judged by what it said at its start. */
 export async function startRun(env: Env, key: Key, body: unknown, now: number) {
   if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new Refused(400, 'the body is not an object');
   if ((body as Json).contract !== CONTRACT) throw otherContract((body as Json).contract, 'the run');
@@ -446,19 +450,27 @@ export async function startRun(env: Env, key: Key, body: unknown, now: number) {
   const asked = (body as Json).lease_minutes;
   const minutes = asked == null ? null : num(asked);
   if (asked != null && (minutes === null || minutes < 1 || minutes > MAX_LEASE_MINUTES)) throw new Refused(400, `lease_minutes: 1 to ${MAX_LEASE_MINUTES}`);
+  const only = (body as Json).only_home;
+  if (only !== undefined && typeof only !== 'boolean') throw new Refused(400, 'only_home: true or false');
   await runHuntsKnown(env, key, run);
   const { holds, own } = await standing(env, run, now);
   if (own !== null && own !== 'running') throw new Refused(409, 'this run already ended', { run: { id: run.id, status: own } });
+  const before = own === null && only !== undefined ? ((await env.DB.prepare(ONLY_HOME_SAID).first<{ value: string }>())?.value ?? 'false') : null;
   await writeGuarded(env, run, now, [runStatement(env.DB, run, holds, now, minutes === null ? null : minutes * 60_000),
     ...run.hunts.map((h) => runHuntStatement(env.DB, run.id, h)),
     // A run that begins ends every Undo of The search: what a hunt's places were is forgotten. One already under way,
     // renewing its lease, read them at its start, and ends none.
-    ...(own === null ? [env.DB.prepare(`UPDATE place_changes SET before = NULL WHERE before IS NOT NULL`)] : [])]);
-  const [row, meta] = await Promise.all([
+    ...(own === null ? [env.DB.prepare(`UPDATE place_changes SET before = NULL WHERE before IS NOT NULL`)] : []),
+    ...(before === null || before === String(only) ? [] : [
+      env.DB.prepare(`INSERT INTO settings (key, value) VALUES ('only_home', ?1) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind(String(only)),
+      env.DB.prepare(EXTRAS('SELECT id FROM properties')),
+      env.DB.prepare(`UPDATE data_version SET data = data + 1 WHERE one = 1`)])]);
+  const [row, counted, meta] = await Promise.all([
     env.DB.prepare(`SELECT lease_until FROM runs WHERE id = ?`).bind(run.id).first<{ lease_until: number | null }>(),
+    env.DB.prepare(ONLY_HOME_SAID).first<{ value: string }>(),
     stateMeta(env, now),
   ]);
-  return { ok: true, lease_until: row?.lease_until ?? null, calibrated: meta.calibrated, last_done: meta.last_run, steps: UPKEEP_STEPS.filter((s) => !HELD_BACK.includes(s)) };
+  return { ok: true, lease_until: row?.lease_until ?? null, only_home: counted?.value === 'true', calibrated: meta.calibrated, last_done: meta.last_run, steps: UPKEEP_STEPS.filter((s) => !HELD_BACK.includes(s)) };
 }
 
 /** What a batch held back: a merge that was not made, or an ad that stays in the home his answer

@@ -11,3 +11,7 @@ on = []
 # Said with every request to a property site or a map, beside the program's name, so that somebody there can ask you to stop:
 # an e-mail address that you read, or a page that has one. Put your own here before you switch a reader on.
 contact = "you@example.com"
+
+# In Belgium: true if the home you buy will be your only one and you will live in it. A new home then counts with the 6% VAT that its ad offers,
+# and not with 21%, from the next run on.
+only_home = false

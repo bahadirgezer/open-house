@@ -39,22 +39,34 @@ def test_vat_and_shells_get_one_note_for_the_judge_only():
     assert "settled" not in judge.for_judge(inp, None)
 
 
-def test_the_judge_is_asked_about_vat_where_an_ad_on_its_site_names_it_and_no_home_is_judged_again_for_it():
+def test_the_judge_is_asked_about_vat_where_an_ad_on_its_site_names_it_and_no_home_is_judged_again_for_it(monkeypatch):
+    monkeypatch.setattr(judge.settings, "read", judge.settings.Settings)
     of = lambda *ads: judge.build_input(home(listings=[listing(source_id=str(n), description=text) for n, (text, _) in enumerate(ads)]), OWNERS)
     asked = lambda inp, *gone: judge.for_judge(replace(inp, doc={**inp.doc, "listings": [{**l, "gone": g} for l, g in zip(inp.doc["listings"], gone)]}), None).get("vat")
     for text in ("Nieuwbouw, prijs excl. b.t.w.", "Appartement neuf, TVA en sus.", "New build, sold under VAT.", "Oude flat. Het ereloon is 3%, plus btw."):
         inp = of(("Flat met terras.", False), (text, False))
-        assert asked(inp, False, False) == vat.FOR_JUDGE, text
+        assert asked(inp, False, False) == vat.for_judge(False), text
         assert asked(inp, False, True) is None, "an ad that was taken off says nothing of today's price"
-        assert "vat" not in inp.doc and vat.FOR_JUDGE not in inp.text
+        assert "vat" not in inp.doc and vat.for_judge(False) not in inp.text
     assert asked(of(("Flat met terras. Registratierechten van 12%.", False), (None, False)), False, False) is None
 
 
+def test_the_judge_counts_the_lower_vat_for_a_buyer_who_gets_it(monkeypatch):
+    inp = judge.build_input(home(listings=[listing(description="New build, sold under 21% VAT, 6% possible.")]), OWNERS)
+    told = {}
+    for yes in (False, True):
+        monkeypatch.setattr(judge.settings, "read", lambda yes=yes: judge.settings.Settings(only_home=yes))
+        told[yes] = judge.for_judge(inp, None)["vat"]
+    assert "no other home" not in told[False] and told[True].startswith(told[False])
+    assert "get the 6% that an ad offers to some buyers, up to 175 m²" in told[True][len(told[False]):]
+    assert (vat.OWN, vat.OWN_MOST_M2) == (6, 175) and "const OWN = 6, OWN_MOST_M2 = 175;" in judge.ROOT.joinpath("site/worker/lib/vat.ts").read_text(encoding="utf-8"), "the site has the same two"
+
+
 def test_the_judge_is_told_what_each_answer_about_vat_means():
-    assert vat.MEANS in vat.FOR_JUDGE
+    assert vat.MEANS in vat.for_judge(False)
     told = judge.ROOT.joinpath(".claude/agents/assessor.md").read_text(encoding="utf-8")
     assert "answer in `facts.vat`" in told and '"vat": the answer that `vat` in the input asks for' in told
-    assert all(f'"{k}"' in vat.FOR_JUDGE for k in ("ad", *vat.SHAPE["properties"]))
+    assert all(f'"{k}"' in vat.for_judge(False) for k in ("ad", *vat.SHAPE["properties"]))
 
 
 def test_the_judge_version_is_12_hex_and_a_changed_comma_changes_it(tmp_path):

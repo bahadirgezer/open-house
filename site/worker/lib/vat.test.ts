@@ -11,8 +11,8 @@ const TEXT = 'Nieuwbouwflat met terras. Verkoop onder btw.', GARAGE = { what: 'p
 type Answer = { vat?: string; rate?: number | null; lower?: number | null; part?: string; per_cent?: number | null; most?: number; quote?: string; chars?: number };
 const ALL: Answer = { rate: 21, part: 'whole', per_cent: 21 }, OPEN: Answer = { part: 'unsaid', per_cent: 21, most: 1 };
 
-function home(raw: DatabaseSync, id: string, ads: Array<{ vat: Answer | null; box?: number | null; gone?: boolean; sells?: object[] }>, price: number | null = 300000): void {
-  raw.prepare(`INSERT OR REPLACE INTO properties (id, postcode, street, number, type, bedrooms, living_m2, price, status, first_seen, last_seen) VALUES (?, '2800', 'Voorbeeldstraat', ?, 'apartment', 2, 80, ?, 'for_sale', 1000, 1000)`).run(id, id.slice(2), price);
+function home(raw: DatabaseSync, id: string, ads: Array<{ vat: Answer | null; box?: number | null; gone?: boolean; sells?: object[] }>, price: number | null = 300000, m2: number | null = 80): void {
+  raw.prepare(`INSERT OR REPLACE INTO properties (id, postcode, street, number, type, bedrooms, living_m2, price, status, first_seen, last_seen) VALUES (?, '2800', 'Voorbeeldstraat', ?, 'apartment', 2, ?, ?, 'for_sale', 1000, 1000)`).run(id, id.slice(2), m2, price);
   ads.forEach((a, n) => {
     const key = `site-a:${id}${n}`;
     raw.prepare(`INSERT INTO listings (key, property_id, source, source_id, url, data, hash, row_hash, price, first_seen, last_seen, gone, missed_runs) VALUES (?, ?, 'site-a', ?, 'https://x', ?, 'h', 'r', ?, 1, 1, ?, ?)`)
@@ -22,6 +22,8 @@ function home(raw: DatabaseSync, id: string, ads: Array<{ vat: Answer | null; bo
   });
 }
 const count = (raw: DatabaseSync, ...ids: string[]) => Number(raw.prepare(EXTRAS('SELECT value FROM json_each(?1)')).run(JSON.stringify(ids)).changes);
+/** What the last run said of the buyer. */
+const only = (raw: DatabaseSync, yes: boolean) => raw.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('only_home', ?)").run(String(yes));
 const row = (raw: DatabaseSync, id: string) => raw.prepare('SELECT price, extra, extra_must, extras FROM properties WHERE id = ?').get(id) as { price: number | null; extra: number; extra_must: number; extras: string | null };
 
 const CASES: Array<[name: string, ads: Parameters<typeof home>[2], words: string]> = [
@@ -55,6 +57,80 @@ for (const [name, ads, words] of CASES) test(`in the price: ${name}`, () => {
   assert.deepEqual([h.extra, h.extra_must], [sum, sum], 'it must be paid: "up to" counts it too');
   assert.equal(payOf(h), 300000 + sum);
   assert.equal(count(raw, 'p_1'), 0, 'worked out a second time it writes nothing');
+});
+
+// This will be the buyer's only home: the 6% that an ad offers to some is theirs, up to 175 m².
+const SIX: Array<[name: string, ads: Parameters<typeof home>[2], words: string, m2?: number | null]> = [
+  ['on the whole price', [{ vat: { ...ALL, lower: 6 } }], '€ 300.000 + € 18.000 VAT (6%, as your only home)'],
+  ['on the building’s share alone', [{ vat: { rate: 21, lower: 6, part: 'building', per_cent: 16.8 } }], '€ 300.000 + € 14.400 VAT (6% on the building, as your only home)'],
+  ['its part is open', [{ vat: { rate: 21, lower: 6, part: 'building', per_cent: 21, most: 1 } }], '€ 300.000 + at most € 18.000 VAT (6% on the building, as your only home)'],
+  ['no full rate is said, but its part is', [{ vat: { lower: 6, part: 'whole', per_cent: 21, most: 1 } }], '€ 300.000 + € 18.000 VAT (6%, as your only home)'],
+  ['no full rate is said, but the building’s share is', [{ vat: { lower: 6, part: 'building', per_cent: 16.8, most: 1 } }], '€ 300.000 + € 14.400 VAT (6% on the building, as your only home)'],
+  ['neither the full rate nor the part is said', [{ vat: { ...OPEN, lower: 6 } }], '€ 300.000 + at most € 18.000 VAT (6%, as your only home)'],
+  ['the ad names 6% for everybody', [{ vat: { rate: 6, part: 'whole', per_cent: 6 } }], '€ 300.000 + € 18.000 VAT (6%, as your only home)'],
+  ['one of two ads offers it', [{ vat: { rate: 6, part: 'whole', per_cent: 6 } }, { vat: OPEN }], '€ 300.000 + at most € 18.000 VAT (6%, as your only home)'],
+  ['a lower rate and nothing else is still no sum', [{ vat: { vat: 'unsaid', lower: 6 } }], 'VAT may come on top, 6% as your only home'],
+  ['no ad offers it', [{ vat: ALL }], '€ 300.000 + € 63.000 VAT (21%)'],
+  ['12% is for others', [{ vat: { ...ALL, lower: 12 } }], '€ 300.000 + € 63.000 VAT (21%, 12% for some buyers)'],
+  ['exactly 175 m²', [{ vat: { ...ALL, lower: 6 } }], '€ 300.000 + € 18.000 VAT (6%, as your only home)', 175],
+  ['above 175 m²', [{ vat: { ...ALL, lower: 6 } }], '€ 300.000 + € 63.000 VAT (21%, 6% for some buyers)', 176],
+  ['above 175 m² an ad’s bare 6% stays its own word', [{ vat: { rate: 6, part: 'whole', per_cent: 6 } }], '€ 300.000 + € 18.000 VAT (6%, under conditions)', 176],
+  ['its size isn’t known', [{ vat: { ...ALL, lower: 6 } }], '€ 300.000 + € 18.000 VAT (6%, as your only home)', null],
+  ['the price holds the VAT', [{ vat: { vat: 'in_price', rate: 21, lower: 6 } }], ''],
+];
+for (const [name, ads, words, m2] of SIX) test(`an only home at 6%: ${name}`, () => {
+  const { raw } = testDb({ anywhere: true });
+  home(raw, 'p_1', ads, 300000, m2 === undefined ? 80 : m2);
+  only(raw, true);
+  count(raw, 'p_1');
+  const h = row(raw, 'p_1'), sum = [...words.matchAll(/\+ (?:at most )?€ ([\d.]+)/g)].reduce((n, m) => n + Number(m[1]!.replace('.', '')), 0);
+  assert.equal(splitWords(h, true), words);
+  assert.deepEqual([h.extra, h.extra_must], [sum, sum]);
+  assert.equal(count(raw, 'p_1'), 0, 'worked out a second time it writes nothing');
+  only(raw, false);
+  count(raw, 'p_1');
+  assert.doesNotMatch(String(row(raw, 'p_1').extras), /own/, 'without the setting the full rate counts again');
+});
+
+test('a run says whether this will be the only home, and every stored price follows once', async () => {
+  const { env, raw } = testDb({ anywhere: true });
+  home(raw, 'p_1', [{ vat: { ...ALL, lower: 6 } }]);
+  home(raw, 'p_gone', [{ vat: { ...ALL, lower: 6 }, gone: true }]);
+  count(raw, 'p_1', 'p_gone');
+  const version = () => (raw.prepare('SELECT data FROM data_version').get() as { data: number }).data;
+  let n = 0;
+  const start = async (said: object) => {
+    const before = version(), id = `r_${++n}`;
+    const answer = await post(env, '/api/run/start', { id, kind: 'normal', started: Date.now(), ...said });
+    const moved = version() - before;
+    raw.prepare("UPDATE runs SET status = 'done', lease_until = NULL WHERE id = ?").run(id);          // a run that ends moves the counter too
+    return [answer.status, payOf(row(raw, 'p_1')), moved];
+  };
+  assert.deepEqual(await start({ only_home: false }), [200, 363000, 0]);
+  assert.deepEqual(await start({ only_home: true }), [200, 318000, 1]);
+  assert.deepEqual(await start({ only_home: true }), [200, 318000, 0], 'the same again changes nothing');
+  assert.deepEqual(await start({}), [200, 318000, 0], 'a run of before that says nothing of it');
+  assert.deepEqual(await start({ only_home: 'yes' }), [400, 318000, 0]);
+  const again = await post(env, '/api/run/start', { id: 'r_renews', kind: 'normal', started: Date.now(), only_home: true });
+  assert.equal((await again.json() as { only_home: boolean }).only_home, true, 'the site says by which it counts');
+  const renewed = await post(env, '/api/run/start', { id: 'r_renews', kind: 'normal', started: Date.now(), only_home: false });
+  assert.deepEqual([(await renewed.json() as { only_home: boolean }).only_home, payOf(row(raw, 'p_1'))], [true, 318000], 'a run that renews its lease changes nothing: its homes are judged by what it said first');
+  raw.prepare("UPDATE runs SET status = 'done', lease_until = NULL WHERE id = 'r_renews'").run();
+  assert.deepEqual(await start({ only_home: false }), [200, 363000, 1]);
+});
+
+test('any live ad that says more than 175 m² takes the lower rate away, though the home’s own size is not known yet', () => {
+  const { raw } = testDb({ anywhere: true });
+  home(raw, 'p_1', [{ vat: { ...ALL, lower: 6 } }, { vat: null }, { vat: null, gone: true }], 300000, null);
+  only(raw, true);
+  const says = (ad: number, m2: number | string) => {
+    raw.prepare("UPDATE listings SET data = json_set(data, '$.living_m2', ?) WHERE key = ?").run(m2, `site-a:p_1${ad}`);
+    count(raw, 'p_1');
+    return payOf(row(raw, 'p_1'));
+  };
+  assert.equal(says(0, '90'), 318000);
+  assert.equal(says(2, 190), 318000, 'an ad that is gone says nothing any more');
+  assert.equal(says(1, 190), 363000, 'the other ad speaks of no VAT, and its size counts');
 });
 
 test('current and previous asking prices each have their own VAT amount', () => {

@@ -35,7 +35,8 @@ export const EXTRAS = (ids: string): string => `WITH said AS (
     FROM ranked WHERE n = 1 AND COALESCE(held, 0) = 0 AND (must = 1 OR (what = 'place' AND better < ${PLACE_KINDS.indexOf('open')}))),
   parts AS (
     SELECT home, price, must, json_object('what', what, 'kind', kind, 'price', price, 'must', must) AS part FROM counted
-    UNION ALL SELECT home, price, 1, json_object('what', 'vat', 'price', price, 'most', most, 'rate', rate, 'lower', lower, 'part', part) FROM (${VATS(ids)})),
+    UNION ALL SELECT home, price, 1, CASE WHEN own THEN json_set(vat, '$.own', 1) ELSE vat END
+      FROM (SELECT *, json_object('what', 'vat', 'price', price, 'most', most, 'rate', rate, 'lower', lower, 'part', part) AS vat FROM (${VATS(ids)}))),
   now AS (
     SELECT h.id, COALESCE(SUM(c.price), 0) AS extra, COALESCE(SUM(CASE WHEN c.must = 1 THEN c.price END), 0) AS musts,
       CASE WHEN COUNT(c.part) > 0 THEN json_group_array(json(c.part)) END AS extras

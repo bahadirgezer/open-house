@@ -28,7 +28,7 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 from house import scope
-from house import checks, hunt_places, judge_reading, vat
+from house import checks, hunt_places, judge_reading, settings, vat
 from house.hunt_places import km
 from house.hunts import Hunt, Station
 from house.listing import region_of
@@ -505,7 +505,7 @@ def for_judge(inp: Input, photos: dict | None) -> dict:
     if any(isinstance(text := l.get("description"), str) and _NAMES_MORE.search(text) for l in doc["listings"]):
         doc["settled"] = [*doc.get("settled", []), NOTHING_ADDED]
     if any(vat.names(l.get("description")) for l in doc["listings"] if not l.get("gone")):
-        doc["vat"] = vat.FOR_JUDGE
+        doc["vat"] = vat.for_judge(settings.read().only_home)
     if inp.from_reading:
         if inp.numbers:
             doc["reading"] = {**doc["reading"], **{k: [f"photo {n}, {line}" for n, line in zip(inp.numbers[k], doc["reading"][k])] for k in ("outside", "flags")}}

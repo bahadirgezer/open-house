@@ -50,12 +50,20 @@ def test_without_a_token_no_authorization_header_is_sent():
     assert "authorization" not in seen[0].headers
 
 
-def test_start_sends_the_run_with_its_lease():
+def test_start_sends_the_run_with_its_lease(monkeypatch):
+    monkeypatch.setattr(site.settings, "read", lambda: site.settings.Settings())
     s, seen = client(answer(200, {"ok": True, "lease_until": 1, "calibrated": False, "last_done": None}))
     a = s.start(RUN, lease_minutes=45)
     assert a.ok and a.data["lease_until"] == 1
     assert seen[0].method == "POST" and seen[0].url.path == "/api/run/start"
-    assert json.loads(seen[0].content) == {**RUN, "contract": 2, "lease_minutes": 45}
+    assert json.loads(seen[0].content) == {**RUN, "contract": 2, "lease_minutes": 45, "only_home": False}
+
+
+def test_start_says_what_the_settings_say_of_the_buyer(monkeypatch):
+    monkeypatch.setattr(site.settings, "read", lambda: site.settings.Settings(only_home=True))
+    s, seen = client(answer(200, {"ok": True}))
+    s.start(RUN, lease_minutes=45)
+    assert json.loads(seen[0].content)["only_home"] is True
 
 
 def test_another_runs_lease_is_its_own_outcome():

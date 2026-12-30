@@ -106,6 +106,7 @@ class FakeSite:
         # both: `reports` as store.ts BATCH_KEYS does; the head's `only` more strictly than store.ts, which leaves a
         # head's unknown keys unread, so that a run that sends it is seen to.
         self.knows_places = places
+        self.older = False      # a site from before config/my.toml said only_home: its answer to a start doesn't speak of it
         # The steps of a run it knows, as its answer to a start says them; None: a site from before it said so, which knows
         # the three there were. It refuses a batch that names another (store.ts stepsOf). `sun` is in it where a test adds it:
         # else every home of every test would ask for its maps.
@@ -363,7 +364,7 @@ class FakeSite:
         # As long as was asked for, and never shorter than it already was (store.ts startRun).
         until = max((r or {}).get("lease_until") or 0, self.now() + (body["lease_minutes"] * 60_000 if body.get("lease_minutes") else LEASE))
         self.runs[body["id"]] = {**body, "only": only, "status": "running", "lease_until": until}
-        return 200, {"ok": True, "lease_until": until, "calibrated": False, "last_done": None,
+        return 200, {"ok": True, "lease_until": until, "calibrated": False, "last_done": None, **({} if self.older else {"only_home": bool(body.get("only_home"))}),
                      **({"steps": list(self.step_names)} if self.step_names else {})}
 
     def ingest(self, body):
