@@ -42,6 +42,8 @@ Each time the card said *maybe*, 65, with $11,000 left at the asking price and $
 
 The same ad and wishes also went out in the text that [the page in your browser](https://open-house.bgezer.com/grade-a-home) sends, three times to Claude Sonnet 5.6 and once to ChatGPT. All four said *maybe* too, with the same total of $410,400. Claude scored the condo 55, 50 and 50, and ChatGPT 55. So the verdict and the sums held, and the score is a rough one.
 
+**Many homes in one message.** Does a chat get careless when it judges a dozen homes at once? I gave the words of the 89 homes, without their photos, to two models: three rounds with one home a message, and five with 11 or 12 homes in one. Claude Sonnet 5.6 had 82.0% right one by one and 83.1% together, and OpenAI’s `gpt-6.3-astra` 83.1% and 84.5%. So the guide no longer asks for a fresh context for each home.
+
 **What the tests can't show.** On the twelve homes only the verdict was checked, and not the reasons. On the 89 homes AI models marked the reasons too: [who marked them](judges.md#the-second-comparison-on-89-other-made-up-homes). They aren't published. No test used real homes, or asked whether the buyers were happy with the home in the end.
 
 **Where the prompt comes from.** It is a shorter version of the one in [Can one prompt replace six weeks of work?](https://bgezer.com/writing/six-weeks/), which had 76 of the 89 verdicts right.

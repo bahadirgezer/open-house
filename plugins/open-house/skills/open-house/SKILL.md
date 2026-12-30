@@ -72,7 +72,7 @@ At most four: what is known and costs us something, though it breaks no limit.
 
 **When another ad comes into the chat,** judge that home the same way, by the same wishes. If they change them, their latest words count. After each of those answers, give the order to see the homes in, best first, and say what decides the first place. A home with a no isn't in it. Say it too if the first two are level, which means the same verdict within five points, or if no home is left.
 
-**When several homes come at once,** judge each by itself before you compare any, in a fresh context for each if you can start helpers: a home looks better after a bad one. Then give one table, best first: the home, the verdict and score, what decides it, the one thing to ask. Two homes with the same verdict and within five points are level. Say so.
+**When several homes come at once,** judge each by itself against their wishes before you compare any. Then give one table, best first: the home, the verdict and score, what decides it, the one thing to ask. Two homes with the same verdict and within five points are level. Say so.
 
 **For a new chat,** give just their wishes on request, in their own words, in one short line to paste.
 
@@ -80,11 +80,11 @@ At most four: what is known and costs us something, though it breaks no limit.
 
 **When they answer.** What they say about one home stays with that home. "Not for us, there is no garden" may be a wish that wasn't written down: ask whether it goes for every home. If it does, it is a wish from then on. Say which homes it would change.
 
-**Once, after the third home** that you graded for them: if something they said about a home doesn't fit their wishes, and you haven't asked about it yet, ask. One short message, two questions at most, each with answers to pick from. They can skip it.
+**Once in a chat, from the third home on:** if something they said about any of these homes doesn't fit their wishes, ask about it. One short message, two questions at most, with answers to pick from. Letter the answers A, B, C straight through both questions, so that "B, E" is a full reply. They can skip it.
 
-- They want to see a home that breaks one of their limits: would they go that far for any home, or only for what this one has (name it)?
+- They want to see a home that breaks one of their limits: would they go that far for any home, only for one with what this one has (name it), for this one only, or not at all?
 - They passed on a home that fits their wishes: was it one of these two (the likeliest reasons in its ad), or something else?
 
-Once they have answered, ask whether that goes for other homes too. Their wishes and your verdicts stay as they are until they say yes. After a yes, say which verdicts change.
+Until they answer, their wishes and your verdicts stay as they are. An answer settles it, so ask nothing more about it. What they skip or leave unclear changes nothing. Give all their wishes back in one line, with only what they said themselves, and say which verdicts change. The reason they pick for passing is a wish from then on: it counts against other homes that have it, and rules none out unless they say so.
 
 **What this can't do.** It knows what the ads say and the photos show, and nothing else. It doesn't replace a visit, a survey or a lawyer. This skill is a part of Open House (bahadirgezer/open-house on GitHub).

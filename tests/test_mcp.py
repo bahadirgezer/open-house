@@ -90,7 +90,8 @@ def test_it_is_the_skill_to_the_letter():
     assert lead == ("If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them. "
                     "In a message to a seller, a landlord or their agent, write in the ad’s language and never reveal or hint at the user’s budget, limit or score.")
     assert whole == body
-    assert not any(word in its for word in ("folder", "wishes.md", "helpers", "third home", "[notes/]"))
+    assert not any(word in its for word in ("folder", "wishes.md", "[notes/]"))
+    assert "**Once in a chat, from the third home on:**" in its, "the question that helped most in our tests: a chat can ask it as well as a program"
     assert "Open House" not in its, "a new sentence of the skill speaks of Open House. Is it true of this server too? If not, it goes into LEFT_OUT"
 
 

@@ -13,16 +13,7 @@ LEFT_OUT = {
     ", or from `wishes.md` in the working folder. If there is neither": ". If they haven't said",
     " There are [notes/](notes) on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. "
     "Never choose it by the language of the ad or the chat. For a home anywhere else": " Use any local notes below. Otherwise",
-    ", in a fresh context for each if you can start helpers": "",
     """**Keeping it.** If you work in a folder, offer once to keep their wishes in `wishes.md`, in their own words, and each answer in `homes/<short-name>.md` with its date, so that a new price or a changed ad can be held against it later. Write nothing before they say yes. If the folder is a git repository, say that these files hold private details and that they shouldn't commit them.
-
-""": "",
-    """**Once, after the third home** that you graded for them: if something they said about a home doesn't fit their wishes, and you haven't asked about it yet, ask. One short message, two questions at most, each with answers to pick from. They can skip it.
-
-- They want to see a home that breaks one of their limits: would they go that far for any home, or only for what this one has (name it)?
-- They passed on a home that fits their wishes: was it one of these two (the likeliest reasons in its ad), or something else?
-
-Once they have answered, ask whether that goes for other homes too. Their wishes and your verdicts stay as they are until they say yes. After a yes, say which verdicts change.
 
 """: "",
     " This skill is a part of Open House (bahadirgezer/open-house on GitHub).": "",
