@@ -166,7 +166,7 @@ test('an address that is hidden, or a building nobody knows: the rooms and their
   ] as Array<[Made, string, string | undefined]>) {
     const { data, html, tap } = await home(made), d = await data(), page = await html(), its = page.slice(page.indexOf('<div class="rms'), page.indexOf('</script>', page.indexOf('id="rooms-is"')));
     assert.deepEqual([d.why, d.which?.words, d.sides, d.ground, d.floor === null || d.sides.length === 0, d.score, d.rooms.length], [why, which, [], null, true, null, 5], why);
-    assert.doesNotMatch(its, new RegExp(`${String(FX.row.lat).slice(0, 6)}|${String(FX.row.lon).slice(0, 5)}|"lat"|/tiles/`), 'no point, no tile'); assert.match(its, /class="rms bare"/); assert.doesNotMatch(words(page), /what is outside|Which side/);
+    assert.doesNotMatch(its, new RegExp(`${String(FX.row.lat).slice(0, 6).replace('.', '\\.')}|${String(FX.row.lon).slice(0, 5).replace('.', '\\.')}|"lat"|/tiles/`), 'no point, no tile'); assert.match(its, /class="rms bare"/); assert.doesNotMatch(words(page), /what is outside|Which side/);
     assert.equal((await tap(d, { do: 'name', room: 'r2', name: 'Lisa' })).status, 200, 'its rooms can still be put right');
   }
 });
