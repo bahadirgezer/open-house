@@ -11,7 +11,11 @@ from open_house import card, guide
 
 HOME = "https://github.com/bahadirgezer/open-house"
 PAGE = f"{HOME}/tree/main/mcp"
-WHO = {"name": "open-house", "title": "Open House", "version": "1.5.0", "websiteUrl": PAGE}
+WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.6.0", "websiteUrl": PAGE}
+# Who it is to a directory that has not spoken with it yet, as in server.json.
+CARD = {**WHO, "description": "Is this home worth a visit? A score out of 100, what it costs in all, and what to ask the agent.",
+        "repository": {"url": HOME, "source": "github", "subfolder": "mcp"},
+        "icons": [{"src": "https://raw.githubusercontent.com/bahadirgezer/open-house/main/plugins/open-house/.claude-plugin/icon.png", "mimeType": "image/png", "sizes": ["1024x1024"]}]}
 NEW = "2026-07-28"
 OLD = ("2025-11-25", "2025-06-18", "2025-03-26")
 AT = "io.modelcontextprotocol/"
