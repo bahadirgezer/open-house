@@ -55,6 +55,8 @@ SERVED = LISTING | {
     "privacyPolicyURL": f"{SERVER}/privacy",
     "termsOfServiceURL": f"{SERVER}/terms",
 }
+# The eight questions in ChatGPT, for the reviewer: pictures of live chats with captions. It lies beside the example.
+FILM = "https://open-house.bgezer.com/open-house-in-chatgpt.mp4"
 NOTES = "First version. It adds up listing costs, checks a firm limit and compares up to three homes on a card. No sign-in."
 
 
@@ -85,7 +87,7 @@ def server() -> dict[str, bytes]:
     if new := [case["description"] for case in cases["positive"] + cases["negative"] if not case["expected_behavior"]]:
         raise SystemExit(f"Put each of these to an assistant first, and write what came into mcp/review.json: {'; '.join(new)}")
     ours = {"homepage": "https://github.com/bahadirgezer/open-house/tree/main/mcp", "mcpServers": "./.mcp.json", "interface": SERVED,
-            "extensions": {"com.openai": {"review": {"test_cases": cases, "commerce": False}, "publication": {"release_notes": NOTES}}}}
+            "extensions": {"com.openai": {"review": {"demo_recording_url": FILM, "test_cases": cases, "commerce": False}, "publication": {"release_notes": NOTES}}}}
     where = {"mcpServers": {"open-house": {"url": f"{SERVER}/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}}}
     return _for_openai(ours, {".mcp.json": _json(where)})
 
