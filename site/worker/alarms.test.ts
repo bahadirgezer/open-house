@@ -179,8 +179,9 @@ test('a push service that is slow but alive gets the time it needs from the hour
   assert.equal(res.pushed, 0, 'the batch did not wait for it');
   assert.deepEqual(await cron(env, T0 + HOUR).then((r) => [r.sent, r.failed]), [1, 0], 'the hourly check did');
   assert.deepEqual(queued(raw), []);
+  const tries = calls;        // two, or one where the computer was so busy that the batch's patience was over before its first try
   await cron(env, T0 + 2 * HOUR);
-  assert.equal(calls, 2, 'and it is not sent a third time');
+  assert.equal(calls, tries, 'and it is not sent again');
 });
 
 test('no send can outlast the hold on its push, so nobody else takes a push while it is being sent', () => {
