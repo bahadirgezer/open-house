@@ -5,13 +5,17 @@ from pathlib import Path
 
 import pytest
 
-from house import judge, price
+from house import judge, parking, price
 from house.listing import Listing
 from tests.homes import OWNERS, home, listing
 
 CASES = json.loads((Path(__file__).parent / "fixtures/on_top_cases.json").read_text(encoding="utf-8"))
 
 MUST = [
+    ("No parking included, not optional at €24,000.", 24000), ("The price doesn’t include the required stall at $24,000.", 24000),
+    ("De garage moet voor € 25.000 worden bijgekocht.", 25000), ("Le garage doit, pour 25.000 €, être acheté avec l'appartement.", 25000), ("Der Stellplatz muss für 25.000 € mitgekauft werden.", 25000),
+    ("The compulsory garage costs €28,000.", 28000), ("De garage kost € 28.000 en moet mee aangekocht worden.", 28000), ("Le garage obligatoire coûte 28.000 €.", 28000),
+    ("Der Stellplatz für 24.000 € ist nicht optional.", 24000), ("Der Kaufpreis enthält nicht den obligatorischen Tiefgaragenstellplatz für 24.000 €.", 24000),
     ("Garagebox verplicht bij te kopen voor €24.000.", 24000), ("Een ondergrondse staanplaats dient verplicht mee aangekocht te worden voor €29.000.", 29000),
     ("With the flat go a dry cellar and a mandatory parking space (+ €27.000).", 27000), ("An indoor parking space must be purchased with the flat (€23,000).", 23000),
     ("La vente du bien est indissociablement liée à l’achat d’une place de parking au prix de 28.000 €.", 28000), ("Un garage est vendu obligatoirement avec ce logement, en supplément au prix de 26.000 €.", 26000),
@@ -21,11 +25,13 @@ MUST = [
     ("Le bien a un box garage au sous-sol. Obligation d'achat avec le bien au prix de 32.000 €.", 32000),
 ]
 MAY = [
+    ("Garage not included optional at €24,000.", 24000), ("Garage niet inbegrepen optioneel voor € 24.000.", 24000), ("Garage non inclus optionnel à 24.000 €.", 24000),
     ("An optional garage is offered at €24,000.", 24000), ("Un garage optionnel à 24.000 €.", 24000),
     ("Een garagebox is optioneel te koop voor € 24.000.", 24000), ("Possibilité d'acquérir un garage en supplément (28.000 €).", 28000), ("Price: €274,000 + €26,000 for the garage (not compulsory).", 26000),
     ("Underground parking available for €31,000.", 31000), ("Een staanplaats kan afzonderlijk aangekocht worden voor € 19.000 (geen aankoopverplichting).", 19000),
+    ("De garage moet voor € 25.000 niet worden bijgekocht.", 25000), ("Stellplatz auf Wunsch für 15.000 € erhältlich.", 15000),
 ]
-UNSAID = [("Asking price: €219,000 + locked garage at €30,000.", 30000), ("Kelder + ruime garage ±16 m² (€27.000)", 27000)]
+UNSAID = [("Asking price: €219,000 + locked garage at €30,000.", 30000), ("Kelder + ruime garage ±16 m² (€27.000)", 27000), ("The parking space costs €19,000.", 19000), ("De garage kost € 28.000.", 28000)]
 
 
 @pytest.mark.parametrize("text, amount", MUST)
@@ -51,6 +57,7 @@ def test_what_adds_nothing(text):
 
 
 @pytest.mark.parametrize("text", [
+    "The mandatory garage repair costs €24,000.", "De verplichte herstelling van de garage kost € 8.000.", "La réparation obligatoire du garage coûte 8.000 €.",
     "De garage (€ 25.000) is inbegrepen in de vraagprijs.", "Price: €315,000, garage included (value €25,000).", "The flat is sold with the garage (value €25,000).",
     "Appartement met garage, momenteel verhuurd voor € 12.000 per jaar.", "Appartement met garage. Een tweede garagebox is te koop voor € 24.000.",
     "The price includes an underground parking space (€25,000).", "Price: €315,000 including garage (€25,000).", "De prijs omvat ook een garage van € 25.000.", "Prijs met inbegrip van garage (€ 25.000).",
@@ -90,6 +97,13 @@ def test_each_amount_matches_its_purchase(text, sold):
     assert [(t["what"], t["price"], t["must"]) for t in price.on_top(text, 300_000)] == sold
 
 
+def test_the_price_of_a_required_stall_can_stand_before_its_name():
+    words = "$24,000 stall, required by the association, included in the price."
+    assert price.on_top(words, 350_000) == [{"what": "place", "kind": "unsaid", "price": 24000, "must": True, "held": True}]
+    assert parking.said(words, 350_000) == {"kind": "unsaid", "how": "included", "price": None}
+    assert price.read_ad("ad", words, 350_000) == (parking.said(words, 350_000), [])
+
+
 def test_the_box_includes_several_purchases():
     assert price.together([(317_000, price.on_top("Appartement € 286.000, garage € 26.000, kelder € 5.000. Totaal € 317.000.", 317_000))]) == []
 
@@ -103,6 +117,12 @@ def test_what_the_price_box_holds_already_is_not_added_a_second_time():
 
 
 @pytest.mark.parametrize("text", [
+    "The garage must be bought for €19,000 and is included in the price.", "The mandatory stall at $19,000 is included in the price, the cellar is extra.",
+    "The price includes a $19,000 stall required by the association.", "The garage (€19,000) is included in the price and is compulsory.",
+    "Two compulsory garages (€9,500 each), both included in the asking price.", "The price includes the compulsory garage (€11,000) and the compulsory parking space (€8,000).",
+    "De twee verplichte staanplaatsen van € 9.500 per stuk zijn in de prijs inbegrepen.", "Les deux garages obligatoires à 9.500 € pièce sont compris dans le prix.",
+    "Im Kaufpreis sind zwei obligatorische Stellplätze zu je 9.500 € enthalten.", "The garage is not optional and is included in the price at £19,000.",
+    "The mandatory garage costs €19,000, included in the price.", "The asking price includes the required parking space at USD 19,000.",
     "€361,000, including the compulsory parking space of €19,000.", "Price: €361,000 including a compulsory parking space (€19,000).", "The price includes the compulsory garage of €19,000.",
     "Vraagprijs € 361.000, inclusief verplichte staanplaats van € 19.000.", "De prijs is inclusief de verplicht aan te kopen garage (€ 19.000).", "Prix : 361.000 €, y compris le parking obligatoire de 19.000 €.",
     "Prix de 361.000 € incluant l'emplacement de parking obligatoire de 19.000 €.", "€361,000, including the parking space of €19,000, which is compulsory.", "Vraagprijs € 361.000 inclusief staanplaats (verplicht, € 19.000).",
@@ -113,9 +133,15 @@ def test_what_the_price_box_holds_already_is_not_added_a_second_time():
 def test_a_compulsory_place_that_the_price_includes_is_not_added_to_it(text):
     (one,) = price.on_top(text, 361_000)
     assert (one["price"], one["must"], one.get("held")) == (19000, True, True) and price.together([(361_000, [one])]) == []
+    assert parking.said(text, 361_000)["how"] == "included"
 
 
 @pytest.mark.parametrize("text, box", [
+    ("Garage not included and not optional (€19,000).", 342_000),
+    ("The garage at €19,000 is not optional, but the cellar is included.", 342_000), ("The garage isn't included but must be purchased for €19,000.", 342_000),
+    ("The price includes a compulsory cellar, the garage at €19,000 must be bought separately.", 342_000),
+    ("The garage (€19,000) must be bought separately, but the compulsory cellar is included.", 342_000),
+    ("La cave obligatoire est comprise, le garage de 19.000 € doit être acheté séparément.", 342_000),
     ("€361,000, including the compulsory parking space of €19,000.", 342_000),       # the box is the home alone: with the place it makes the price that the text names
     ("Price not including the compulsory parking space of €19,000.", 342_000), ("Exclusief verplichte staanplaats van € 19.000.", 342_000), ("Prix non compris le parking obligatoire de 19.000 €.", 342_000),
     ("Kitchen included, with a compulsory parking space at €19,000.", 342_000), ("De verplichte garage (€ 19.000) is niet inbegrepen.", 342_000),
@@ -175,8 +201,45 @@ def test_the_judge_counts_the_garage_only_when_compulsory_and_never_per_square_m
         assert doc["listings"][0]["price"] == 312_000
 
 
+def test_a_failed_read_leaves_the_asking_price_and_logs_once(monkeypatch, capsys):
+    def fail(text, box):
+        raise ValueError("unreadable")
+
+    price.log_once.cache_clear()
+    monkeypatch.setattr(price, "on_top", fail)
+    for _ in range(2):
+        assert price.read_ad("site-a:1", "Garage €19,000.", 300_000) == (None, [])
+    assert capsys.readouterr().err.count("cannot read parking and prices") == 1
+
+
 def test_nobody_can_make_the_reader_crawl():
     began = time.time()
     for bit in ("Garage € " + "123 " * 1_500, "verplicht dient " * 3_000, "kelder verplicht € 5.000 " * 2_000, "niet " * 10_000):
         price.on_top((bit * (60_000 // len(bit) + 1))[:60_000], 300_000)
     assert time.time() - began < 6
+
+
+@pytest.mark.parametrize("text", [
+    "De verplichte garage (€20.000) is inbegrepen in de vraagprijs + 21% btw.", "The compulsory garage (€20,000) is included in the asking price + 21% VAT.",
+    "Le garage obligatoire (20.000 €) est compris dans le prix demandé + 21% TVA.", "The garage (€20,000) is included in the price, purchase required.",
+    "Garage inbegrepen in de prijs, aankoop verplicht (€ 20.000).", "Garage compris dans le prix, achat obligatoire (20.000 €).",
+    "Le garage obligatoire (20.000 €) est compris dans le prix, TVA en sus.", "De prijs is inclusief de verplichte staanplaats (€ 20.000), exclusief btw.",
+    "The compulsory garage (€20,000), cellar and storage are included in the price.", "De verplichte garage (€ 20.000) en kelder zijn inbegrepen in de prijs.",
+])
+def test_a_garage_in_the_price_adds_nothing_whatever_is_said_of_the_tax_or_the_purchase(text):
+    assert sum(t["price"] for t in price.on_top(text, 300_000) if not t.get("held")) == 0
+
+
+@pytest.mark.parametrize("text", [
+    "De vraagprijs is exclusief de verplichte garage (€ 20.000) en 21% btw.", "The garage is not included in the price: €20,000, purchase required.",
+    "Garage niet inbegrepen: € 20.000, aankoop verplicht.", "Garage non compris dans le prix, achat obligatoire (20.000 €).",
+    "Kelder inbegrepen, garage verplicht aan te kopen voor € 20.000.", "The cellar is included, the garage must be bought for €20,000 + 21% VAT.",
+    "The garage must be purchased separately for €20,000 (VAT is included).", "Garage obligatoire à 20.000 €, cave incluse dans le prix.", "Verplichte garage € 20.000, kelder inbegrepen in de prijs.",
+])
+def test_a_garage_beside_the_price_still_adds_its_amount(text):
+    assert [(t["what"], t["price"], t["must"], t.get("held")) for t in price.on_top(text, 300_000)] == [("place", 20_000, True, None)]
+
+
+@pytest.mark.parametrize("text", ["The mandatory parking space costs between €19,000 and €25,000.", "Verplichte staanplaats tussen € 19.000 en € 25.000.", "Verplichte garage vanaf € 19.000."])
+def test_of_a_range_the_lower_amount_counts_for_it_is_the_least_that_is_paid(text):
+    assert [(t["price"], t["must"]) for t in price.on_top(text, 300_000)] == [(19_000, True)]

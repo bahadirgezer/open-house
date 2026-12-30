@@ -204,7 +204,7 @@ def test_wishes_in_another_language_are_answered_in_it():
     ({"price": {"min": 350000, "max": 400000}, "currency": "EUR", "text": "The parking space must be bought with the flat for €19,000."}, (None, [])),
     *(({"price": "€350,000", "text": words}, (None, [])) for words in (
         "The compulsory parking space costs €19,000–€25,000.", "The parking space must be bought with the flat for €19,000 to €25,000.", "Compulsory parking: €19,000 - 25,000.", "Parking must be bought for €19,000–25k.",
-        "Een staanplaats is verplicht bij te kopen (tussen € 19.000 en € 25.000).", "Verplicht bij te kopen: parking vanaf € 19.000.",
+        "Een staanplaats is verplicht bij te kopen (tussen € 19.000 en € 25.000).", "The mandatory parking space costs between €19,000 and €25,000.", "Verplicht bij te kopen: parking vanaf € 19.000.",
         "Starting at €350,000. The parking space must be bought for €19,000.", "Vraagprijs vanaf € 350.000, verplichte garage € 19.000.", "Flats from €350,000.", "The price: €350,000+", "Offers over €350,000. Mandatory garage: €22,000.", "Offers in excess of €350,000.", "Compulsory parking: €19,000+", "Compulsory parking: €19,000 +.", "Compulsory parking: €19,000 or more.", "The parking space must be bought with the flat for at least €19,000.", "Compulsory parking (min. €19,000).", "Verplichte staanplaats: v.a. € 19.000.",
         "Verplichte staanplaats: € 19.000 of meer.", "Le parking est obligatoire: 19.000 € ou plus.", "Le parking est obligatoire (au moins 19.000 €).", "Compulsory parking: minimum of €19,000.",
         "The parking space must be bought with the flat: €19,000 for place 1 or €25,000 for place 2.", "The parking space must be bought with the flat for €19,000. Compulsory parking: €25,000.")),
