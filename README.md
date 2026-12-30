@@ -97,7 +97,7 @@ Then start a new session and name the skill: "Use open-house. Is this home one f
 npx skills add bahadirgezer/open-house --skill open-house
 ```
 
-Then paste the ad, add the photos and say what you are looking for. The skill can also rank several homes. The page in your browser makes a prompt for one home at a time. What you give it goes to the AI that you use. It is all [one prompt](plugins/open-house/skills/open-house/prompt.md), which you can also build into something of your own.
+Then paste the ad, add the photos and say what you are looking for. Found another home? Paste its ad into the same chat, and you also get the order to see them in. What you give it goes to the AI that you use. It is all [one prompt](plugins/open-house/skills/open-house/prompt.md), which you can also build into something of your own.
 
 This is from its answer about a made-up flat in Valencia, for a family that has to move in by September 2027:
 
