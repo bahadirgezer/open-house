@@ -19,7 +19,7 @@ The hosted plugin uses the server above. The skill by itself is a text your assi
 
 ## The page where you check a home
 
-[Check a home](https://open-house.bgezer.com/grade-a-home) combines the ad and your wishes in your browser. **Send to ChatGPT** puts them in a link, which can stay in browser history. **Copy and open Claude** puts them on your clipboard.
+[Check a home](https://open-house.bgezer.com/grade-a-home) combines the ad and your wishes in your browser. If you tick **Remember what I’m looking for**, it keeps only your wishes there, until you untick it or clear the site’s data. **Send to ChatGPT** puts them in a link, which can stay in browser history. **Copy and open Claude** puts them on your clipboard.
 
 ## The code
 
