@@ -18,8 +18,6 @@ I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.c
 
 In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/open-house/prompt.md) yourself.
 
-The prompt leaves out the notes on your country.
-
 ## An example
 
 A buyer can pay 2,700 dollars a month for a house in Florida, with the loan, the tax and the insurance, and has two ads for the same house. The new one calls it "high and dry". The older one names flood zone AE, and 4,380 dollars a year for flood insurance.
@@ -28,7 +26,7 @@ Going by the new ad, the month would cost about 2,515 dollars. With the flood in
 
 ## In which countries?
 
-In any country, and in any language that your assistant reads. It has notes on buying and renting in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States, and the project lists an official source for each rule. For the rest it goes by what the model knows. Check any rule that decides for you.
+In any country, and in any language that your assistant reads. The plugin has notes on buying and renting in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States, and the project lists an official source for each rule. For other countries it goes by what the model knows. Check any rule that decides for you. The prompt for other AI chats comes without these notes.
 
 ## Ads to try it on
 
@@ -38,7 +36,7 @@ They are in Dutch, and you can ask in English.
 
 ## How good is it?
 
-I tested its instructions with Claude Sonnet 5.6 on made-up homes whose right answer was written down first. On twelve homes in ten countries, asked five times each without photos and without the notes, the verdict was right 60 times out of 60. On three of them both *no* and *maybe* count as right. On 89 harder ones in Belgium, with photos, it was right for 70 to 73, in four rounds. A plain question had 69 right, so chance may explain the difference. What it adds is the same form for every home, the notes, and an order to see several homes in.
+I tested its instructions with Claude Sonnet 5.6 on made-up homes whose right answer was written down first. On twelve homes in ten countries, asked five times each without photos and without the notes, the verdict was right 60 times out of 60. On three of them both *no* and *maybe* count as right. On 89 harder ones in Belgium, with photos, it was right for 70 to 73, in four rounds. A plain question had 69 right, so chance may explain the difference. What it adds is a fixed form for the answer, the notes, and an order to see several homes in.
 
 The twelve homes and their right answers are public, so you can [test your own model](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#test-your-own-model) with them, or see [how three others did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does). The 89 homes in Belgium aren't published.
 
