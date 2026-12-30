@@ -40,7 +40,7 @@ uvx open-house rank five-homes.json \
 five-homes.json: 5 listings. "home" names the home. "price" holds the price.
 Our notes on Belgium go with 4 of them. Our notes on the Netherlands go with 1 of them.
 Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in five-homes.answers.jsonl. We ask again after 30 days, or when the listing, your wishes or our text has changed.
-It takes $0.10 to $0.20 at list price, and about 15 seconds.
+It takes $0.10 to $0.19 at list price, and about 15 seconds.
     [1/5]    5  no           Garden flat
     [2/5]   20  no           Bright flat
     [3/5]   48  maybe        Garage flat

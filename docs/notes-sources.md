@@ -25,7 +25,7 @@ Certificate versions and regional units.
 
 Read on 29 December 2026. Check again on 31 March 2027.
 
-Article 73 cutoffs and older scores without labels.
+Article 73 cutoffs.
 
 ### Brussels
 
@@ -73,6 +73,17 @@ Co-owners’ certificate deadline, then handover on transfer. Check size and ris
 Read on 29 December 2026. Check again on 31 March 2027.
 
 Plot and building keys and the 2050 scenario.
+
+### New homes, VAT
+
+- [Buying with VAT](https://fin.belgium.be/en/private-individuals/property/buying-selling/buying-vat)
+- [Regeling vanaf 1 juli 2025](https://fin.belgium.be/nl/nl/particulieren/woning/bouwen-verbouwen/afbraak-wederopbouw/regeling-1-juli-2025), with its questions and answers ([in English](https://fin.belgium.be/en/en/private-individuals/property/build-renovate/demolition-reconstruction/regime-1-july-2025), without them)
+- [Nr. 111/3-1 juli 2025, bijlage](https://fin.belgium.be/sites/default/files/media/documents/afbraak-wederopbouw-formulier-111-3-bijlage-v3.pdf)
+- Programme law of 18 July 2025, article 53, paragraphs 3, 5 and 8, in the *Belgisch Staatsblad* of 29 July 2025, from page 63567 ([a copy](https://embuildantwerpen.be/wp-content/uploads/2025/08/Programmawet-van-18-juli-2025-Belgisch-Staatsblad-29-juli-2025.pdf))
+
+Read on 30 December 2026. Check again on 31 March 2027.
+
+21%, VAT or duty on the land, and the 6%: which other homes don’t count, until when the old one may be sold, the size and the five years.
 
 ### Flanders, purchase tax
 
