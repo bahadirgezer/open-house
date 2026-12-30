@@ -70,7 +70,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from house import checks, hunts, judge, judge_reading, load as loader, photos, place as places, reading, registers, rules, schema, screen, settings, site, sources
+from house import checks, hunts, judge, judge_reading, load as loader, photos, place as places, reading, registers, rules, schema, screen, settings, site, sources, vat
 from house.fetch import USER_AGENT
 from house.site import Site
 from house.sources.base import LISTED
@@ -1473,6 +1473,10 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
         return 1
     except (ValueError, RecursionError) as err:
         return _reject(ctx, st, h, stage, file, [f"the file is not JSON: {err}"], say)
+    wrote = v
+    # The assessor's VAT answer has its own check in vat.of_verdict. Keep its words out of verdict errors.
+    if stage == "assess" and isinstance(v, dict) and isinstance(v.get("facts"), dict) and "vat" in v["facts"]:
+        v = {**v, "facts": {**v["facts"], "vat": None}}
     problems = schema.check_answer(v, stage, _assessor_tier(h))
     if problems:
         return _reject(ctx, st, h, stage, file, problems, say)
@@ -1480,7 +1484,7 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
     if hs["pending"]:  # a send was under way when the run stopped: did it land?
         a = ctx.site.home(home_id, hunt)
         if a.ok and (a.data.get("verdict") or {}).get("id") == vid:
-            v = on_scale(_verdict(ctx, st, h, stage, v)[0])
+            v = on_scale(_verdict(ctx, st, h, stage, wrote)[0])
             _sent(ctx, st, h, stage, v)
             say(f"already on the site: {hunt}:{home_id} {stage} {v['tier']} ({int(v['score'])}); nothing sent again")
             return 0
@@ -1494,10 +1498,10 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
     text = (d / "stored.json").read_text(encoding="utf-8")
     if judge.input_hash(text) != h["input_hash"]:
         return f"verdict: the stored input of {hunt}:{home_id} was changed after it was built"
-    wrote = v
     v, left = _verdict(ctx, st, h, stage, wrote)
     if left:              # said without a word of the ad; what the judge wrote is kept beside its answer
-        _write(d / f"{stage}.left-out.json", json.dumps({"why": left, "checks": wrote["checks"]}, indent=2, ensure_ascii=False) + "\n")
+        vat_said = (wrote.get("facts") or {}).get("vat")
+        _write(d / f"{stage}.left-out.json", json.dumps({"why": left, "checks": wrote.get("checks", []), **({"vat": vat_said} if vat_said else {})}, indent=2, ensure_ascii=False) + "\n")
         for line in left:
             say(f"left out of {hunt}:{home_id} {stage}: {line}")
     raw, v = v, on_scale(v)
@@ -1513,10 +1517,13 @@ def _checked(ctx: Ctx, st: dict, hunt: str, home_id: str, stage: str, file: Path
 
 
 def _verdict(ctx: Ctx, st: dict, h: dict, stage: str, answer: dict) -> tuple[dict, list[str]]:
-    """What a judge's answer makes of the home, and why each thing to check that is not in it was left out: every place looked up (house/checks.py), and a
-    final call's put on its assessor's verdict (judge.after_final)."""
-    v, left = checks.look_up(answer, *_shown(ctx, st, h, stage)) if "checks" in answer else (answer, [])
-    return (judge.after_final(_assessors(ctx, st, h), v) if stage == "final" else v), left
+    """Check references and VAT against the ads. Merge a final call with the assessment."""
+    doc, shown = _shown(ctx, st, h, stage)
+    v, left = checks.look_up(answer, doc, shown)
+    if stage == "final":
+        return judge.after_final(_assessors(ctx, st, h), v), left
+    v, more = vat.of_verdict(v, doc)
+    return v, left + more
 
 
 def _look(ctx: Ctx, st: dict, h: dict, v: dict, say) -> int:

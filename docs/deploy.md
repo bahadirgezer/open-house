@@ -110,7 +110,7 @@ With the two lines that the site wrote there, `HOUSE_SITE` and `HOUSE_TOKEN`, th
 
 **The copy lies on the same machine,** beside the database. When the machine or its disk is lost, the copy is lost too, and with it every home, answer and note. Most providers can keep a copy of the whole disk for you every day, for a little more a month. Have that done if you would miss them.
 
-**A newer version** may bring new tables. The site then first makes such a copy, and adds them. Code that is older than its database does not start. On Cloudflare, `house setup` reads the stored ads again after an update, for parking and extra costs. Nothing does that here yet: an ad gets it when a run reads it again.
+**A newer version** may bring new tables. The site then first makes such a copy, and adds them. Code that is older than its database does not start. On Cloudflare, `house setup` reads the stored ads again after an update, for parking and extra costs. Nothing does that here yet: an ad gets it when a run reads it again. The VAT of a new build is read by the judge, so a home gets it the next time it is judged.
 
 ## Taking it away
 

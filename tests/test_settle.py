@@ -2,7 +2,7 @@
 sentence is made up, in the ways ads have of saying it."""
 import pytest
 
-from house import words
+from house import parking, words
 from house.judge import ENERGY_SCALES
 from house.settle import settle
 
@@ -25,6 +25,26 @@ def test_an_ad_on_its_site_beats_one_that_was_taken_off_it():
     s = of(ad(price=272_000), ad("site-e", detail="mail", price=259_000, bedrooms=2))
     assert s["facts"]["price"] == 272_000 and s["settled"] == [], "an alert mail says what was asked that day"
     assert of(ad("site-e", detail="mail", price=259_000))["facts"]["price"] == 259_000
+
+
+def test_a_failed_pattern_keeps_the_price_box_and_the_other_ads_words(monkeypatch, capsys):
+    read = parking.mentions
+
+    def mentions(text):
+        if text == "Unreadable":
+            raise ValueError("bad amount")
+        return read(text)
+
+    monkeypatch.setattr(parking, "mentions", mentions)
+    s = of(ad(price=310_000, description="Unreadable"), ad("site-b", description="Mandatory garage at €22,000."))
+    assert s["facts"]["price"] == 332_000
+    assert [line.split(": ")[0] for line in capsys.readouterr().err.splitlines()] == ["site-a:1"]
+
+
+def test_a_non_text_description_does_not_hide_another_ads_price(capsys):
+    s = of(ad(price=315_000, description=["Flat"]), ad("site-b", description="The parking space at €21,000 is not optional."))
+    assert s["facts"]["price"] == 336_000
+    assert [line.split(": ")[0] for line in capsys.readouterr().err.splitlines()] == ["site-a:1"]
 
 
 def test_both_texts_say_c_and_a_form_says_a_so_the_label_is_c():
@@ -233,8 +253,9 @@ def test_the_judges_before_keep_their_verdicts_and_their_files_are_kept_word_for
     from tests.homes import OWNERS
     guidance = "Ground floor.\n"
     then = judge.standing(guidance)
-    assert then == {"judges": ["5877e965a24f", "dfc7867cfff7", "e9fd060d012c", "925ccf2d053a"],
-                    "readings": ["dfc7867cfff7", "925ccf2d053a"], "screens": ["99c9c9f2e04a", "60bafe8c4e1b"]}
+    assert then == {"judges": ["5877e965a24f", "dfc7867cfff7", "e9fd060d012c", "925ccf2d053a", "935de0d65372", "3a9adbacf59e"],
+                    "readings": ["dfc7867cfff7", "925ccf2d053a", "3a9adbacf59e"],
+                    "screens": ["99c9c9f2e04a", "60bafe8c4e1b", "e76252d7dcbb"]}
     now = judge.judge_version(guidance)
     assert now not in then["judges"] and judge.reading_version(guidance) not in then["judges"] and judge.screen_version(guidance) not in then["screens"]
     assert isinstance(OWNERS, Hunt)

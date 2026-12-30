@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from house import judge
-from tests.homes import DAY, OWNERS, WORDS
+from tests.homes import DAY, OWNERS, WORDS, home, listing
 from tests.test_photos import JPEG
 from tests.test_run import A_MAYBE, B_FINAL, B_OPP, NOW, OWNER_HUNT, RUN_ID, World, drive, homes, in_tmp, judges  # noqa: F401
 from tests.verdicts import facts, final, verdict
@@ -36,6 +36,52 @@ def test_an_entry_that_points_to_nothing_is_left_out_and_said_and_the_answer_is_
     assert "refused:" not in said and "noorden" not in "".join(lines), "no word of an ad, nor of an answer about it, is said to the session"
     kept = json.loads(Path(f"out/run/{RUN_ID}/{OWNER_HUNT}/p_b/assess.left-out.json").read_text(encoding="utf-8"))
     assert kept == {"why": [l.split(" assess: ")[1] for l in lines], "checks": [STAIN, GUESSED, GARDEN, NO_SUCH_PHOTO]}, "what the judge wrote can be read back"
+
+
+NEW_BUILD = "Nieuwbouwwoning met tuin. Grond: € 100.000. Constructiewaarde: € 400.000, excl. 21% btw. Oplevering in 2027."
+VAT = {"ad": 1, "vat": "on_top", "rate": 21, "lower": None, "part": "building", "land": 100_000, "building": 400_000, "share": None, "total": None, "quote": "Constructiewaarde: € 400.000, excl. 21% btw"}
+ON_TOP = {"listing": "site-a:2", "vat": "on_top", "rate": 21, "lower": None, "part": "building", "per_cent": 16.8, "most": False, "quote": VAT["quote"], "chars": len(NEW_BUILD), "edition": 1, "box": 500_000}
+
+
+def new_build() -> World:
+    return World(site_homes=[home(home_id="p_b", listings=[listing(source_id="2", n_photos=2, price=500_000, description=NEW_BUILD)], price=500_000)])
+
+
+def test_what_the_first_judge_says_of_the_vat_goes_to_the_site_held_against_its_ad_and_the_second_leaves_it():
+    w = new_build()
+    said = "\n".join(drive(w, {("p_b", "assess"): [{**B_OPP, "facts": facts(vat=VAT)}], ("p_b", "final"): [B_FINAL]}))
+    first, second = verdicts(w)["p_b", "assess"], verdicts(w)["p_b", "final"]
+    assert first["raw"]["facts"] == second["raw"]["facts"] == facts(vat=ON_TOP)
+    assert "left out of" not in said and "vat" not in first
+
+
+@pytest.mark.parametrize("answer, why", [
+    ({**VAT, "building": 390_000}, "it does not hold against the ad"),
+    ({**VAT, "quote": "excl. 21 procent btw"}, "it does not hold against the ad"),
+    ({**VAT, "ad": 2}, "there is no such ad"),
+    ({**VAT, "rate": "21%"}, "it is not of the shape asked for"),
+    (VAT["quote"], "it is not of the shape asked for"),
+    ({k: v for k, v in VAT.items() if k != "share"}, "it is not of the shape asked for"),
+    ({**VAT, "rate": 9}, "it is not of the shape asked for"),
+    ({**VAT, "euros": 84_000}, "it is not of the shape asked for"),
+    ({}, "there is no such ad"),
+    (None, "an ad names VAT, and nothing is said of it")])
+def test_what_does_not_hold_of_the_vat_is_left_out_and_said_and_never_costs_the_verdict(answer, why):
+    w = new_build()
+    said = "\n".join(drive(w, {("p_b", "assess"): [{**B_OPP, "tier": "maybe", "score": 70, "facts": facts(vat=answer)}]}))
+    assert verdicts(w)["p_b", "assess"]["raw"]["facts"] == facts(vat=None)
+    assert [l for l in said.splitlines() if l.startswith("left out of ")] == [f"left out of {OWNER_HUNT}:p_b assess: facts.vat: {why}"] and "refused:" not in said
+    kept = json.loads(Path(f"out/run/{RUN_ID}/{OWNER_HUNT}/p_b/assess.left-out.json").read_text(encoding="utf-8"))
+    assert kept == {"why": [f"facts.vat: {why}"], "checks": [], **({"vat": answer} if answer else {})}
+
+
+def test_bad_vat_never_hides_a_bad_parking_answer_or_prints_the_ad():
+    w = new_build()
+    bad = {**A_MAYBE, "facts": facts(vat=VAT["quote"], parking="maybe")}
+    said = "\n".join(drive(w, {("p_b", "assess"): [bad, {**A_MAYBE, "facts": facts(vat=VAT)}]}))
+    notes = Path(f"out/run/{RUN_ID}/{OWNER_HUNT}/p_b/assess.problems.txt").read_text(encoding="utf-8")
+    assert "refused:" in said and "facts.parking:" in notes and VAT["quote"] not in said + notes
+    assert verdicts(w)["p_b", "assess"]["raw"]["facts"] == facts(vat=ON_TOP)
 
 
 FIRST = {**B_OPP, "standout": "Terrace over the park", "facts": facts(parking="extra", parking_price=25000), "red_flags": ["Stain below a window"], "checks": [GARDEN]}

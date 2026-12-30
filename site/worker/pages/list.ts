@@ -572,7 +572,7 @@ function whereMenu(ctx: Ctx, places: Place[]): string {
 }
 
 /** What a price filter counts (lib/price.ts LEAST). */
-const PRICE_HINT = '<p class="hint">The maximum includes compulsory purchases. An optional garage counts towards the minimum only.</p>';
+const PRICE_HINT = '<p class="hint">Both limits include compulsory purchases and any VAT shown in the total. An optional garage counts towards the minimum only.</p>';
 
 function priceMenu(ctx: Ctx): string {
   const input = (name: string, value: number | null, ph: string, text: string) =>

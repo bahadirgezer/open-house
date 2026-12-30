@@ -120,6 +120,23 @@ test('the row and page use the garage in the total even when the judge disagrees
   assert.match(await get('/p/p_in'), /€ 24\.000 of the price/);
 });
 
+test('one flat with two garage prices keeps the first garage on the list and at its address', async () => {
+  const { env, raw } = testDb({ anywhere: true });
+  await seedVerdicts(env, [['p_a', 'opportunity', 80, 1000], ['p_b', 'opportunity', 79, 1000]]);
+  raw.exec('DELETE FROM listings');
+  home(raw, 'p_a', [{ sells: [{ ...GARAGE, price: 20000 }] }], 300000);
+  home(raw, 'p_b', [{ sells: [{ ...GARAGE, price: 30000 }] }], 300000);
+  raw.exec(`UPDATE properties SET number = '7', address_key = '2800|voorbeeldstraat|7|' || substr(id, 3), address_slot = 0;
+    INSERT INTO match_candidates (a, b, reason, at) VALUES ('p_a', 'p_b', 'same facts', 1)`);
+  raw.prepare(EXTRAS('?1, ?2')).run('p_a', 'p_b');
+  const cookie = await session(env);
+  for (const path of ['/all?sort=price_asc', '/address/2800/voorbeeldstraat/7']) {
+    const html = await (await browse(env, path, { headers: { cookie } })).text();
+    assert.equal(html.match(/<span class="(?:price|big)">([^<]+)/)?.[1], '€ 320.000', path);
+    assert.match(html, /€ 300\.000 \+ € 20\.000 garage/);
+  }
+});
+
 test('two ads for one flat show one flat with its garage', async () => {
   const { env, raw } = testDb({ anywhere: true });
   await seedVerdicts(env, [['p_a', 'opportunity', 80, 1000], ['p_b', 'opportunity', 79, 1000]]);

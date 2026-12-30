@@ -13,7 +13,8 @@ import { told, type Ad } from './lib/history.ts';
 import { COUNTED, countedOf, type Counted } from './lib/counted.ts';
 import { factIn, parkedOf, PARKED, PARKED_ADS, SAID as SAID_OF_PARKING, saidOf, type Parked, type ParkingAd, type Said } from './lib/parking.ts';
 import { ASKS, GIVEN_ON, joinStatements, OFFERED } from './joins.ts';
-import { EXTRAS, LEAST, PAY, placeIn, splitWords } from './lib/price.ts';
+import { EXTRAS, fullest, LEAST, PAY, placeIn, splitWords } from './lib/price.ts';
+import { vatSaid, vatStatement } from './lib/vat.ts';
 import { actedStatement, candidateStatement, candidatesNow, endGuards, holds, keepApart, notActedOn, refreshPrints, settledStatement, stillPlaced, trip, wordOf, wordStatements,
   type Settled, type Word } from './same.ts';
 import { distances, kmSql, kmTo, NOT_SEARCHED, pastLimit, placesArg, placesIn, postcodesOf, rideStations, stationsPlace, townPostcodes, unsearchable, WHERE_GROUPS, wireOf,
@@ -1129,6 +1130,12 @@ export async function ingest(env: Env, key: Key, body: IngestBody, now: number):
   // at its own floor (claimOpportunities).
   const finals = written.filter((w) => w.stage === 'final').map((w) => ({ property_id: w.property_id, input_hash: w.input_hash, hunt: w.hunt }));
   if (finals.length) statements.push(verdictTrip(db, 'unconfirmed', UNCONFIRMED, JSON.stringify(finals)));
+  // Save the VAT and update the total in the same batch as the verdict.
+  const taxed = verdicts.flatMap((v, i) => { const said = vatSaid(v.raw); return said ? [{ said, verdict: written[i]!.id }] : []; });
+  if (taxed.length) {
+    statements.push(...taxed.map((t) => vatStatement(db, t.said, t.verdict, at)),
+      db.prepare(EXTRAS('SELECT property_id FROM listings WHERE key IN (SELECT value FROM json_each(?1))')).bind(JSON.stringify(taxed.map((t) => t.said[0]))));
+  }
   statements.push(...keepReports(db, run.id, at, reports, held_));
 
   for (const h of health) {
@@ -4107,9 +4114,9 @@ function cardsOf(page: Array<[string, string[]]>, homes: Listed[], links: Array<
     const standout = standoutOf(h.standout);
     const near = stations ? distances(h.lat, h.lon, ridden)?.station ?? null : null;
     const said = parkedOf(factIn(h.facts), parkingAds(h.parking)), catches = catchesOf(h.facts, h.reno, said);
-    // Use the space in the price breakdown throughout the row. Of two homes that are one flat, take the one whose ads name its garage.
+    // Use the space in the price breakdown throughout the row.
     const flats = members.length > 1 ? flatsOf(members.map((m) => ({ ...m, price: m.alone })), pairs).length : 1;
-    const paid = flats === 1 ? members.find((m) => m.extras !== null) ?? h : h;
+    const paid = flats === 1 ? fullest(members) : h;
     const priced = placeIn({ price: paid.alone, extras: paid.extras });
     const parked: Parked = priced ? { place: { kind: priced.kind ?? 'unsaid', how: 'extra', price: priced.price }, none: false, by: 'words', ...(priced.kind === 'unsaid' && said.outside ? { outside: true as const } : {}) } : said;
     const c = countedOf(h.counted)?.home ?? {}, one = (k: string, form: number | null) => (typeof c[k] === 'number' ? (c[k] as number) : form);

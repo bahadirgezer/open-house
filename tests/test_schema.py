@@ -229,6 +229,13 @@ def test_which_kind_of_place_goes_with_a_place_and_is_asked_of_every_new_verdict
     assert problems(verdict(facts=old)) == ["facts.parking_kind: is missing; say which place it is (closed, open or unsaid), or null where parking is none or unknown"]
 
 
+def test_what_a_judge_says_of_vat_never_costs_its_verdict():
+    for said in ({"ad": 1, "vat": "on_top"}, {"ad": "one", "rate": "21%"}, {}, None):
+        assert problems(verdict(facts=facts(vat=said))) == []
+    assert problems(verdict(facts=facts())) == []
+    assert problems(verdict(facts=facts(vat="21%"))) == ['facts.vat: "21%" is a string; it must be an object or null']
+
+
 def test_a_parking_price_goes_only_with_extra_and_a_lease_end_only_with_let_as_a_month():
     assert problems(verdict(facts=facts(parking="included", parking_price=25000))) == [
         'facts.parking_price: is 25000, but parking is "included"; a price goes only with "extra", else null']

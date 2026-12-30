@@ -53,6 +53,7 @@ One JSON document, built by code:
   aside. People who write ads make mistakes, in the site's own fields most of all. Judge on the value in
   `home` and leave the contradiction out of your answer: it is no red flag, no question and no fault of
   the home. Only what a buyer pays or gets by it is worth a line ("Parking must be bought: + €30,000").
+- `vat`: only where an ad names VAT: what to answer in `facts.vat`.
 - `listings`: every ad for this home that we know of, each with its number (`ad`), its site, its
   `description` in its own language and how many photos it has. `form`, where an ad has one, is what its
   agency filled in beside the text: the floor, the terrace, balcony and garden, and which way each faces.
@@ -145,7 +146,8 @@ know yours, and our page shows each place beside it.
   "standout": "what sets this home apart from homes like it" (30, not blank),
   "facts": {"parking": "included" | "extra" | "none" | "unknown", "parking_price": euros or null,
             "parking_kind": "closed" | "open" | "unsaid" | null,
-            "tenancy": "free" | "let" | "unknown", "let_until": "YYYY-MM" or null},
+            "tenancy": "free" | "let" | "unknown", "let_until": "YYYY-MM" or null,
+            "vat": the answer that `vat` in the input asks for, or null without one},
   "fit": {
     "location": {"score": 0 to 4 or null, "basis": "facts" | "text" | "photos" | null, "note": "..." (60) or null},
     "space": the same, "light": the same, "energy": the same, "condition": the same, "outdoor": the same, "price": the same

@@ -493,6 +493,8 @@ body.bare .main{min-height:100dvh;display:grid;place-items:center;padding:24px 1
 .stand{display:block;margin-top:5px;font-size:.875rem;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .words{display:block;margin-top:2px;font-size:.7812rem;line-height:1.3;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .words .catch{color:var(--amber);font-weight:600}.words .fw{color:var(--blue)}
+/* Let the price breakdown wrap on narrow screens. */
+.words:has(.pays){white-space:normal;text-wrap:balance}
 /* a row of several homes at one address: how many ads, on its photo */
 .ph{position:relative}
 .ph .adsn{position:absolute;right:4px;bottom:4px;min-width:18px;padding:1px 6px;border-radius:999px;background:rgba(14,18,24,.66);color:#fff;font-size:.6875rem;font-weight:600;text-align:center}

@@ -626,6 +626,7 @@ def test_setup_reads_old_ads_once_and_leaves_new_or_changed_ads_alone():
         INSERT INTO data_version VALUES (1);
     """)
     db.executescript((setup.ROOT / "site/migrations/0054_price_we_pay.sql").read_text())
+    db.executescript((setup.ROOT / "site/migrations/0055_ad_vat.sql").read_text())
     old = {"description": "Staanplaats in de kelderverdieping voor € 19.000."}
     current = {**old, "parking_said": None, "on_top": None, "price_reading": price.READING}
     ads = [old] * 101 + [{"description": "Bicycle garage.", "garage_said": "yes"}, current, {}]

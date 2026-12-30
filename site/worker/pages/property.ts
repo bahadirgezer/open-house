@@ -33,7 +33,8 @@ import { roomsHref } from './which-building.ts';
 import { sunOf, type Sun } from '../lib/sun.ts';
 import { labelFor } from '../lib/energy.ts';
 import { sentencesOf, textPrice } from '../lib/counted.ts';
-import { payOf, placeIn, splitWords } from '../lib/price.ts';
+import { paidAt, payOf, placeIn, splitWords } from '../lib/price.ts';
+import { vatOf } from '../lib/vat.ts';
 import { factOf, onSite, parkingLine, parkingSaid } from '../lib/parking.ts';
 import { checksOf, CHECKS_FROM, type Check } from '../lib/checks.ts';
 import { called, crewOf, crewsOf, forName, homesOf, isYours, listed, NOBODY, others, possessive, shared, shortName, thumbWord, whose, withWhom, type Crew } from '../crew.ts';
@@ -969,7 +970,7 @@ export function propertyBody(v: PropertyView, now: number, opts: BodyOptions): s
 
   // The price and, after a drop or a rise that brought the home to it, what it was: one ad's own change is not the home's (store.ts ASIDE).
   const lastPrice = v.events.find((e) => e.kind === 'price' && e.old !== null && !e.aside);
-  const was = lastPrice && Number(lastPrice.new) === Number(p.price) && Number(lastPrice.old) > 0 && Number(lastPrice.old) !== Number(p.price) ? `<span class="was">was ${esc(euro(Number(lastPrice.old) + (typeof p.extra === 'number' ? p.extra : 0)))}</span>` : '';
+  const was = lastPrice && Number(lastPrice.new) === Number(p.price) && Number(lastPrice.old) > 0 && Number(lastPrice.old) !== Number(p.price) ? `<span class="was">was ${esc(euro(paidAt(p, Number(lastPrice.old))))}</span>` : '';
 
   const kwhRaw = Number(stated(v, 'epc_kwh'));
   const kwh = Number.isFinite(kwhRaw) && kwhRaw > 0 ? Math.round(kwhRaw) : null;
@@ -991,7 +992,9 @@ export function propertyBody(v: PropertyView, now: number, opts: BodyOptions): s
   if (has(stated(v, 'condition'))) rows.push(['Condition', label({}, String(stated(v, 'condition')).toLowerCase())]);
   const facts = `<dl>${rows.map(([k, val]) => `<div><dt>${k}</dt><dd${val ? '' : ' class="faint"'}>${val || 'Not stated'}</dd></div>`).join('')}</dl>`;
 
-  const told = sentencesOf(v.counted), guide = textPrice(v.counted), split = splitWords(p, true);
+  // The judge sees the price before VAT.
+  const vat = vatOf(p.extras)?.price, told = sentencesOf(v.counted).map((s) => (vat ? s.replace(/^(Price: € [\d.]+) to pay\./, '$1 before VAT.') : s));
+  const guide = textPrice(v.counted), split = splitWords(p, true);
 
   // The numbers, drawn. First the score among his other homes: the panel says it in words, this
   // draws it, against what it is set.
@@ -1057,7 +1060,7 @@ export function propertyBody(v: PropertyView, now: number, opts: BodyOptions): s
   // Same home?'s line (a pair to answer, the other ads) follows the decision, with the ads.
   return `${bar}${pics.hero}
 <article class="d" data-shows="${esc(p.id)}"${huntAttr(extras.tag)}><div class="b-top"><div class="b-main"><div class="idl"><h1${streetLine(p) ? ' lang="nl"' : ''}>${esc(streetLine(p) || place(p.postcode) || 'Address unknown')}</h1><span class="big">${
-    has(p.price) ? esc(euro(payOf(p) ?? (p.price as number))) : 'Price unknown'}${was}${guide !== null && !was && !split ? `<span class="was">${esc(`${euro(guide)} in the text`)}</span>` : ''}${state}</span></div>${split ? `<p class="sub1 pays">${esc(split)}</p>` : ''}${sub ? `<p class="sub1"><span class="sub">${esc(sub)}</span></p>` : ''}${nearLine(extras.distance)}${opts.welcome ?? ''}${opts.elsewhere ? ELSEWHERE : ''}${
+    has(p.price) ? esc(euro(payOf(p) ?? (p.price as number))) : 'Price unknown'}${was}${guide !== null && !was && payOf(p) === Number(p.price) ? `<span class="was">${esc(`${euro(guide)} in the text`)}</span>` : ''}${state}</span></div>${split ? `<p class="sub1 pays">${esc(split)}</p>` : ''}${sub ? `<p class="sub1"><span class="sub">${esc(sub)}</span></p>` : ''}${nearLine(extras.distance)}${opts.welcome ?? ''}${opts.elsewhere ? ELSEWHERE : ''}${
   newsLine(opts.read?.news, now, crewIn(opts), opts.me)}${extras.several?.strip ?? ''}
 ${mailOnly ? `<p class="note-mail">Known from a ${esc(mailedBy)} alert mail: details on ${esc(mailedBy)} only.</p>` : ''}${ofGone}
 ${verdictPart(v, now, opts)}${sameLine(extras.same, String(p.id))}${adsPart(extras.same, String(p.id), opts.back)}${comparePart(v, opts)}${howFarPart(v, extras.distance)}</div></div>

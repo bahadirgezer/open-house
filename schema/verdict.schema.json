@@ -94,6 +94,10 @@
         "let_until": {
           "description": "The month the lease ends, as YYYY-MM (\"2027-06\"): only with \"let\", and only when the ad names an end; else null.",
           "type": ["string", "null"]
+        },
+        "vat": {
+          "description": "Only where the input has `vat`, which says what to answer here; else null. Code holds it against the ad and leaves out what does not hold: it never costs the rest of the answer.",
+          "type": ["object", "null"]
         }
       }
     },

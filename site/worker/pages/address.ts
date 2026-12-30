@@ -41,7 +41,7 @@ import { homesAt, huntsMarks, type AdThere, type AtAddress, type HomeThere, type
 import { buildingHref } from './building.ts';
 import { SAID } from './same.ts';
 import { railState } from './settings.ts';
-import { payOf, splitWords } from '../lib/price.ts';
+import { fullest, payOf, splitWords } from '../lib/price.ts';
 
 /** The page's address, as the route reads it: /address/2000/chaussee-du-modele/60. */
 export const ADDRESS_PATH = /^\/address\/(\d{4})\/([0-9a-z]+(?:-[0-9a-z]+)*)\/([0-9a-z]+(?:-[0-9a-z]+)*)$/;
@@ -221,8 +221,7 @@ function addressPart(building: string, there: AtAddress, waiting: Waiting, from:
   const more = stops ? null : partly;
   const told = stops && toldNow ? { ...toldNow, left: 0, said: toldNow.said ?? 'answered_two' } : toldNow;
   const first = homes[0]!;
-  // What each flat costs: of two homes that are one, the one whose ads name its garage.
-  const paidOf = (flat: HomeThere[]) => flat.find((x) => x.extra) ?? flat[0]!;
+  const paidOf = (flat: HomeThere[]) => fullest(flat);
   const prices = flats.map((flat) => payOf(paidOf(flat))).filter((v): v is number => v !== null && v > 0);
   const low = prices.length ? Math.min(...prices) : null;
   const agencies = [...new Set(ads.map((a) => (typeof a.agency === 'string' ? a.agency.trim() : '')).filter(Boolean))];

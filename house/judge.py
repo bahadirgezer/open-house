@@ -8,7 +8,7 @@
   with ``input_hash`` the first 32 hex of its SHA-256. The site stores that text under that hash
   and recomputes it, so a verdict always says exactly what was judged. Local photo paths are
   not part of it (the photo URLs are): the same home judged from another folder hashes the same.
-  ``for_judge()`` adds them, and the energy label's scale (``energy_scale``), for the judge's eyes only.
+  ``for_judge()`` adds them, the energy scale and a note on VAT or a shell, for the judge's eyes only.
 - ``FROM_READING``: the one switch by which a home whose photos were read once is judged from that reading,
   without a photo opened. Off, nothing here knows of readings.
 - ``queue()`` and ``settle()``: which homes to judge now.
@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import statistics
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
@@ -27,7 +28,7 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 from house import scope
-from house import checks, hunt_places, judge_reading
+from house import checks, hunt_places, judge_reading, vat
 from house.hunt_places import km
 from house.hunts import Hunt, Station
 from house.listing import region_of
@@ -492,12 +493,19 @@ def energy_scale(region) -> str:
     return f"kWh/m² a year. {'. '.join(said)}. A number within 1 of a limit goes with either letter."
 
 
+_NAMES_MORE = re.compile(r"\b(?:(?-i:VAT)|shell|btw|casco|h?tva\w?|gros[ -](?:œ|oe)uvre|mwst|mehrwertsteuer|ust|rohbau)\b|ruwbouw", re.I)
+NOTHING_ADDED = "price: an ad mentions VAT or a shell. Nothing was added to the price for it. Check the wording to see what the buyer pays."
+
+
 def for_judge(inp: Input, photos: dict | None) -> dict:
     """What the judge reads: the input, its region's energy scale, each ad's number, the local photo files, and how many could be read. With a reading, no
     photos, but the number of the photo a line tells of. The scale is here and not in `build_input` or config/context.md: it is the same for every home of
-    a region, and there it would be a new input or a new judge, which sends homes back to be judged. So with the numbers, by which a judge says where a
-    thing to check is to be seen (house/checks.py)."""
+    a region, and there it would be a new input or a new judge, which sends homes back to be judged. The same goes for the VAT question and the ad numbers used for checks."""
     doc = {**inp.doc, "energy_scale": energy_scale(inp.doc["home"].get("region")), "listings": [{"ad": n, **l} for n, l in enumerate(inp.doc["listings"], 1)]}
+    if any(isinstance(text := l.get("description"), str) and _NAMES_MORE.search(text) for l in doc["listings"]):
+        doc["settled"] = [*doc.get("settled", []), NOTHING_ADDED]
+    if any(vat.names(l.get("description")) for l in doc["listings"] if not l.get("gone")):
+        doc["vat"] = vat.FOR_JUDGE
     if inp.from_reading:
         if inp.numbers:
             doc["reading"] = {**doc["reading"], **{k: [f"photo {n}, {line}" for n, line in zip(inp.numbers[k], doc["reading"][k])] for k in ("outside", "flags")}}
