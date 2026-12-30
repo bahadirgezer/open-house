@@ -1,7 +1,7 @@
 # What Cloudflare's tool needs. On your own computer the server needs nothing but Python: run.py.
 [project]
 name = "open-house-mcp"
-version = "1.6.0"
+version = "1.6.1"
 description = "The guide to judging a home, for AI assistants"
 requires-python = ">=3.13"
 dependencies = []
