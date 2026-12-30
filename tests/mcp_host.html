@@ -183,12 +183,17 @@
     check(find('main').scrollTop > 0 && find('footer button:last-child').getBoundingClientRect().bottom <= 340 &&
           root.scrollHeight === root.clientHeight && root.scrollWidth === root.clientWidth, 'only the card scrolls with double text');
     root.style.fontSize = '';
-    const bar = find('.room').offsetWidth;
-    check(Math.abs(bar / find('.track').offsetWidth - 11000 / 18600) < .01 && find('.gap') && find('.outcome').textContent.includes('$7,600 over'), 'one scale');
+    const limitOn = paid => {
+      const track = find('.track').offsetWidth;
+      const share = part => (find(part)?.offsetWidth ?? 0) / track;
+      const at = parseFloat(app.getComputedStyle(find('.track'), '::after').left) / track;
+      return Math.abs(at - share('.covered')) < .01 === paid >= at && Math.abs(share('.covered') + share('.gap') - paid) < .02 && at;
+    };
+    check(Math.abs(limitOn(1) - 11000 / 18600) < .01 && find('.outcome').textContent.includes('$7,600 over'), 'one scale');
     check(find('[role=radiogroup]').ariaLabel.includes('$6,200') && find('input:checked').parentNode.textContent === '3', 'labelled payment choices');
     for (const [i, words] of [[2, '$1,400 over'], [1, '$4,800 left'], [0, '$11,000 left']]) {
       all('input')[i].click();
-      check(find('.cost').innerText.includes(words) && find('.room').offsetWidth === bar && !!find('.gap') === (i === 2), 'payment ' + i);
+      check(find('.cost').innerText.includes(words) && Math.abs(limitOn(i / 3) - 11000 / 18600) < .01 && !!find('.gap') === (i === 2), 'payment ' + i);
     }
     all('input')[1].click();
     await input(toronto.structuredContent.homes);
@@ -251,13 +256,18 @@
       await approved(homes);
       const box = find(homes.length === 1 ? 'article' : 'li:has(.no)');
       check(!homes.find(h => h.costs).costs.outcomes[0].missing.length || !box.querySelector('.track'), 'no width for an unknown');
-      const views = [box.innerText];
+      const seen = () => {
+        const [mark, track] = ['.mark', '.track'].map(part => box.querySelector(part)?.getBoundingClientRect());
+        check(!track || mark.left >= track.left - 1 && mark.right <= track.right + 1, 'the words at the limit stay on the card');
+        return box.innerText;
+      };
+      const views = [seen()];
       for (const input of box.querySelectorAll('input, option')) {
         if (input.tagName === 'OPTION') {
           input.selected = true;
           input.parentNode.dispatchEvent(new app.Event('change'));
         } else input.click();
-        views.push(box.innerText);
+        views.push(seen());
       }
       drawn.push(views);
     }

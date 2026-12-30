@@ -302,26 +302,27 @@ def check_costs(reply, costs, views):
     rows = costs["outcomes"]
     lines = reply["content"][0]["text"].partition("CAD · ")[2].splitlines()[:1 + len(rows)]
     amounts = {i["amount"] for i in costs["items"]} | {costs.get("limit")}
-    amounts.update(abs(r[k]) for r in rows for k in ("total", "amount", "left") if k in r)
+    amounts.update(abs(r[k]) for r in rows for k in ("total", "left") if k in r)
+    due = {r["amount"] for r in rows if "amount" in r}
+    unit = {rows[1]["amount"]} if len(rows) > 2 and len(rows[-1]["owed"]) == 1 else set()
     # Exclude payment counts and inspect innerText after every selection, including the initial full charge.
     text = re.sub(r"\d+ payments?", "", "\n".join(lines))
-    for pattern, seen in [(r"\d[\d,]*", text), (r"(?<=\$)[\d,]+", "\n".join(views))]:
-        assert {int(x.replace(",", "")) for x in re.findall(pattern, seen)} == amounts - {None}, (costs, seen)
+    for pattern, seen, more in [(r"\d[\d,]*", text, due), (r"(?<=\$)[\d,]+", "\n".join(views), unit)]:
+        assert {int(x.replace(",", "")) for x in re.findall(pattern, seen)} == (amounts | more) - {None}, (costs, seen)
         assert set(re.findall(r"\b(?:Price|Permit|Parking|Locker|Repairs|Lift)\b", seen)) == {i["name"] for i in costs["items"]}
     assert views[0].index(f"${rows[0]['total']:,}") <= views[0].index(f"${rows[-1]['total']:,}")
     assert all(i["name"] in views[0] and (i["amount"] is None or f"${i['amount']:,}" in views[0]) for i in costs["items"])
     choices = views[1:] if len(rows) > 2 else views * len(rows)
     for row, line, view in zip(rows, lines[1:], choices, strict=True):
-        missing = " + ".join(row["missing"])
-        for words in (line, view.replace("$", "")):
-            assert f"{row['total']:,}" in words
-            if missing:
-                assert "total unknown" in words.lower() and ("before " + missing in words or "left for " + missing in words)
-            if (left := row.get("left")) is not None:
-                if left < 0:
-                    assert ("at least " if missing else "") + f"{-left:,} over" in words
-                else:
-                    assert f"{left:,} left" + (" for " + missing if missing else "") in words
+        missing, view = " + ".join(row["missing"]), view.replace("$", "")
+        assert all(f"{row['total']:,}" in words for words in (line, view))
+        if missing:
+            assert "total unknown" in line and ("before " + missing in line or "left for " + missing in line)
+            assert missing + " · price unknown" in view and not re.search(r"\btotal\b", view, re.I)
+        if (left := row.get("left")) is not None:
+            over = ("at least " if missing else "") + f"{-left:,} over"
+            assert (over if left < 0 else f"{left:,} left" + (" for " + missing if missing else "")) in line
+            assert (over if left < 0 else f"{left:,} left") in view and f"{costs['limit']:,} limit" in view
 
 
 def chrome():
