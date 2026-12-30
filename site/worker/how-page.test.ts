@@ -49,10 +49,7 @@ test('each picture that is a file is 1280 pixels wide and no older than its boxe
   }
 });
 
-test('the README of the skill begins with a flowchart that has the boxes of its picture, and a page of the documents shows the picture', () => {
-  const picture = 'docs/pictures/grade-a-home.png', chart = readFileSync(fileAt('plugins/open-house/README.md'), 'utf8').split('\n\n')[2]!; assert.match(chart, /^```mermaid\nflowchart /);
-  const [boxes, arrows] = PICTURES[picture] as [Array<Array<[string, number, string]>>, string[][]], flat = (its: string) => its.replaceAll('<br/>', ' ').replace(/\s+/g, ' ');
-  for (const [name, , words] of boxes.flat()) assert.ok(flat(chart).includes(`${name}[${flat(words)}]`), `“${words}” is not in the flowchart`);
-  for (const [from, to] of arrows) assert.match(chart, new RegExp(`^  ${from}(\\[[^\\]]+\\])? --> ${to}\\b`, 'm')); assert.equal(chart.match(/-->/g)!.length, arrows.length);
+test('the README of the skill leads to the page of the documents that shows its picture', () => {
+  assert.match(readFileSync(fileAt('plugins/open-house/README.md'), 'utf8'), /^\[The same in one picture\]\(https:\/\/github\.com\/[\w-]+\/open-house\/blob\/main\/docs\/any-ai\.md\)$/m);
   assert.match(readFileSync(fileAt('docs/any-ai.md'), 'utf8'), /^!\[[^\]]{100,}\]\(pictures\/grade-a-home\.png\)$/m);
 });
