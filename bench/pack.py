@@ -91,13 +91,19 @@ def for_the_reviewer(cases: dict) -> dict:
             "negative": [case | {"description": f"Without selecting Open House, send: “{case['prompt']}” {case['description']}"} for case in cases["negative"]]}
 
 
+def in_other_languages() -> dict[str, dict[str, str]]:
+    """The short line and the description for people who use ChatGPT in Dutch, French or German: the languages that the card speaks too."""
+    its = json.loads((MCP / "translations.json").read_text(encoding="utf-8"))
+    return {where: {"subtitle": said["subtitle"], "description": "\n\n".join(said["description"])} for where, said in its.items()}
+
+
 def server() -> dict[str, bytes]:
     """The skill isn't in it: the server gives the same words by itself. The questions for the reviewer are those of mcp/review.json: five that work, and three in which it has nothing to do."""
     cases = json.loads((MCP / "review.json").read_text(encoding="utf-8"))
     if new := [case["description"] for case in cases["positive"] + cases["negative"] if not case["expected_behavior"]]:
         raise SystemExit(f"Put each of these to an assistant first, and write what came into mcp/review.json: {'; '.join(new)}")
     ours = {"homepage": "https://github.com/bahadirgezer/open-house/tree/main/mcp", "mcpServers": "./.mcp.json", "interface": SERVED,
-            "extensions": {"com.openai": {"review": {"demo_recording_url": FILM, "test_cases": for_the_reviewer(cases), "commerce": False}, "publication": {"release_notes": NOTES}}}}
+            "extensions": {"com.openai": {"review": {"demo_recording_url": FILM, "test_cases": for_the_reviewer(cases), "commerce": False}, "publication": {"release_notes": NOTES, "translations": in_other_languages()}}}}
     where = {"mcpServers": {"open-house": {"url": f"{SERVER}/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}}}
     return _for_openai(ours, {".mcp.json": _json(where)})
 

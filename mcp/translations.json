@@ -1,0 +1,29 @@
+{
+  "nl-NL": {
+    "subtitle": "Huis of appartement checken",
+    "description": [
+      "Plak de advertentie van de woning die je wilt kopen of huren in de chat, met je budget en je wensen. Je krijgt een score van 0 tot 100, en je leest welke kosten je makkelijk over het hoofd ziet en wat je de makelaar kunt vragen.",
+      "Open House telt verplichte extra’s bij de prijs of de huur op, zoals een parkeerplaats die je erbij moet kopen. Je ziet ook hoeveel je misschien nog moet betalen, bijvoorbeeld voor een reparatie waartoe de eigenaren al hebben besloten. Vergelijk maximaal drie woningen in één overzicht. Voeg een oudere advertentie van dezelfde woning toe om te zien wat er veranderd is.",
+      "Open House kan geen woningsites doorzoeken en niet nagaan of een advertentie klopt. Het vervangt geen bezichtiging, bouwkundige keuring of advocaat.",
+      "De chat stuurt de tekst van het overzicht, de scores, de kosten en je maximale budget (als je dat hebt genoemd) naar Open House. Open House bewaart daar geen kopie van. Typ ‘alleen tekst’ als je geen overzicht wilt."
+    ]
+  },
+  "fr-FR": {
+    "subtitle": "Analyser une annonce immo",
+    "description": [
+      "Si vous voulez acheter ou louer, collez dans la discussion l’annonce, votre budget et vos critères. Vous obtenez une note sur 100, les frais que vous risquez d’oublier et les questions à poser à l’agence.",
+      "Open House ajoute au prix ou au loyer les frais obligatoires, comme une place de parking à acheter avec le logement. Vous voyez aussi quels frais vous pourriez encore devoir payer, par exemple pour des travaux déjà votés par la copropriété. Comparez jusqu’à trois logements sur une même fiche. Ajoutez une ancienne annonce du même bien pour voir ce qui a changé.",
+      "Open House ne peut pas chercher sur les sites immobiliers, ni vérifier si les informations de l’annonce sont exactes. Il ne remplace ni une visite, ni une expertise, ni un avocat.",
+      "Le chat envoie à Open House le texte de la fiche, les notes, les frais et votre budget maximal si vous l’avez indiqué. Open House n’en garde aucune copie. Écrivez « texte seul » si vous ne voulez pas de fiche."
+    ]
+  },
+  "de-DE": {
+    "subtitle": "Immobilienanzeigen prüfen",
+    "description": [
+      "Wenn du kaufen oder mieten willst, füge Anzeige, Budget und Wünsche in den Chat ein. Du bekommst eine Bewertung von 0 bis 100 Punkten. Außerdem siehst du, welche Kosten man leicht übersieht und was du den Makler fragen kannst.",
+      "Open House rechnet Extras, die du dazunehmen musst, zum Preis oder zur Miete, etwa einen Stellplatz beim Kauf. Du siehst auch, was auf dich zukäme, wenn du eine Rechnung übernehmen müsstest, etwa für eine Reparatur, die die Eigentümer schon beschlossen haben. Vergleiche bis zu drei Immobilien in einer Übersicht. Mit einer älteren Anzeige derselben Immobilie siehst du, was sich geändert hat.",
+      "Open House kann keine Immobilienportale durchsuchen und nicht prüfen, ob eine Anzeige stimmt. Es ersetzt keine Besichtigung, kein Gutachten und keinen Anwalt.",
+      "Der Chat schickt den Text der Übersicht, die Punkte, die Kosten und dein Höchstbudget (wenn du es genannt hast) an Open House. Open House speichert keine Kopie. Schreib „nur Text“, wenn du keine Übersicht willst."
+    ]
+  }
+}

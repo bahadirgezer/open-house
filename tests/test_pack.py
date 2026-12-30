@@ -103,6 +103,12 @@ def test_the_server_has_all_that_openais_directory_asks(zips):
     assert shown["longDescription"].splitlines()[0] == pack.LISTING["longDescription"].splitlines()[0]
     assert [shown[k] for k in ("supportURL", "privacyPolicyURL", "termsOfServiceURL")] == [pack.SERVER + path for path in ("/", "/privacy", "/terms")] and shown["websiteURL"] == pack.LISTING["websiteURL"]
     assert its_own["review"]["demo_recording_url"] == f"{shown['websiteURL']}/open-house-in-chatgpt.mp4"
+    said = its_own["publication"]["translations"]
+    speaks = set(re.findall(r"^    ([a-z]{2}): \{$", (pack.MCP / "src" / "open_house" / "verdicts.html").read_text(encoding="utf-8"), re.M))
+    assert {where[:2] for where in said} | {"en"} == speaks and "en-US" not in said, "the listing speaks the languages of the card"
+    for its_words in said.values():
+        assert set(its_words) == {"subtitle", "description"} and 0 < len(its_words["subtitle"]) <= 30 and len(its_words["description"]) <= 4000
+        assert its_words["description"].count("\n\n") == shown["longDescription"].count("\n\n") and not re.search(r"[\t—]| $", its_words["description"], re.M)
     cases = its_own["review"]["test_cases"]
     assert "$2,800 maximum for the rent alone" in cases["positive"][0]["prompt"].split("\n\n")[0]
     assert [len(cases[k]) for k in ("positive", "negative")] == [5, 3] and its_own["review"]["commerce"] is False and its_own["publication"]["release_notes"]
