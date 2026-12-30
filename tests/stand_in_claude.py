@@ -30,7 +30,9 @@ def main() -> None:
     folder, typed = Path(sys.argv[1]), sys.argv[2:]
     text = sys.stdin.buffer.read().decode("utf-8")
     home = re.search(r"<home>\n(.*?)\n", text)[1]
-    (folder / "asked" / f"{time.time_ns()}-{uuid.uuid4().hex}.json").write_text(json.dumps({"home": home, "typed": typed, "text": text, "cwd": sorted(p.name for p in Path.cwd().iterdir())}), encoding="utf-8")
+    written = folder / "asked" / f"{time.time_ns()}-{uuid.uuid4().hex}.new"
+    written.write_text(json.dumps({"home": home, "typed": typed, "text": text, "cwd": sorted(p.name for p in Path.cwd().iterdir())}), encoding="utf-8")
+    written.rename(written.with_suffix(".json"))        # a test that looks at that moment never finds half a file
     answers = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
     its = answers.get(home, answers.get("", {"fault": "no such home"}))
     its = its if isinstance(its, dict) else {"words": its}
