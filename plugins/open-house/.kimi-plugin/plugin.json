@@ -1,0 +1,23 @@
+{
+  "name": "open-house",
+  "version": "1.0.2",
+  "description": "Is this home worth a visit? Give your assistant the listing and its photos and say what you want. It scores the home out of 100 against your wishes, points out what doesn't add up, and says what to ask the agent. If you have an older listing of the same home, add it: the two may disagree about a cost. For house hunting and apartment hunting, to buy or to rent. It doesn't search property sites.",
+  "author": "Bahadir Gezer",
+  "homepage": "https://github.com/bahadirgezer/open-house/tree/main/plugins/open-house",
+  "license": "MIT",
+  "keywords": [
+    "house-hunting",
+    "apartment-hunting",
+    "real-estate",
+    "property-listings",
+    "home-buying"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Open House",
+    "shortDescription": "Is this home worth a visit?",
+    "longDescription": "I wrote Open House while looking for a home. Give it a listing and say what you want to buy or rent.\n\nIf you give it several homes, it grades each one separately against the same wishes before it ranks them in a table. You can also give it two ads for the same home. It points out where they disagree and what to ask the agent.\n\nIt doesn't search property sites and can't check whether the seller is telling the truth. It has notes on buying in Belgium. Elsewhere it relies on what the model knows, so check any rule that decides for you. It can't replace a survey or legal advice.\n\nIn a working folder it offers to keep your wishes in wishes.md and its answers in homes/. What you share goes to your AI provider, on that provider's terms.",
+    "developerName": "Bahadir Gezer",
+    "websiteURL": "https://open-house.bgezer.com"
+  }
+}
