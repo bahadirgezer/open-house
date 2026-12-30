@@ -37,9 +37,16 @@ def one(copy, monkeypatch):  # noqa: F811
         here.stop(copy)
 
 
+def unused():
+    """A port that nobody has. The system hands out another one each time, so tests that run at the same time don't take each other's."""
+    with socket.socket() as s:
+        s.bind(("localhost", 0))
+        return s.getsockname()[1]
+
+
 def typed(root, **how):
-    said = []
-    code = setup.cmd_setup(True, how.pop("port", here.free(8900)), root=root, say=said.append, **how)
+    said, port = [], how.pop("port") if "port" in how else unused()      # None: it keeps the one that it has
+    code = setup.cmd_setup(True, port, root=root, say=said.append, **how)
     return code, "\n".join(said)
 
 
@@ -320,7 +327,8 @@ def test_with_a_reader_on_it_collects_first(ready, monkeypatch):
 
 
 def test_a_second_run_right_after_the_first_is_a_new_one(ready):
-    ran(ready)
+    code, said = ran(ready)
+    assert code == 0, said
     st = {**ENDED, "id": "r_1", "ended_at": int(time.time() * 1000)}
     ctx = run.Ctx(ready / "out", None, ready)
     (ready / "out" / "run" / "run.json").write_text(json.dumps(st), encoding="utf-8")
