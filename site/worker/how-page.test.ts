@@ -50,6 +50,6 @@ test('each picture that is a file is 1280 pixels wide and no older than its boxe
 });
 
 test('the README of the skill leads to the page of the documents that shows its picture', () => {
-  assert.match(readFileSync(fileAt('plugins/open-house/README.md'), 'utf8'), /^\[The same in one picture\]\(https:\/\/github\.com\/[\w-]+\/open-house\/blob\/main\/docs\/any-ai\.md\)$/m);
+  assert.match(readFileSync(fileAt('plugins/open-house/README.md'), 'utf8'), /^\[Grade a home with any AI\]\(https:\/\/github\.com\/[\w-]+\/open-house\/blob\/main\/docs\/any-ai\.md\) shows this in one picture\.$/m);
   assert.match(readFileSync(fileAt('docs/any-ai.md'), 'utf8'), /^!\[[^\]]{100,}\]\(pictures\/grade-a-home\.png\)$/m);
 });

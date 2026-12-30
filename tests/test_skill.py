@@ -16,6 +16,7 @@ PLUGIN = ROOT / "plugins" / "open-house"
 HERE = PLUGIN / "skills" / "open-house"
 SKILL, PROMPT = ((HERE / f).read_text(encoding="utf-8") for f in ("SKILL.md", "prompt.md"))
 HOMES = json.loads(abroad.HOMES.read_text(encoding="utf-8"))
+COUNTRIES = sorted(p.stem for p in (HERE / "notes").glob("*.md"))
 
 
 def test_the_skill_judges_by_the_very_words_that_were_tested():
@@ -73,15 +74,17 @@ def test_the_skill_names_its_project_and_has_no_web_address():
     assert not [(name, m[0]) for name, text in texts.items() for m in re.finditer(r"https?://\S+|\bwww\.\S+", text)]
 
 
-def test_an_update_names_no_new_web_address():
-    """Claude's directory refuses a version that names a web address the live one doesn't have, in the README too. It did so on 30 December 2026. These are the addresses of 1.0.2, the one that is live."""
+def test_an_update_has_no_new_word_that_looks_like_an_address():
+    """Claude's directory refuses a version with a web address that the live one doesn't have, and reads word by word: a comma or a full stop behind the bracket makes a new one, and so does the name of a
+    file in a link, for .md is also a country's. These are the words of 1.0.2, the version that was live on 30 December 2026."""
     plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    code, author = plugin["repository"], plugin["author"]["url"]
+    code, author, name = plugin["repository"], plugin["author"]["url"], plugin["author"]["name"].split()[-1]
     page, guide = author.replace("://", "://open-house."), f"{code}/blob/main/docs/any-ai.md"
-    live = {code, f"{code}/tree/main/plugins/open-house", f"{code}/issues", f"{code}/blob/main/SECURITY.md", f"{code}/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live",
-            guide, f"{guide}#how-well-each-model-does", f"{guide}#test-your-own-model", page, f"{page}/grade-a-home", author, f"{author}/writing/six-weeks/"}
-    named = {m[0].rstrip(".,;:") for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json") for m in re.finditer(r"""https?://[^\s)>\]"'`]+""", f.read_text(encoding="utf-8"))}
-    assert len(named) >= 5 and not named - live
+    live = {f'"{author}"', f'"{code}",', f'"{code}/tree/main/plugins/open-house",', f"AI]({guide})", f"did]({guide}#how-well-each-model-does).", f"model]({guide}#test-your-own-model)",
+            f"country]({code}/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live)", f"[SECURITY.md]({code}/blob/main/SECURITY.md)", f"issue]({code}/issues).",
+            f"page]({page}/grade-a-home),", f"{name}]({author}).", "[prompt.md](skills/open-house/prompt.md)", "wishes.md", "`wishes.md`", "`wishes.md`,"}
+    words = {w for f in PLUGIN.rglob("*") if f.suffix in (".md", ".json") for w in f.read_text(encoding="utf-8").split() if "://" in w or re.search(r"\w\.[A-Za-z]", w)}
+    assert len(words) >= 10 and not words - live
 
 
 @pytest.mark.parametrize("why, text", [
@@ -118,6 +121,24 @@ def test_the_plugin_holds_what_its_listing_shows_and_nothing_else():
         ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "README.md",
         "skills/open-house/SKILL.md", "skills/open-house/prompt.md", *(f.relative_to(PLUGIN).as_posix() for f in (HERE / "notes").glob("*.md"))}
     assert hashlib.sha256((PLUGIN / ".claude-plugin" / "icon.png").read_bytes()).hexdigest() == "05e16b3b0aae88a76f7d3ee863e8bec544365b5337f666c5b2ce331bb4ada4fe"
+
+
+def test_each_rule_has_a_source_in_its_own_country():
+    page = next(p for p in (ROOT / "public" / "files" / "docs" / "notes-sources.md", ROOT / "docs" / "notes-sources.md") if p.is_file()).read_text(encoding="utf-8")
+    for country in COUNTRIES:
+        notes = (HERE / "notes" / f"{country}.md").read_text(encoding="utf-8")
+        title = country.replace("-", " ").title()
+        assert title in SKILL, f"SKILL.md has a sentence that lists the notes. It doesn't name {title}"
+        assert len(notes.split()) <= 600, f"{country}.md has {len(notes.split())} words, and 600 is the most: the model reads all of them for each home"
+        assert not re.search(r"https?://|\bwww\.", notes, re.I), f"the links of {country}.md belong in docs/notes-sources.md"
+        assert "What the ad leaves out is no reason to bring one up." in notes.split("\n\n")[1].splitlines()[0], f"{country}.md begins like the others"
+        rules = [s.replace("*", "").rstrip(".") for s in re.findall(r"^ *- \*\*(.+?)\*\*", notes, re.M)]
+        assert f"\n## {title}\n" in page, f"docs/notes-sources.md needs a part called {title}, with the official page behind each rule"
+        section = page.split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0]
+        entries = [entry.split("\n", 1) for entry in section.split("\n### ")[1:]]
+        assert rules and sorted(rules) == sorted(rule for rule, _ in entries), f"every rule of {country}.md has its sources under the same heading in docs/notes-sources.md, and nothing else is there"
+        for rule, sources in entries:
+            assert re.search(r"\[.+\]\(https://\S+\)", sources) and "Read on " in sources and "Check again on " in sources, rule
 
 
 def test_every_blank_of_the_prompt_is_filled_and_no_key_goes_along():
