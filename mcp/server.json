@@ -3,7 +3,7 @@
   "name": "io.github.bahadirgezer/open-house",
   "title": "Open House",
   "description": "Is this home worth a visit? A score out of 100, what it costs in all, and what to ask the agent.",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "websiteUrl": "https://open-house.bgezer.com",
   "repository": {
     "url": "https://github.com/bahadirgezer/open-house",
