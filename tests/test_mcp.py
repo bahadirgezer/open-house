@@ -85,7 +85,7 @@ def test_it_is_the_skill_to_the_letter():
         assert whole.count(passage) == 1, f"Update this exact passage in guide.py: {passage}"
         whole = whole.replace(passage, join)
     lead, body = its.split("\n\n", 1)
-    assert lead == "If you show a card, skip the answer form and ranking table and write only what the card leaves out."
+    assert lead == "If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them."
     assert whole == body
     assert not any(word in its for word in ("folder", "wishes.md", "helpers", "third home", "[notes/]"))
     assert "Open House" not in its, "a new sentence of the skill speaks of Open House. Is it true of this server too? If not, it goes into LEFT_OUT"

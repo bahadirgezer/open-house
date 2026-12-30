@@ -83,4 +83,4 @@ def told(value: object = "") -> str:
         last = f"There are no notes on that country here, only on {known}."
     else:
         last = f"So far there are notes on the rules in: {known}. They come with this guide when the home is there."
-    return f"If you show a card, skip the answer form and ranking table and write only what the card leaves out.\n\n{guide()}\n\n---\n\n{last}"
+    return f"If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them.\n\n{guide()}\n\n---\n\n{last}"
