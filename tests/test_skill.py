@@ -37,7 +37,7 @@ def test_its_head_is_what_the_agents_that_load_it_ask_for():
 def test_the_marketplace_leads_to_it():
     market, plugin = (json.loads(f.read_text(encoding="utf-8")) for f in (ROOT / ".claude-plugin" / "marketplace.json", PLUGIN / ".claude-plugin" / "plugin.json"))
     (its,) = market["plugins"]
-    assert (ROOT / its["source"]).resolve() == PLUGIN and its["name"] == plugin["name"] == market["name"] and its["description"] == plugin["description"]
+    assert (ROOT / its["source"]).resolve() == PLUGIN and its["name"] == plugin["name"] == market["name"] and all(its[key] == plugin[key] for key in ("description", "keywords"))
     line = f"plugin install {plugin['name']} --marketplace bahadirgezer/open-house"
     readme, any_ai = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "docs/any-ai.md"))
     assert line in readme and line in any_ai, "the line that installs it names what is there"
