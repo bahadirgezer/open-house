@@ -62,7 +62,7 @@ The script checks only the verdict. On three of the twelve homes both *no* and *
 
 The costs are list prices. With a Claude or ChatGPT plan the questions count towards the plan. For `gpt-6.3-astra` most of the cost is the instructions that Codex puts before each question. The script below no longer asks through Codex, because Codex can read files on your computer while it answers. So you can't repeat that row with it.
 
-**What this doesn't show.** Twelve homes are few, and their faults stand in the words. In a separate test on 89 made-up homes in Belgium with photos, Sonnet's verdict was right [70 to 74 times, in six rounds](tests.md). An earlier test of the twelve gave Sonnet 59 of 60. Claude Code then also showed it the notes I keep for my own projects, and the test now leaves such notes out.
+**What this doesn't show.** Twelve homes are few, and their faults stand in the words. In a separate test on 89 made-up homes in Belgium with photos, Sonnet's verdict was right [70 to 74 times, in six rounds](tests.md), and that of `gpt-6.3-astra` 78 and 80 times. An earlier test of the twelve gave Sonnet 59 of 60. Claude Code then also showed it the notes I keep for my own projects, and the test now leaves such notes out.
 
 ## Test your own model
 

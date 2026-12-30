@@ -4,6 +4,8 @@ These are the official pages behind each rule in the [notes on buying or renting
 
 These are notes, not advice.
 
+**Do the notes help?** With them Claude Sonnet 5.6 gave the right verdict all 96 times, about eight made-up homes in five of these countries. The rule on works that are already decided took a flat in Utrecht from 7 right answers of 15 to all 15. But a note can do harm too. A first draft for the Netherlands said that ground rent can be paid off for good. Then four of twelve answers called a flat in Amsterdam a *maybe*, though the buyer wants no ground rent and it comes back in 2031. Now the note says what such a date means.
+
 ## Belgium
 
 ### Regional energy grades

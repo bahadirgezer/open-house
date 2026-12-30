@@ -1,6 +1,6 @@
 # Open House
 
-**Is this home worth a visit?** Open House helps ChatGPT, Claude or another AI chat check a listing against your budget and what you want. You get a score out of 100, the costs and problems that you could miss, and what to ask the agent. It works for homes to buy or to rent, in any country and any language that the AI reads.
+**Is this home worth a visit?** Open House helps ChatGPT, Claude or another AI chat check a listing against your budget and what you want. You get a score out of 100, the costs and problems that you could miss, and what to ask the agent. Use it for homes to buy or to rent, in any language that the AI reads.
 
 **[Try it with your own listing](https://open-house.bgezer.com/grade-a-home).** Paste the ad, say what you want, and ask ChatGPT, Claude or another AI chat. It's free and needs no account with Open House. What you paste there goes to that chat, and not to Open House.
 
@@ -11,21 +11,25 @@
   <img src="docs/pictures/repair-bill-light.png" width="830" alt="Your limit is $400,000: I can pay $400,000 at most, for the home and for anything I'd have to take over with it. The ad for a condo in Chicago at $389,000 mentions a $21,400 repair bill: Special assessment for facade repairs, $21,400 remaining. If you have to pay it, you're $10,400 over. The card says: Maybe, 65 out of 100. Ask the agent: Will the seller pay the outstanding facade assessment in full at closing?">
 </picture>
 
-The condo is made up, and the card is what ChatGPT [really answered](docs/tests.md) with Open House added. From the page above, and with the plugin for Claude, the answer comes as text.
+The condo is made up, and the card is what ChatGPT [really answered](docs/tests.md#the-condo-in-the-picture) with Open House added. The page above and the plugin for Claude give you the same in words, without the card.
 
 If you check homes often, add Open House to [Claude](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) or [ChatGPT](#grade-a-home) as a plugin, and ask in any chat.
 
 **For developers:** [pick the part you need](#pick-what-you-need) to rank a file of listings, to use it from Python, or to host a daily search of your own.
 
-I tested it with Claude Sonnet 5.6 on made-up homes whose right verdict was written down beforehand. On twelve in ten countries, asked five times each, every verdict was right. On 89 harder ones in Belgium, with photos and the [notes on that country](docs/notes-sources.md), it was right about 8 times in 10. [How I tested it, and what it got wrong](docs/tests.md).
-
 The code is open source under the [MIT licence](LICENSE). [Bahadir Gezer](https://bgezer.com) made it and looks after it.
 
 [![Tests](https://github.com/bahadirgezer/open-house/actions/workflows/tests.yml/badge.svg)](https://github.com/bahadirgezer/open-house/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/open-house)](https://pypi.org/project/open-house/)
 
+## Can I just ask ChatGPT about a listing?
+
+Yes. Paste the ad, add every photo, and say what you want and what you can pay. ChatGPT caught the $21,400 repair bill above on its own, three times out of three. Each time it wrote about 500 words and gave no score.
+
+Open House gives you the same things to compare for each home: a score, the costs against your limit, and what to ask the agent. [How I tested it](docs/tests.md)
+
 ## Would you visit at €361,000?
 
-The price of [the bright flat](https://open-house.bgezer.com/p/p_5afcdde156b0d740/trail) stayed at €342,000. Nine days after the first ad, its €19,000 parking space became compulsory, so it costs €361,000. Three buyers, three verdicts:
+[One of the made-up homes](https://open-house.bgezer.com/p/p_5afcdde156b0d740/trail) is a flat for €342,000. Nine days after the first ad, its €19,000 parking space became compulsory, so it costs €361,000. Three buyers, three verdicts:
 
 | Home buyer | Score | What decided it |
 |---|---|---|
