@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import math
 import os
 import re
 import signal
@@ -220,27 +221,67 @@ def test_what_has_to_be_bought_is_added_in_euros_and_in_three_languages(listing,
     assert grade.to_pay(listing) == says
 
 
-@pytest.mark.parametrize("listing, notes", [
-    ({"country": "Belgium"}, "belgium"), ({"country": "BE", "text": "x"}, "belgium"), ({"Country": "België"}, "belgium"), ({"countryCode": "nl", "url": "https://homes.be/1"}, ""),
-    ({"url": "https://www.homes.be/en/1"}, "belgium"), ({"video": "https://youtu.be/1"}, ""), ({"url": "https://homes.bet/1"}, ""), ({"address": "Made-up Lane 4, Brussels"}, "belgium"), ({"city": "1000 Bruxelles"}, "belgium"), ({"region": "Brussels-Capital Region"}, "belgium"), ({"location": "Mechelen, Belgium."}, "belgium"),
-    ({"location": "Ixelles, Brussels 1050"}, "belgium"), ({"location": "Aalst (East Flanders)"}, "belgium"), ({"location": {"city": "Brussels", "zip": "1000"}}, "belgium"),
-    ({"title": "Apartment in Brussels"}, "belgium"), ({"title": "Appartement à Bruxelles"}, "belgium"), ({"title": "Flat, 10 minutes from Belgium"}, ""),
-    ({"address": "12 Rue de Bruxelles, 75009 Paris"}, ""), ({"address": "3 Brussels Road, London"}, ""), ({"city": "Lille", "text": "35 minutes to Brussels by train"}, ""), ({"city": "Maastricht", "text": "10 min from Belgium"}, ""), ({"address": "Made-up Lane 4, 2800 Mechelen"}, "belgium"),
-    ({"postcode": 2800, "city": "Mechelen"}, "belgium"), ({"postcode": "B-2800", "town": "mechelen"}, "belgium"), ({"postcode": 2800, "city": "Kongens Lyngby"}, ""), ({"price": 2800, "city": "Utrecht"}, ""),
-    ({"city": "Utrecht", "text": "Two hours from Brussels by train, and a long text about a house that stands in the middle of a street with trees on both sides of it."}, ""), ({"land": "450 m²"}, ""),
+@pytest.mark.parametrize("listing, code", [
+    # A field for the country decides: the listing's own, or its address's, or an ad's.
+    ({"country": "Belgium"}, "BE"), ({"country": "BE", "text": "x"}, "BE"), ({"Country": "België"}, "BE"), ({"countryCode": "nl", "url": "https://homes.be/1"}, "NL"), ({"pays": "France", "ville": "Bruxelles"}, "FR"), ({"country": ["BE"]}, "BE"),
+    ({"address": {"addressCountry": "Deutschland"}}, "DE"), ({"address": {"street": "Lane 4", "country": "U.S."}}, "US"), ({"country": {"@type": "Country", "name": "BE"}}, "BE"), ({"country": {"name": " ", "code": "BE"}}, "BE"), ({"country": {"name": {"en": "Belgium", "fr": "Belgique"}, "code": "BE"}}, "BE"),
+    # What we can't read says something else, and the home gets no notes: never those of another country.
+    ({"country": {"name": {"en": "Netherlands"}}}, ""), ({"country": [{"countryCode": "FR"}]}, ""), ({"country": [{"language": "fr"}], "address": {"country": "BE"}}, ""), ({"country": {"id": "NL"}, "address": {"country": "BE"}}, ""), ({"country": 250}, ""),
+    ({"land": {"name": "No", "code": "DE"}}, "DE"), ({"country": {}, "address": {"country": "BE"}}, "BE"), ({"country": {"name": None}}, None), ({"country": "Birleşik Krallık"}, "GB"), ({"country": "Pays Bas"}, "NL"),
+    ({"country": "NL", "ads": [{"country": "BE"}]}, "NL"), ({"ads": [{"text": "Flat"}, {"country": "FR"}]}, "FR"),
+    # "land" is a country in Dutch and German, and a plot in English.
+    ({"land": "Nederland"}, "NL"), ({"Land": "nl"}, "NL"), ({"Land": "DE"}, "DE"), ({"Land": "Österreich"}, "AT"), ({"land": "450 m²"}, None), ({"land": "No"}, None), ({"land": "no."}, None), ({"land": "NO"}, "NO"), ({"land": "Freehold"}, None), ({"land": "NO", "country": "US"}, "US"),
+    # A country without notes is one too. Two of them, or a town, are none.
+    ({"country": "Canada", "url": "https://homes.uk/1"}, "CA"), ({"country": {"name": "Canada", "languages": ["en", "fr"]}}, "CA"), ({"countryCode": "NA"}, "NA"), ({"country": "Spain", "city": "Lille, France"}, "ES"),
+    ({"country": "BE/NL"}, ""), ({"country": ["BE", "NL"]}, ""), ({"country": "Paris"}, ""),
+    # An empty field says nothing, whatever a program wrote in it.
+    ({"country": ""}, None), ({"country": "  "}, None), ({"country": "n/a"}, None), ({"country": "null"}, None), ({"country": 0}, None), ({"country": 0.0}, None), ({"country": math.nan}, None), ({"country": None}, None), ({"country": "-", "countryCode": "FR"}, "FR"),
+    # And nothing is guessed: not from an address, a town, a postcode, a state, a price, a currency, a link or the words of an ad.
+    ({"address": "Lane 4, Mechelen, Belgium"}, None), ({"address": "Ceuta, Spain"}, None), ({"address": "Belgium, WI"}, None), ({"city": "Belgium", "state": "WI"}, None), ({"city": "Brussels", "province": "Ontario"}, None), ({"title": "https://example.org/france"}, None),
+    ({"url": "https://www.homes.be/en/1"}, None), ({"postcode": "3511 AB", "city": "Utrecht"}, None), ({"text": "Two bedrooms.\nBelfast, Northern Ireland"}, None), ({"city": "Paris, FR", "text": "Loyer 1200 CC"}, None), ({"price": "$350,000"}, None),
 ])
-def test_the_notes_go_with_the_homes_that_are_there(listing, notes):
-    assert grade.country(listing) == notes
+def test_the_country_is_what_the_listing_says_in_its_own_field(listing, code):
+    assert grade.country(listing) == code
+
+
+def test_a_country_for_the_whole_list_goes_with_the_homes_that_say_none(run, claude):
+    claude({"": "**Maybe, 50.** x"})
+    homes = [{"home": "One", "address": "Lane 4, Mechelen"}, {"home": "Two", "country": "NL"}, {"home": "Three", "country": "Antarctica"}, {"home": "Four", "country": "n/a"}]
+    about = {at.stem: at.read_text(encoding="utf-8").strip() for at in grade.notes_on().values()}
+    went = lambda: {asked["home"]: [name for name, notes in about.items() if notes in asked["text"]] for asked in claude()}
+    _, _, said = run(homes, "--country", "België")
+    assert "\nOur notes on Belgium go with 2 of them. Our notes on the Netherlands go with 1 of them.\nWe have no notes on Antarctica.\nAsking " in said
+    assert went() == {"One": ["belgium"], "Two": ["netherlands"], "Three": [], "Four": ["belgium"]}
+    _, _, said = run(homes)
+    assert "\nOur notes on the Netherlands go with 1 of them.\nWe have no notes on Antarctica.\n2 of them don't say the country, so our notes on local rules stay out. If it's one of ours, add it, as in --country be.\nAsking " in said
+    assert went() == {"One": [], "Four": []}, "the others are asked the same question as before, so their answers are used"
+    _, _, said = run(homes, "--again", "--first", "1", "--country", "uk")
+    assert "\nOur notes on the United Kingdom go with 1 of them.\nAsking " in said and went() == {"One": ["united-kingdom"]}
+    with pytest.raises(ValueError, match="no notes on Antarctica, only on .*Belgium, .* and the United States"):
+        grade.rank(homes, must=MUST, country="Antarctica")
+    grade.rank([homes[0] | {"country": math.nan}], must=MUST, country="be")
+    assert went() == {"One": ["belgium"]}, "an empty cell of a DataFrame"
+
+
+@pytest.mark.parametrize("typed, says", [(["--country", "Antarctica"], "there are no notes on Antarctica, only on"), (["--country", "be", "--notes", "none"], "--country has nothing to do")])
+def test_a_country_that_changes_nothing_is_refused(run, claude, typed, says):
+    end, _, said = run(FIVE, *typed)
+    assert end == 2 and says in said and not claude()
 
 
 def test_every_file_of_notes_can_be_found_and_goes_along(claude):
-    files = {f.stem for f in (grade.SKILL / "notes").glob("*.md")}
-    assert files == set(grade.PLACES), "house/grade.py PLACES says how a listing shows that it is in the country of a file of notes"
-    grade.rank([FIVE[0], FIVE[3]], must=MUST)
+    files = grade.notes_on()
+    assert set(files.values()) == set((grade.SKILL / "notes").glob("*.md")), "a file of notes has the name of its country, such as spain.md or united-kingdom.md"
+    for code, at in files.items():
+        question, = grade.questions([{"country": code}], "Two bedrooms", ask.model(ask.CLAUDE))
+        assert f"<notes>\n{at.read_text(encoding='utf-8').strip()}\n</notes>" in question.text
+    pair = [{"country": "UK"}, {"country": "USA"}]
+    assert grade._understood(Path("two.json"), pair)[-1] == "Our notes on the United Kingdom go with 1 of them. Our notes on the United States go with 1 of them."
+    assert len(grade._understood(Path("two.json"), pair, own_notes=True)) == 1
     grade.rank([FIVE[0]], must=MUST, notes="Mine.")
-    its = {(x["home"], "Mine." in x["text"]): x["text"] for x in claude()}
-    belgium = (grade.SKILL / "notes" / "belgium.md").read_text(encoding="utf-8").strip()
-    assert belgium in its["Bright flat", False] and "<notes>\nMine.\n</notes>" in its["Bright flat", True] and "We have none on this place." in its["Garden flat", False]
+    assert "<notes>\nMine.\n</notes>" in claude()[0]["text"]
+    with pytest.raises(ValueError, match="`country` has nothing to do"):
+        grade.rank([FIVE[0]], must=MUST, notes="Mine.", country="be")
 
 
 # ------------------------------------------------------------ nothing is asked twice
@@ -255,7 +296,7 @@ def test_answers_are_used_for_thirty_days_and_older_ones_are_asked_again(run, cl
     end, shown, said = run(FIVE[:2])
     assert end == 0 and shown.count("(row ") == 2 and [x["home"] for x in claude()] == ["Station flat"]
     plan = next(line for line in said.splitlines() if "Asking" in line)
-    assert "about 1 home." in plan and "Keeping 1 of 2" in plan and "older than 30 days" in plan
+    assert "about 1 home." in plan and "Keeping 1 of 2" in plan and "after 30 days, or when the listing, your wishes or our text has changed" in plan
     assert len(grade.rank(FIVE[:2], must=MUST, prefer=PREFER, keep=kept)) == 2 and not claude()
 
 
@@ -327,9 +368,9 @@ def test_the_command_says_what_it_understood_what_it_costs_and_each_answer_and_t
      A tenant stays.
 """
     lines = said.splitlines()
-    assert lines[:4] == ['listings.json: 5 listings. "home" names the home. "price" holds the price.', "Our notes on Belgium go with 4 of them.",
-                         "Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in listings.answers.jsonl. We ask again when an answer is older than 30 days.",
-                         "It takes $0.08 to $0.16 at list price, and about 15 seconds."]
+    assert lines[:4] == ['listings.json: 5 listings. "home" names the home. "price" holds the price.', "Our notes on Belgium go with 4 of them. Our notes on the Netherlands go with 1 of them.",
+                         "Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in listings.answers.jsonl. We ask again after 30 days, or when the listing, your wishes or our text has changed.",
+                         "It takes $0.10 to $0.20 at list price, and about 15 seconds."]
     assert sorted(line[11:] for line in lines[4:9]) == ["  5  no           Garden flat", " 14  no           Bright flat", " 52  maybe        Garage flat", " 79  opportunity  Top-floor flat",
                                                        " 88  opportunity  Station flat"] and lines[4].startswith("    [1/5]  ")
     assert "$0.08 at list price for 5 answers." in lines
@@ -342,7 +383,7 @@ def test_a_few_can_be_tried_and_the_question_can_be_read_without_asking(run, cla
     end, shown, said = run(FIVE, "--show")
     assert end == 0 and "<home>\nBright flat\n</home>" in shown and "Station flat" not in shown and not claude() and not list(tmp_path.glob("*.jsonl"))
     end, shown, said = run(FIVE, "--first", "2")
-    assert end == 0 and len(claude()) == 2 and "5 listings" in said and "about 2 homes." in said and "It takes $0.03 to " in said and shown.count("(row ") == 2 and "Garden flat" not in shown
+    assert end == 0 and len(claude()) == 2 and "5 listings" in said and "about 2 homes." in said and "It takes $0.04 to " in said and shown.count("(row ") == 2 and "Garden flat" not in shown
     assert run(FIVE)[0] == 0 and len(claude()) == 3
 
 

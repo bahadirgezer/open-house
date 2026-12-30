@@ -12,9 +12,10 @@ A listing is a dict with the fields you have, whatever they are called: the mode
     home, name, title, address, url     the first of these that is there is the home's name (NAMES)
     ads                                 a list with several ads of this one home, each a text or a dict, the one you ask about first
     id                                  comes back with the answer, and isn't sent
+    country                             picks the skill's notes on buying or renting there. Without it the home gets none
     price, asking_price, vraagprijs …   what the home costs (PRICES), for the sum with what has to be bought along with it (house/ads.py). `currency`, if you have it, says in what
 
-The question is the prompt of the skill, plugins/open-house/skills/open-house/prompt.md, word for word, with the notes on buying in the home's country where there are any. The model
+The question is the prompt of the skill, plugins/open-house/skills/open-house/prompt.md, word for word, with the notes on buying or renting in the home's country where there are any. The model
 reads words only: links to photos stay out. It gets no tools, and what it answers is printed without the signs that steer a terminal. docs/parts.md says the rest. It needs Python alone."""
 
 from __future__ import annotations
@@ -40,13 +41,13 @@ from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, nullcontext, suppress
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date
-from functools import lru_cache
 from itertools import chain
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 from urllib.parse import unquote
 
 from house import ask as asking
+from house import countries
 from house.ads import cost
 from house.ask import HOME, Refused, clean, plain
 
@@ -57,7 +58,10 @@ BLANK, MARK = re.compile(r"\{\{(\w+)\}\}"), re.compile(r"<(?=/?(?:what_we_want|n
 NAMES = ("home", "name", "title", "address", "naam", "titel", "adres", "nom", "titre", "adresse", "url")
 PRICES = ("price", "askingprice", "saleprice", "listprice", "priceeur", "vraagprijs", "prijs", "verkoopprijs", "koopprijs", "prix", "prixdevente", "preis", "kaufpreis", "precio", "prezzo")
 CURRENCIES = ("currency", "pricecurrency", "currencycode", "valuta", "munt", "devise", "monnaie", "wahrung", "waehrung", "moneda")
-COUNTRIES = ("country", "countrycode", "addresscountry", "pays", "pais", "paese")
+COUNTRIES = ("country", "countrycode", "addresscountry", "pays", "pais", "paese", "landcode", "ulke")
+NOTHING = frozenset("n/a nan nat none null unknown onbekend inconnu unbekannt".split())      # what such a field holds when it says nothing, beside a zero and signs
+TEXTS = ("text", "description", "words", "body", "beschrijving", "omschrijving", "tekst", "texte", "beschreibung", "descripcion", "descrizione", "descricao")
+ADDRESSES = ("address", "adres", "adresse", "location", "propertyaddress")
 PICTURES = re.compile(r"photo|image|picture|foto|\bimg|thumbnail|bild|afbeelding|gallery|media", re.I)
 LINK = re.compile(r"(?:\b[a-z][\w+.-]*:)?//\S+|\bwww\.\S+|\b(?:[\w-]+\.)+[a-z]{2,63}(?::\d+)?/\S*|data:image/\S+", re.I)
 PICTURE = re.compile(r"(?:https?:)?//\S+\.(?:jpe?g|png|webp|gif|avif|heic)(?:[?#]\S*)?|data:image/\S+", re.I)
@@ -76,17 +80,6 @@ MEASURED, LONG = {"claude-opus-5-6": (0.032, 8), "claude-sonnet-5-6": (0.016, 11
 # Others count up to 4, answer without thinking, or think for longer (docs/any-ai.md).
 A_TOKEN, WRITES = (4, 2), (500, 5_000)
 NOT_THERE = f" How to install it: https://code.claude.com/docs/en/setup. How to ask another model: {HOME}/blob/main/docs/any-ai.md"
-
-
-class Place(NamedTuple):
-    """How a listing shows that it is in the country of a file in the skill's notes/."""
-    codes: tuple[str, ...]      # what a field for the country holds, beside its names
-    names: str                  # a pattern: the country, its regions and its capital
-    ending: str                 # of the sites there
-
-
-PLACES = {"belgium": Place(("be", "bel"), r"belgi(?:um|ë|e|que|en|ca|o)|bélgica|belçika|(?:(?:east|west|oost)[- ]?)?(?:flanders|vlaanderen)|flandres?(?: occidentale| orientale)?|walloni[aëe]"
-                           r"|brussels?(?:[- ]capital)?(?: region)?|bruxelles(?:[- ]capitale)?", ".be")}
 
 
 @dataclass(frozen=True)
@@ -159,7 +152,7 @@ def _words(text: str) -> str:
     """A text as it is read, also where it came as HTML."""
     if TAG.search(text):
         text = re.sub(r"[ \t]*\n[ \t\n]*", "\n", TAG.sub(" ", ENDS.sub("\n", text)))
-    text = re.sub(r"&(?:#\d+|#x[\da-f]+|[a-z]\w*);", lambda m: html.unescape(m[0]), text, flags=re.I).strip()
+    text = re.sub(r"&(?:#\d{1,7}|#x[\da-f]{1,6}|[a-z]\w*);", lambda m: html.unescape(m[0]), text, flags=re.I).strip()
     if "//" in text or any(c in text for c in "?#%"):
         text = re.sub(r"\S+", lambda m: _kept(m[0]), text).strip()
     return text.encode("utf-8", "replace").decode("utf-8")          # half a sign is left where a text was cut in the middle of an emoji
@@ -245,25 +238,44 @@ def wanted(must: Iterable[str] | str = (), prefer: Iterable[str] | str = ()) -> 
     return "\n\n".join(f"{head}\n" + "\n".join(f"- {w}" for w in words) for head, words in its if words)
 
 
-@lru_cache(maxsize=1)
-def _towns() -> dict[str, str]:
-    """The postcodes of Flanders and Brussels, each with its town."""
-    return {code: its["name"] for code, its in json.loads((HERE / "towns.json").read_text(encoding="utf-8"))["towns"].items()}
+def notes_on() -> dict[str, Path]:
+    """The files in the skill's notes/, each by the two letters of its country."""
+    return {code: at for at in sorted((SKILL / "notes").glob("*.md")) if (code := countries.country(at.stem))}
 
 
-def country(listing: Mapping) -> str:
-    """Which of the skill's notes go with a listing, by the name of the file. A field for the country decides. Without one the link does, or a place that stands by itself, as in "Lane 4, Brussels",
-    or a postcode with its town. A street that is called after Brussels, or a train that goes there, says nothing."""
-    if said := _said(_find(listing, COUNTRIES)[1]).lower():
-        return next((name for name, its in PLACES.items() if said in its.codes or re.fullmatch(its.names, said)), "")
-    values = [" ".join(leaf.split()) for fields in (listing, *_ads(listing)) for k, v in fields.items() if k != "ads" for leaf in _leaves(v)]
-    short = [v for v in values if len(v) <= 120 and not LINK.match(v)]
-    parts = [re.sub(r"^(?:B-?)?\d{4}\s+|\s+\d{4}$", "", part.strip(" .")) for v in short for part in re.split(r"[,;|/()]|\s[-–]\s", v)] + re.findall(r"\b(?:in|te|à)\s+(\S+)$", _name(listing), re.I)
-    for name, its in PLACES.items():
-        if any(re.search(rf"https?://(?!youtu\.be)[^/\s]*{re.escape(its.ending)}(?=[/:?#\s]|$)", v, re.I) for v in values) or any(re.fullmatch(its.names, part, re.I) for part in parts):
-            return name
-    codes = {code for v in short for code in re.findall(r"(?<![\w.,€])(?:B-?)?([1-9]\d{3})(?!\w|[.,]\d)", v)}
-    return "belgium" if any(re.search(rf"\b{re.escape(_towns()[code])}\b", v, re.I) for code in codes & _towns().keys() for v in short) else ""
+def _the(code: str) -> str:
+    name = countries.NAMES[code]
+    return "the " * name.startswith(("United ", "Netherlands")) + name
+
+
+def _named(value: object) -> str:
+    """What a field for the country holds: a word, or, as pages write it for search engines, an object with a name or a code. "" if it says nothing. An object that has neither says something else."""
+    if isinstance(value, Mapping):
+        its = [_named(value.get(k)) for k in ("code", "name")]
+        return next(filter(countries.country, its), "") or next(filter(None, its), "") or str(dict(value)) * any(map(_named, _leaves(value)))
+    if isinstance(value, (list, tuple)):
+        return ", ".join(dict.fromkeys(filter(None, map(_named, value))))
+    said = str(value).strip()
+    return said if re.search(r"[^\W0_]", said) and said.lower() not in NOTHING else ""
+
+
+def _says(listing: Mapping) -> str:
+    """What stands in the field for the country: the listing's own, or that of an address which is an object, or an ad's. "" if there is none, or an empty one."""
+    for fields in (listing, *_ads(listing)):
+        its = [(called, _named(v)) for at in (fields, *(v for k, v in fields.items() if _called(k) in ADDRESSES and isinstance(v, Mapping))) for k, v in at.items() if (called := _called(k)) in (*COUNTRIES, "land")]
+        # "land" is a country in Dutch and German, and a plot in English: a name or a code counts there. "No" is no country, and "NO" is Norway.
+        for said in (*(v for called, v in its if called != "land"), *(v for called, v in its if called == "land" and countries.country(v) and (v == "NO" or countries.spelling(v) != "no"))):
+            if said:
+                return said
+    return ""
+
+
+def country(listing: Mapping) -> str | None:
+    """The country that a listing says it is in, by its two letters: "" if what it says is no country, None if it says nothing.
+
+    Nothing is guessed from an address, a town, a postcode, a price or a link: the rules of a wrong country are worse than none."""
+    said = _says(listing)
+    return countries.country(said) if said else None
 
 
 # ------------------------------------------------------------ what has to be paid
@@ -273,7 +285,6 @@ AMOUNT = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,'’ \u00a0\u202f]\d{3})+|\d{4,})
 READS = {"Dutch": "het een van met voor niet zijn bij ook wordt aan naar op te uit", "French": "le les du et une avec est pour dans au sur", "English": "the and with of is to for has on you",
          "German": "der die das und mit ist im für ein eine zum auf", "Spanish": "el los las y con del una por muy se su", "Italian": "il di e con della nel un gli ed che sono", "Portuguese": "o os as e com em uma do da para"}
 # Words and signs of a price that isn't one amount: "from €350,000", "€350,000–400k", "€350,000+".
-TEXTS = ("text", "description", "words", "body", "beschrijving", "omschrijving", "tekst", "texte", "beschreibung", "descripcion", "descrizione", "descricao")
 OPEN = re.compile(r"\d|[+–—~]|\b(?:from|over|between|up to|vanaf|v\.a|tussen|tot|à partir|dès|entre|jusqu|ab|zwischen|bis|desde|hasta|da|fino)\b", re.I)
 NUMBER = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,'’ \u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(\s?k\b)?(?!\s?(?:m²|m2|sqm|kwh|km)\b)", re.I)
 MONEY = r"\s*(?:€|euros?\b|eur\b)"
@@ -398,9 +409,10 @@ def _about(value: object) -> bool:
     return bool(re.search(r"\w", LINK.sub("", _said(value))))
 
 
-def questions(listings: Iterable[Mapping | str], wishes: str, model: asking.Model, notes: str | None = None, first: int | None = None) -> list[Question]:
-    """What the model is asked about each listing. `notes`: a text that goes with every home in place of the skill's own, "" for none."""
+def questions(listings: Iterable[Mapping | str], wishes: str, model: asking.Model, notes: str | None = None, first: int | None = None, there: str | None = None) -> list[Question]:
+    """What the model is asked about each listing. `notes`: a text that goes with every home in place of the skill's own, "" for none. `there`: the country of the homes that don't say it."""
     today, out = date.today(), []
+    ours = notes_on()
     rows = zip(listings.numbers, listings) if isinstance(listings, _Sheet) else enumerate(listings, 1)
     for row, listing in rows:
         listing = {"text": listing} if isinstance(listing, str) else listing
@@ -412,7 +424,8 @@ def questions(listings: Iterable[Mapping | str], wishes: str, model: asking.Mode
         if first is not None and len(out) >= first:
             continue
         name = plain(_name(listing), 120) or f"Listing {row}"
-        about = notes if notes is not None else (SKILL / "notes" / f"{its}.md").read_text(encoding="utf-8") if (its := country(listing)) else ""
+        its = there if (said := country(listing)) is None else said
+        about = notes if notes is not None else ours[its].read_text(encoding="utf-8") if its in ours else ""
         same = json.dumps([model.at or model.through, model.name, model.more, asking.SYSTEM, message(listing, wishes, about)], sort_keys=True, ensure_ascii=False)
         out.append(Question(row, listing, name, message(listing, wishes, about, f"{today.day} {today:%B %Y}"), hashlib.sha256(same.encode()).hexdigest()))
     return out
@@ -572,15 +585,25 @@ def _separate(path: Path, **inputs: Path | None) -> None:
             raise ValueError(f"{path.name} would write over your {name}")
 
 
+def _there(said: str) -> str:
+    """The two letters of the country that somebody names for a whole list. There have to be notes on it."""
+    ours = notes_on()
+    if (code := countries.country(said)) in ours:
+        return code
+    *most, last = map(_the, ours)
+    raise ValueError(f"there are no notes on {plain(said, 60)}, only on {', '.join(most)} and {last}. Leave the country out, or give notes of your own")
+
+
 def rank(listings: Iterable[Mapping | str] | str | Path, must: Iterable[str] | str = (), prefer: Iterable[str] | str = (), *, wishes: str = "", model: str | None = None, api: str | None = None,
-         key_from: str | None = None, price: asking.Price | None = None, more: dict | None = None, notes: str | None = None, keep: str | Path | None = None, again: bool = False,
+         key_from: str | None = None, price: asking.Price | None = None, more: dict | None = None, country: str = "", notes: str | None = None, keep: str | Path | None = None, again: bool = False,
          wait: float = 600, each: Callable[[Home], object] | None = None) -> list[Home]:
     """Your listings, graded and in order: by verdict, then by score, and those without an answer last. They are dicts, a DataFrame, or the name of a file that `read` can read.
 
     must, prefer    the limits and the hopes, each a text or a list of them. Or `wishes`: all of it in your own words
     model           Claude Sonnet 5.6 through Claude Code if you don't say. `api`, `key_from`, `price` and `more` are for others: house/ask.py
+    country         where the homes are that don't say it themselves, by name or as in "be": it picks the skill's notes on buying or renting there
     notes           a text on buying or renting there that goes with every home, in place of the skill's own
-    keep            a file of answers to use for up to 30 days. `again` asks all the same. One call at a time can use a file
+    keep            a file of answers to use for up to 30 days, as long as the question stays the same: the listing, your wishes, and our prompt and notes. `again` asks all the same. One call at a time can use a file
     wait            how many seconds an answer may take
     each            is called with each home as its answer comes
 
@@ -588,6 +611,9 @@ def rank(listings: Iterable[Mapping | str] | str | Path, must: Iterable[str] | s
     who = asking.model(model, api=api, key_from=key_from, price=price, more=more)
     if not (wishes := wishes.strip() or wanted(must, prefer)):
         raise ValueError("say what you want: `must`, `prefer` or `wishes`")
+    if country and notes is not None:
+        raise ValueError("`notes` gives every home your own text, so `country` has nothing to do")
+    there = _there(country) if country else None
     if hasattr(listings, "to_dict") and hasattr(listings, "columns"):       # a DataFrame
         listings = listings.to_dict("records")
     if isinstance(listings, (str, Path)):
@@ -598,7 +624,7 @@ def rank(listings: Iterable[Mapping | str] | str | Path, must: Iterable[str] | s
         listings = _pages(_unwrapped(dict(listings), "what you gave"), "what you gave")
     elif not isinstance(listings, _Sheet):
         listings = _pages(its := list(listings), "what you gave", len(its) == 1)
-    qs, path, homes = questions(listings, wishes, who, notes), Path(keep) if keep else None, []
+    qs, path, homes = questions(listings, wishes, who, notes, there=there), Path(keep) if keep else None, []
     with _alone(path) if path else nullcontext((None, "")) as (save, shut):
         before = kept(path) if path else {}
         if again:
@@ -818,7 +844,7 @@ def read(path: Path) -> list[dict]:
     return [x["properties"] | {"coordinates": (x.get("geometry") or {}).get("coordinates")} if x.get("type") == "Feature" and isinstance(x.get("properties"), dict) else x for x in its]     # GeoJSON
 
 
-def _understood(path: Path, listings: list[dict]) -> list[str]:
+def _understood(path: Path, listings: list[dict], own_notes: bool = False, there: str | None = None, first: int | None = None) -> list[str]:
     """What the program made of the file, for whoever runs it."""
     n, (names, prices) = len(listings), (Counter(plain(_find(x, its)[0], 60) for x in listings) for its in (NAMES, PRICES))
     unnamed, unpriced = names.pop("", 0), prices.pop("", 0)
@@ -831,8 +857,15 @@ def _understood(path: Path, listings: list[dict]) -> list[str]:
     out = [" ".join(out)]
     if any(_is_pictures(k, v) for x in listings for ad in (x, *_ads(x)) for k, v in ad.items() if k != "ads"):
         out.append("Links to photos stay out: the model gets words only.")
-    if about := Counter(filter(None, map(country, listings))):
-        out.append(" ".join(f"Our notes on {place.capitalize()} go with {k} of them." for place, k in about.items()))
+    if not own_notes:
+        ours, said = notes_on(), Counter((there if (its := country(x)) is None else its or _says(x)) for x in listings[:first])
+        lost, others = said.pop(None, 0), [countries.NAMES.get(its) or plain(its, 40) for its in said if its not in ours]
+        if len(others) < len(said):
+            out.append(" ".join(f"Our notes on {_the(its)} go with {k} of them." for its, k in said.items() if its in ours))
+        if others:
+            out.append(f"We have no notes on {', '.join(others[:3])}{f' and {len(others) - 3} more' * (len(others) > 3)}.")
+        if lost:
+            out.append(f"{lost} of them {'don' if lost > 1 else 'doesn'}'t say the country, so our notes on local rules stay out. If it's one of ours, add it, as in --country be.")
     return out
 
 
@@ -910,6 +943,7 @@ def command() -> argparse.ArgumentParser:
     p.add_argument("--show", action="store_true", help="print what the model would get about the first listing, and ask nobody")
     p.add_argument("--out", type=Path, metavar="FILE", help="write every home with the whole answer to this .json or .csv file")
     p.add_argument("--again", action="store_true", help="ask about every home, also where an answer is kept")
+    p.add_argument("--country", metavar="NAME", help="where the homes are that don't say it themselves, such as be, nl, de, fr, uk or us, for our notes on buying or renting there")
     p.add_argument("--notes", metavar="FILE", help='your notes on buying or renting there, for every home, in place of ours. "none" sends none')
     asking.options(p)
     return p
@@ -923,6 +957,8 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors="replace")
     if bool(a.wishes) == bool(a.must or a.prefer):
         p.error("say what you want: with --must and --prefer, or with --wishes FILE")
+    if a.country and a.notes:
+        p.error("--notes gives every home your own text, so --country has nothing to do")
     if a.first is not None and a.first < 1:
         p.error("--first is 1 or more")
     if a.out and (a.out.suffix.lower() not in (".json", ".csv") or not a.out.parent.is_dir()):
@@ -941,7 +977,8 @@ def main(argv: list[str] | None = None) -> int:
         notes = note.read_text(encoding="utf-8") if note else "" if a.notes == "none" else None
         if not listings or not wishes:
             p.error(f"there is nothing in {(a.wishes if listings and a.wishes else a.file).name}")
-        qs = questions(listings, wishes, who, notes, a.first)
+        there = _there(a.country) if a.country else None
+        qs = questions(listings, wishes, who, notes, a.first, there)
     except FileNotFoundError as why:
         p.error(f"there is no file {plain(why.filename)}")
     except (OSError, ValueError) as why:
@@ -985,11 +1022,11 @@ def _bill(spent: list[asking.Answer]) -> Iterator[str]:
 def _run(a: argparse.Namespace, who: asking.Model, qs: list[Question], listings: list[dict], before: dict[str, dict], path: Path, save: BinaryIO | None, shut: str, draft: Path | None) -> int:
     """Asks, and says what it does while it does it. What is said goes to stderr, and the sorted list alone to stdout. `shut` is why no answer can be kept, if none can."""
     say = lambda *words: print(*words, file=sys.stderr, flush=True)
-    for line in _understood(a.file, listings):
+    for line in _understood(a.file, listings, a.notes is not None, _there(a.country) if a.country else None, a.first):
         say(line)
     ask, since = list({q.key: q for q in qs if q.key not in before}.values()), path.stat().st_size if path.exists() else 0
     had = sum(q.key in before for q in qs)
-    kept_now = f"Keeping {had} of {len(qs)} answers in {path.name}. We ask again when an answer is older than 30 days."
+    kept_now = f"Keeping {had} of {len(qs)} answers in {path.name}. We ask again after 30 days, or when the listing, your wishes or our text has changed."
     if ask and shut:
         say(f"The answers can't be kept, so nothing was asked: {shut}")
         return 2
