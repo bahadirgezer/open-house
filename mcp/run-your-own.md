@@ -46,9 +46,9 @@ The first time it asks you to sign in. At the end it prints your server's addres
 python3 run.py --same https://YOUR-SERVER.workers.dev/mcp
 ```
 
-**What it costs.** Cloudflare's [paid plan](https://developers.cloudflare.com/workers/platform/pricing/) is $5 a month, with ten million requests in it. After that a further million costs about $0.40. The free plan has 100,000 requests a day and stops a program after 10 milliseconds of computing. One question took 5 on my Mac, so it may do, but I haven't tried it.
+**What it costs.** Cloudflare's [paid plan](https://developers.cloudflare.com/workers/platform/pricing/) is $5 a month. It includes ten million requests and 30 million milliseconds of computing. The computing runs out first: on our server a question in a chat makes several requests and takes about 50 milliseconds. So about 600,000 questions a month are included, and a million would cost about $0.40 more. The free plan stops a request after 10 milliseconds of computing. Our median is 7 and our average 12.6, so it would stop some requests.
 
-**The rate limit.** Anybody with the address can ask. [The server](wrangler.jsonc) accepts 3,000 requests a minute at each Cloudflare location, from everybody together. This puts no ceiling on your monthly bill. On a paid plan, set a billing alert in Cloudflare.
+**The rate limit.** Anybody with the address can ask. [The server](wrangler.jsonc) accepts 3,000 requests a minute at each Cloudflare location, from everybody together. This puts no ceiling on your monthly bill. On a paid plan, set [a spending alert and a limit](https://developers.cloudflare.com/billing/manage/spend-management/) in Cloudflare. The limit stops all Workers in your account until the next month, and it can come a little late.
 
 **Taking it back.** `uv run pywrangler rollback` goes back to the version before. `uv run pywrangler delete` takes the server away.
 
