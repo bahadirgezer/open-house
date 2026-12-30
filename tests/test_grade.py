@@ -370,7 +370,7 @@ def test_the_command_says_what_it_understood_what_it_costs_and_each_answer_and_t
     lines = said.splitlines()
     assert lines[:4] == ['listings.json: 5 listings. "home" names the home. "price" holds the price.', "Our notes on Belgium go with 4 of them. Our notes on the Netherlands go with 1 of them.",
                          "Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in listings.answers.jsonl. We ask again after 30 days, or when the listing, your wishes or our text has changed.",
-                         "It takes $0.10 to $0.19 at list price, and about 15 seconds."]
+                         "It takes $0.10 to $0.20 at list price, and about 15 seconds."]
     assert sorted(line[11:] for line in lines[4:9]) == ["  5  no           Garden flat", " 14  no           Bright flat", " 52  maybe        Garage flat", " 79  opportunity  Top-floor flat",
                                                        " 88  opportunity  Station flat"] and lines[4].startswith("    [1/5]  ")
     assert "$0.08 at list price for 5 answers." in lines

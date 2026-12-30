@@ -74,6 +74,15 @@ Read on 29 December 2026. Check again on 31 March 2027.
 
 Plot and building keys and the 2050 scenario.
 
+### Works decided in a shared building
+
+- [Burgerlijk Wetboek, boek 3 (art. 3.94, §§ 1 and 2)](https://www.ejustice.just.fgov.be/eli/wet/2020/02/04/2020A20347/justel)
+- [Code civil, livre 3 (art. 3.94, §§ 1 and 2)](https://www.ejustice.just.fgov.be/eli/loi/2020/02/04/2020A20347/justel)
+
+Read on 30 December 2026. Check again on 31 March 2027.
+
+Who bears works that were decided before the transfer and billed after it, and what the buyer gets before signing.
+
 ### New homes, VAT
 
 - [Buying with VAT](https://fin.belgium.be/en/private-individuals/property/buying-selling/buying-vat)
@@ -149,6 +158,14 @@ Current term, perpetual buyout and payment changes.
 Read on 29 December 2026. Check again on 31 March 2027.
 
 Sale terminology and loan payments in the association budget.
+
+### Works decided by the VvE
+
+- [Burgerlijk Wetboek, boek 5 (art. 122, 3 to 6)](https://wetten.overheid.nl/BWBR0005288/2024-01-01#Titeldeel9_Afdeling1_Artikel122)
+
+Read on 30 December 2026. Check again on 31 March 2027.
+
+Contributions that fall due around a transfer, what the association’s own rules may change, and the board’s statement.
 
 ### Holiday homes
 
@@ -495,6 +512,15 @@ Reassessment after a change of ownership; exemption amounts changed from 2027.
 Read on 29 December 2026. Check again on 31 March 2027.
 
 Direct payments and escrow exceptions.
+
+### Special assessments
+
+- [HUD, Housing Counselors Training, Module 4.2, p. 8](https://hudhousingcounselors.hud.gov/blobstgg4yt7vchssbvq/wp-content/uploads/2026/08/study-module-4-2.pdf#page=8)
+- [Florida Statutes, § 718.116(1)(a)](https://www.flsenate.gov/Laws/Statutes/2026/718.116)
+
+Read on 30 December 2026. Check again on 31 March 2027.
+
+What such a bill is, what a seller is expected to tell, and who owes it after a sale in Florida.
 
 ### Assumable VA loans
 

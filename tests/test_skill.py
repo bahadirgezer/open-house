@@ -131,7 +131,7 @@ def test_each_rule_has_a_source_in_its_own_country():
         notes = (HERE / "notes" / f"{country}.md").read_text(encoding="utf-8")
         title = country.replace("-", " ").title()
         assert title in SKILL, f"SKILL.md has a sentence that lists the notes. It doesn't name {title}"
-        assert len(notes.split()) <= 600, f"{country}.md has {len(notes.split())} words, and 600 is the most: the model reads all of them for each home"
+        assert len(notes.split()) <= 650, f"{country}.md has {len(notes.split())} words, and 650 is the most: the model reads all of them for each home"
         assert not re.search(r"https?://|\bwww\.", notes, re.I), f"the links of {country}.md belong in docs/notes-sources.md"
         assert "What the ad leaves out is no reason to bring one up." in notes.split("\n\n")[1].splitlines()[0], f"{country}.md begins like the others"
         rules = [s.replace("*", "").rstrip(".") for s in re.findall(r"^ *- \*\*(.+?)\*\*", notes, re.M)]

@@ -46,7 +46,7 @@ Two more to begin with: "The parking space costs €19,000." gives no extra at a
 
 ## Notes on buying or renting where you live
 
-There are [notes](plugins/open-house/skills/open-house/notes) for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. For another country, put a file beside them, for instance `spain.md`. Keep the first paragraph. A missing detail alone is no reason to warn or ask. Keep the whole file under 600 words.
+There are [notes](plugins/open-house/skills/open-house/notes) for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. For another country, put a file beside them, for instance `spain.md`. Keep the first paragraph. A missing detail alone is no reason to warn or ask. Keep the whole file under 650 words.
 
 Start each rule in bold. Use a fact in an ad that could change someone's mind about a visit. Put the official links in [the sources](docs/notes-sources.md), outside the skill. Use the same heading there. Give the page's title, the day you read it, what to check again and when.
 

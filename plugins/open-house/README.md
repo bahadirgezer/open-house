@@ -36,7 +36,7 @@ They are in Dutch, and you can ask in English.
 
 ## How good is it?
 
-I tested its instructions with Claude Sonnet 5.6 on made-up homes whose right answer was written down first. I asked about each of twelve homes in ten countries five times, without photos and without the notes, and the verdict was right 60 times out of 60. England and Scotland count as two countries there. On three of the twelve, both *no* and *maybe* count as right. On 89 harder ones in Belgium, with photos, it was right for 70 to 73, in four rounds. A plain question had 69 right, so chance may explain the difference. What Open House adds is a fixed form for the answer, the notes, and an order to see several homes in.
+I tested its instructions with Claude Sonnet 5.6 on made-up homes whose right answer was written down first. I asked about each of twelve homes in ten countries five times, without photos and without the notes, and the verdict was right 60 times out of 60. England and Scotland count as two countries there. On three of the twelve, both *no* and *maybe* count as right. On 89 harder ones in Belgium, with photos, it was right for 70 to 74, in six rounds. A plain question had 69 right, so chance may explain the difference. What Open House adds is a fixed form for the answer, the notes, and an order to see several homes in.
 
 The twelve homes and their right answers are public, so you can [test your own model](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#test-your-own-model) with them, or see [how three others did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does). The 89 homes in Belgium aren't published.
 
