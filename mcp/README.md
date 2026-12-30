@@ -33,7 +33,7 @@ https://mcp.open-house.bgezer.com/mcp
 2. Choose **Add**, then **Add custom MCP server**.
 3. Name it **Open House**, paste `https://mcp.open-house.bgezer.com/mcp` under **Connection**, and set **Authentication** to **No authentication**.
 4. ChatGPT warns that a server can misuse what a chat shares with it. [What ours gets](#what-your-chat-shares) stands below. If that is fine, tick **I understand and want to continue**, choose **Create as a plugin**, then **Connect Open House**.
-5. In a new chat, type `@Open House` and pick it from the list. Paste your listing, and say what you need and what you can pay.
+5. In a new chat, type `@Open House` and pick it from the list. Paste your listing, and say what you need and what you can pay. Most of the time ChatGPT also uses it when you don’t name it.
 
 [ChatGPT’s instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
