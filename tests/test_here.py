@@ -6,6 +6,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -429,6 +430,19 @@ def test_while_a_run_is_under_way_nothing_takes_the_site_from_under_it(ready):
     with here.alone(ready):
         assert all("a run is under way" in said for code, said in (ran(ready), site(ready, True), typed(ready, port=None), typed(ready, port=None, down=True, yes=True)))
     assert here.ours(here.here(ready)) and (ready / setup.LOCAL / setup.HELD).exists()
+
+
+def test_a_site_that_answers_late_is_still_ours(ready):
+    """A run keeps the computer busy. The site is held still for six seconds here, and nobody may take it for another program's, or say that the run stands in the way."""
+    h = here.here(ready)
+    os.killpg(here.started(h), signal.SIGSTOP)
+    on = threading.Timer(6, os.killpg, (here.started(h), signal.SIGCONT))
+    on.start()
+    try:
+        with here.alone(ready):
+            assert site(ready)[0] == 0
+    finally:
+        on.join()
 
 
 def test_without_claude_code_it_says_where_to_get_it(one, monkeypatch):

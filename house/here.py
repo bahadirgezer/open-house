@@ -86,10 +86,11 @@ def free(port: int) -> int:
     return next((n for n in range(port, port + 100) if not taken(n)), port)
 
 
-def ours(h: Here) -> bool:
+def ours(h: Here, seconds: float = 30) -> bool:
     """Whether this very site answers at its address: it takes the token that was made for it. The token is shown only while the program that `start` started goes
-    on: once it has ended, any program may listen there."""
-    return started(h) is not None and h.api(5).meta().ok
+    on: once it has ended, any program may listen there. On a busy computer the answer may take a while. Where nobody listens the "no" comes at once, and a site
+    that hangs takes the whole wait."""
+    return started(h) is not None and h.api(seconds).meta().ok
 
 
 def _typed(pid: int) -> str:
@@ -120,7 +121,7 @@ def start(root: Path, cloud: setup.Cloudflare | None = None, wait: float = WAIT)
         pid = (cloud or setup.Cloudflare(root)).serve(h.at / setup.CONFIG, h.at / SITE_LOG)
         (h.at / PID).write_text(str(pid), encoding="utf-8")
     until = time.monotonic() + wait
-    while not ours(h):
+    while not ours(h, 5):
         if started(h) is None:
             said = (h.at / SITE_LOG).read_text(encoding="utf-8", errors="replace").strip()
             raise Stopped(f"the site stopped as it was started. The end of what it said ({LOCAL / SITE_LOG}):\n{said[-1500:]}")
