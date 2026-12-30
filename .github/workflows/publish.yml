@@ -1,5 +1,5 @@
 # Puts the parts of docs/parts.md on PyPI when a release is published here that isn't a prerelease. Its tag has to be v and the version in pyproject.toml.
-# If that failed: gh workflow run publish.yml --ref v1.6.1, with the version it is about. PyPI takes each version once.
+# If that failed: gh workflow run publish.yml --ref v1.7.0, with the version it is about. PyPI takes each version once.
 # PyPI has to know this file first: at pypi.org, under Publishing, the project open-house with this repository, publish.yml and the environment pypi.
 name: Publish
 
