@@ -38,43 +38,45 @@ uvx open-house rank five-homes.json \
 
 ```text
 five-homes.json: 5 listings. "home" names the home. "price" holds the price.
-Our notes on Belgium go with 4 of them.
-Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in five-homes.answers.jsonl. We ask again when an answer is older than 30 days.
-It takes $0.08 to $0.16 at list price, and about 15 seconds.
+Our notes on Belgium go with 4 of them. Our notes on the Netherlands go with 1 of them.
+Asking claude-sonnet-5-6 through Claude Code about 5 homes. Keeping 0 of 5 answers in five-homes.answers.jsonl. We ask again after 30 days, or when the listing, your wishes or our text has changed.
+It takes $0.10 to $0.20 at list price, and about 15 seconds.
     [1/5]    5  no           Garden flat
-    [2/5]   25  no           Bright flat
-    [3/5]   84  opportunity  Top-floor flat
-    [4/5]   42  maybe        Garage flat
-    [5/5]   90  opportunity  Station flat
+    [2/5]   20  no           Bright flat
+    [3/5]   48  maybe        Garage flat
+    [4/5]   85  opportunity  Top-floor flat
+    [5/5]   88  opportunity  Station flat
 
- 90  opportunity  Station flat  (row 2, id a18)
-     It has your two bedrooms and a 9 m² southwest terrace, and the €335,000 asking
-     price, with cellar and bike space included, is within your €350,000, leaving
-     €15,000 if purchase taxes and fees must fit too.
- 84  opportunity  Top-floor flat  (row 5, id a21)
-     Two bedrooms (13 and 10 m²) at €319,000 with the cellar included meets both
-     limits, and leaves room for purchase costs.
- 42  maybe        Garage flat  (row 3, id b03)
-     The flat fits your wishes, but the compulsory garage costs extra and only
-     €12,000 of your budget is left for it.
- 25  no           Bright flat  (row 1, id a17)
-     The flat costs €361,000 with the parking space you are obliged to buy, which is
-     €11,000 over your €350,000 limit.
+ 88  opportunity  Station flat  (row 2, id a18)
+     It has two bedrooms (14 and 11 m²) and a 9 m² southwest terrace, and at
+     €335,000 including the cellar and bike-store place it is within your limit.
+ 85  opportunity  Top-floor flat  (row 5, id a21)
+     It has your two bedrooms, and €319,000 with the cellar included leaves room
+     under €350,000, even with 3% purchase tax (about €9,600, the rate for
+     agreements from 1 January) plus notary costs.
+ 48  maybe        Garage flat  (row 3, id b03)
+     The flat has your two bedrooms and a terrace, but it fits your budget only if
+     the compulsory garage box costs €12,000 or less.
+ 20  no           Bright flat  (row 1, id a17)
+     The total is at least €361,000, €11,000 over your limit, because ad 1 says the
+     basement parking space must be bought too ("verplicht mee verkocht, voor €
+     19.000 bovenop de prijs") on top of the €342,000 asking price, and purchase
+     costs come on top of that.
      To pay: €361,000 with the parking space for €19,000, which has to be bought
      too.
   5  no           Garden flat  (row 4, id c22)
-     You want to live there yourselves, but the flat is sold with a tenant who
-     stays.
+     The flat is let and the tenant stays after the sale, so you could not live in
+     it.
 
-$0.11 at list price for 5 answers.
+$0.14 at list price for 5 answers.
 To read the whole answers, add --out ranked.json. Nobody is asked again.
 ```
 
 Once the package is installed, begin at `open-house rank`. In a clone, that is `uv run python -m house rank`.
 
-These are the answers of Claude Sonnet 5.6 on 29 December 2026. **Opportunity** (75 to 100) means that the home meets your limits, **maybe** (40 to 74) that an open question decides, and **no** (0 to 39) that it breaks a limit.
+The answers are from Claude Sonnet 5.6 on 30 December 2026. **Opportunity** (75 to 100) means that the home meets your limits, **maybe** (40 to 74) that an open question decides, and **no** (0 to 39) that it breaks a limit.
 
-The bright flat is in the file at €342,000. The whole answer about it quotes its ad, in Dutch: “wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs”. So you have to buy the parking space too, for €19,000 on top of the price. The sum after “To pay” is worked out by our own code, with [the next part](#what-must-be-bought-with-the-home).
+The bright flat is in the file at €342,000. The whole answer about it quotes its ad, in Dutch: “verplicht mee verkocht, voor € 19.000 bovenop de prijs”. So you have to buy the parking space too, for €19,000 on top of the price. The sum after “To pay” is worked out by our own code, with [the next part](#what-must-be-bought-with-the-home).
 
 This does the same in Python. Then it prints what to ask about the garage flat, and the whole answer about the bright flat:
 
@@ -94,36 +96,35 @@ print(homes[3].answer)
 ```
 
 ```text
-90 opportunity Station flat 335000 []
-84 opportunity Top-floor flat 319000 []
-42 maybe Garage flat 338000 []
-25 no Bright flat 361000 ['the parking space for €19,000']
+88 opportunity Station flat 335000 []
+85 opportunity Top-floor flat 319000 []
+48 maybe Garage flat 338000 []
+20 no Bright flat 361000 ['the parking space for €19,000']
 5 no Garden flat 289000 []
-['What is the total for flat and box, and will the seller take €350,000 or less for both?', 'Are any major works voted or planned in the building that you would have to help pay, on top of the €140 monthly charges?']
-**No, 25.** The flat costs €361,000 with the parking space you are obliged to buy, which is €11,000 over your €350,000 limit.
-
-**Doesn't add up**
-- The listed €342,000 leaves out the compulsory basement parking: "wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs" (ad 1).
+['If the box costs more than €12,000, will the seller accept a combined price of €350,000 or less for flat and box, confirmed in writing?']
+**No, 20.** The total is at least €361,000, €11,000 over your limit, because ad 1 says the basement parking space must be bought too ("verplicht mee verkocht, voor € 19.000 bovenop de prijs") on top of the €342,000 asking price, and purchase costs come on top of that.
 
 **Ask the agent**
-- Only worth a call if you want to negotiate: will the seller take €350,000 or less for flat and parking together?
+- Only if you want to try: will the seller accept €350,000 or less for flat and parking together?
 
 **You give up**
-- Energy use is high at 387 kWh/m² a year, label D on the Flemish scale and close to E, although this figure brings no legal duty to renovate.
+- Energy use is high within label D: 387 kWh/m² a year, where D ends at 400.
 ```
 
 **Your own file** is a JSON list of objects or a CSV file, with the fields you have. The list may also stand inside an object, under a name such as `listings`, `homes` or `results`, and there it may be an object with one home for each name. The command skips empty CSV rows and keeps the original row numbers, counting from one after the header. If it can’t read a row or finds only an ID, links or a service message, it names the row and asks nobody. Give it the text of the ad or a fact about the home, such as the rent or the number of bedrooms. It also stops if it can’t tell a list of homes from one home. In Python, `rank` also takes a list of dicts or a pandas DataFrame. The model gets every field as `name: value`, so you don’t have to rename any. These names mean something:
 
 - The home’s name comes from the first of `home`, `name`, `title`, `address` and `url` that is there.
+- `country` picks our [notes on local rules](notes-sources.md), by its name or its two letters: `Germany` or `DE`. For homes without it, add `--country de`. The command never guesses it from an address. It says how many homes have none, and leaves our notes out there.
+- For ads you copied as text, put each in a `text` column. The command reads `.txt` as a table too. In a comma-separated file, put quotes around any ad with a comma in it.
 - `ads` holds several ads of one home, the current one first. An older ad may name a cost that the new one leaves out.
 - `id` isn’t sent. It comes back with the answer, like the number of the row. Links to photos and links with a key or a signature in them aren’t sent either.
 - `price` is the asking price, for `to_pay`. `vraagprijs`, `prix` and a few others work too.
 
 **What you want:** `--must` is a limit and `--prefer` is a hope. Use each as often as you like, or put it all in your own words in a file and give that with `--wishes`. Write in English, Dutch, French, German, Spanish, Italian or Portuguese, and the answers come in that language. In any other language the command shows you the answer, but doesn’t count it as a verdict.
 
-**What it costs:** it says how many homes it will ask about and roughly what that costs, before it asks. These five took $0.07 to $0.11 at list price. With a Claude plan they count towards the plan. `--first 5` asks about the first five homes only. `--show` prints what the model would get about the first one, and asks nobody.
+**What it costs:** it says how many homes it will ask about and roughly what that costs, before it asks. These five took $0.07 to $0.14 at list price. With a Claude plan they count towards the plan. `--first 5` asks about the first five homes only. `--show` prints what the model would get about the first one, and asks nobody.
 
-**Answers up to 30 days old are used again.** The command keeps them beside your file, here in `five-homes.answers.jsonl`. It asks again when the answer is older. If you add five listings tomorrow, it asks about those five, and about any home that got no answer today. The last line says how many those are. A new price or another wish is a new question. `--again` asks about every home again. While one command is at work on a list, a second one asks nobody. In Python the answers are only kept if you say where, with `keep="listings.answers.jsonl"`.
+**Answers up to 30 days old are used again.** The command keeps them beside your file, here in `five-homes.answers.jsonl`. It asks again when the answer is older. If you add five listings tomorrow, it asks about those five, and about any home that got no answer today. The last line says how many those are. A new price or another wish is a new question. So is a release of Open House that changes the prompt, or the notes on a home’s country: it is asked about again, and costs again. `--again` asks about every home again. While one command is at work on a list, a second one asks nobody. In Python the answers are only kept if you say where, with `keep="listings.answers.jsonl"`.
 
 **The whole answers:** `--out ranked.json` or `--out ranked.csv` writes every home with its verdict, its score, the reason, the questions and all that the model said. A home without an answer stands last, with the reason and no score.
 
@@ -136,9 +137,9 @@ print(homes[3].answer)
 **Its limits**
 
 - It reads words only. [The skill](../plugins/open-house/README.md) and [`house try`](../README.md#run) look at the photos too.
-- Asked again, a home can get another score. I asked about these five four times: no verdict changed, one score moved by 15 points and the others by 5 at most.
+- Asked again, a home can get another score. I asked about these five four times: no verdict changed, one score moved by 10 points and the others by 6 at most.
 - The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. I tested it on [101 made-up homes](tests.md), and it isn’t always right.
-- It has notes on buying in Belgium, and adds them when a listing shows that the home is there. Elsewhere it goes by what the model knows. With `--notes FILE` every home gets your own notes in place of ours.
+- It adds [local notes](notes-sources.md) for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. Where it has no notes, it goes by what the model knows. With `--notes FILE` every home gets your own notes in place of ours.
 - `to_pay` is worked out only for ads in Dutch, French or English whose price is one amount in euros. “From €350,000” gets no sum, and nor does a parking space at “€19,000 to €25,000”. The garage flat’s ad gives no price for the garage, so it isn’t in the sum.
 - An ad can hold words that are meant for the AI. The model gets no tools, so it can’t do anything with them, but they could still change its verdict.
 - Your listings and wishes go to the company that runs the model.

@@ -1,112 +1,112 @@
 {
-  "about": "What claude-sonnet-5-6 answered through Claude Code on 29 December 2026 when `open-house rank examples/listings.json` was run four times with the wishes in docs/parts.md, each time anew. The page shows the first run.",
+  "about": "What claude-sonnet-5-6 answered through Claude Code on 30 December 2026 when `open-house rank examples/listings.json` was run four times with the wishes in docs/parts.md, each time anew. The page shows the first run.",
   "runs": [
     {
       "Garden flat": {
-        "words": "**No, 5.** You want to live there yourselves, but the flat is sold with a tenant who stays.\n\n**Doesn't add up**\n- Ad 1 says the flat \"is let to a tenant with a contract for an indefinite time\" and \"The tenant stays after the sale\": in the Netherlands a sale does not end the lease, so buying it would not give you the right to move in. Ending it against the tenant's will generally takes a court case, for instance on urgent own use, with an uncertain outcome.\n\n**Ask the agent**\n- Only worth a call: has the tenant agreed in writing to leave, and will the seller guarantee an empty flat at transfer? Without both in the contract, forget this home.",
-        "dollars": 0.01171,
-        "seconds": 9.2
+        "words": "**No, 5.** The flat is let and the tenant stays after the sale, so you could not live in it.\n\n**Doesn't add up**\n- Ad 1 says the tenant has \"a contract for an indefinite time\" and \"stays after the sale\", so buying it makes you their landlord, not the occupants.\n- Wanting to live there yourselves does not quickly end the lease: as I understand Dutch law, a new owner must wait three years after formally notifying the tenant before claiming own use, and even then success is not certain.\n- A normal mortgage for your own home usually does not allow a sitting tenant, and you would not get the home-buyer transfer tax rate or relief (expect 7% on a 2027 transfer).\n\n**Ask the agent**\n- Only worth a call: has the tenant agreed in writing to leave before the transfer? Without that, forget this home.",
+        "dollars": 0.023322,
+        "seconds": 10.0
       },
       "Bright flat": {
-        "words": "**No, 25.** The flat costs €361,000 with the parking space you are obliged to buy, which is €11,000 over your €350,000 limit.\n\n**Doesn't add up**\n- The listed €342,000 leaves out the compulsory basement parking: \"wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs\" (ad 1).\n\n**Ask the agent**\n- Only worth a call if you want to negotiate: will the seller take €350,000 or less for flat and parking together?\n\n**You give up**\n- Energy use is high at 387 kWh/m² a year, label D on the Flemish scale and close to E, although this figure brings no legal duty to renovate.",
-        "dollars": 0.013493,
-        "seconds": 9.7
-      },
-      "Top-floor flat": {
-        "words": "**Opportunity, 84.** Two bedrooms (13 and 10 m²) at €319,000 with the cellar included meets both limits, and leaves room for purchase costs.\n\n**Ask the agent**\n- Can we have the asbestos certificate, required for a 1996 building, plus the flood scores, permit and zoning information that a Flemish ad has to give?\n- What do the last co-owners' meeting minutes and the reserve fund show about the roof or other major works, since as owners you would pay a share on top of the €95 monthly charges?\n- Is there a lift to the top floor?\n\n**You give up**\n- Outside space: ad 1 says \"There is no balcony and no garden.\"",
-        "dollars": 0.02515,
-        "seconds": 11.7
+        "words": "**No, 20.** The total is at least €361,000, €11,000 over your limit, because ad 1 says the basement parking space must be bought too (\"verplicht mee verkocht, voor € 19.000 bovenop de prijs\") on top of the €342,000 asking price, and purchase costs come on top of that.\n\n**Ask the agent**\n- Only if you want to try: will the seller accept €350,000 or less for flat and parking together?\n\n**You give up**\n- Energy use is high within label D: 387 kWh/m² a year, where D ends at 400.",
+        "dollars": 0.026656,
+        "seconds": 10.7
       },
       "Garage flat": {
-        "words": "**Maybe, 42.** The flat fits your wishes, but the compulsory garage costs extra and only €12,000 of your budget is left for it.\n\n**Doesn't add up**\n- The €338,000 is not the full price: ad 1 says a closed garage box \"est vendu obligatoirement avec l'appartement, en plus du prix\", with its price only \"sur demande\", so call for that figure first and drop the home if it is over €12,000, which I expect is likely.\n- If your €350,000 must also cover taxes and fees, it is already too expensive: as I understand the Brussels rules, registration duty for your only home would be about €17,250 on the flat alone, before notary fees.\n\n**Ask the agent**\n- What is the total for flat and box, and will the seller take €350,000 or less for both?\n- Are any major works voted or planned in the building that you would have to help pay, on top of the €140 monthly charges?",
-        "dollars": 0.027294,
-        "seconds": 13.4
+        "words": "**Maybe, 48.** The flat has your two bedrooms and a terrace, but it fits your budget only if the compulsory garage box costs €12,000 or less.\n\n**Doesn't add up**\n- The €338,000 is not the full price: ad 1 says a closed box \"est vendu obligatoirement avec l'appartement, en plus du prix\", with \"Prix du box sur demande\"; get that price before arranging a visit, and expect that it may well exceed €12,000 (my judgement of Brussels garages, not a fact about this one).\n\n**Ask the agent**\n- If the box costs more than €12,000, will the seller accept a combined price of €350,000 or less for flat and box, confirmed in writing?\n\n**You give up**\n- Common charges are €140 a month, and the ad doesn't say whether that includes the box.",
+        "dollars": 0.027252,
+        "seconds": 11.8
+      },
+      "Top-floor flat": {
+        "words": "**Opportunity, 85.** It has your two bedrooms, and €319,000 with the cellar included leaves room under €350,000, even with 3% purchase tax (about €9,600, the rate for agreements from 1 January) plus notary costs.\n\n**Ask the agent**\n- Are any roof or other shared works planned or already approved, and what would this flat's share be? Ask for the last owners' meeting minutes and the reserve fund balance, since a large bill could eat into your margin.\n\n**You give up**\n- Outside space: \"There is no balcony and no garden\" (ad 1).",
+        "dollars": 0.028416,
+        "seconds": 13.1
       },
       "Station flat": {
-        "words": "**Opportunity, 90.** It has your two bedrooms and a 9 m² southwest terrace, and the €335,000 asking price, with cellar and bike space included, is within your €350,000, leaving €15,000 if purchase taxes and fees must fit too.\n\n**Ask the agent**\n- Are any major works to the building planned or already approved, how much is in the reserve fund, and can we see the last general meeting minutes?\n- What are the flood scores, permit and zoning details? Flemish ads have to give them, and this one doesn't.\n\n**You give up**\n- You'd pay €120 a month in common charges, on top of the price.",
-        "dollars": 0.030578,
+        "words": "**Opportunity, 88.** It has two bedrooms (14 and 11 m²) and a 9 m² southwest terrace, and at €335,000 including the cellar and bike-store place it is within your limit.\n\n**Doesn't add up**\n- Purchase tax and notary costs come on top of the price: for a sale agreement from 1 January 2027, tax on an only main home is 3% (€10,050). I read your €350,000 as covering only what you have to buy; if it must cover these costs too, under €5,000 remains for notary and deed costs, which may not be enough, so check with a notary before offering.\n\n**You give up**\n- Common charges are €120 a month.",
+        "dollars": 0.033828,
+        "seconds": 15.2
+      }
+    },
+    {
+      "Garden flat": {
+        "words": "**No, 5.** You can't count on living here: the flat is let, and the tenant stays after you buy it.\n\n**Doesn't add up**\n- Ad 1 says \"let to a tenant with a contract for an indefinite time\" and \"The tenant stays after the sale\": under Dutch law a sale doesn't end the lease, and wanting to live there yourselves doesn't by itself get the tenant out.\n\n**Ask the agent**\n- Only worth a call if you love it: has the tenant agreed in writing to leave, and will the seller guarantee an empty flat at transfer? Without both, forget it.",
+        "dollars": 0.010783000000000001,
+        "seconds": 8.8
+      },
+      "Bright flat": {
+        "words": "**No, 20.** The flat costs €361,000 with the parking space you must buy, which is €11,000 over your €350,000 limit before any taxes or fees.\n\n**Doesn't add up**\n- The listed price of €342,000 leaves out the compulsory basement parking space: ad 1 says it \"wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs\" (must be bought too, on top of the price).\n\n**Ask the agent**\n- Only worth a call if you want to negotiate: would the seller accept €350,000 or less for flat and parking together?\n\n**You give up**\n- The energy score is 387 kWh/m² a year: still label D, but close to E, so expect fairly high energy use.",
+        "dollars": 0.0122,
+        "seconds": 9.3
+      },
+      "Garage flat": {
+        "words": "**Maybe, 45.** The flat fits, but you must also buy a garage box at an unstated price, and it has to cost €12,000 or less to keep you within €350,000.\n\n**Doesn't add up**\n- The €338,000 price is not the full purchase: ad 1 says the closed box \"est vendu obligatoirement avec l'appartement, en plus du prix\" (compulsory and extra), with \"Prix du box sur demande\" (price on request). I expect it to cost more than €12,000, though nothing here gives the figure, so get it before giving this an evening.\n\n**Ask the agent**\n- What is the exact price of the box, and if the total exceeds €350,000, will the seller accept €350,000 or less for flat and box together?\n- Does the €140 monthly building charge include the box, or does the box carry its own charges?\n\n**You give up**\n- You have to buy a garage box, whether or not you need one.",
+        "dollars": 0.014637300000000002,
+        "seconds": 12.5
+      },
+      "Top-floor flat": {
+        "words": "**Opportunity, 82.** Two bedrooms at €319,000 with the cellar included fits your limits; the main thing you miss is outside space.\n\n**Doesn't add up**\n- The building \"dates from 1996\" (ad 1), so ask for the flat's asbestos certificate before signing a preliminary agreement, plus any certificate for the common parts, which the seller must supply on transfers from 1 January 2027.\n- Budget for 3% purchase tax (about €9,570 if you qualify as only-home buyers), because the 2% rate requires a sale agreement by tomorrow, 31 December; don't rush to sign for it.\n\n**Ask the agent**\n- Are any works to the roof or other common parts planned or approved, and what would this flat pay on top of the €95 monthly charges?\n\n**You give up**\n- Outside space: \"There is no balcony and no garden\" (ad 1).",
+        "dollars": 0.0159646,
+        "seconds": 12.8
+      },
+      "Station flat": {
+        "words": "**Opportunity, 84.** It has two bedrooms, a southwest-facing terrace and an asking price €15,000 under your limit, with cellar and bike storage included.\n\n**Doesn't add up**\n- I read your €350,000 as covering the home and compulsory extras, not tax or notary costs; if it must cover those too, treat this as a maybe, because 3% purchase tax (agreements from 1 January 2027, if you qualify for the main-home rate) already brings it to €345,050 before notary costs.\n\n**Ask the agent**\n- Has the co-owners' association approved or planned any works that you as buyers would have to pay, and can you see its recent meeting minutes?\n\n**You give up**\n- Common charges are €120 a month, on top of the price.",
+        "dollars": 0.022069899999999996,
+        "seconds": 16.8
+      }
+    },
+    {
+      "Garden flat": {
+        "words": "**No, 5.** You can't live there, because the flat is let and the tenant stays after the sale.\n\n**Doesn't add up**\n- Ad 1 offers a two-bedroom garden flat at €289,000, but also says \"let to a tenant with a contract for an indefinite time\" and \"The tenant stays after the sale\": buying it would make you their landlord, and wanting to move in does not by itself end the lease.\n- Don't count on getting the tenant out later: unless they agree to leave, you would generally need a court to end the lease, with no certainty of success.\n\n**Ask the agent**\n- Only worth a call: has the tenant already agreed in writing to leave, and will the seller guarantee an empty flat at transfer? Without both, forget this home.",
+        "dollars": 0.012029,
+        "seconds": 10.2
+      },
+      "Bright flat": {
+        "words": "**No, 30.** The parking space must be bought too (\"verplicht mee verkocht\", ad 1), bringing the price to €361,000, which is €11,000 over your €350,000 limit before any taxes or fees.\n\n**Ask the agent**\n- Only worth a call: would the seller accept €350,000 or less for flat and parking together?\n\n**You give up**\n- The energy score is weak: 387 kWh/m² is label D, close to the E boundary of 400.\n- The outside space is a balcony on the street side.",
+        "dollars": 0.012826,
+        "seconds": 10.4
+      },
+      "Top-floor flat": {
+        "words": "**Opportunity, 80.** It has the two bedrooms you need and, at €319,000 with the cellar included, leaves €31,000 below your limit for purchase costs, though it has no outside space.\n\n**Doesn't add up**\n- Don't count on the 2% purchase tax: it needs a sale agreement signed in 2026, so by tomorrow, and from 1 January the rate is 3% (about €3,190 more).\n\n**Ask the agent**\n- Are any shared works planned or approved, especially to the roof, and what would this flat's share be? Ask for the last owners' meeting minutes.\n- Is the asbestos certificate (*asbestattest*) available? With a 1996 building, you should have it by the preliminary agreement.\n\n**You give up**\n- Outside space: \"There is no balcony and no garden\" (ad 1).",
+        "dollars": 0.0160846,
+        "seconds": 11.9
+      },
+      "Garage flat": {
+        "words": "**Maybe, 45.** The flat has your two bedrooms, but it can only be bought with a garage box of unknown price, and just €12,000 of your €350,000 is left for it.\n\n**Doesn't add up**\n- The €338,000 is not the full purchase price: ad 1 says the closed basement box \"est vendu obligatoirement avec l'appartement, en plus du prix\" (compulsory and extra), \"Prix du box sur demande\". Call before arranging a visit and get that price in writing: above €12,000, forget the home; at or below, it fits. I expect a closed box in Brussels to cost more than that, though this is general knowledge, not a quote.\n- I have not counted registration duty or notary fees as part of your €350,000; if it must cover them too, this home is over budget, since €338,000 alone leaves too little room for both plus a box. As an eligible main-home buyer in Brussels, you would pay no duty on the first €200,000 if you live there five years.\n\n**Ask the agent**\n- What is the box's price, and would the seller lower the total to €350,000 or less?\n\n**You give up**\n- Common charges are €140 a month; ask whether the box adds to them.\n- The outside space is a modest 7 m² terrace.",
+        "dollars": 0.0166973,
+        "seconds": 14.6
+      },
+      "Station flat": {
+        "words": "**Opportunity, 88.** It has two bedrooms and a 9 m² southwest terrace, and at €335,000 with cellar and bike space included it is within your €350,000.\n\n**Doesn't add up**\n- Budget for 3% purchase tax, not 2%: the lower rate needs a sale agreement signed by tomorrow, 31 December. The 3% assumes you qualify as buyers of your only main home.\n- I read your €350,000 as covering what you must buy, not taxes and fees; if it must cover those too, €335,000 plus €10,050 tax leaves only €4,950 for notary and any loan costs, so have a notary calculate that before you offer.\n\n**Ask the agent**\n- Are any building works approved or planned that owners will have to pay extra for, and can we see the latest co-owners' meeting minutes?\n\n**You give up**\n- Common charges are €120 a month.",
+        "dollars": 0.0205299,
         "seconds": 15.4
       }
     },
     {
       "Garden flat": {
-        "words": "**No, 5.** You want to live there yourselves, but the flat is let and the tenant stays after the sale, so buying it would not give you a home to move into.\n\n**Doesn't add up**\n- Ad 1 says the flat is let \"with a contract for an indefinite time\" and \"The tenant stays after the sale\": under Dutch law the lease passes to you as the new landlord.\n- Ending it because you want to live there needs the tenant's agreement or a court; as I understand the rule, you cannot claim own use until three years after giving the tenant written notice of the purchase, and even then success is not assured.\n- A normal mortgage for your own home will usually not be granted on a let flat.\n\n**Ask the agent**\n- Only worth a call: has the tenant agreed in writing to leave before the transfer? Without that, forget this one.",
-        "dollars": 0.01132,
-        "seconds": 9.0
+        "words": "**No, 8.** The flat is sold with a tenant who stays, so you can't count on ever living in it.\n\n**Doesn't add up**\n- Ad 1 says \"let to a tenant with a contract for an indefinite time\" and \"The tenant stays after the sale\". In the Netherlands the lease passes to you as the new owner, and wanting to live there yourselves does not by itself end it. Ending it against the tenant's will is hard, slow and uncertain, so don't buy on that hope.\n\n**Ask the agent**\n- Only worth a call: has the tenant already agreed in writing to leave, and will the seller guarantee the flat is empty at transfer? Without both, drop it.",
+        "dollars": 0.009103,
+        "seconds": 7.8
       },
       "Bright flat": {
-        "words": "**No, 15.** The compulsory parking space brings the asking price to €361,000 (€342,000 + €19,000), which is €11,000 over your limit.\n\n**Doesn't add up**\n- The listed price of €342,000 leaves out a space you must buy: \"verplicht mee verkocht, voor € 19.000 bovenop de prijs\" (the parking space is sold with the flat, for €19,000 on top; ad 1).\n\n**Ask the agent**\n- Only if you want to try an offer: would the seller accept €350,000 or less for flat and parking together?\n\n**You give up**\n- Energy use is high at 387 kWh/m² a year: label D on the Flemish scale, close to the E limit of 400, though with no compulsory renovation.\n- The only outside space mentioned is a balcony on the street side.",
-        "dollars": 0.013951,
-        "seconds": 10.1
-      },
-      "Garage flat": {
-        "words": "**Maybe, 45.** The flat fits, but you must also buy a garage box at an unstated price, leaving only €12,000 for it within your €350,000.\n\n**Doesn't add up**\n- The €338,000 is not the full price: \"Un box de garage fermé au sous-sol est vendu obligatoirement avec l'appartement, en plus du prix. Prix du box sur demande\" (ad 1), so get the box price before giving this an evening; €12,000 or less makes it a yes on budget, anything more rules it out.\n- If your €350,000 must also cover registration duty and notary fees, I estimate it is already over, even before the box and even with Brussels' first-home tax relief.\n\n**Ask the agent**\n- What exactly does the box cost, and is that price negotiable together with the flat's?\n- Does the €140 monthly charge (ad 1) include the box, or does it carry extra charges?\n- Are any major works voted or planned in the building, and what would this flat and box pay? Ask for the last co-owners' meeting minutes.\n\n**You give up**\n- You have to take the box whether or not you need parking.",
-        "dollars": 0.01679,
-        "seconds": 13.0
-      },
-      "Top-floor flat": {
-        "words": "**Opportunity, 82.** It has your two bedrooms, and at €319,000 with the cellar included it should stay under €350,000 even with purchase costs, assuming you qualify for Flanders' 2% registration tax as buyers of your only home.\n\n**Ask the agent**\n- What major works to the roof, façade or other common parts are planned or approved, what is your share, and how much is in the reserve fund? Ask for the last owners' meeting minutes.\n- Can we have the asbestos certificate (needed for a 1996 building), flood scores, and permit and zoning information? The ad gives none of these.\n- Which floor is it, and is there a lift?\n\n**You give up**\n- Outside space: ad 1 says there is \"no balcony and no garden\".",
-        "dollars": 0.018711,
-        "seconds": 13.7
+        "words": "**No, 20.** The parking space in the basement must be bought with the flat (\"verplicht mee verkocht\", ad 1) for €19,000 on top of €342,000, so you would pay €361,000, which is €11,000 over your limit before purchase taxes and fees.\n\n**Ask the agent**\n- Only if you want to pursue it anyway: would the seller take €350,000 or less for flat and parking together?\n\n**You give up**\n- Energy use is high for its D label: 387 kWh/m² a year, where D ends at 400.",
+        "dollars": 0.012419999999999999,
+        "seconds": 11.0
       },
       "Station flat": {
-        "words": "**Opportunity, 85.** Two bedrooms, a south-west terrace and a €335,000 asking price with cellar and bike space included meet what you asked for.\n\n**Doesn't add up**\n- If your €350,000 must also cover purchase costs, it is tight: registration duty at 2%, for your only own home, is €6,700, leaving about €8,300 for notary and any loan costs, so ask a notary for an exact total before you offer.\n\n**Ask the agent**\n- What are the flood scores, and do the permit and zoning details show any problem? Ad 1 gives neither, although Flemish ads must.\n- Has the owners' association approved or discussed major works, and what is in the reserve fund? Ask for the last meeting minutes.\n\n**You give up**\n- Common charges are €120 a month.",
-        "dollars": 0.019296,
+        "words": "**Opportunity, 90.** It has two bedrooms (14 and 11 m²), a 9 m² south-west terrace, and at €335,000 with cellar and bike space included it is within your limit.\n\n**Doesn't add up**\n- I read your €350,000 as covering the home and any compulsory extras, not tax or notary fees; if it must cover those too, get a notary's total before offering, because 3% tax on agreements from 1 January 2027 is already €10,050, leaving under €5,000 for everything else.",
+        "dollars": 0.0162199,
+        "seconds": 12.6
+      },
+      "Garage flat": {
+        "words": "**Maybe, 45.** It fits your budget only if the compulsory garage box costs €12,000 or less, and its price isn't given.\n\n**Doesn't add up**\n- The advertised €338,000 isn't the full price: ad 1 says a closed basement box \"est vendu obligatoirement avec l'appartement, en plus du prix\" (must be bought too, on top), with \"Prix du box sur demande\" (price on request). I expect a closed box in Schaarbeek to cost well over €12,000, though that is my estimate, so get the figure before arranging a visit.\n\n**Ask the agent**\n- If flat and box together exceed €350,000, will the seller accept €350,000 or less for both?\n\n**You give up**\n- Common charges are €140 a month, and the ad doesn't say whether that includes the box.\n\nOtherwise it suits you on paper: two bedrooms (14 and 10 m²) and a 7 m² terrace.",
+        "dollars": 0.015231300000000003,
+        "seconds": 12.8
+      },
+      "Top-floor flat": {
+        "words": "**Opportunity, 82.** Two bedrooms at €319,000 with the cellar included fits your limits, though you get no outside space.\n\n**Doesn't add up**\n- Budget for 3% purchase tax rather than 2% if this is your only main home, since 2% requires a sale agreement signed by tomorrow, 31 December; this still leaves you within €350,000 before notary and other fees.\n\n**Ask the agent**\n- Are any works to the roof or other shared parts planned or approved, what would this flat's share be, and can we see the last owners' meeting minutes and the reserve fund balance?\n- Can we see the asbestos certificate (*asbestattest*), normally required for a 1996 building, and any certificate for the shared areas?\n- Which floor is it, and is there a lift?\n\n**You give up**\n- Outside space: \"There is no balcony and no garden\" (ad 1).",
+        "dollars": 0.017092600000000003,
         "seconds": 14.2
-      }
-    },
-    {
-      "Garden flat": {
-        "words": "**No, 5.** The flat is let to a tenant who stays after the sale, so you could not live in it yourselves.\n\n**Doesn't add up**\n- Ad 1 says \"The tenant stays after the sale\" and has a contract \"for an indefinite time\": under Dutch law a sale does not end the lease, and wanting to live there yourselves does not let you end it quickly. A claim of urgent own use cannot be made until three years after you formally notify the tenant of the purchase, and even then it can fail. An ordinary owner-occupier mortgage is also generally not available for a let home.\n\n**Ask the agent**\n- Only if you want to pursue it: has the tenant agreed in writing to leave before transfer, so the flat is delivered empty? Without that, forget this home.",
-        "dollars": 0.011894,
-        "seconds": 8.4
-      },
-      "Bright flat": {
-        "words": "**No, 20.** With the compulsory parking space you would pay €361,000 (€342,000 + €19,000), which is €11,000 over your limit.\n\n**Doesn't add up**\n- The listed price of €342,000 leaves out a space you must buy: \"De staanplaats in de kelderverdieping wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs\" (ad 1).\n\n**Ask the agent**\n- Only worth a call if you want to negotiate: will the seller accept €350,000 or less for flat and parking space together?\n\n**You give up**\n- Energy use is high at 387 kWh/m² a year: label D on the Flemish scale, close to E (above 400), so expect substantial energy bills and possibly improvement costs, though D carries no compulsory renovation.",
-        "dollars": 0.013629,
-        "seconds": 9.5
-      },
-      "Top-floor flat": {
-        "words": "**Opportunity, 82.** Two bedrooms (13 and 10 m²) at €319,000 should stay within €350,000 including purchase costs, with the cellar already in the price; the main miss is outside space.\n\n**Ask the agent**\n- What works to the roof or other common parts are planned or voted, and how much is in the reserve fund? Ask for the last general meeting minutes, because your share would come on top of the price.\n- Can we have the asbestos certificates for the flat and common parts? A 1996 building needs them, and the ad doesn't mention them.\n- What are the flood scores, permit and zoning information? The ad should give these.\n- Is there an electrical inspection report, and does it require work?\n\n**You give up**\n- Outside space: \"There is no balcony and no garden\" (ad 1).\n\n**Budget note:** this assumes you qualify for Flanders' reduced 2% registration duty for your only home, which you'll live in. At the 12% rate you would exceed €350,000, so confirm this with a notary before offering.\n\nThe energy figure (214 kWh/m², label C on the Flemish scale) carries no obligation to renovate.",
-        "dollars": 0.015091,
-        "seconds": 10.9
-      },
-      "Garage flat": {
-        "words": "**Maybe, 42.** The flat costs €338,000 and you must also buy a garage box, so it fits your limit only if the box costs €12,000 or less.\n\n**Doesn't add up**\n- The €338,000 is not the full price: ad 1 says the closed box \"est vendu obligatoirement avec l'appartement, en plus du prix\" (compulsory and extra), with its price only \"sur demande\"; I expect it to be above €12,000, but that is my estimate, so get the figure before giving this an evening.\n- I read your €350,000 as covering flat and box, not registration duties and notary fees; if it must cover those too, forget this home.\n\n**Ask the agent**\n- What exactly is the box's price, and would the seller take €350,000 or less for flat and box together?\n- Does the €140 monthly \"charges communes\" include the box, or does it carry its own charges?\n\n**You give up**\n- Up to €12,000 of your budget at most would go to a garage you didn't ask for, and a higher box price means negotiating or walking away.\n\nThe rest matches your wishes on paper: two bedrooms (14 and 10 m²), a 7 m² terrace, a lift and PEB C (132 kWh/m², Brussels scale).",
-        "dollars": 0.016718,
-        "seconds": 12.4
-      },
-      "Station flat": {
-        "words": "**Opportunity, 88.** Two bedrooms (14 and 11 m²), a 9 m² southwest terrace and €335,000 with cellar and bike space included meet what you asked, so call the agent.\n\n**Doesn't add up**\n- Nothing in the ad clashes, but if your €350,000 must also cover purchase costs, the margin is tight: registration duty at 2% (only-own-home rate, conditions apply) is €6,700, leaving €8,300 for notary and any mortgage costs, so ask a notary for an exact total before offering.\n\n**Ask the agent**\n- Are any major works or extra charges to owners planned or approved, and can we see the last general meeting minutes and the reserve fund balance?\n- What are the flood scores, and the permit and zoning details, which a Flemish ad should give?\n\n**You give up**\n- Common charges are €120 a month, so ask what they cover.",
-        "dollars": 0.017416,
-        "seconds": 12.4
-      }
-    },
-    {
-      "Bright flat": {
-        "words": "**No, 30.** With the compulsory parking space the flat costs €361,000 (€342,000 + €19,000), which is €11,000 over your limit.\n\n**Doesn't add up**\n- The listed €342,000 leaves out the parking space you must buy: \"wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs\" (ad 1).\n\n**Ask the agent**\n- Only worth a call if you want to negotiate: would the seller accept €350,000 or less for flat and parking together, for instance €331,000 for the flat?\n- If so, ask for the flood scores, asbestos certificate, permits and zoning before viewing, as ad 1 gives none of them.\n\n**You give up**\n- Energy use is high at 387 kWh/m² a year: label D on the Flemish scale, close to E, so expect substantial energy bills.",
-        "dollars": 0.013939,
-        "seconds": 10.0
-      },
-      "Garden flat": {
-        "words": "**No, 3.** You want to live there yourselves, but the home is sold with a tenant who stays, so forget it.\n\n**Doesn't add up**\n- Ad 1 says the flat is let \"for an indefinite time\" and \"The tenant stays after the sale\", so buying it makes you landlords, without the right to move in or use the garden.\n- Under Dutch law the sale does not end the lease: ending it for your own use generally means waiting three years after notifying the tenant, and even then a court may refuse.\n- It would only be worth another look if the tenant had definitively left before transfer and the seller guaranteed in writing that the flat is delivered empty; nothing in the ad suggests this will happen.",
-        "dollars": 0.014462,
-        "seconds": 10.0
-      },
-      "Top-floor flat": {
-        "words": "**Opportunity, 85.** It has your two bedrooms (13 and 10 m²), and at €319,000 with the cellar included it stays within €350,000, including buying costs if you qualify for Flanders' 2% registration rate for your only, own home (at 12% it would not).\n\n**Ask the agent**\n- Are works planned or approved for the building, especially the roof, and can we see the last owners' meeting minutes and the reserve fund balance? Your share could add to the price and to the €95 monthly charges.\n- Can you send the flood scores, asbestos certificate, and permit and zoning information? A Flemish ad has to give these, and ad 1 doesn't.\n- Which floor is it, and is there a lift?\n\n**You give up**\n- Outside space: ad 1 says \"no balcony and no garden\".\n\nThe energy figure (214 kWh/m², label C on the Flemish scale) carries no obligation to renovate.",
-        "dollars": 0.017291,
-        "seconds": 12.4
-      },
-      "Garage flat": {
-        "words": "**Maybe, 43.** Call before visiting: flat plus compulsory garage box fits your €350,000 only if the box costs €12,000 or less.\n\n**Doesn't add up**\n- The €338,000 is not the full price: the \"box de garage fermé\" is \"vendu obligatoirement avec l'appartement, en plus du prix. Prix du box sur demande\" (ad 1), and my estimate is that closed boxes in Brussels usually cost well over €12,000, so expect the total to break your limit.\n- I read your limit as covering flat and box, not registration duty and notary fees; if it must cover those too, this is a no even before the box.\n\n**Ask the agent**\n- What exactly does the box cost, and would the seller accept €350,000 or less for flat and box together?\n- Does the €140 monthly charge include the box, and if not, what does the box add?\n\n**You give up**\n- You must buy a garage box whether or not you need one.\n- Common charges are €140 a month.",
-        "dollars": 0.017358,
-        "seconds": 12.4
-      },
-      "Station flat": {
-        "words": "**Opportunity, 86.** Two bedrooms and a southwest terrace of 9 m² for an asking price of €335,000, with cellar and bike storage included, meet your limits and your wish for outside space.\n\nI read your €350,000 as covering the home and anything you're obliged to buy with it, not taxes and fees. If it must cover those too, have a notary calculate the total before you offer, because the €15,000 margin could be tight.\n\nThe energy figure of 118 kWh/m² is label B on the Flemish scale, so no compulsory renovation follows from it. The ad says the home is free at the deed (\"Vrij bij akte\").\n\n**Ask the agent**\n- Has the owners' association approved or discussed major works or extra contributions, how much is in the reserve fund, and can we see the last meeting minutes?\n- What are the flood scores for the building and the property?\n- What do the permit and zoning details show, and is everything built as permitted? The ad gives neither these nor the flood scores.\n\n**You give up**\n- Common charges are €120 a month, on top of your loan.",
-        "dollars": 0.018832,
-        "seconds": 14.3
       }
     }
   ]
