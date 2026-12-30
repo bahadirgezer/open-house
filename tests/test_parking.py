@@ -136,10 +136,10 @@ def test_none_and_another_place_after_all():
 
 
 def test_nobody_can_make_the_reader_crawl_or_stop():
-    began = time.time()
+    began = time.process_time()          # its own work, whatever else the computer does
     for bit in ("parkeer", "Garage € " + "123 " * 1_500, "garage parking ", "emplacement de ", "box ", "1.234.567 € "):
         said((bit * (100_000 // len(bit) + 1))[:100_000])
-    assert time.time() - began < 6
+    assert time.process_time() - began < 6
 
 
 def test_a_place_of_the_home_beside_words_that_name_none():
