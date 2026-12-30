@@ -46,6 +46,7 @@ def test_the_bright_flat_costs_more_once_its_parking_space_is_compulsory():
     ("L'emplacement de parking doit être acheté avec l'appartement, pour 19.000 €. La cave est obligatoire aussi : 4.500 €.", 365_500, [("parking", 19_000, True), ("storage", 4_500, True)]),
     ("The furniture must be taken over for €3,000.", 345_000, [("furniture", 3_000, True)]),
     ("Two parking spaces must be bought, €19,000 each.", 380_000, [("parking", 38_000, True)]),
+    ("A mandatory garage for £19k.", 342_000, []),
     ("The parking space must be bought for $19,000.", 342_000, []), ("", 342_000, []),
 ])
 def test_what_the_words_sell_beside_the_home(words, to_pay, extras):
@@ -76,7 +77,8 @@ def test_two_postcodes_that_differ_in_their_letters_are_two_places(codes, homes)
 def test_the_limits_of_the_price_that_the_page_names():
     """When one of these is mended, the page has to say so (docs/parts.md)."""
     assert cost(361_000, "€361,000, including the compulsory parking space of €19,000") == Cost(361_000, [])
-    assert cost(342_000, "The parking space must be bought for 19,000 USD.").to_pay == 361_000 and cost(342_000, "The parking space costs €19,000.").extras == []
+    assert cost(342_000, "The parking space must be bought for 19,000 USD.") == Cost(342_000, [])
+    assert cost(342_000, "You pay €19,000 for a place to park").extras == []
     assert cost(342_000, "The compulsory parking space costs €19,000–€25,000.").to_pay == 361_000, "the first amount of the two"
     assert cost(342_000, "The furniture can be bought for €3,000.").extras == [] and cost(342_000, "The cellar can be bought for €4,500.").extras == []
 
