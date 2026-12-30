@@ -61,6 +61,11 @@ def printed(code: str, folder: Path) -> str:
     return done.stdout
 
 
+def test_the_headings_stay_that_posts_elsewhere_lead_to():
+    """bgezer.com links to them since 30 December 2026: the posts about two ads for one flat, about the sun on a wall, and two about testing a prompt."""
+    assert {"## Which ads are of one home", "## Hours of sun", "## Fifteen homes to test a prompt on"} <= set(PAGE.splitlines())
+
+
 @pytest.mark.parametrize("code, shown", EXAMPLES, ids=NAMES)
 def test_an_example_runs_as_it_stands_and_prints_what_the_page_shows(code, shown, installed):
     assert printed(code, ROOT if "from bench import" in code else installed) == shown
