@@ -57,6 +57,7 @@ SERVED = LISTING | {
 }
 # The eight questions in ChatGPT, for the reviewer: pictures of live chats with captions. It lies beside the example.
 FILM = "https://open-house.bgezer.com/open-house-in-chatgpt.mp4"
+QUESTIONS = "https://github.com/bahadirgezer/open-house/blob/main/mcp/questions.md"
 NOTES = "First version. It adds up listing costs, checks a firm limit and compares up to three homes on a card. No sign-in."
 
 
@@ -75,10 +76,18 @@ def questions(cases: dict) -> str:
     """Only the five examples about homes belong on the reader's page."""
     blocks = ["<!-- Generated from mcp/review.json by python3 bench/pack.py --questions -->",
               "# Five questions to try",
-              "Copy an example into your chat. The homes are made up. Scores may vary. Add “text only” to skip the card."]
+              "Copy an example into your chat. In ChatGPT, type `@Open House` and select it first. "
+              "The homes are made up. Scores may vary. Add “text only” to skip the card."]
     for n, case in enumerate(cases["positive"], 1):
         blocks.extend([f"### {n}. {case['description'].rstrip('.')}", f"```text\n{case['prompt']}\n```", "**What to expect**", case["expected_behavior"]])
     return "\n\n".join(blocks) + "\n"
+
+
+def for_the_reviewer(cases: dict) -> dict:
+    """OpenAI's form shows a case's description and not its prompt, so each description says what to select and what to send."""
+    return {"positive": [case | {"description": f"Select @Open House and send question {n}: {case['description'][0].lower()}{case['description'][1:]}. All five to copy: {QUESTIONS}"}
+                         for n, case in enumerate(cases["positive"], 1)],
+            "negative": [case | {"description": f"Without selecting Open House, send: “{case['prompt']}” {case['description']}"} for case in cases["negative"]]}
 
 
 def server() -> dict[str, bytes]:
@@ -87,7 +96,7 @@ def server() -> dict[str, bytes]:
     if new := [case["description"] for case in cases["positive"] + cases["negative"] if not case["expected_behavior"]]:
         raise SystemExit(f"Put each of these to an assistant first, and write what came into mcp/review.json: {'; '.join(new)}")
     ours = {"homepage": "https://github.com/bahadirgezer/open-house/tree/main/mcp", "mcpServers": "./.mcp.json", "interface": SERVED,
-            "extensions": {"com.openai": {"review": {"demo_recording_url": FILM, "test_cases": cases, "commerce": False}, "publication": {"release_notes": NOTES}}}}
+            "extensions": {"com.openai": {"review": {"demo_recording_url": FILM, "test_cases": for_the_reviewer(cases), "commerce": False}, "publication": {"release_notes": NOTES}}}}
     where = {"mcpServers": {"open-house": {"url": f"{SERVER}/mcp", "extensions": {"com.openai": {"auth": {"type": "none"}}}}}}
     return _for_openai(ours, {".mcp.json": _json(where)})
 

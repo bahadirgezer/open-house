@@ -106,8 +106,17 @@ def test_the_server_has_all_that_openais_directory_asks(zips):
     cases = its_own["review"]["test_cases"]
     assert "$2,800 maximum for the rent alone" in cases["positive"][0]["prompt"].split("\n\n")[0]
     assert [len(cases[k]) for k in ("positive", "negative")] == [5, 3] and its_own["review"]["commerce"] is False and its_own["publication"]["release_notes"]
-    page = (pack.MCP / "questions.md").read_text(encoding="utf-8")
-    assert page == pack.questions(cases), "Run python3 bench/pack.py --questions"
+    page, written = (pack.MCP / "questions.md").read_text(encoding="utf-8"), json.loads((pack.MCP / "review.json").read_text(encoding="utf-8"))
+    assert page == pack.questions(written), "Run python3 bench/pack.py --questions"
+    # The form shows a reviewer the description and not the prompt, and without a mention the card comes only about every second time.
+    for n, (case, its) in enumerate(zip(cases["positive"], written["positive"], strict=True), 1):
+        what = its["description"]
+        assert not set(".:") & set(what) and f"### {n}. {what}\n\n```text\n{case['prompt']}\n```" in page
+        assert case["description"] == f"Select @Open House and send question {n}: {what[0].lower()}{what[1:]}. All five to copy: {pack.QUESTIONS}"
+    assert pack.QUESTIONS == ours["homepage"].replace("/tree/", "/blob/") + "/questions.md"
+    for case in cases["negative"]:
+        assert case["description"].startswith(f"Without selecting Open House, send: “{case['prompt']}” ")
+    assert [{**case, "description": ""} for k in cases for case in cases[k]] == [{**case, "description": ""} for k in written for case in written[k]]
     for case in cases["positive"] + cases["negative"]:
         assert set(case) == {"description", "prompt", "expected_behavior"} | ({"tools_triggered"} if case in cases["positive"] else set()) and all(case.values()) and len(case["description"]) <= 4000
         assert not re.search(r"\b\d+ (?:out of|/) ?100\b|\bscore of \d", case["expected_behavior"]), "a score differs from one try to the next, so nobody can be held to it"

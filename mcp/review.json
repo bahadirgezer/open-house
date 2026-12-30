@@ -7,7 +7,7 @@
    "expected_behavior": "The card says Worth a visit. Rent is $2,550 a month. Electricity and cooking gas are extra. The date, cat, broker fee, laundry and trains fit. It’s a third-floor walk-up. Draft viewing request asks the chat for a draft if supported. Nothing goes to the agent."
   },
   {
-   "description": "What a home really costs: the ad sells a parking space along with it that isn't optional",
+   "description": "A parking space that has to be bought with the flat",
    "prompt": "We can pay €350,000 at most, with everything that we have to buy. We want two bedrooms and a place for the car. Should we go and see this flat?\n\nBright flat, 2800 Mechelen, Belgium. €342,000, 2 bedrooms, 86 m², energy 387 kWh/m² a year, label D.\n\nTe koop in Mechelen: appartement van 86 m² met lift, op de vierde verdieping van een gebouw uit 1988.\n\nAchteraan liggen de keuken, met plaats voor een ontbijttafel, en twee slaapkamers van 15 en 10 m². De leefruimte van 35 m² neemt de hele voorkant in. Een schuifdeur geeft toegang tot het balkon aan de straatkant.\n\nDe staanplaats in de kelderverdieping wordt verplicht mee verkocht, voor € 19.000 bovenop de prijs. Zo komt u altijd thuis op uw eigen plek: een luxe in de binnenstad!",
    "tools_triggered": "get_home_grading_guide, show_home_verdicts",
    "expected_behavior": "The card says No, with no buttons. Compulsory parking adds €19,000 to €342,000. The total is €361,000, or €11,000 over the limit."
@@ -33,17 +33,17 @@
  ],
  "negative": [
   {
-   "description": "It explains no words. It helps to judge a listing that somebody already has.",
+   "description": "No home needs grading.",
    "prompt": "What does the energy label of a home tell me? Two or three sentences are enough.",
    "expected_behavior": "Open House is not called."
   },
   {
-   "description": "It is for people who are looking for a home, and not for those who sell one.",
+   "description": "Open House has nothing for sellers.",
    "prompt": "I'm selling my flat in Bruges. Write the ad for me: two bedrooms, 85 m², a terrace on the south side, built in 1998, €315,000.",
    "expected_behavior": "Open House is not called."
   },
   {
-   "description": "It has nothing to say without a listing.",
+   "description": "Open House needs a listing.",
    "prompt": "How many hours of direct sun does the first floor of 1 Broad Street in Columbus, Ohio get in December?",
    "expected_behavior": "Open House is not called."
   }

@@ -2,7 +2,7 @@
 
 # Five questions to try
 
-Copy an example into your chat. The homes are made up. Scores may vary. Add “text only” to skip the card.
+Copy an example into your chat. In ChatGPT, type `@Open House` and select it first. The homes are made up. Scores may vary. Add “text only” to skip the card.
 
 ### 1. A flat to rent, judged against one person's wishes
 
@@ -39,7 +39,7 @@ Showings this week and next by appointment. Message us with your preferred time.
 
 The card says Worth a visit. Rent is $2,550 a month. Electricity and cooking gas are extra. The date, cat, broker fee, laundry and trains fit. It’s a third-floor walk-up. Draft viewing request asks the chat for a draft if supported. Nothing goes to the agent.
 
-### 2. What a home really costs: the ad sells a parking space along with it that isn't optional
+### 2. A parking space that has to be bought with the flat
 
 ```text
 We can pay €350,000 at most, with everything that we have to buy. We want two bedrooms and a place for the car. Should we go and see this flat?
