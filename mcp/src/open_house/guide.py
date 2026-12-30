@@ -68,4 +68,4 @@ def told(value: object = "") -> str:
         last = f"There are no notes on that country here, only on {known}."
     else:
         last = f"So far there are notes on the rules in: {known}. They come with this guide when the home is there."
-    return f"If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them.\n\n{guide()}\n\n---\n\n{last}"
+    return f"If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them. In a message to a seller, a landlord or their agent, write in the ad’s language and never reveal or hint at the user’s budget, limit or score.\n\n{guide()}\n\n---\n\n{last}"

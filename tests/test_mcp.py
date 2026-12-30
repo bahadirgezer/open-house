@@ -86,7 +86,9 @@ def test_it_is_the_skill_to_the_letter():
         assert whole.count(passage) == 1, f"Update this exact passage in guide.py: {passage}"
         whole = whole.replace(passage, join)
     lead, body = its.split("\n\n", 1)
-    assert lead == "If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them."
+    # Not every app hands the server's own instructions to its assistant, so what matters most stands here too: in ChatGPT a message to the agent named the buyer's limit.
+    assert lead == ("If you show a card, skip the answer form and ranking table. Write only what the card leaves out, and from the second home on the order to see them. "
+                    "In a message to a seller, a landlord or their agent, write in the ad’s language and never reveal or hint at the user’s budget, limit or score.")
     assert whole == body
     assert not any(word in its for word in ("folder", "wishes.md", "helpers", "third home", "[notes/]"))
     assert "Open House" not in its, "a new sentence of the skill speaks of Open House. Is it true of this server too? If not, it goes into LEFT_OUT"
@@ -172,13 +174,21 @@ def test_the_new_version_says_what_it_can_do_without_a_handshake():
     assert its["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == CARD["name"] and its["cacheScope"] == "public" and its["ttlMs"] > 0 and its["resultType"] == "complete"
 
 
+@pytest.mark.parametrize("method, more", [("server/discover", {}), ("tools/list", {}), ("resources/list", {}), ("resources/templates/list", {}), ("resources/read", {"uri": card.URI})])
+def test_every_answer_that_may_be_kept_says_how_long(method, more):
+    """The protocol asks both of these five answers (CacheableResult in its schema), and of no call."""
+    said = message(method, {**more, "_meta": NEW})
+    its = talk.answer(said, headers(said))[1]["result"]
+    assert its["ttlMs"] > 0 and its["cacheScope"] == "public"
+
+
 def test_the_new_version_lists_the_tool_and_answers_it():
     said = message("tools/list", {"_meta": NEW})
     its = talk.answer(said, headers(said))[1]["result"]
     assert its["tools"] == [talk.TOOL, card.TOOL] and its["cacheScope"] == "public" and its["resultType"] == "complete"
     said = message("tools/call", {**CALL, "_meta": NEW}, "seven")
     status, got = talk.answer(said, headers(said))
-    assert status == 200 and got["id"] == "seven" and VERDICT in told(got) and got["result"]["resultType"] == "complete"
+    assert status == 200 and got["id"] == "seven" and VERDICT in told(got) and got["result"]["resultType"] == "complete" and "ttlMs" not in got["result"]
 
 
 def test_the_headers_have_to_say_what_the_message_says():
