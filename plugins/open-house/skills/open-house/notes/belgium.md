@@ -1,10 +1,16 @@
-# Buying a home in Belgium
+# Buying or renting a home in Belgium
 
-- **Each region has its own scale for the energy label.** The same letter means different things, so go by the kWh/m² a year, use the letter only when the number is missing, and say which region's scale you read. A number within 1 of a limit goes with either letter.
-  - Flanders: A+ up to 0, A up to 100, B up to 200, C up to 300, D up to 400, E up to 500, F above 500.
-  - Brussels (PEB; a + or - is inside its letter): A up to 45, B up to 95, C up to 150, D up to 210, E up to 275, F up to 345, G above 345.
-  - Wallonia has a third scale. Look it up before you read a letter from there.
-- **Flanders: whoever buys a home with label E or F has to renovate it** to D or better within six years of the deed. If the seller bought it under the same duty, the buyer has only what is left of the seller's six years, so ask when the seller bought it. A few transfers are exempt. Say so, with a rough range of what it costs.
-- **Flanders: an ad has to give** the energy label or its number, the duty to renovate if there is one, the flood scores, permits and zoning. When they are missing, that is a question.
-- **Flanders: an asbestos certificate** is needed to sell a building from before 2001. The buyer gets it before signing the sale agreement at the latest. The ad doesn't have to mention it, so ask for it.
-- **Prices are asking prices.** A "from" price belongs to a new-build project, not to one home.
+Use a note only when a fact in the ad calls for it and it matters to this household. What the ad leaves out is no reason to bring one up. Keep taxes, fees, deposits and bills separate unless the budget includes them.
+
+- **Regional energy grades.** Each number is the highest score for that grade unless stated otherwise. Scores measure primary energy in kWh/m² a year. If a mismatch matters, check the certificate version. Flemish scores without labels give only a rough grade. Brussels and Wallonia call the certificate *PEB*.
+  - **Flanders (*EPC*).** A+ 0, A 100, B 200, C 300, D 400, E 500, then F.
+  - **Brussels.** A++ below 0, A+ 15, A 30, A− 45. B+ 62, B 78, B− 95. C+ 113, C 132, C− 150. D+ 170, D 190, D− 210. E+ 232, E 253, E− 275. F 345, then G. Keep any sign shown. A bare letter can cover the whole group. An ad saying D can mean D− at 200.
+  - **Wallonia.** A++ 0, A+ 45, A 85, B 170, C 255, D 340, E 425, F 510, then G.
+- **Flanders, buying E or F.** Buyers taking full ownership by deed in 2023–27 normally have six years from the deed to reach D or better (*renovatieplicht*). Resale keeps any outstanding deadline. Protected monuments, protected town or village sites and buildings on the official architectural heritage inventory are exempt. Never price work from the grade.
+- **Flanders, asbestos certificates.** A sale in a pre-2001 building of at least 20 m² normally requires an *asbestattest*, even for a smaller flat. Buyers get it by the preliminary agreement (*compromis*) or, without one, at sale. For co-owned areas, sellers must share any existing certificate and supply one on transfer from 1 January 2027. *Asbestveilig* can still mean low-risk asbestos.
+- **Flanders, flood scores.** The *P-score* covers the plot and the *G-score* the building. They can differ. A means no flooding in the model, B a small chance in the 2050 climate, C a small chance today and D a medium chance today. Neither proves past flooding or guarantees safety.
+- **Flanders, purchase tax.** Eligible buyers of their only main home pay 2% (*verkooprecht*) for a 2026 sale agreement, even with a 2027 deed. Agreements from 1 January 2027 carry 3%. Register there within three years of the deed and stay registered for one unbroken year. Owning another home need not bar this if you sell it within two years to move.
+- **Brussels, purchase tax.** Eligible main-home buyers pay no registration duty on the first €200,000 (*abattement*) if they live there five unbroken years. The relief is lost if either market value or price plus taxable charges exceeds €600,000. The asking price alone cannot establish eligibility.
+- **Brussels, buying F or G.** Unless exempt, a privately owned home must reach at most 275 kWh per m² a year by 1 January 2033, regardless of sale date. If the work affects the decision, check plans and approval for any shared work.
+- **Brussels, rental deposit.** For main-home leases signed or renewed from 1 November 2024, the deposit (*garantie locative*) is capped at two months’ rent excluding charges.
+- **Wallonia, purchase tax.** For deeds from 1 January 2025, eligible buyers of their only main home (*habitation propre et unique*) pay 3%. Owning another home is no bar if the deed commits you to sell it within three years. Register there within three years, or five for building land, construction or off-plan, and stay registered for three unbroken years.

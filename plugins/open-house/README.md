@@ -1,62 +1,52 @@
-# Open House: is this home worth an evening?
+# Open House
 
-I wrote Open House while looking for a home of my own. Give your AI assistant the listing and say what you want, in your own words. If you have an older ad for the same home, give it that one too. It looks for disagreements between the ads and the photos. The answer is *opportunity*, *maybe* or *no*, with a score out of 100 and what to ask the agent.
-
-I gave it two ads for a made-up flat in Amsterdam. The buyer wants no yearly ground rent (*canon* in Dutch) in the next ten years. The newer ad says that there is none. The older one says that it is paid only until May 2031. This is the answer:
-
-> **No, 15.** The ground rent is bought off only until 31 May 2031, so a yearly canon can start about four and a half years from now, well within your ten.
->
-> **Doesn't add up**
-> - Ad 1 says "erfpacht afgekocht, dus geen canon!" with no end date, while ad 2, still online, says "afgekocht tot en met 31 mei 2031"; both can be true today, but "geen canon" does not cover your ten years.
->
-> **Ask the agent**
-> - Only if you want to rule it out for certain: has the seller since switched to perpetual leasehold (eeuwigdurende erfpacht) with the canon bought off forever, and can they show the deed or the municipality's confirmation? A canon merely fixed now to start in 2031 would still break your limit.
-
-It works for homes for sale and to rent, in any country and any language that your model reads. I tested its prompt with Claude Sonnet 5.6 on 101 made-up homes whose right answer was written down first. The verdict was right for 73 of 89 in Belgium. For twelve abroad, asked five times each on 29 December 2026, it was right 60 times out of 60 ([the test](#has-it-been-tested)). It is open source under the MIT licence.
-
-## Where it runs
-
-I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) says how to get it there, and into Claude, ChatGPT and more than 70 other apps and agents that take a skill.
-
-In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/open-house/prompt.md) yourself.
+**Is this home worth a visit?** Give your AI assistant the listing and say what you want in a home. It answers *opportunity*, *maybe* or *no*, with a score out of 100, what doesn't add up and what to ask the agent.
 
 ## Try it
 
-Give your assistant a listing, as text, a link, a PDF, screenshots or photos, and ask:
+Once you have added Open House, send your assistant a listing in the chat, as text, a link, a PDF, screenshots or photos, and ask:
 
-- *"Is this home one for us? We can pay €380,000 with a place for the car, and we want two bedrooms near a station."*
+- *"Is this home one for us? We want two bedrooms near a station, and we can pay 380,000 with a place for the car."*
 - *"Compare these three listings against my wishes, and rank them."*
 - *"What are the red flags in this ad?"*
 
-If it doesn't know yet what you want, it asks once. It grades several homes one by one, and then ranks them in one table. It doesn't search property sites.
+If it doesn't know yet what you want, it asks once. If it can't open a link, paste the ad and attach the photos.
 
-These ads are made up, to try it on: [a flat](https://open-house.bgezer.com/ads/2277103), [another flat](https://open-house.bgezer.com/ads/2284416) and [a house with a garden](https://open-house.bgezer.com/ads/2280015).
+No listing at hand? Try a made-up one: [a flat](https://open-house.bgezer.com/ads/2277103), [another flat](https://open-house.bgezer.com/ads/2284416) or [a house with a garden](https://open-house.bgezer.com/ads/2280015). They are in Dutch, and you can ask in English.
 
-## Has it been tested?
+Without the plugin, [this page](https://open-house.bgezer.com/grade-a-home) writes the question for any AI chat. It leaves out the notes on your country.
 
-Yes, on made-up homes whose right answer was written down first. Every home was one message to Claude Sonnet 5.6.
+## An example
 
-| Homes | What came out |
-|---|---|
-| 89 in Belgium, with ads in Dutch and French, photos, the notes on Belgium, and faults planted in most of them | The right verdict on 73. It named every fault that decided the answer. On 6 homes it said something that isn't so. |
-| 12 to buy or rent in ten other countries, asked five times each on 29 December 2026, without notes or photos | The right verdict 60 times out of 60. On three of the twelve, *no* and *maybe* both count as right. An earlier test gave 59, with a *maybe* for a flat that should have been a *no*. |
+A buyer can pay 2,700 dollars a month for a house in Florida, with the loan, the tax and the insurance, and has two ads for the same house. The new one calls it "high and dry". The older one names flood zone AE, and 4,380 dollars a year for flood insurance.
 
-At list price a home with photos cost about five cents and took 23 seconds. One without photos cost under two cents and took 11.
+With that the month comes to about 2,880 dollars, so the answer is *no*. The house is made up. The answer came from Claude Sonnet 5.6.
 
-The twelve homes and their right answers are public, so you can [test your own model](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#test-your-own-model) with them, or see [how three others did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does). The 89 homes in Belgium aren't published.
+## In which countries?
 
-The wrong verdicts on the 89 were mostly too careful: ten times it said *maybe* where the answer was *opportunity*. It grew out of the longer prompt in [Can one prompt replace six weeks of work?](https://bgezer.com/writing/six-weeks/), which had 76 of these verdicts right.
+In any country, and in any language that your assistant reads. It has [notes/](skills/open-house/notes) on buying and renting in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States, and each rule there has an official source. For the rest it goes by what the model knows. Check any rule that decides for you.
+
+## How good is it?
+
+I tested it with Claude Sonnet 5.6 on made-up homes whose right answer was written down first. On twelve homes in ten countries, without photos and asked five times each, the verdict was right 60 times out of 60. On three of them both *no* and *maybe* count as right. On 89 harder ones in Belgium, with photos, it was right for 70 to 73, in four rounds. A plain question had 69 right, so chance may explain the difference. What the skill adds is the same form for every home, so that you can compare them, and the notes. This is [what I did](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#how-well-each-model-does).
 
 ## What it can't do
 
-It can't check whether the seller is telling the truth. It can't replace a survey or legal advice, and it can be wrong. Local rules come from the notes in [notes/](skills/open-house/notes), so far for Belgium, and elsewhere from what the model knows: check anything that decides for you. [Notes on your own country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) are very welcome.
+It doesn't search property sites. It can't check whether the seller is telling the truth, and it can be wrong. It doesn't replace a survey or legal advice.
 
 ## Your data
 
-The skill reads what you give it: the listing, its photos and what you say you want. If you give a link, your assistant opens that page itself. Where it can't, paste the ad and attach the photos. When your assistant works in a folder, it offers to keep your wishes there in `wishes.md` and its answers in `homes/`, and reads them again the next time. It should write nothing before you say yes. Don't commit those files to a public repository. The skill is text and has no program, no server and no account, so it sends nothing anywhere by itself. What you give it goes to the AI that you use, on that provider's terms.
+The company behind your assistant receives what you share: the listing, the photos, your wishes and your budget. Its terms apply, and its settings say whether it may train its AI on them. The plugin sends me nothing.
 
-## Help
+If you let your assistant work in a folder, it reads your wishes there from `wishes.md`, if you have that file. It offers to keep them there, and its answers in `homes/`. It should write nothing before you say yes. Keep those files out of public repositories.
 
-Something is wrong, or not clear? [Open an issue](https://github.com/bahadirgezer/open-house/issues). Everybody can read it, so leave out your address. If you find a hole, such as an ad that gets your assistant to do more than read it, [SECURITY.md](https://github.com/bahadirgezer/open-house/blob/main/SECURITY.md) says where to write.
+## More
 
-MIT licence. Made by [Bahadir Gezer](https://bgezer.com).
+- [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) shows how it works in one picture, and says how to add it to Claude, ChatGPT, Claude Code, Codex and many other apps.
+- The whole prompt, with blanks to fill in yourself, is in [prompt.md](skills/open-house/prompt.md).
+- You can [test your own model](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md#test-your-own-model) on the twelve homes, and [add your country](https://github.com/bahadirgezer/open-house/blob/main/CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live).
+- It grew out of a longer prompt: [Can one prompt replace six weeks of work?](https://bgezer.com/writing/six-weeks/)
+
+Something is wrong, or not clear? [Open an issue](https://github.com/bahadirgezer/open-house/issues). Everybody can read it, so leave out your address. To report a security problem in private, see [SECURITY.md](https://github.com/bahadirgezer/open-house/blob/main/SECURITY.md).
+
+MIT licence. I wrote Open House while looking for a home of my own. [Bahadir Gezer](https://bgezer.com).
