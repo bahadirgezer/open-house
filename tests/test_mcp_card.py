@@ -362,3 +362,10 @@ def test_the_card_in_a_chat_and_all_cost_combinations(tmp_path):
     drawn = json.loads(done.stdout.split("<pre>")[1].split("</pre>")[0])
     for (reply, costs), views in zip(replies, drawn, strict=True):
         check_costs(reply, costs, views)
+
+
+def test_the_front_page_shows_the_card_as_it_is():
+    from bench import front_picture
+
+    folder = next(f for f in (front_picture.ROOT / "public" / "files" / "docs" / "pictures", front_picture.ROOT / "docs" / "pictures") if (f / "repair-bill.json").exists())
+    assert json.loads((folder / "repair-bill.json").read_text(encoding="utf-8")) == front_picture.sums(folder), "draw the pictures again with bench/front_picture.py, and look at them"

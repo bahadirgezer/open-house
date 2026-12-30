@@ -1,26 +1,41 @@
 # Open House
 
+**Is this home worth a visit?** Open House helps ChatGPT, Claude or another AI chat check a listing against your budget and what you want. You get a score out of 100, the costs and problems that you could miss, and what to ask the agent. It works for homes to buy or to rent, in any country and any language that the AI reads.
+
+**[Try it with your own listing](https://open-house.bgezer.com/grade-a-home).** Paste the ad, say what you want, and ask ChatGPT, Claude or another AI chat. It's free and needs no account with Open House. What you paste there goes to that chat, and not to Open House.
+
+<picture>
+  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/pictures/repair-bill-tall-dark.png">
+  <source media="(max-width: 700px)" srcset="docs/pictures/repair-bill-tall-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/repair-bill-dark.png">
+  <img src="docs/pictures/repair-bill-light.png" width="830" alt="Your limit is $400,000: I can pay $400,000 at most, for the home and for anything I'd have to take over with it. The ad for a condo in Chicago at $389,000 mentions a $21,400 repair bill: Special assessment for facade repairs, $21,400 remaining. If you have to pay it, you're $10,400 over. The card says: Maybe, 65 out of 100. Ask the agent: Will the seller pay the outstanding facade assessment in full at closing?">
+</picture>
+
+The condo is made up, and the card is what ChatGPT [really answered](docs/tests.md) with Open House added. From the page above, and with the plugin for Claude, the answer comes as text.
+
+If you check homes often, add Open House to [Claude](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) or [ChatGPT](#grade-a-home) as a plugin, and ask in any chat.
+
+**For developers:** [pick the part you need](#pick-what-you-need) to rank a file of listings, to use it from Python, or to host a daily search of your own.
+
+I tested it with Claude Sonnet 5.6 on made-up homes whose right verdict was written down beforehand. On twelve in ten countries, asked five times each, every verdict was right. On 89 harder ones in Belgium, with photos and the [notes on that country](docs/notes-sources.md), it was right about 8 times in 10. [How I tested it, and what it got wrong](docs/tests.md).
+
+The code is open source under the [MIT licence](LICENSE). [Bahadir Gezer](https://bgezer.com) made it and looks after it.
+
 [![Tests](https://github.com/bahadirgezer/open-house/actions/workflows/tests.yml/badge.svg)](https://github.com/bahadirgezer/open-house/actions/workflows/tests.yml) [![PyPI](https://img.shields.io/pypi/v/open-house)](https://pypi.org/project/open-house/)
-
-**Is this home worth a visit?** Give an AI the listing, its photos and what you want. It answers *opportunity*, *maybe* or *no*, with a score out of 100, what doesn't add up and what to ask the agent. It works for homes to buy or to rent, in any country and any language that the AI reads.
-
-Take a made-up house in Florida. Its ad calls it "high and dry". An older ad for the same house names its flood zone, and $4,380 a year for flood insurance. With that the house costs more a month than the buyer can pay, and the answer is *no*.
-
-**[Check a home you found](https://open-house.bgezer.com/grade-a-home)** · Add it to **[Claude](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory)** or **[ChatGPT](#grade-a-home)** · **[Rank your own list](#rank-your-own-list)** · **[See fifteen homes graded](https://open-house.bgezer.com)**
-
-[![Three home buyers with the homes that fit each of them best and worst, out of fifteen. Each home has a score out of 100, a verdict and a red flag.](docs/pictures/homes-ranked.png)](https://open-house.bgezer.com)
-
-I tested the prompt with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 70 to 73, in four rounds. [How I tested it, and what it got wrong](docs/tests.md). Open House is open source under the [MIT licence](LICENSE), and I look after it myself.
 
 ## Would you visit at €361,000?
 
-The price of [the bright flat](https://open-house.bgezer.com/p/p_5afcdde156b0d740/trail) stayed at €342,000. Nine days after the first ad, its €19,000 parking space became compulsory, so it costs €361,000. Here is that flat, graded for three buyers:
+The price of [the bright flat](https://open-house.bgezer.com/p/p_5afcdde156b0d740/trail) stayed at €342,000. Nine days after the first ad, its €19,000 parking space became compulsory, so it costs €361,000. Three buyers, three verdicts:
 
 | Home buyer | Score | What decided it |
 |---|---|---|
 | [Lena and Tom](examples/wishes.md) | **78, opportunity** | Two bedrooms, a kilometre to the station, and parking within their €380,000 |
 | [Robin](examples/searches/robin/wishes.md) | **48, maybe** | It uses 387 kWh/m² a year and costs €31,000 more than Robin hoped to pay |
 | [Nele and Wout](examples/searches/nele-and-wout/wishes.md) | **14, no** | They want a house. A flat only counts for them under €300,000 |
+
+These are the best and the worst of the same fifteen homes for each of them:
+
+[![Three home buyers with the homes that fit each of them best and worst, out of fifteen. Each home has a score out of 100, a verdict and a red flag.](docs/pictures/homes-ranked.png)](https://open-house.bgezer.com)
 
 The flat is made after a real one, with its details changed. The buyers are made up, and the verdicts are what the program gave. I built it for my own search in Belgium, where [in one week](docs/how-it-works.md#one-real-week) 249 ads became 122 homes and five alerts on my phone.
 
@@ -69,7 +84,7 @@ Ask about a home anywhere. The skill and `open-house rank` have [notes on buying
 
 **In your browser:** paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and ask ChatGPT or Claude from there. For another AI chat, copy the prompt. [Grade a home with any AI](docs/any-ai.md) has the way for each app, and how well four models did.
 
-**In ChatGPT,** on the web: open **Plugins**, press the plus button and choose **Add custom MCP server**. Name it Open House, paste `https://mcp.open-house.bgezer.com/mcp` and choose no sign-in. [Every app that takes such an address](mcp/README.md#add-it), Claude too, can then answer with a card like this one, about a made-up condo:
+**In ChatGPT,** on the web: open **Plugins**, press the plus button and choose **Add custom MCP server**. Name it Open House, paste `https://mcp.open-house.bgezer.com/mcp` and choose no sign-in. For a card your chat sends us [its text, scores and costs](mcp/README.md#what-your-chat-shares), and we keep no copy. [Every app that takes such an address](mcp/README.md#add-it), Claude too, can then answer with a card like this one, about a made-up condo:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="mcp/pictures/toronto-dark.png">

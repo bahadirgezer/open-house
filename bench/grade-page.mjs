@@ -3,7 +3,7 @@
 
 import skill from '../plugins/open-house/skills/open-house/prompt.md';
 import { esc } from '../site/worker/lib/html.ts';
-import abroad from './abroad.json' with { type: 'json' };
+import condo from './condo.json' with { type: 'json' };
 import { GRADE, HOW, maker, openPage, policyOf, ways } from './open-page.mjs';
 
 export const TITLE = 'Tested prompt: check a house listing for red flags',
@@ -39,9 +39,8 @@ export function missing(ads) {
   return !its.length ? 'Paste the ad here.' : its.some((ad) => ad.replace(/https?:\/\/\S+/g, '').trim().length > 100 || !/https?:\/\//.test(ad)) ? '' : 'This is only the link. Paste the text of the ad.';
 }
 
-/** A made-up house for whoever has no ad at hand, with a real answer to it, shortened: the second of the three that Claude Sonnet 5.6 gave on 29 December 2026 (bench/abroad.json has its ads and what is right about it). */
-const HOUSE = abroad.find((home) => home.id === 'us-fl-buy');
-const example = filled(prompt, { today: '29 December 2026', wishes: HOUSE.wishes, where: HOUSE.where, ads: HOUSE.ads.map(({ head, boxes, text }) => [head.replace(/^Ad \d+, (.)/, (_, first) => first.toUpperCase()), ...Object.entries(boxes).map(([name, value]) => `${name}: ${value}`), '', text].join('\n')) });
+/** A made-up condo for whoever has no ad at hand, with a real answer to it, shortened: the first of the three that Claude Sonnet 5.6 gave on 30 December 2026 (docs/tests.md). */
+const example = filled(prompt, { today: '30 December 2026', wishes: condo.wishes, ads: [condo.ad] });
 
 /** Runs in the browser. */
 function script() {
@@ -139,12 +138,12 @@ const body = (repo) => `<p class="whose"><a href="/">Open House</a></p>
 <p class="note" id="next" aria-live="polite"></p>
 <p class="note">ChatGPT links contain your text and may stay in your browser’s history.</p>
 </form>
-<h2>An answer about a house in Florida</h2>
-<blockquote><p class="verdict">No, 25 out of 100</p>
-<p>With the seller’s flood premium, your monthly total is about $2,880, over your $2,700 limit.</p>
-<p><b>Doesn’t add up:</b> Flood insurance is missing from ad 1, but ad 2 says “flood zone AE” and “$4,380 per year”, and your lender will almost certainly require it.</p>
-<p><b>Ask the agent:</b> Can you send the elevation certificate, so we can get our own flood quote?</p></blockquote>
-<p>The house is made up. <a id="try" href="${esc(chat(example))}" target="_blank" rel="noopener">Ask ChatGPT about it</a></p>
+<h2>Claude’s answer about a condo in Chicago</h2>
+<blockquote><p class="verdict">${esc(condo.claude.verdict)}</p>
+<p>${esc(condo.claude.why)}</p>
+<p><b>Doesn’t add up:</b> ${esc(condo.claude.clash)}</p>
+<p><b>Ask the agent:</b> ${esc(condo.claude.ask)}</p></blockquote>
+<p>The condo is made up. <a id="try" href="${esc(chat(example))}" target="_blank" rel="noopener">Ask ChatGPT about it</a></p>
 <h2>How well does it work?</h2>
 <p>I tested it on made-up homes whose right answer was known. On 12 in ten countries, Claude and OpenAI’s model gave the right verdict every time. On 89 harder ones with photos, Claude was right on 67. <a href="${repo}/blob/main/docs/tests.md">How I tested it</a></p>
 <details><summary>See what is sent</summary><pre id="question">${esc(prompt)}</pre></details>

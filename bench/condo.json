@@ -1,0 +1,34 @@
+{
+ "wishes": "I can pay $400,000 at most, for the home and for anything I'd have to take over with it. I want two bedrooms, a balcony and a place to park.",
+ "ad": "2-bedroom condo in the South Loop, Chicago. $389,000\n2 beds, 2 baths, 1,140 sq ft, built 2004. HOA $587 a month.\n\nBright corner unit with floor-to-ceiling windows and a balcony with lake views. Updated kitchen with quartz counters, hardwood floors, in-unit washer and dryer. One garage space is included. The building has a doorman, a gym and a roof deck. Special assessment for facade repairs: $21,400 remaining. Steps from the Roosevelt station, the lakefront and the museums. Easy to show, don't miss it!",
+ "line": "Special assessment for facade repairs: $21,400 remaining.",
+ "chatgpt": {
+  "home": "South Loop condo",
+  "score": 65,
+  "why": "Assessment may exceed budget",
+  "detail": "2 bedrooms, balcony, garage included",
+  "question": "Will the seller pay the outstanding facade assessment in full at closing?",
+  "costs": {
+   "currency": "USD",
+   "per": "once",
+   "limit": 400000,
+   "items": [
+    {
+     "name": "Purchase price",
+     "amount": 389000
+    },
+    {
+     "name": "Facade assessment",
+     "amount": 21400,
+     "unsure": true
+    }
+   ]
+  }
+ },
+ "claude": {
+  "verdict": "Maybe, 55 out of 100",
+  "why": "It has your two bedrooms, balcony and garage space, but price plus the remaining assessment is $410,400, over your $400,000 unless the seller covers enough of it.",
+  "clash": "“Special assessment for facade repairs: $21,400 remaining” comes on top of $389,000 if you take it over.",
+  "ask": "Will the seller put paying off the assessment, or at least $10,400 of it, in writing?"
+ }
+}

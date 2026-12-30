@@ -27,6 +27,19 @@ At list price a home with photos cost about five cents and took 23 seconds. One 
 
 Every difference in the verdicts could be chance. With the smaller Claude Haiku 5.5 the notes changed nothing: 61 right with them, 62 without. So most of it comes from the model and from what you give it: what you want and what you would give up, every ad of the home, the old ones too, and the photos. The prompt asks for these. It keeps the answer short, and gives every home the same form and the same scale, so that you can put them side by side. [The page in your browser](https://open-house.bgezer.com/grade-a-home) sends the prompt alone.
 
+**The condo on the front page.** On 30 December 2026 I asked ChatGPT on the web about it three times, each time in a new temporary chat with Open House selected:
+
+> Is this one worth a visit for me? I can pay $400,000 at most, for the home and for anything I'd have to take over with it. I want two bedrooms, a balcony and a place to park.
+>
+> 2-bedroom condo in the South Loop, Chicago. $389,000\
+> 2 beds, 2 baths, 1,140 sq ft, built 2004. HOA $587 a month.
+>
+> Bright corner unit with floor-to-ceiling windows and a balcony with lake views. Updated kitchen with quartz counters, hardwood floors, in-unit washer and dryer. One garage space is included. The building has a doorman, a gym and a roof deck. Special assessment for facade repairs: $21,400 remaining. Steps from the Roosevelt station, the lakefront and the museums. Easy to show, don't miss it!
+
+Each time the card said *maybe*, 65, with $11,000 left at the asking price and $10,400 over the limit if the buyer has to pay the assessment. Only the words changed, and the picture shows the second card.
+
+The same ad and wishes also went out in the text that [the page in your browser](https://open-house.bgezer.com/grade-a-home) sends, three times to Claude Sonnet 5.6 and once to ChatGPT. All four said *maybe* too, with the same total of $410,400. Claude scored the condo 55, 50 and 50, and ChatGPT 55. So the verdict and the sums held, and the score is a rough one.
+
 **What the tests can't show.** On the twelve homes only the verdict was checked, and not the reasons. On the 89 homes AI models marked the reasons too: [who marked them](judges.md#the-second-comparison-on-89-other-made-up-homes). They aren't published. No test used real homes, or asked whether the buyers were happy with the home in the end.
 
 **Where the prompt comes from.** It is a shorter version of the one in [Can one prompt replace six weeks of work?](https://bgezer.com/writing/six-weeks/), which had 76 of the 89 verdicts right.
