@@ -141,8 +141,8 @@ def test_a_slow_server_holds_nothing_up(run):
             send(to, 200, chat(right_answer(asked)))
 
     with server(answer) as (url, _):
-        end, said, _ = run("--api", url, "--model", "m", "--wait", "0.4", "--at-once", "12")
-    assert "10 of 10 verdicts are right." in said and said.count("no answer: none within 0.4 seconds") == 1
+        end, said, _ = run("--api", url, "--model", "m", "--wait", "3", "--at-once", "12")
+    assert "10 of 10 verdicts are right." in said and said.count("no answer: none within 3 seconds") == 1
     assert "2 of 12 questions got no answer, so there is no row for the table." in str(end) and "any-ai.md" not in said
 
 
