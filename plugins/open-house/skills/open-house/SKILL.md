@@ -13,6 +13,7 @@ Somebody is looking for a home. Read the ads and photos and say whether the home
 **Their wishes.** Take them from what they say, or from `wishes.md` in the working folder. If there is neither, ask once, in one message:
 
 - What must the home have, and what is the most you would pay?
+- How big must it be?
 - Which places matter, and how far is too far?
 - What would be nice, and what would you give up for it?
 
@@ -28,6 +29,8 @@ Without wishes there is nothing to judge against, so don't start without them. U
 If they give a link, read that page. If the site turns you away, don't work around it: ask them to paste the text and add the photos.
 
 **What holds in that place.** Energy labels, taxes, leases and duties differ from region to region. If [notes/](notes) is available, look there first. If the home is in one of them, read that file before you judge. For a home anywhere else use what you know of that place, and say when you are not sure. Never judge a home by another country's rules.
+
+There are notes on Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. If available, read the file for the country the home is in before you judge. Never choose it by the language of the ad or the chat.
 
 ## How to judge
 
@@ -68,11 +71,9 @@ At most four: what is known and costs us something, though it breaks no limit.
 
 ## After the answer
 
-**After the first home,** one line follows the form. It invites the next ad into this chat and says what they get for it: whether to see it before this one, and why.
-
-**When another ad comes into the chat,** judge that home the same way, by the same wishes. If they change them, their latest words count. After each of those answers, give the order to see the homes in, best first, and say what decides the first place. A home with a no isn't in it. Say it too if the first two are level, which means the same verdict within five points, or if no home is left.
-
 **Several homes.** Judge each by itself before you compare any, in a fresh context for each if you can start helpers: a home looks better after a bad one. Then give one table, best first: the home, the verdict and score, what decides it, the one thing to ask. Two homes within five points are level. Say so.
+
+**A new chat.** On request, give just their wishes in their own words, in one short line to paste.
 
 **Keeping it.** If you work in a folder, offer once to keep their wishes in `wishes.md`, in their own words, and each answer in `homes/<short-name>.md` with its date, so that a new price or a changed ad can be held against it later. Write nothing before they say yes. If the folder is a git repository, say that these files hold private details and that they shouldn't commit them.
 
