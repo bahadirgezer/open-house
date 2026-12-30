@@ -12,7 +12,7 @@ Outside Flanders and Brussels there is no daily search, no map of noise, floods 
 
 ## When something is missing
 
-This is what each source is for. The three at the top you have everywhere:
+This is what each source is for. You can supply the first three yourself.
 
 ```mermaid
 flowchart LR
@@ -30,12 +30,12 @@ flowchart LR
 
 | | What it gives you | Without it | What to put in its place |
 |---|---|---|---|
-| **[Notes on buying](#notes-on-buying-or-renting)** | The judges know the energy label, the taxes and the duties there | They are told that no other country's rules count, and turn what they know themselves into a question | Ten lines of your own. In an earlier test without local notes, 59 of 60 verdicts on twelve made-up homes abroad [were right](tests.md) |
+| **[Notes on buying or renting](#notes-on-buying-or-renting)** | What an energy grade, a lease or a fee means there | The model goes by what it knows and says when it is unsure | Give the local rule that matters to you with the ad |
 | **A register of addresses** | A street and a number become a point on the building | Run asks you for the point, and tells no distances without it. The daily search takes the ad's own pin, and works out no sun until you say which building it is | Click on the building with the right button on [openstreetmap.org](https://www.openstreetmap.org) and choose "Show address". That is exact if it is the right building |
-| **Outlines of buildings** | Which walls are free, and what stands before them | No hours of sun | OpenStreetMap. [A study of 2023](https://doi.org/10.1038/s41467-023-39698-6) says it has over 80% of the buildings in 1,848 cities, and under 20% in 9,163. What isn't on the map takes no sun, so look at the map first |
+| **Outlines of buildings** | Which walls are free, and what stands before them | No hours of sun | OpenStreetMap. [A study of 2023](https://doi.org/10.1038/s41467-023-39698-6) says it has over 80% of the buildings in 1,848 cities, and under 20% in 9,163. A building that is missing there casts no shadow in the calculation, so look at the map first |
 | **Heights of roofs and trees** | How much sun they take | No hours of sun in Run or the daily search | The heights and floors that OpenStreetMap has, and [a guess for the rest](#buildings-but-no-heights) |
 | **The height of the ground** | What a hill takes, and where the floors are counted from | The same | Take it as flat. In a flat town you lose nothing. For a slope, [Mapterhorn](https://mapterhorn.com) has the national models of most of Europe, the United States, Canada and Japan |
-| **A photo from the air** | Which way a room faces: the view through its windows is looked for on it | The hours are told for each side of the building, and for no room | A compass at the visit, or a question to the agent |
+| **A photo from the air** | Which way a room faces: the view through its windows is looked for on it | You get hours of sun for each side of the building, and none for a room | A compass at the visit, or a question to the agent |
 | **A map of road noise** | The noise at the front and in the garden, on the home's page | The page says that no map covers it | In the EU, busy roads and cities of more than 100,000 people [have a public map](https://environment.ec.europa.eu/topics/noise/environmental-noise-directive_en) |
 | **A map of floods** | Whether rain floods the plot or the street, on the home's page | The same | The official flood map of your country |
 | **Plots of land** | The shape and the size of the plot, on the home's page | The size that the ad gives | The public map of the land registry |
@@ -89,13 +89,9 @@ There is no single place in the code yet where a region plugs in. The addresses 
 
 ### Notes on buying or renting
 
-This is the smallest step, and it takes no code. The judges get a short text on what a buyer has to know in that place: [Belgium's](../plugins/open-house/skills/open-house/notes/belgium.md) is ten lines long. Write yours beside it, with a link to an official page for each rule. The skill reads the file of the place a home is in.
+The skill and [`open-house rank`](parts.md#score-and-rank-your-listings) have [local notes](../plugins/open-house/skills/open-house/notes) for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. They use the file for the country where the home is. `open-house rank` goes by the `country` column of your list, and by `--country us` for homes that have none. For a condo in Ohio, the US notes explain why association dues usually come on top of the mortgage payment.
 
-Then see whether it helps. With Claude Code installed and signed in, this sends the same notes to Claude for all twelve made-up homes in ten countries and checks the verdicts against the key.
-
-```bash
-python3 bench/abroad.py --notes plugins/open-house/skills/open-house/notes/your-place.md
-```
+[Each rule has an official source](notes-sources.md). You can [add a rule or a country](../CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live). For your own list, `--notes FILE` gives every home the same file, so keep the list to homes it applies to.
 
 ### Ads
 
