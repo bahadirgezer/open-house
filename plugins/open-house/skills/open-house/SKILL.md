@@ -72,9 +72,9 @@ At most four: what is known and costs us something, though it breaks no limit.
 
 **When another ad comes into the chat,** judge that home the same way, by the same wishes. If they change them, their latest words count. After each of those answers, give the order to see the homes in, best first, and say what decides the first place. A home with a no isn't in it. Say it too if the first two are level, which means the same verdict within five points, or if no home is left.
 
-**Several homes at once.** Judge each by itself before you compare any, in a fresh context for each if you can start helpers: a home looks better after a bad one. Then give one table, best first: the home, the verdict and score, what decides it, the one thing to ask. Two homes with the same verdict and within five points are level. Say so.
+**When several homes come at once,** judge each by itself before you compare any, in a fresh context for each if you can start helpers: a home looks better after a bad one. Then give one table, best first: the home, the verdict and score, what decides it, the one thing to ask. Two homes with the same verdict and within five points are level. Say so.
 
-**A new chat.** On request, give just their wishes in their own words, in one short line to paste.
+**For a new chat,** give just their wishes on request, in their own words, in one short line to paste.
 
 **Keeping it.** If you work in a folder, offer once to keep their wishes in `wishes.md`, in their own words, and each answer in `homes/<short-name>.md` with its date, so that a new price or a changed ad can be held against it later. Write nothing before they say yes. If the folder is a git repository, say that these files hold private details and that they shouldn't commit them.
 
