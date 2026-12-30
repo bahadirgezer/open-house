@@ -10,7 +10,7 @@ Take a made-up house in Florida. Its ad calls it "high and dry". An older ad for
 
 [![Three home buyers with the homes that fit each of them best and worst, out of fifteen. Each home has a score out of 100, a verdict and a red flag.](docs/pictures/homes-ranked.png)](https://open-house.bgezer.com)
 
-I tested the prompt with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 73. [How I tested it, and what it got wrong](docs/tests.md). Open House is open source under the [MIT licence](LICENSE), and I look after it myself.
+I tested the prompt with Claude Sonnet 5.6 on made-up homes whose right answer was known. On twelve in ten countries, asked five times each, the verdict was right 60 times out of 60. On 89 harder ones with photos it was right for 70 to 73, in four rounds. [How I tested it, and what it got wrong](docs/tests.md). Open House is open source under the [MIT licence](LICENSE), and I look after it myself.
 
 ## Would you visit at €361,000?
 
@@ -65,6 +65,8 @@ flowchart TD
 
 ## Grade a home
 
+Ask about a home anywhere. The skill and `open-house rank` have [notes on buying and renting](docs/notes-sources.md) in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. Elsewhere they go by what the model knows.
+
 **In your browser:** paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and ask ChatGPT or Claude from there. For another AI chat, copy the prompt. [Grade a home with any AI](docs/any-ai.md) has the way for each app, and how well four models did.
 
 **In ChatGPT,** on the web: open **Plugins**, press the plus button and choose **Add custom MCP server**. Name it Open House, paste `https://mcp.open-house.bgezer.com/mcp` and choose no sign-in. [Every app that takes such an address](mcp/README.md#add-it), Claude too, can then answer with a card like this one, about a made-up condo:
@@ -118,19 +120,19 @@ uvx open-house rank five-homes.json \
   --prefer "Outside space"
 ```
 
-It took 15 seconds and $0.11 at list price. It prints the reason for every home. Here I kept one of them:
+It took 15 seconds and $0.14 at list price. It prints the reason for every home. Here I kept one of them:
 
 ```text
- 90  opportunity  Station flat
- 84  opportunity  Top-floor flat
- 42  maybe        Garage flat
- 25  no           Bright flat
-     The flat costs €361,000 with the parking space you are obliged to buy, which is
-     €11,000 over your €350,000 limit.
+ 88  opportunity  Station flat
+ 85  opportunity  Top-floor flat
+ 48  maybe        Garage flat
+ 20  no           Bright flat
   5  no           Garden flat
+     The flat is let and the tenant stays after the sale, so you could not live in
+     it.
 ```
 
-[Your own file, other models, and the same in Python](docs/parts.md#score-and-rank-your-listings).
+For homes in six countries, our [notes on local rules](docs/notes-sources.md) go along if your list has a `country` column. If all of it is in one of the six, name that one, as in `--country us`. [Your own file, other models, and the same in Python](docs/parts.md#score-and-rank-your-listings).
 
 ## Python
 
@@ -265,7 +267,7 @@ This is one person's project. I read every issue, and an answer may take days.
 
 - **Something is wrong, or not clear?** [Open an issue](https://github.com/bahadirgezer/open-house/issues). Everybody can read it, so leave out your address, your passwords and your tokens.
 - **You found a hole, or something private in here?** Please don't open an issue. [SECURITY.md](SECURITY.md) says where to write.
-- **You want to add something?** [A first change](CONTRIBUTING.md#a-first-change-in-half-an-hour) takes half an hour. [Notes on buying or renting](CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live) in your country take no code. The release notes name everybody who contributes.
+- **You want to add something?** [A first change](CONTRIBUTING.md#a-first-change-in-half-an-hour) takes half an hour. You can [add a rule or a country](CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live). The release notes name everybody who contributes.
 
 The commits here were replayed from a private repository, and only a release is expected to run. [More on the history](CONTRIBUTING.md#the-history).
 

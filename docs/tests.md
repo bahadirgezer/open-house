@@ -7,13 +7,17 @@ The homes in these tests are made up, and AI models wrote most of them. For each
 | 12 to buy or rent in ten countries, asked five times each on 29 December 2026, without photos | The right verdict 60 times out of 60. On three of the twelve, *no* and *maybe* both count as right. An earlier test gave 59, with a *maybe* for a flat that should have been a *no*. |
 | 89 in Belgium, with ads in Dutch and French, photos, and faults planted in most of them | The right verdict on 73. It named every fault that decided the answer. Six answers held something that isn't so. |
 
+The twelve homes were judged without notes on their country, and the 89 with the Belgian ones of that day. On 30 December I tried the [notes on local rules](notes-sources.md) as they are now. Eight of the twelve homes are in countries that have them. Asked twelve more times each, all 96 verdicts were right. The 89 went through three more rounds, with slightly different words in the Belgian notes each time, and 71, 73 and 70 were right. Between the last two rounds seven homes changed sides, five for the worse and two for the better. Chance alone does that.
+
+A first draft of the Dutch notes had done harm. It said that ground rent can be paid off for good, and then four of twelve answers called the flat in Amsterdam a “maybe”. Its older ad says that the rent is paid until 2031 only, and the buyer wants none for ten years. The notes now say what such a date means.
+
 At list price a home with photos cost about five cents and took 23 seconds. One without photos cost under two cents and took 11.
 
 **What it got wrong.** On the 89 it was mostly too careful: ten times it said *maybe* where the answer was *opportunity*.
 
 **What the prompt adds.** Hardly the verdict, when the model is strong and gets everything. On 29 December 2026 I asked Claude Sonnet 5.6 about the 89 homes in three ways, each time with the same wishes, ads and photos:
 
-| | The prompt with [the notes on Belgium](../plugins/open-house/skills/open-house/notes/belgium.md) | The prompt alone | A plain question |
+| | The prompt with the Belgian notes used then | The prompt alone | A plain question |
 |---|---|---|---|
 | The right verdict | 73 of 89 | 67 | 69 |
 | Every fault that decides is named | 89 | not marked | 88 |

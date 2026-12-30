@@ -4,7 +4,7 @@
 
 **Without installing anything:** paste the listing [on this page](https://open-house.bgezer.com/grade-a-home), say what you are looking for, and press **Send to ChatGPT**, or **Copy and open Claude** and paste it there. You can add the photos in the chat. ChatGPT needed no account when I tried it. For any other AI, press **Copy the text instead** and paste it there. What you enter goes to the AI that you ask, and I don't see it.
 
-Many apps also take it as a skill: you install it once, and after that you only give it the listing. Find your app below, then see [how well each model does](#how-well-each-model-does).
+Many apps also take it as a skill. The full skill includes [notes on buying and renting](notes-sources.md) in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. The browser prompt and `SKILL.md` on its own leave those files out. Find your app below, then see [how well each model does](#how-well-each-model-does).
 
 I tried Claude Code, Codex, OpenClaw's installer and Kimi's website. The other rows come from the apps' own pages, read on 29 December 2026, and I haven't clicked through them in an account.
 
@@ -21,7 +21,7 @@ I tried Claude Code, Codex, OpenClaw's installer and Kimi's website. The other r
 | **DeepSeek** | The prompt. I found no skills in its chat | [Its model does](https://api-docs.deepseek.com/guides/vision) | [Unless you ask them not to](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html). It keeps your data in China |
 | **Qwen**, and every other chat | The prompt | [Qwen's models do](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Not checked |
 
-**An app that takes the address of an MCP server,** which it may call a connector, gets the same rules from `https://mcp.open-house.bgezer.com/mcp`, and shows the verdicts on a card where the app can. It needs no sign-in. [Where to put the address](../mcp/README.md#add-it).
+**An app that takes the address of an MCP server,** which it may call a connector, gets the guide from `https://mcp.open-house.bgezer.com/mcp`, and shows the verdicts on a card where the app can. It needs no sign-in. [Where to put the address](../mcp/README.md#add-it).
 
 ## In an agent on your computer
 
@@ -62,7 +62,7 @@ The script checks only the verdict. On three of the twelve homes both *no* and *
 
 The costs are list prices. With a Claude or ChatGPT plan the questions count towards the plan. For `gpt-6.3-astra` most of the cost is the instructions that Codex puts before each question. The script below no longer asks through Codex, because Codex can read files on your computer while it answers. So you can't repeat that row with it.
 
-**What this doesn't show.** Twelve homes are few, and their faults stand in the words. In a separate test on 89 made-up homes in Belgium with photos, Sonnet's verdict was right [73 times](tests.md). An earlier test of the twelve gave Sonnet 59 of 60. Claude Code then also showed it the notes I keep for my own projects, and the test now leaves such notes out.
+**What this doesn't show.** Twelve homes are few, and their faults stand in the words. In a separate test on 89 made-up homes in Belgium with photos, Sonnet's verdict was right [70 to 73 times, in four rounds](tests.md). An earlier test of the twelve gave Sonnet 59 of 60. Claude Code then also showed it the notes I keep for my own projects, and the test now leaves such notes out.
 
 ## Test your own model
 
