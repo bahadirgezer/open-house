@@ -11,7 +11,7 @@ from open_house import card, guide
 
 HOME = "https://github.com/bahadirgezer/open-house"
 PAGE = f"{HOME}/tree/main/mcp"
-WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.7.1", "websiteUrl": PAGE}
+WHO = {"name": "io.github.bahadirgezer/open-house", "title": "Open House", "version": "1.7.2", "websiteUrl": PAGE}
 # Who it is to a directory that has not spoken with it yet, as in server.json.
 CARD = {**WHO, "description": "Is this home worth a visit? A score out of 100, what it costs in all, and what to ask the agent.",
         "repository": {"url": HOME, "source": "github", "subfolder": "mcp"},
@@ -35,11 +35,16 @@ TOOL = {
     "annotations": {"title": TITLE, "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
 }
 TOOLS = [TOOL, card.TOOL]
-INSTRUCTIONS = ("With a listing and wishes, get_home_grading_guide helps grade each home in the reader’s language. "
-                "For “text only”, more than three homes, terminals or code editors, skip show_home_verdicts. "
-                "If a card helps, you can call show_home_verdicts once with costs and any matching firm limit. "
-                "Use its sums and score ceilings. Below the card, quote disputed wording and add only what the card leaves out, by home, in 180 words or fewer. "
-                "Without a card, give the full text answer. Draft in the ad’s language without limits or scores. Send nothing to agents.")
+# ChatGPT shows its model the plugin's name and then these words, cut after about 250 characters in all, and what the tools say of themselves only once it has chosen the plugin (looked at on 30 Dec 2026).
+# So they begin with what it is for.
+INSTRUCTIONS = ("Use this when a buyer or renter asks whether a home suits them, is worth a visit or has red flags, or how homes compare. "
+                "It has notes on costs, taxes and leases that an ad may leave out, for six countries. "
+                "Grade in the reader’s language. "
+                "Show up to three verdicts on one card with show_home_verdicts, giving costs and any matching firm limit. "
+                "For “text only” or in a terminal, skip show_home_verdicts. "
+                "Use the sums and ceilings it returns. "
+                "After the card, quote disputed wording, within 180 words. "
+                "Keep limits and scores out of drafts to agents; send nothing.")
 ALONE = "This takes the country of the home and nothing else, as a short text, or nothing at all. The listing, the photos and the wishes stay in the chat."
 
 
