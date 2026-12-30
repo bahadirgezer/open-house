@@ -11,7 +11,7 @@ from open_house import card, guide
 
 HOME = "https://github.com/bahadirgezer/open-house"
 PAGE = f"{HOME}/tree/main/mcp"
-WHO = {"name": "open-house", "title": "Open House", "version": "1.3.0", "websiteUrl": PAGE}
+WHO = {"name": "open-house", "title": "Open House", "version": "1.4.0", "websiteUrl": PAGE}
 NEW = "2026-07-28"
 OLD = ("2025-11-25", "2025-06-18", "2025-03-26")
 AT = "io.modelcontextprotocol/"
