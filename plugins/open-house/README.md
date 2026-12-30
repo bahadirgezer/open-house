@@ -12,10 +12,6 @@ Once you have added Open House, send your assistant a listing in the chat, as te
 
 If it doesn't know yet what you want, it asks once. If it can't open a link, paste the ad and attach the photos.
 
-These ads are made up, to try it on: [a flat](https://open-house.bgezer.com/ads/2277103), [another flat](https://open-house.bgezer.com/ads/2284416) and [a house with a garden](https://open-house.bgezer.com/ads/2280015).
-
-They are in Dutch, and you can ask in English.
-
 ## An example
 
 A buyer can pay 2,700 dollars a month for a house in Florida, with the loan, the tax and the insurance, and has two ads for the same house. The new one calls it "high and dry". The older one names flood zone AE, and 4,380 dollars a year for flood insurance.
@@ -25,6 +21,20 @@ Going by the new ad, the month would cost about 2,515 dollars. With the flood in
 ## In which countries?
 
 In any country, and in any language that your assistant reads. It has notes on buying and renting in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States, and the project lists an official source for each rule. For the rest it goes by what the model knows. Check any rule that decides for you.
+
+## Where it runs
+
+I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) says how to get it there, and into Claude, ChatGPT and more than 70 other apps and agents that take a skill.
+
+In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/open-house/prompt.md) yourself.
+
+The prompt leaves out the notes on your country.
+
+## Ads to try it on
+
+These ads are made up, to try it on: [a flat](https://open-house.bgezer.com/ads/2277103), [another flat](https://open-house.bgezer.com/ads/2284416) and [a house with a garden](https://open-house.bgezer.com/ads/2280015).
+
+They are in Dutch, and you can ask in English.
 
 ## How good is it?
 
@@ -40,15 +50,7 @@ It doesn't search property sites. It can't check whether the seller is telling t
 
 The company behind your assistant receives what you share: the listing, the photos, your wishes and your budget. Its terms apply, and its settings say whether it may train its AI on them. The plugin sends me nothing.
 
-If you let your assistant work in a folder, it looks there for the wishes you kept the last time. It offers to keep them there, and its answers too. It should write nothing before you say yes. Keep those files out of public repositories.
-
-## Without the plugin
-
-In any other AI chat it works as a prompt. Paste the ad [on this page](https://open-house.bgezer.com/grade-a-home), say what you want, and copy the result into your chat. Then attach the photos. Or fill in the blanks in [prompt.md](skills/open-house/prompt.md) yourself.
-
-That way it does without the notes on your country.
-
-I tried it in Claude Code and Codex. [Grade a home with any AI](https://github.com/bahadirgezer/open-house/blob/main/docs/any-ai.md) says how to get it there, and into Claude, ChatGPT and more than 70 other apps and agents that take a skill.
+If you let your assistant work in a folder, it reads your wishes there from `wishes.md`, if you have that file. It offers to keep them there, and its answers in `homes/`. It should write nothing before you say yes. Keep those files out of public repositories.
 
 ## Help
 
