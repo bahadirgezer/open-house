@@ -311,7 +311,10 @@ def test_its_lines_come_while_it_goes_on(ready):
     (ready / "ends.json").write_text(json.dumps({"st": ENDED, "sleep": 3}), encoding="utf-8")
     typed_ = [sys.executable, "-c", "import sys; from pathlib import Path; from house import here; sys.exit(here.cmd_run(Path(sys.argv[1])))", str(ready)]
     with subprocess.Popen(typed_, cwd=setup.ROOT, stdout=subprocess.PIPE, text=True) as p:
-        assert p.stdout.readline().startswith("A run begins") and p.poll() is None
+        first = p.stdout.readline()
+        if first == "The site did not run, and is started.\n":
+            first = p.stdout.readline()
+        assert first.startswith("A run begins") and p.poll() is None
         assert "The run has ended well" in p.stdout.read()
 
 
