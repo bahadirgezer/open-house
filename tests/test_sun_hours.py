@@ -302,3 +302,24 @@ def test_storeys_as_high_as_was_said():
 def test_what_makes_no_sense_is_said(buildings, asked, says):
     with pytest.raises(ValueError, match=says.replace("(", r"\(").replace(")", r"\)")):
         sun_hours(buildings, **{"of": "home", "floor": 0, **MECHELEN, **asked})
+
+
+def test_geojson_uses_a_common_origin_in_metres_and_keeps_courtyards():
+    def ring(x):
+        return [[x, 0], [x+.0001, 0], [x+.0001, .0001], [x, .0001], [x, 0]]
+    polygon = {"type": "Polygon", "coordinates": [ring(0)]}
+    home = Building.from_geojson("a", {"type": "Feature", "geometry": polygon, "properties": {"height": "9"}}, origin=(0, 0))
+    assert home.corners[2] == pytest.approx((11.132, 11.12)) and home.height == 9
+    other = Building.from_geojson("b", {"type": "Polygon", "coordinates": [ring(.0001), [[.00012,.00002],[.00013,.00003],[.00012,.00004],[.00012,.00002]]]}, origin=(0, 0), height=6)
+    assert other.corners[0] == home.corners[1] and len(other.courtyards) == 1
+    assert sun_hours([home], "a", 0, latitude=0, longitude=0) == sun_hours([Building("a", home.corners, 9)], "a", 0, latitude=0, longitude=0)
+    with pytest.raises(ValueError, match="metres"):
+        sun_hours([Building("a", ring(0)[:-1], 9)], "a", 0, latitude=0, longitude=0)
+    with pytest.raises(ValueError, match="height"):
+        Building.from_geojson("a", polygon, origin=(0, 0))
+    with pytest.raises(ValueError, match="shared origin"):
+        Building.from_geojson("a", polygon, origin=(1, 1), height=9)
+    with pytest.raises(ValueError, match="Polygon"):
+        Building.from_geojson("a", {"type": "MultiPolygon"}, origin=(0, 0), height=9)
+    with pytest.raises(ValueError, match="close"):
+        Building.from_geojson("a", {"type": "Polygon", "coordinates": [ring(0)[:-1]]}, origin=(0, 0), height=9)
