@@ -8,6 +8,17 @@ Many apps also take it as a skill. The full skill includes [notes on buying and 
 
 I tried Claude Code, Codex, OpenClaw's installer and Kimi's website. The other rows come from the apps' own pages, read on 29 December 2026, and I haven't clicked through them in an account.
 
+## Which version do I get?
+
+| Route | Local notes | Photos |
+|---|---|---|
+| [Browser prompt](https://open-house.bgezer.com/grade-a-home) | None. Add local details yourself. | Attach them in your chat |
+| [Claude’s directory](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) | Depends on the approved version. A fresh Claude Code install from this directory on 31 December 2026 gave 1.0.2 with Belgium alone. | Attach them in Claude |
+| [Skill from GitHub](../plugins/open-house/skills/open-house) or [MCP guide](../mcp/README.md) | [Six countries](notes-sources.md) | The chat reads them if its model supports images |
+| [Rank a file](parts.md#score-and-rank-your-listings) | Six countries when you supply the country | Text only |
+
+If you need the latest notes in Claude, [connect the MCP server](../mcp/README.md#claude) or use the [GitHub install command](#in-an-agent-on-your-computer) in Claude Code. The assistant grades the home. The server supplies the guide and can check the sums for a comparison card.
+
 ## In a chat
 
 | App | How | Does it read photos? | Does it train on your chats? |
