@@ -286,14 +286,6 @@ READS = {"Dutch": "het een van met voor niet zijn bij ook wordt aan naar op te u
          "German": "der die das und mit ist im für ein eine zum auf", "Spanish": "el los las y con del una por muy se su", "Italian": "il di e con della nel un gli ed che sono", "Portuguese": "o os as e com em uma do da para"}
 # Words and signs of a price that isn't one amount: "from €350,000", "€350,000–400k", "€350,000+".
 OPEN = re.compile(r"\d|[+–—~]|\b(?:from|over|between|up to|vanaf|v\.a|tussen|tot|à partir|dès|entre|jusqu|ab|zwischen|bis|desde|hasta|da|fino)\b", re.I)
-NUMBER = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,'’ \u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(\s?k\b)?(?!\s?(?:m²|m2|sqm|kwh|km)\b)", re.I)
-MONEY = r"\s*(?:€|euros?\b|eur\b)"
-# What stands before an amount that isn't the only one, and what stands after it: "from €19,000", "€19,000–€25,000", "€19,000+", "€19,000 or more".
-BEGIN = r"from|starting(?: at| from)?|(?:offers |bids )?(?:over|above|in excess of)|at least|minimum|min\.?|vanaf|v\.a\.|minstens|minimaal|ten minste|à partir de|dès|au moins"
-MORE = r"\+(?!\s*(?:€|eur)?\s*\d)|(?:or|of|ou)\s+(?:more|meer|plus)\b|and up\b|en hoger\b|et plus\b"
-BEGINS, AND_UP = re.compile(rf"(?:\b(?:{BEGIN})|[≥>])\s*(?:of|van|de)?\s*(?:€|euros?|eur)?\s*$", re.I), re.compile(rf"(?:{MONEY})?\s*(?:{MORE})", re.I)
-SPAN = re.compile(rf"(?:\d\s?k?\s*(?:€|euros?|eur)?\s*[-–—]|\b(?:{BEGIN}|between|tussen|entre)|[≥>~±])\s*(?:of|van|de)?\s*(?:€|euros?|eur)?\s*$", re.I)
-ON = re.compile(rf"(?:{MONEY})?\s*(?:[-–—]{MONEY}?\s*(?:\d{{1,3}}(?:[.,'’ \u00a0\u202f]\d{{3}}|\s?k\b)|\d{{4,}})|{MORE})", re.I)          # and not "€350,000 - 2 bedrooms"
 THINGS = {"parking": "the parking space", "storage": "the store room", "furniture": "the furniture"}
 
 
@@ -315,31 +307,6 @@ def _euros(ads: list[Mapping], every: str) -> int | None:
     return amounts[0] if euros and len(amounts) == 1 and amounts[0] >= 20_000 else None          # less is a rent
 
 
-def _amounts(words: str) -> Iterator[tuple[int, re.Match[str]]]:
-    """What is written like an amount of money: with a euro sign, with its thousands parted, in thousands ("25k"), or in five figures."""
-    for m in NUMBER.finditer(words):
-        whole = re.fullmatch(r"\d+(?:[.,]\d{1,2})?", m[1])
-        n = round(float(m[1].replace(",", ".")) * (1000 if m[2] else 1)) if whole else int(re.sub(r"\D", "", m[1]))
-        if m[2] or not whole or n >= 10_000 or n >= 1_000 and (re.search(MONEY + r"\s*$", words[:m.start()], re.I) or re.match(MONEY, words[m.end():], re.I)):
-            yield n, m
-
-
-def _from(price: int, words: str) -> bool:
-    """Whether the words say that the price is only where it begins."""
-    return any(n == price and (BEGINS.search(words[:m.start()]) or AND_UP.match(words[m.end():])) for n, m in _amounts(words))
-
-
-def _one_price(price: int, extras: Sequence, words: str) -> bool:
-    """Whether the words give one price for each thing that has to be bought. "€19,000–€25,000", "from €19,000" and two prices for one thing are more than one."""
-    must = [e for e in extras if e.must]
-    known, sentences = {price, price + sum(e.price for e in must), *(e.price for e in extras)}, re.split(r"(?i:(?<=[.!?])(?<!min\.)(?<!v\.a\.)\s+)|\n", words)
-    for s in sentences:
-        its = list(_amounts(s))
-        if any(n == e.price for n, _ in its for e in must) and any(n not in known or SPAN.search(s[:m.start()]) or ON.match(s[m.end():]) for n, m in its):
-            return False
-    return all({x.price for s in sentences for x in cost(price, s).extras if x.must and x.what == e.what} <= {e.price} for e in must)
-
-
 def to_pay(listing: Mapping) -> tuple[int | None, list[str]]:
     """What a home costs with what has to be bought along with it, and what that is. None where one of the prices isn't one amount in euros, or the ad isn't in Dutch, French or English."""
     ads = _ads(listing)
@@ -352,7 +319,7 @@ def to_pay(listing: Mapping) -> tuple[int | None, list[str]]:
     if price is None or max(READS, key=lambda language: sum(seen[w] for w in READS[language].split())) not in ("Dutch", "French", "English"):
         return None, []
     its = cost(price, words)
-    if _from(price, words) or any(extra.must for extra in its.extras) and not _one_price(price, its.extras, words):
+    if its.variable:
         return None, []
     return its.to_pay, [f"{THINGS[extra.what]} for €{extra.price:,}" for extra in its.extras if extra.must]
 
