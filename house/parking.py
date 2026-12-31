@@ -1,4 +1,4 @@
-"""Read the kind of parking, terms and price from English, Dutch, French and German ads.
+"""Read parking terms in Dutch, French and English, plus some German wording.
 A space can be included in the asking price or offered separately.
 """
 
@@ -145,13 +145,17 @@ WHOLE = 10_000                  # Limit the text read from each ad.
 _ON = r"(?:[^.;]|(?<=\d)\.(?=\d))"   # Stay in the sentence past an amount such as € 25.000.
 _NO_WORD = r"(?:nicht|niet|geen|geenszins|allerminst|nooit|not|no|never|without|zonder|non|pas|sans|aucune?|nullement|\w+n['’]t)"
 _NOT_MUST = re.compile(
+    rf"\b{_NO_WORD} (?:also )?have to (?:also )?(?:buy|purchase)\b|"
     rf"\b{_NO_WORD}[\s-]+(?!(?:\w+\s+)?(?:includ|inclus|inbegrepen|compris)|(?:de|het|the|les?|la)\s)(?:\w+\s+){{0,3}}?(?:verplicht\w*|\w*verplichting\w*|obligat\w*|mandatory|compulsory|required|verbindlich\w*|zwingend\w*)"
     rf"|\b(?:dient|dienen|moet|moeten|hoeft|hoeven|doit|does|do|need|needs|muss|müssen)\s+(?:(?:\w+|€|[\d.,]+\d)\s+){{0,5}}?(?:niet|not|pas|nicht)\b{_ON}{{0,60}}?(?:aangekocht|gekocht|afgenomen|bijgekocht|gekauft|bought|purchased|acquired|taken|achet[ée]\w*|acquis\w*)"
     rf"|\b\w+n['’]t\b{_ON}{{0,60}}?(?:bought|purchased|acquired|taken)|\bniet\s+(?:\w+\s+){{0,2}}?(?:aangekocht|gekocht|afgenomen|bijgekocht) (?:moet|moeten|dient|dienen)\b"
     r"|verplicht\w*\s+(?:\w+\s+)?(?:asbest|attest|epc|keuring|certifica|verzeker|bijdrage|syndic|renovatie)\w*|(?:mandatory|compulsory)\s+(?:\w+\s+)?(?:insurance|inspection|certificate|service|contribution)\w*", re.I)
 _MUST = re.compile(
     rf"\bverplicht\w*|verpflicht\w*|pflichtstellplatz|aankoopverplichting|obligatoire\w*|obligator(?:y|ily|isch\w*)|\b(?:verbindlich|zwingend)\w*|\bm(?:uss|üssen)\b{_ON}{{0,60}}\b(?:mit)?gekauft werden|obligation (?:to (?:buy|purchase)|d['’]achat)|mandator(?:y|ily)|compulsor(?:y|ily)|\brequired\b|\brequires?\b[^.;]{{0,20}}\bpurchase"
-    r"|must (?:buy|purchase|take)\b|must (?:also |both )?be (?:\w+ )?(?:bought|purchased|acquired|taken)|(?:has|have|needs?) to be (?:\w+ )?(?:bought|purchased|taken)"
+    # Match a direct statement, leaving questions and "may have to buy" undecided.
+    r"|(?:^|:\s*)(?:you (?:will )?have|(?:the )?(?:buyer|purchaser) (?:has|will have)|(?:the )?(?:buyers|purchasers) (?:will )?have) to (?:also )?(?:buy|purchase)\b"
+    r"|(?:^|:\s*)(?:u moet (?:ook )?(?:de|een) (?:garage(?:box)?|staanplaats|parkeerplaats) (?:bij)?kopen|vous devez (?:aussi )?acheter (?:le|la|un|une) (?:garage|parking|place de parking))\b"
+    r"|\bmust (?:also )?(?:buy|purchase|take(?= (?:the |a )?(?:garage|parking space|stall)\b))\b|must (?:also |both )?be (?:\w+ )?(?:bought|purchased|acquired|taken)|(?:has|have|needs?) to be (?:\w+ )?(?:bought|purchased|taken)"
     rf"|\b(?:dient|dienen|moet|moeten)\b{_ON}{{0,60}}\b(?:aangekocht|gekocht|afgenomen|bijgekocht)|(?:aangekocht|gekocht|afgenomen|bijgekocht) (?:moet|moeten|dient|dienen)\b|doi(?:t|vent)\b{_ON}{{0,40}}?\bêtre (?:achet[ée]|acquis)|\bmitzukaufen\b"
     r"|onlosmakelijk|integraal deel|integral part|indissociable\w*|inseparable|not (?:be )?sold separately|niet (?:apart|afzonderlijk) (?:verkocht|te koop)|pas (?:être )?vendue?s? séparément|samen (?:met (?:het|de) \w+ )?aan te kopen", re.I)
 _NOT_OPTIONAL = (r"(?:not|isn['’]t|aren['’]t|non|no means|niet|pas|geenszins|allerminst|nicht)[\s-]+"
@@ -162,13 +166,20 @@ _MAY = re.compile(r"optione\w*|\boption(?:al|nel)\w*|\bopti(?:on|e)s?\b|facultat
                   r"|verkrijgbaar|disponible|\bte koop\b|for sale|à vendre|aan te kopen|if (?:you )?(?:wish|desired)|si souhaité", re.I)
 
 
+# A viewing requirement says nothing about whether a parking space is sold with a home.
+_UNRELATED = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?|viewings?|registration|proof of funds) (?:(?:is|are) )?required\b"
+                        r"|\brequired (?:references?|deposits?|appointments?|reservations?|viewings?|registration|proof of funds)\b"
+                        r"|\b(?:afspraak|bezichtiging|bezoek|reservatie) (?:is )?verplicht\b|\b(?:rendez-vous|visite|réservation) (?:est )?obligatoire\b", re.I)
+
+
 def owed(sentence: str) -> bool:
     """Whether a sentence says in so many words that something must be bought."""
-    return bool(_NOT_MAY.search(sentence) or _MUST.search(_NOT_MUST.sub(" ", sentence)))
+    return bool(_NOT_MAY.search(sentence) or _MUST.search(_NOT_MUST.sub(" ", _UNRELATED.sub(" ", sentence))))
 
 
 def must(sentence: str) -> bool | None:
     """Return True for compulsory, False for optional and None if unclear. What is called both is compulsory."""
+    sentence = _UNRELATED.sub(" ", sentence)
     may = bool(_NOT_MUST.search(sentence) or _MAY.search(sentence))
     if owed(sentence) or _SOLD_WITH.search(sentence) and not may:
         return True

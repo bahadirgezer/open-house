@@ -1,4 +1,4 @@
-// The page that shows in one picture how Open House works (bench/how-page.mjs), against the flowchart in README.md that it is drawn after. Where its boxes lead is held by example-pages.test.ts.
+// The page that shows in one picture how Open House works (bench/how-page.mjs), against the flowchart in docs/how-it-works.md that it is drawn after. Where its boxes lead is held by example-pages.test.ts.
 // Then the two pictures that are files (bench/how-picture.mjs), against their boxes.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -12,19 +12,19 @@ const root = new URL('../../', import.meta.url), REPO = 'https://github.com/some
 const fileAt = (path: string) => new URL(path, root);
 const wordsOf = (text: string) => text.replace(/<[^>]*>/g, ' ').replaceAll('’', "'").toLowerCase().match(/[\w']+/g) ?? [];
 
-test('its boxes and arrows are those of the first flowchart in the README, or fewer, and say nothing that the flowchart does not say', () => {
-  const chart = /```mermaid\n([^]*?)```/.exec(readFileSync(fileAt('README.md'), 'utf8'))![1]!, says = new Map([...chart.matchAll(/(\w+)\[([^\]]+)\]/g)].map((m) => [m[1]!, wordsOf(m[2]!)]));
+test('its boxes and arrows are those of the first flowchart in the guide, or fewer, and say nothing that the flowchart does not say', () => {
+  const chart = /```mermaid\n([^]*?)```/.exec(readFileSync(fileAt('docs/how-it-works.md'), 'utf8'))![1]!, says = new Map([...chart.matchAll(/(\w+)\[([^\]]+)\]/g)].map((m) => [m[1]!, wordsOf(m[2]!)]));
   const arrows = new Map([...chart.matchAll(/^ *(\w+)(?:\[[^\]]+\])? -->(?:\|([^|]+)\|)? (\w+)/gm)].map((m) => [`${m[1]} ${m[3]}`, wordsOf(m[2] ?? '')]));
   assert.ok(says.size > 10 && arrows.size > 10);
   /** Some words may be left out. None is new, and none stands elsewhere. */
   const among = (few: string[], all: string[] = []) => all.reduce((n, word) => n + Number(word === few[n]), 0) === few.length;
-  for (const [name, , words] of shown) { assert.ok(among(wordsOf(words), says.get(name)), `“${words}” and the README’s “${says.get(name)?.join(' ')}”`); assert.ok(wordsOf(words).length <= 5, words); }
+  for (const [name, , words] of shown) { assert.ok(among(wordsOf(words), says.get(name)), `“${words}” and the guide’s “${says.get(name)?.join(' ')}”`); assert.ok(wordsOf(words).length <= 5, words); }
   // Every arrow of the flowchart between two boxes that are here, and no other.
   const here = new Map(shown.map(([name, x]) => [name, { x, y: BOXES.findIndex((row) => row.some(([its]) => its === name)) }]));
   assert.deepEqual(ARROWS.map(([from, to]) => `${from} ${to}`).sort(), [...arrows.keys()].filter((key) => key.split(' ').every((name) => here.has(name))).sort());
   for (const [from, to, when = ''] of ARROWS) {
     const of = arrows.get(`${from} ${to}`)!, [a, b] = [here.get(from)!, here.get(to)!];
-    assert.ok(among(wordsOf(when), of) && !when === !of.length, `“${when}” and the README’s “${of.join(' ')}”`);
+    assert.ok(among(wordsOf(when), of) && !when === !of.length, `“${when}” and the guide’s “${of.join(' ')}”`);
     assert.ok(b.y - a.y === 1 ? Math.abs(b.x - a.x) <= 1 : b.y === a.y && b.x - a.x === 1, `${from} to ${to} would run through a box or against the others`);
   }
   // And the page draws them all, in the order in which they are read.

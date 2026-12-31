@@ -3,7 +3,7 @@ what counts where they contradict each other.
 
     from house.ads import cost, same_home, settled
 
-    cost(342000, words)         # .to_pay: the price with what has to be bought. .extras: each thing the words sell beside the home
+    cost(342000, words)         # .fixed_total: None for a price range. .to_pay keeps the first amount. .extras lists the purchases
     found = same_home(ads)      # found.homes: the ads of each home. found.joined: why. found.open: the pairs that a person has to look at
     settled(ads_of_one_home)    # .facts: what counts. .because: a sentence for each thing that was set aside
 
@@ -22,9 +22,9 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass
-from typing import Iterable, Mapping
+from typing import Iterable, Iterator, Mapping
 
-from house import identity, settle
+from house import identity, parking, settle
 from house import price as prices
 
 NAMED = {"place": "parking", "store": "storage", "furniture": "furniture"}
@@ -42,6 +42,12 @@ class Extra:
 class Cost:
     to_pay: int                 # the asking price, and what has to be bought along with the home
     extras: list[Extra]
+    variable: bool = False      # variable prices, conflicting amounts or incomplete input
+
+    @property
+    def fixed_total(self) -> int | None:
+        """None for a variable price or an extra with unclear terms. Unrecognised purchases still need checking."""
+        return None if self.variable or any(e.must is None for e in self.extras) else self.to_pay
 
 
 @dataclass(frozen=True)
@@ -66,12 +72,57 @@ class Settled:
     alone: int | None           # the price of the home alone. `facts["price"]` has what must be bought with it too
 
 
+NUMBER = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,'’ \u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(\s?k\b)?(?!\s?(?:m²|m2|sqm|kwh|km)\b)", re.I)
+MONEY = r"\s*(?:€|euros?\b|eur\b)"
+# What stands before an amount that isn't the only one, and what stands after it: "from €19,000", "€19,000–€25,000", "€19,000+", "€19,000 or more".
+BEGIN = r"from|starting(?: at| from)?|(?:offers |bids )?(?:over|above|in excess of)|at least|minimum|min\.?|vanaf|v\.a\.|minstens|minimaal|ten minste|à partir de|dès|au moins"
+MORE = r"\+(?!\s*(?:€|eur)?\s*\d)|(?:or|of|ou)\s+(?:more|meer|plus)\b|and up\b|en hoger\b|et plus\b"
+BEGINS, AND_UP = re.compile(rf"(?:\b(?:{BEGIN})|[≥>])\s*(?:of|van|de)?\s*(?:€|euros?|eur)?\s*$", re.I), re.compile(rf"(?:{MONEY})?\s*(?:{MORE})", re.I)
+SPAN = re.compile(rf"(?:\d\s?k?\s*(?:€|euros?|eur)?\s*[-–—]|\b(?:{BEGIN}|between|tussen|entre)|[≥>~±])\s*(?:of|van|de)?\s*(?:€|euros?|eur)?\s*$", re.I)
+ON = re.compile(rf"(?:{MONEY})?\s*(?:[-–—]{MONEY}?\s*(?:\d{{1,3}}(?:[.,'’ \u00a0\u202f]\d{{3}}|\s?k\b)|\d{{4,}})|{MORE})", re.I)          # and not "€350,000 - 2 bedrooms"
+
+
+def _amounts(words: str) -> Iterator[tuple[int, re.Match[str]]]:
+    """What is written like an amount of money: with a euro sign, with its thousands parted, in thousands ("25k"), or in five figures."""
+    for m in NUMBER.finditer(words):
+        if len(m[1]) > 48:  # no listing price has that many digits
+            continue
+        whole = re.fullmatch(r"\d+(?:[.,]\d{1,2})?", m[1])
+        n = round(float(m[1].replace(",", ".")) * (1000 if m[2] else 1)) if whole else int(re.sub(r"\D", "", m[1]))
+        if m[2] or not whole or n >= 10_000 or n >= 1_000 and (re.search(MONEY + r"\s*$", words[:m.start()], re.I) or re.match(MONEY, words[m.end():], re.I)):
+            yield n, m
+
+
+def _from(price: int, words: str) -> bool:
+    """Whether the words say that the price is only where it begins."""
+    return any(n == price and (BEGINS.search(words[:m.start()]) or AND_UP.match(words[m.end():])) for n, m in _amounts(words))
+
+
+def _one_price(price: int, extras: list[Extra], words: str) -> bool:
+    """Whether the words give one price for each thing that has to be bought. "€19,000–€25,000", "from €19,000" and two prices for one thing are more than one."""
+    must = [e for e in extras if e.must]
+    known, sentences = {price, price + sum(e.price for e in must), *(e.price for e in extras)}, re.split(r"(?i:(?<=[.!?])(?<!min\.)(?<!v\.a\.)\s+)|\n", words)
+    for s in sentences:
+        its = list(_amounts(s))
+        if any(n == e.price for n, _ in its for e in must) and any(n not in known or SPAN.search(s[:m.start()]) or ON.match(s[m.end():]) for n, m in its):
+            return False
+    return all({x.price for s in sentences for x in _extras(price, s) if x.must and x.what == e.what} <= {e.price} for e in must)
+
+
+def _extras(price: int, words: str) -> list[Extra]:
+    _, sold = prices.read_ad("ad", words, price)
+    return [Extra(NAMED[t["what"]], t["price"], t["must"]) for t in prices.together([(price, sold)], price)]
+
+
 def cost(price: int, words: str) -> Cost:
     """What a home costs at this asking price, by the words of its ad. What they say is in the price already is not counted again
     (house/price.py)."""
-    _, sold = prices.read_ad("ad", words, price)
-    extras = [Extra(NAMED[t["what"]], t["price"], t["must"]) for t in prices.together([(price, sold)], price)]
-    return Cost(price + sum(extra.price for extra in extras if extra.must), extras)
+    words = words or ""
+    truncated = len(words) > parking.WHOLE
+    words = words[:parking.WHOLE]
+    extras = _extras(price, words)
+    variable = truncated or _from(price, words) or (any(e.must for e in extras) and not _one_price(price, extras, words))
+    return Cost(price + sum(extra.price for extra in extras if extra.must), extras, variable)
 
 
 def same_home(ads: Iterable[Mapping], decided: Mapping[tuple[str, str], str] | None = None) -> Homes:

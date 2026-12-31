@@ -82,7 +82,13 @@ def right_answer(asked: dict) -> str:
 def run(monkeypatch, capsys):
     """Runs the script as typed. Gives its exit, all that it printed, and how long it would have waited between two tries."""
     waits: list[float] = []
-    monkeypatch.setattr(ask.time, "sleep", waits.append)
+
+    class FastEvent(threading.Event):
+        def wait(self, timeout=None):
+            waits.append(timeout)
+            return self.is_set()
+
+    monkeypatch.setattr(abroad, "Event", FastEvent)
     monkeypatch.delenv("API_KEY", raising=False)
 
     def go(*typed: str, **env: str) -> tuple[object, str, list[float]]:
@@ -149,9 +155,11 @@ def test_a_slow_server_holds_nothing_up(run):
 def test_a_server_that_turns_the_key_down_is_asked_no_further_and_the_key_stays_unsaid(run):
     with server(lambda to, _: send(to, 401, json.dumps({"error": {"message": f"Incorrect API key provided: {KEY}"}}))) as (url, came):
         end, said, _ = run("--api", url, "--model", "m", "--at-once", "2", "--key-from", "MY_KEY", MY_KEY=KEY)
+        assert 1 <= len(came) <= 2
+        came.clear()
         without = run("--api", url, "--model", "m", "--at-once", "1")
-    assert end == "127.0.0.1 doesn't accept the key in MY_KEY. Nothing more was asked." and KEY not in said
-    assert "wants a key. Put it in an environment variable, and name that one with --key-from." in str(without[0]) and len(came) < 12
+    assert end == "127.0.0.1 doesn't accept the key in MY_KEY. Stopped the queue. Calls already in progress may have finished." and KEY not in said
+    assert "wants a key. Put it in an environment variable, and name that one with --key-from." in str(without[0]) and len(came) == 1
     with server(lambda to, _: send(to, 403, json.dumps({"error": f"{KEY} may not use this model\x1b[2J"}))) as (url, _):
         end, said, _ = run("--api", url, "--model", "m", "--key-from", "API_KEY", API_KEY=KEY)
     assert "answers 403, … may not use this model[2J" in str(end) and KEY not in said and "\x1b" not in said
@@ -194,7 +202,7 @@ def test_the_key_goes_to_the_one_address_only(run):
     with server(lambda to, _: send(to, 200, "{}")) as (other, came):
         with server(lambda to, _: send(to, 302, "", Location=f"{other}/chat/completions?token=1")) as (url, _):
             end, said, _ = run("--api", url, "--model", "m", "--key-from", "API_KEY", API_KEY=KEY)
-    assert f"answers 302, go to {other}/chat/completions Nothing more" in str(end) and not came and KEY not in said
+    assert f"answers 302, go to {other}/chat/completions Stopped the queue" in str(end) and not came and KEY not in said
 
 
 def test_a_key_that_can_not_be_sent_safely_is_not_sent(run):
@@ -219,7 +227,7 @@ def test_nobody_at_home_is_said_in_one_line(run):
     with server(lambda to, _: None) as (url, _):
         pass
     end, _, _ = run("--api", url, "--model", "m")
-    assert str(end).startswith("127.0.0.1 can't be reached: ") and str(end).endswith("Nothing more was asked.")
+    assert str(end).startswith("127.0.0.1 can't be reached: ") and str(end).endswith("Stopped the queue. Calls already in progress may have finished.")
 
 
 @pytest.mark.parametrize("breaks, said_of_it", [("before", "Remote end closed connection"), ("halfway", "IncompleteRead"), (408, "408, a gateway gave up")])
@@ -244,7 +252,26 @@ def test_what_may_have_been_answered_and_paid_for_is_not_asked_again(run, breaks
 def test_a_fault_of_the_server_ends_it_and_says_that_it_may_have_been_paid(run, status):
     with server(lambda to, _: send(to, status, "a gateway gave up.")) as (url, came):
         end, said, waits = run("--api", url, "--model", "m", "--at-once", "1")
-    assert end == f"127.0.0.1 answers {status}, a gateway gave up. You may have paid for that question, so it isn't asked again now. Nothing more was asked." and len(came) < 3 and not waits
+    assert end == f"127.0.0.1 answers {status}, a gateway gave up. You may have paid for that question, so it isn't asked again now. Stopped the queue. Calls already in progress may have finished." and len(came) == 1 and not waits
+
+
+def test_a_broken_connection_after_sending_stops_the_queue(run):
+    with server(lambda to, _: setattr(to, "close_connection", True)) as (url, came):
+        end, said, waits = run("--api", url, "--model", "m", "--at-once", "1")
+    assert len(came) == 1 and not waits and "may have cost money" in str(end)
+
+
+def test_an_interrupt_leaves_queued_homes_alone(run, monkeypatch):
+    calls = []
+
+    def interrupted(*args):
+        calls.append(True)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(ask.Model, "ask", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run("--api", "http://localhost:9000", "--model", "m", "--at-once", "1")
+    assert len(calls) == 1
 
 
 def test_a_connection_that_never_opened_is_tried_again(run, monkeypatch):
@@ -336,3 +363,15 @@ def test_a_service_that_counts_no_tokens_leaves_the_cost_unknown(run):
     with server(lambda to, asked: send(to, 200, chat(right_answer(asked), usage=None))) as (url, _):
         end, said, _ = run("--api", url, "--model", "m", "--price", "1", "5")
     assert end == 0 and "| 12 of 12 | none | cost unknown, 0 seconds |" in said and "$" not in said
+
+def test_a_refusal_preserves_the_summary_for_finished_answers(run):
+    def two(to, asked):
+        if "Pennyfold" in asked["messages"][1]["content"]:
+            send(to, 200, chat(right_answer(asked)))
+        else:
+            send(to, 503, "busy")
+
+    with server(two) as (url, came):
+        end, said, _ = run("--api", url, "--model", "m", "--at-once", "1", "--price", "10", "20", "en-buy", "sco-buy")
+    assert len(came) == 2 and "Stopped the queue" in str(end)
+    assert "1 of 1 verdicts are right. $0.03 at list price." in said

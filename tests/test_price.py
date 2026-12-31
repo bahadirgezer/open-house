@@ -12,6 +12,13 @@ from tests.homes import OWNERS, home, listing
 CASES = json.loads((Path(__file__).parent / "fixtures/on_top_cases.json").read_text(encoding="utf-8"))
 
 MUST = [
+    ("Note: you have to buy the garage for €19,000.", 19000),
+    ("Buyers will have to purchase a garage (€19,000).", 19000),
+    ("You must buy the parking space (€19,000).", 19000),
+    ("You must also buy the parking space (€19,000).", 19000),
+    ("You must also purchase a parking space for €19,000.", 19000),
+    ("You have to buy the garage for €19,000.", 19000),
+    ("The buyer has to purchase the garage (€19,000).", 19000),
     ("No parking included, not optional at €24,000.", 24000), ("The price doesn’t include the required stall at $24,000.", 24000),
     ("De garage moet voor € 25.000 worden bijgekocht.", 25000), ("Le garage doit, pour 25.000 €, être acheté avec l'appartement.", 25000), ("Der Stellplatz muss für 25.000 € mitgekauft werden.", 25000),
     ("The compulsory garage costs €28,000.", 28000), ("De garage kost € 28.000 en moet mee aangekocht worden.", 28000), ("Le garage obligatoire coûte 28.000 €.", 28000),
@@ -25,13 +32,28 @@ MUST = [
     ("Le bien a un box garage au sous-sol. Obligation d'achat avec le bien au prix de 32.000 €.", 32000),
 ]
 MAY = [
+    ("Optional parking space at €19,000, references required.", 19000),
+    ("Optional garage at €19,000, deposit required.", 19000),
+    ("An optional garage at €19,000, appointment required.", 19000),
+    ("You won't have to buy the garage for €19,000.", 19000),
+    ("You'll never have to buy the garage (€19,000).", 19000),
+    ("You do not have to buy the garage for €19,000.", 19000),
+    ("You don't have to buy the parking space (€19,000).", 19000),
+    ("The buyer does not have to purchase the garage (€19,000).", 19000),
     ("Garage not included optional at €24,000.", 24000), ("Garage niet inbegrepen optioneel voor € 24.000.", 24000), ("Garage non inclus optionnel à 24.000 €.", 24000),
     ("An optional garage is offered at €24,000.", 24000), ("Un garage optionnel à 24.000 €.", 24000),
     ("Een garagebox is optioneel te koop voor € 24.000.", 24000), ("Possibilité d'acquérir un garage en supplément (28.000 €).", 28000), ("Price: €274,000 + €26,000 for the garage (not compulsory).", 26000),
     ("Underground parking available for €31,000.", 31000), ("Een staanplaats kan afzonderlijk aangekocht worden voor € 19.000 (geen aankoopverplichting).", 19000),
     ("De garage moet voor € 25.000 niet worden bijgekocht.", 25000), ("Stellplatz auf Wunsch für 15.000 € erhältlich.", 15000),
 ]
-UNSAID = [("Asking price: €219,000 + locked garage at €30,000.", 30000), ("Kelder + ruime garage ±16 m² (€27.000)", 27000), ("The parking space costs €19,000.", 19000), ("De garage kost € 28.000.", 28000)]
+UNSAID = [
+    ("Do you have to buy the garage for €19,000?", 19000),
+    ("Ask if you have to buy the garage for €19,000.", 19000),
+    ("The buyer may have to buy a garage (€19,000).", 19000),
+    ("The buyer might have to purchase a parking space for €19,000.", 19000),
+    ("Asking price: €219,000 + locked garage at €30,000.", 30000), ("Kelder + ruime garage ±16 m² (€27.000)", 27000),
+    ("The parking space costs €19,000.", 19000), ("De garage kost € 28.000.", 28000),
+]
 
 
 @pytest.mark.parametrize("text, amount", MUST)
@@ -243,3 +265,15 @@ def test_a_garage_beside_the_price_still_adds_its_amount(text):
 @pytest.mark.parametrize("text", ["The mandatory parking space costs between €19,000 and €25,000.", "Verplichte staanplaats tussen € 19.000 en € 25.000.", "Verplichte garage vanaf € 19.000."])
 def test_of_a_range_the_lower_amount_counts_for_it_is_the_least_that_is_paid(text):
     assert [(t["price"], t["must"]) for t in price.on_top(text, 300_000)] == [(19_000, True)]
+
+
+@pytest.mark.parametrize("text, must", [
+    ("Garage at €19,000, no appointment required.", None),
+    ("Optional garage at €19,000, you must take over the lease.", False),
+    ("Optionele garage € 19.000, afspraak verplicht.", False),
+    ("Garage en option à 19.000 €, visite sur rendez-vous obligatoire.", False),
+    ("U moet de garage kopen voor € 19.000.", True),
+    ("Vous devez acheter le garage à 19.000 €.", True),
+])
+def test_the_purchase_and_the_visit_have_separate_terms(text, must):
+    assert [(extra["price"], extra["must"]) for extra in price.on_top(text, 342_000)] == [(19_000, must)]

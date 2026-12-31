@@ -42,6 +42,57 @@ class Building:
     height: float                                   # of its roof over the ground
     courtyards: Sequence[Sequence[Point]] = ()      # the corners of each
 
+    @classmethod
+    def from_geojson(cls, name: str, feature: dict, *, origin: Point, height: float | None = None) -> Building:
+        """One GeoJSON Polygon near a shared (longitude, latitude) origin. Use the same origin for every building.
+        Height is in metres above ground, supplied explicitly or in properties.height. No height is guessed."""
+        def point(pair) -> Point:
+            if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+                raise ValueError("expected a longitude and latitude pair")
+            lon, lat = pair[:2]
+            if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in (lon, lat)) or not (-180 <= lon <= 180 and -90 <= lat <= 90):
+                raise ValueError("expected longitude and latitude in degrees")
+            return lon, lat
+
+        x, y = point(origin)
+        if not isinstance(feature, dict):
+            raise ValueError("expected a GeoJSON Polygon or Feature")
+        polygon = feature.get("geometry") if feature.get("type") == "Feature" else feature
+        if not isinstance(polygon, dict) or polygon.get("type") != "Polygon":
+            raise ValueError("expected one GeoJSON Polygon per building")
+        props = feature.get("properties") or {}
+        if height is None and isinstance(props, dict):
+            height = props.get("height")
+        try:
+            if isinstance(height, bool):
+                raise ValueError
+            roof = float(height)
+            if not math.isfinite(roof) or roof <= 0:
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("supply the building height in metres") from None
+        rings = polygon.get("coordinates")
+        if not isinstance(rings, (list, tuple)) or not rings:
+            raise ValueError("the polygon has no exterior ring")
+
+        def ring(points):
+            if not isinstance(points, (list, tuple)) or len(points) < 4 or point(points[0]) != point(points[-1]):
+                raise ValueError("a GeoJSON ring must close and have three or more corners")
+            xy = []
+            for pos in points[:-1]:
+                lon, lat = point(pos)
+                east = math.remainder(lon - x, 360) * 111320 * math.cos(math.radians(y))
+                north = (lat - y) * 111200
+                if math.hypot(east, north) > 5000 or abs(y) >= 89:
+                    raise ValueError("use a shared origin within 5 km, away from the poles, or supply projected metres")
+                xy.append((east, north))
+            if len(set(xy)) < 3 or not sum(a * d - b * c for (a, b), (c, d) in zip(xy, xy[1:] + xy[:1])):
+                raise ValueError("the polygon needs three distinct corners enclosing an area")
+            return xy
+
+        return cls(name, ring(rings[0]), roof, [ring(r) for r in rings[1:]])
+
+
 
 @dataclass(frozen=True)
 class SunnySide:
@@ -143,6 +194,10 @@ def sun_hours(buildings: Sequence[Building], of: str, floor: int = 0, *, latitud
         raise ValueError(f"no building is named {of!r}")
     if few := [b.name for b in buildings if len({tuple(p) for p in b.corners}) < 3]:
         raise ValueError(f"{few[0]!r} has fewer than three corners")
+    for b in buildings:
+        xs, ys = zip(*b.corners)
+        if max(max(xs) - min(xs), max(ys) - min(ys)) < 0.01:
+            raise ValueError("building corners must be in metres. Use Building.from_geojson for longitude and latitude")
     if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
         raise ValueError(f"latitude {latitude} and longitude {longitude} are nowhere on earth")
     if not 0 <= between[0] < between[1] <= 24:

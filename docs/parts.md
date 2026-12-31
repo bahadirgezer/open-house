@@ -138,7 +138,7 @@ print(homes[3].answer)
 
 - It reads words only. [The skill](../plugins/open-house/README.md) and [`house try`](../README.md#run) look at the photos too.
 - Asked again, a home can get another score. I asked about these five four times: no verdict changed, one score moved by 10 points and the others by 6 at most.
-- The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. I tested it on [101 made-up homes](tests.md), and it isn’t always right.
+- The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. The [tests](tests.md) include 12 international examples using text and a separate set of 89 Belgian homes with photos. The command itself reads text only.
 - It adds [local notes](notes-sources.md) for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. Where it has no notes, it goes by what the model knows. With `--notes FILE` every home gets your own notes in place of ours.
 - `to_pay` is worked out only for ads in Dutch, French or English whose price is one amount in euros. “From €350,000” gets no sum, and nor does a parking space at “€19,000 to €25,000”. The garage flat’s ad gives no price for the garage, so it isn’t in the sum.
 - An ad can hold words that are meant for the AI. The model gets no tools, so it can’t do anything with them, but they could still change its verdict.
@@ -160,12 +160,16 @@ for words in [
 ]:
     found = cost(342000, words)
     print(found.to_pay, found.extras)
+
+price = cost(342000, "The compulsory parking space costs €19,000–€25,000.")
+print(price.to_pay, price.variable, price.fixed_total)
 ```
 
 ```text
 342000 [Extra(what='parking', price=19000, must=False)]
 361000 [Extra(what='parking', price=19000, must=True)]
 342000 [Extra(what='parking', price=19000, must=None)]
+361000 True None
 ```
 
 `True` means the program read the purchase as compulsory, `False` as optional. With `None` the program couldn’t tell. Ask the estate agent. `to_pay` has only what must be bought.
@@ -178,12 +182,16 @@ Give it the ad’s text. It reads the first 10,000 characters. It looks for a pl
 - It goes by patterns in the words, so it can miss a sentence. “You pay €19,000 for a place to park” gives nothing.
 - A cellar or furniture is only named when it must be bought.
 - It takes an amount from €4,000 to €90,000 as the price of a parking space, and nothing outside that.
-- Of a price from one amount to another it takes the first: “The compulsory parking space costs €19,000–€25,000.” counts as €19,000.
+- With a range, the original `to_pay` still uses the first amount. `variable` warns when a recognised price varies or the amounts conflict. For a budget check use `fixed_total`. It returns `None` when the price varies, when a recognised extra has unclear terms, or when the text exceeds the 10,000-character limit. Read the original ad too. An unrecognised purchase or an unpriced extra can still go missing.
 - It counts one garage or parking space for each ad, unless a sentence names two. With “Garage (€19,000) mandatory. Parking space (€16,000) mandatory.” it finds the €19,000 alone.
 - An extra that the price includes already isn’t added: “€361,000, including the compulsory parking space of €19,000” stays 361000. It knows this by words such as “including” and “is included”, so it can miss another way to say it.
 - Taxes, the notary and an agent’s fee are left out.
 
+A €365,000 limit falls inside that range of totals. Ask which space goes with the flat.
+
 ## Hours of sun
+
+[See shadows in the 3D sun map](https://open-house.bgezer.com/all/map?sun=355-1230&tap=p_5afcdde156b0d740&room=r1&back=1) for the example flat. For your own calculation start with a street like this one. Use local metres for every corner. Longitude and latitude in degrees go into `sun_hours` separately. No map service or AI model is needed.
 
 ```python
 from house.sun.hours import Building, sun_hours
@@ -225,6 +233,8 @@ You can also give:
 - `at=(x, y)` for a home in a long block. Then only the walls within some 20 metres of that point count
 - `turn=37` when up on your drawing points 37° to the east of north
 - `courtyards=[[(x, y), …]]` on a `Building`
+
+**From GeoJSON.** For a street near the same point, use `Building.from_geojson("home", feature, origin=(longitude, latitude), height=9)`. Supply a Polygon or a Feature containing one. The first ring is the outside and the rest are courtyards. Use exactly the same origin for all neighbours, within 5 km of every corner. This is a local flat approximation. Near the poles supply projected metres. Give height in metres or leave it out if the feature has a numeric `height` property in metres. A floor count alone does not determine the height.
 
 Choose a nearby starting point. With differences in degrees, x is 111,320 × cos(latitude) × the difference in longitude, and y is 111,200 × the difference in latitude. Python’s `math.cos` takes radians. Near longitude 180, count the difference over the date line: from 179.999 to -179.999 it is 0.002.
 

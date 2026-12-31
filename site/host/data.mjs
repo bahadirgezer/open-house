@@ -86,10 +86,48 @@ export async function copy(from, to) {
         continue;
       }
       rmSync(draft);
-      try { down(dirname(file)); } catch (err) { if (!/^E(?:INVAL|PERM|ISDIR|ACCES|NOTSUP)$/.test(err.code)) throw err; }      // some disks know no such thing for a folder
+      syncDirectory(dirname(file));      // some disks know no such thing for a folder
       return file;
     }
   } finally { for (const end of ['', '-journal', '-wal', '-shm']) rmSync(draft + end, { force: true }); }
+}
+
+function syncDirectory(folder) {
+  try { down(folder); } catch (err) { if (!/^E(?:INVAL|PERM|ISDIR|ACCES|NOTSUP)$/.test(err.code)) throw err; }
+}
+
+/** Restore a trusted copy into a fresh site. Keep the existing site and the source file untouched. */
+export async function restore(from, folder) {
+  if (!existsSync(from)) throw new Stopped(`There is no ${from}.`);
+  const to = databaseIn(folder);
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const held = take(folder);
+  try {
+    if (['', '-wal', '-shm', '-journal'].some(end => existsSync(to + end))) {
+      throw new Stopped('This site already has a database or recovery files. Use a fresh folder.');
+    }
+    const input = new DatabaseSync(from, { readOnly: true });
+    const draft = join(folder, randomUUID() + '.restore');
+    try {
+      try {
+        if (!given(input).length) throw new Stopped('This is not an Open House database.');
+        missing(input);
+        input.prepare('SELECT id FROM properties LIMIT 1').get();
+        input.prepare('SELECT id FROM people LIMIT 1').get();
+        await backup(input, draft);
+      } finally { input.close(); }
+      const db = new DatabaseSync(draft);
+      try {
+        db.exec('PRAGMA journal_mode = DELETE');
+        if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok') throw new Stopped('The backup failed its integrity check.');
+      } finally { db.close(); }
+      down(draft);
+      linkSync(draft, to);    // never replace an existing database
+      syncDirectory(folder);
+    } finally {
+      for (const end of ['', '-journal', '-wal', '-shm']) rmSync(draft + end, { force: true });
+    }
+  } finally { held.free(); }
 }
 
 /** A name for a copy made now, which none has yet: copies/house-2026-12-29T09-15-00.sqlite */

@@ -74,6 +74,36 @@ def test_two_postcodes_that_differ_in_their_letters_are_two_places(codes, homes)
     assert len(same_home(ads).homes) == homes
 
 
+@pytest.mark.parametrize("text", [
+    "The compulsory parking space costs €19,000–€25,000.",
+    "The mandatory garage costs between €19,000 and €25,000.",
+    "Verplichte garage vanaf € 19.000.",
+    "Le garage obligatoire coûte entre 19.000 € et 25.000 €.",
+])
+def test_a_variable_price_has_no_fixed_total(text):
+    from house.grade import to_pay
+    found = cost(342_000, text)
+    assert found.to_pay == 361_000 and found.variable and found.fixed_total is None
+    assert to_pay({"price": 342000, "text": text}) == (None, [])
+
+
+def test_a_budget_check_does_not_assume_unclear_parking_is_optional():
+    from house.grade import to_pay
+    found = cost(342_000, "Parking space in the basement: €19,000.")
+    assert found.to_pay == 342_000 and found.fixed_total is None
+    long = "A large apartment. " * 600
+    assert cost(342_000, long).fixed_total is None
+    assert to_pay({"price": 342000, "ads": [{"text": long}, {"text": "From €342,000."}]}) == (None, [])
+
+
+def test_the_asking_price_can_also_be_a_minimum():
+    assert cost(342_000, "From €342,000.").fixed_total is None
+    assert cost(342_000, "The compulsory garage costs €19,000.").fixed_total == 361_000
+    assert cost(342_000, "An optional garage at €19,000, appointment required.").fixed_total == 342_000
+    from house.grade import to_pay
+    assert to_pay({"price": 342000, "text": "You have to buy the garage for €19,000."})[0] == 361_000
+
+
 def test_the_limits_of_the_price_that_the_page_names():
     """When one of these is mended, the page has to say so (docs/parts.md)."""
     assert cost(361_000, "€361,000, including the compulsory parking space of €19,000") == Cost(361_000, [])

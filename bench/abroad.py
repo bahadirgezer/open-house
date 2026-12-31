@@ -32,6 +32,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
+from threading import Event
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -85,16 +86,34 @@ def main() -> None:
         a.keep.mkdir(parents=True, exist_ok=True)
     homes, notes = [h for h in every if not a.homes or h["id"] in a.homes], a.notes.read_text(encoding="utf-8") if a.notes else ""
 
-    def one(home: dict, n: int) -> Answer:
-        said = model.ask(message(home, notes), a.wait)
-        if a.keep:
-            (a.keep / f"{home['id']}.{n}.txt").write_text(said.words or f"No answer: {said.fault}\n", encoding="utf-8")
-        return said
+    # Results are printed in listing order. A later refusal must stop the queue
+    # immediately, even while the first listing is still waiting for its answer.
+    stopped, reason = Event(), ""
 
-    answers, told = [], set()
-    with ThreadPoolExecutor(model.at_once) as pool:
-        coming = [[pool.submit(one, home, n) for n in range(1, a.times + 1)] for home in homes]
+    def one(home: dict, n: int) -> Answer:
+        nonlocal reason
+        if stopped.is_set():
+            raise Refused(reason)
         try:
+            text = message(home, notes)
+            if stopped.is_set():
+                raise Refused(reason)
+            said = model.ask(text, a.wait, stopped)
+            if said.fault and not said.bad_reply and not said.fault.startswith("429,"):
+                reason = "The previous question failed and may have cost money."
+                stopped.set()
+            if a.keep:
+                (a.keep / f"{home['id']}.{n}.txt").write_text(said.words or f"No answer: {said.fault}\n", encoding="utf-8")
+            return said
+        except BaseException as why:
+            reason = str(why)
+            stopped.set()
+            raise
+
+    answers, told, refusal = [], set(), ""
+    with ThreadPoolExecutor(model.at_once) as pool:
+        try:
+            coming = [[pool.submit(one, home, n) for n in range(1, a.times + 1)] for home in homes]
             for home, its in zip(homes, coming, strict=True):
                 said, allows = [c.result() for c in its], home["key"]["allows"]
                 answers += said
@@ -107,13 +126,21 @@ def main() -> None:
                 if a.words:
                     print("\n" + "\n\n".join(x.words.strip() for x in said if not x.fault) + "\n", flush=True)
         except Refused as why:
+            refusal = str(why)
+        finally:
+            stopped.set()
             pool.shutdown(cancel_futures=True)
-            sys.exit(f"{why} Nothing more was asked.")
+    if refusal:
+        # Keep the cost of successful answers, including those already in flight.
+        answers = [f.result() if not f.cancelled() and f.exception() is None else Answer(fault=refusal)
+                   for group in coming for f in group]
     asked = [h for h in homes for _ in range(a.times)]
     came = [(x, h) for x, h in zip(answers, asked, strict=True) if not x.fault]
     right = sum((verdict(x.words) or ("",))[0] in h["key"]["allows"] for x, h in came)
     cost = "" if not came or any(x.dollars is None for x, _ in came) else f" ${sum(x.dollars or 0 for x, _ in came):.2f} at list price."
     print(f"{right} of {len(came)} verdicts are right.{cost}")
+    if refusal:
+        sys.exit(f"{refusal} Stopped the queue. Calls already in progress may have finished.")
     if len(came) < len(asked):
         sys.exit(f"{len(asked) - len(came)} of {len(asked)} questions got no answer, so there is no row for the table.")
     if len(homes) == len(every) and not notes:
