@@ -103,7 +103,7 @@ test('every page says that the homes are made up and nothing is for sale, once',
 test('Today opens with one flat for three buyers, and its list leads to the two other searches and to what else there is to find', async () => {
   const html = await page('/'), top = /<section class="eg-first"[^]*?<\/section>/.exec(html)![0], guide = /<\/header><div class="eg-strip">[^]*?<\/div>/.exec(html)![0];
   const [from, ranked, to] = [...top.split('<div class="eg-rank">'), guide].map((part) => [...part.matchAll(/href="([^"]*)"/g)].map((m) => m[1]!.replaceAll('&amp;', '&')));
-  assert.deepEqual(from, [`${BRIGHT}/trail`, BRIGHT, `${BRIGHT}?c=h_robin00000`, `${BRIGHT}?c=h_nelewout00`, '/one-flat-three-buyers']);
+  assert.deepEqual(from, [`${BRIGHT}/trail`, BRIGHT, `${BRIGHT}?c=h_robin00000`, `${BRIGHT}?c=h_nelewout00`, '/one-flat-three-buyers', `/all/map?sun=355-1230&tap=${ids['14-bright-flat']}&room=r1&back=1`]);
   // Here the code lies beside the pages, so the other doors are a command and a file, and no address elsewhere.
   assert.match(words(top), /To grade a home of your own, run uv run python -m house try --new my-homes\/first.*README\.md.*docs\/parts\.md/);
   for (const hunt of BESIDE) assert.ok(to!.includes(`/?c=${hunt}`));

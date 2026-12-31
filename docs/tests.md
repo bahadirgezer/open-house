@@ -29,7 +29,7 @@ Yes. With the words of the ad alone, about one *opportunity* in seven was wrong.
 
 ## Does it work in other countries?
 
-I made up twelve homes to buy or to rent in ten countries. Claude Sonnet 5.6 gave the right verdict all 60 times, five for each home, from the words of the ads. On three of them *no* and *maybe* both count as right.
+I made up twelve homes to buy or to rent in ten countries. On three of them *no* and *maybe* both count as right. Claude Sonnet 5.6 gave an accepted verdict for each of the twelve homes in five runs using the text alone. Repeating the same examples tests consistency. It tells us little about an unfamiliar home.
 
 The twelve homes and their answers are [public](../bench/abroad.json). You can [test your own model](any-ai.md#test-your-own-model) with them, or see [how other models did](any-ai.md#how-well-each-model-does).
 

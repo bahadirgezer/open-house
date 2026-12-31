@@ -37,6 +37,7 @@ export const flat = { id: ID, before, after, changed: day(after.at), days: COUNT
 
 // ---------------------------------------------------------------- the buyers
 
+const sunLink = `/all/map?sun=355-1230&amp;tap=${ID}&amp;room=r1&amp;back=1`;
 const RESULTS = { [OWNER_HUNT]: first, h_robin00000: robin, h_nelewout00: nele };
 const wrote = (hunt) => (hunt === OWNER_HUNT ? its.guidance : beside.searches.find((s) => s.hunt.id === hunt).guidance);
 /** Which of their wishes are shown: the number of each, and from which of its sentences to which. */
@@ -101,7 +102,7 @@ export function firstScreen(buyers, repo = '', here = false, rows = []) {
 <p>The asking price stayed at ${euros(after.asks)}. ${capital(flat.days)} days after the listing appeared, its ${euros(after.parking)} parking space became compulsory. <a href="/p/${ID}/trail">See the words that changed</a></p>
 <ul class="eg-words">${[before, after].map((v) => `<li><small>${day(v.at)}</small> “${esc(v.english)}” <small lang="nl">${esc(v.said)}</small></li>`).join('')}</ul></div>
 <ul class="eg-three">${all.map((a) => `<li><a href="${a.page}"><b>${a.who}</b> <span class="t ${a.tier}">${a.word} ${a.score}</span> <small>${a.decided}</small></a></li>`).join('')}</ul>
-<p class="eg-both"><a href="${STORY}">What each of them wants, side by side</a><small>${MADE}</small></p>
+<p class="eg-both"><a href="${STORY}">What each buyer wants</a> · <a href="${sunLink}">See the living room on the 3D sun map</a><small>${MADE}</small></p>
 ${repo ? `<nav class="eg-doors" aria-label="Use Open House yourself"><a href="${CODE}">Rank your own list</a><a href="${esc(repo)}">The code</a></nav>`
     : here ? '<p class="eg-doors">To grade a home of your own, run <code>uv run python -m house try --new my-homes/first</code>. README.md says how it goes on. The parts that you can use in Python stand in docs/parts.md.</p>' : ''}
 ${rows.length ? ranking(buyers, LOOKS, rows) : ''}</div></section>`;
@@ -166,6 +167,9 @@ ${quoted(after, day(after.at, { year: 'numeric' }))}</ol>
 <p>Each buyer wrote down what they want. An AI judge compared the flat with that, and answered opportunity, maybe or no with a score out of 100.</p>
 <ul class="three">${all.map(answered).join('\n')}</ul>
 <p>A second judge looks at every opportunity again. For ${one.who} the first judge, ${one.models[0]}, gave the flat ${one.before[0]}. The second, ${one.models[1]}, gave it ${one.score}, and that counts.</p>
+<h2>Does the living room get winter sun?</h2>
+<p>The listing calls this flat “bright”. <a href="${sunLink}">Open the 3D sun map</a> at midday in winter. The living room gets no direct sun that day. Move the date to June and follow the shadows.</p>
+<p>The calculation uses the position of the sun and the heights of the buildings. It assumes clear skies. The AI judges don’t see the sunlight estimates, so they don’t affect the three scores.${repo ? ` <a href="${CODE}#hours-of-sun">Calculate sunlight for another building in Python</a>.` : ''}</p>
 ${yourself(all, repo, here)}
 <h2>What it can’t tell you</h2>
 <p>It knows what the listing says and the photos show. It doesn’t replace a visit, a survey or a lawyer. I ran each search once. Another run may give a different verdict.</p>

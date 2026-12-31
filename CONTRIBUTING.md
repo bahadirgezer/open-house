@@ -11,38 +11,39 @@ git clone https://github.com/bahadirgezer/open-house
 cd open-house
 ```
 
-**1. Write a sentence** as an ad would, in Dutch, French or English, with an amount that you make up. Ask the program what it reads in it:
+**1. Try two ways to say the same thing.** The home costs €342,000. The buyer must pay an extra €19,000 for parking. Both sentences should give €361,000.
 
 ```bash
 uv run python -c 'from house.ads import cost
-print(cost(342000, "You must buy the parking space (€19,000)."))'
+for text in ("You must buy the parking space (€19,000).",
+             "Buying the parking space (€19,000) is a condition of sale."):
+    print(cost(342000, text))'
 ```
+
+The first sentence gives the right total. In the second the parser finds the price but misses the obligation. Look for `must=None`.
 
 ```text
-Cost(to_pay=342000, extras=[Extra(what='parking', price=19000, must=None)])
+Cost(to_pay=361000, extras=[Extra(what='parking', price=19000, must=True)], variable=False)
+Cost(to_pay=342000, extras=[Extra(what='parking', price=19000, must=None)], variable=False)
 ```
 
-`must` is `True` for what has to be bought, `False` for what is optional, and `None` where the words don't say. So version 1.0.0 gets this one wrong: the buyer pays 361000.
-
-**2. Add it to [`tests/test_price.py`](tests/test_price.py).** At the top are three lists: `MUST` for what has to be bought, `MAY` for what is optional, and `UNSAID` for a price without terms. Each entry is a sentence and its amount. This one goes at the end of `MUST`:
+**2. Try your own wording.** Make up an amount and check it with the same command. If the program gets it wrong, add a line to [`tests/test_price.py`](tests/test_price.py). Use `MUST` for a compulsory purchase, `MAY` for an optional one, and `UNSAID` when the ad gives a price but no terms. For instance, this belongs in `MUST` if it is still missing.
 
 ```python
-    ("You must buy the parking space (€19,000).", 19000),
+    ("Buying the parking space (€19,000) is a condition of sale.", 19000),
 ```
 
-**3. Run that file.** Your line fails, and all the others pass:
+**3. Run the tests.** A failure for your sentence shows what the program missed. If the test passes, try another phrasing.
 
 ```bash
 uv run pytest -q tests/test_price.py
 ```
 
-```text
-E       AssertionError: assert [('place', 19000, None)] == [('place', 19000, True)]
+**4. Open a pull request** with the failing example. The example alone is useful. If you also fix it, check the opposite wording, such as “Buying the parking space is optional”. See `_MUST`, `_NOT_MUST` and `_MAY` in [`house/parking.py`](house/parking.py). Run the related tests too.
+
+```bash
+uv run pytest -q tests/test_price.py tests/test_parking.py tests/test_settle.py
 ```
-
-**4. Open a pull request** with that one line. A test that fails for a good reason is a whole contribution. If you want to mend it too, the patterns are `_MUST` and `_MAY` in [`house/parking.py`](house/parking.py). Then `tests/test_parking.py` and `tests/test_settle.py` have to pass as well.
-
-Two more to begin with: "The parking space costs €19,000." gives no extra at all, and in German, Spanish, Italian and Portuguese ads it doesn't see yet what must be bought. [`tests/test_parking.py`](tests/test_parking.py) has the same kind of lists for the garage itself: inside, outside, extra or none. [`tests/test_settle.py`](tests/test_settle.py) has small made-up ads whose energy label, bedrooms or year don't agree.
 
 ## Notes on buying or renting where you live
 

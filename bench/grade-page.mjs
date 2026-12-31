@@ -7,7 +7,7 @@ import condo from './condo.json' with { type: 'json' };
 import { GRADE, HOW, maker, openPage, policyOf, ways } from './open-page.mjs';
 
 export const TITLE = 'Tested prompt: check a house listing for red flags',
-  WORDS = 'Paste a property listing into ChatGPT, Claude or another AI: opportunity, maybe or no, and what to ask. Tested with Claude on 101 made-up homes.';
+  WORDS = 'Check a property listing against your preferences with ChatGPT or Claude. Get a score, red flags and a question to ask before you visit.';
 
 /** The skill's prompt, and what only a chat needs: open-house rank asks about each home by itself, so it does without. A person has left this page by then, so the chat itself says that the next home can come. */
 const prompt = `${skill.trim()}
@@ -145,7 +145,7 @@ const body = (repo) => `<p class="whose"><a href="/">Open House</a></p>
 <p><b>Ask the agent:</b> ${esc(condo.claude.ask)}</p></blockquote>
 <p>The condo is made up. <a id="try" href="${esc(chat(example))}" target="_blank" rel="noopener">Ask ChatGPT about it</a></p>
 <h2>How well does it work?</h2>
-<p>I tested it on made-up homes whose right answer was known. On 12 in ten countries, Claude and OpenAI’s model gave the right verdict every time. On 89 harder ones with photos, Claude was right on 67. <a href="${repo}/blob/main/docs/tests.md">How I tested it</a></p>
+<p>I tested it on made-up homes whose right answer was known. In a text-only test Claude got an accepted verdict for each of 12 homes in ten countries. Three homes allowed two answers. In a separate test with photos and no local notes, Claude was right on 67 of 89. <a href="${repo}/blob/main/docs/tests.md">How I tested it</a></p>
 <details><summary>See what is sent</summary><pre id="question">${esc(prompt)}</pre></details>
 <p>Do you have more homes to look at? <a href="https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory">Add Open House to Claude</a>, or <a href="${repo}/blob/main/docs/any-ai.md">to another app or agent</a>.</p>
 ${ways(repo, GRADE, HOW)}
