@@ -12,6 +12,7 @@ from tests.homes import OWNERS, home, listing
 CASES = json.loads((Path(__file__).parent / "fixtures/on_top_cases.json").read_text(encoding="utf-8"))
 
 MUST = [
+    ("A compra da garagem é obrigatória: 18.000 €.", 18000),
     ("Note: you have to buy the garage for €19,000.", 19000),
     ("Buyers will have to purchase a garage (€19,000).", 19000),
     ("You must buy the parking space (€19,000).", 19000),
@@ -32,6 +33,7 @@ MUST = [
     ("Le bien a un box garage au sous-sol. Obligation d'achat avec le bien au prix de 32.000 €.", 32000),
 ]
 MAY = [
+    ("A compra da garagem é opcional: 18.000 €.", 18000),
     ("Optional parking space at €19,000, references required.", 19000),
     ("Optional garage at €19,000, deposit required.", 19000),
     ("An optional garage at €19,000, appointment required.", 19000),
@@ -47,6 +49,7 @@ MAY = [
     ("De garage moet voor € 25.000 niet worden bijgekocht.", 25000), ("Stellplatz auf Wunsch für 15.000 € erhältlich.", 15000),
 ]
 UNSAID = [
+    ("Garagem: 18.000 €.", 18000),
     ("Do you have to buy the garage for €19,000?", 19000),
     ("Ask if you have to buy the garage for €19,000.", 19000),
     ("The buyer may have to buy a garage (€19,000).", 19000),
