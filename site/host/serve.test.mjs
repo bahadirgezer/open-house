@@ -139,3 +139,26 @@ test('what stands in the way is said in a sentence, without a stack of errors', 
   assert.deepEqual([without.status, without.stdout], [1, '']);
   assert.match(without.stderr, /^This Node [\d.]+ was made without what reads TypeScript, .* Get one at https:\/\/nodejs\.org and type the same again\.\n$/);
 });
+
+
+test('a saved search survives a backup and a restore to a fresh site, without replacing an existing database', async () => {
+  const source = made('source'), up = await start(source.at);
+  const [, cookie] = await up.signIn(source.secrets.SITE_PASSWORD);
+  const base = /name="base" value="(\d+)"/.exec((await up.ask('/guidance', { cookie })).body)[1];
+  assert.equal((await up.ask('/guidance', { cookie, form: { text: 'Sun on the balcony.', base } })).status, 303);
+  const file = join(root, 'saved.sqlite');
+  assert.equal(does(source.at, ['copy', file]).status, 0);
+  const saved = readFileSync(file);
+  await up.kill('SIGTERM');
+  assert.equal(does(source.at, ['restore', file]).status, 1);
+  const target = made('recovered');
+  assert.equal(does(target.at, ['restore', join(source.at, 'host.sqlite')]).status, 1);
+  const done = does(target.at, ['restore', file]);
+  assert.equal(done.status, 0, done.stderr);
+  assert.equal(does(target.at, ['restore', file]).status, 1);
+  assert.deepEqual(readFileSync(file), saved);
+  const recovered = await start(target.at);
+  const [, fresh] = await recovered.signIn(target.secrets.SITE_PASSWORD);
+  assert.match((await recovered.ask('/guidance', { cookie: fresh })).body, /Sun on the balcony/);
+  await recovered.kill('SIGTERM');
+});

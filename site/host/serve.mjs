@@ -3,6 +3,7 @@
 //   node site/host/serve.mjs new https://homes.example.org     makes the secrets of a new site, and shows the password
 //   node site/host/serve.mjs                                   the site, until Ctrl-C
 //   node site/host/serve.mjs check                             asks the site that runs whether it is well
+//   node site/host/serve.mjs restore FILE                      restore a backup into a fresh site with no database
 //   node site/host/serve.mjs copy [FILE]                       a copy of the database, also while the site runs
 //
 // Everything lies in one folder: HOUSE_DATA, or data/site beside the code. It listens at 127.0.0.1:8787, or where HOUSE_LISTEN says.

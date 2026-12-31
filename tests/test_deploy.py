@@ -66,13 +66,13 @@ def test_lines_that_are_pasted_at_once_write_nothing_when_the_first_one_fails(tm
 
 
 def test_the_page_names_nothing_that_is_not_there():
-    """No way to a machine without Docker, to another place, or back from a copy: each of them can lose somebody's homes when it is only half there."""
+    """The recovery drill uses the host command tested in site/host/serve.test.mjs."""
     program = (ROOT / "site/host/commands.mjs").read_text(encoding="utf-8")
     known = set(re.findall(r"what === '(\w+)'", program))
-    assert known == {"new", "check", "copy"} and set(re.findall(r"serve\.mjs (\w+)", PAGE)) <= known
+    assert known == {"new", "check", "copy", "restore"} and set(re.findall(r"serve\.mjs (\w+)", PAGE)) <= known
     for path in re.findall(r"\]\(\.\./(deploy/[^)#]+)\)", PAGE):
         assert (ROOT / path).exists(), path
-    assert "There is no script for a machine without Docker." in PAGE and "does not say how to move a site" in PAGE and "or how to put a copy of its database back" in PAGE
+    assert "There is no script for a machine without Docker." in PAGE and "does not say how to move a site" in PAGE and "site restore /tmp/backup.sqlite" in PAGE and "serve.mjs restore /path/to/backup.sqlite" in PAGE
     assert "**The copy lies on the same machine,**" in PAGE
 
 

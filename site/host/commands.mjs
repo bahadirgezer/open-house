@@ -5,7 +5,7 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { copy, copyName, databaseIn, give, given, missing, open, Stopped, take } from './data.mjs';
+import { copy, copyName, databaseIn, give, given, missing, open, restore, Stopped, take } from './data.mjs';
 import { FILE, fresh, PORT, RUN, settings } from './settings.mjs';
 
 const CODE = new URL('../worker/', import.meta.url);
@@ -101,5 +101,10 @@ export async function typed(words, environment = process.env) {
     console.log(`The site at ${its.SITE_URL} has its secrets now, in ${join(folder, FILE)}. Your password, to sign in with:\n\n    ${its.SITE_PASSWORD}\n\nKeep it in your password manager. What the run needs is in ${join(folder, RUN)}. Now start the site: ${HERE}`);
   } else if (what === 'check') await check(folder, environment);
   else if (what === 'copy') console.log(`A copy of the database is in ${await copy(databaseIn(folder), name ? resolve(name) : () => copyName(folder))}`);
-  else throw new Stopped(`There is no command ${what}. Type ${HERE}, or one of these after it: new, check, copy.`);
+  else if (what === 'restore') {
+    if (!name) throw new Stopped('Give the path to a backup made by the copy command.');
+    await restore(resolve(name), folder);
+    console.log('The database is restored. Check the site settings before starting it.');
+  }
+  else throw new Stopped(`There is no command ${what}. Type ${HERE}, or one of these after it: new, check, copy, restore.`);
 }
