@@ -1,4 +1,4 @@
-// The page /how-it-works of the online example: one picture of the way from a home's ads to a phone, for whoever has never heard of Open House. Its boxes and arrows are those of the first flowchart in README.md,
+// The page /how-it-works of the online example: one picture of the way from a home's ads to a phone, for whoever has never heard of Open House. Its boxes and arrows are those of the first flowchart in docs/how-it-works.md,
 // or fewer (site/worker/how-page.test.ts holds the two against each other). Each box leads to that step for the bright flat, on a page that the example has anyway. bench/how-picture.mjs makes files of this picture and of a smaller one.
 
 import { esc } from '../site/worker/lib/html.ts';
@@ -9,7 +9,7 @@ export const TITLE = 'How Open House works, from the ads to your phone',
   WORDS = 'One picture of how AI checks a home for you: its ads and photos, your wishes, two judges and an alert on your phone. Each box shows that step for one flat.';
 
 const HOME = `/p/${flat.id}`, STEP = `${HOME}/trail#`, [OLDER, NOW] = flat.ads;
-/** The boxes, row by row. Of each: its name in the README's flowchart, the column it stands in, what it says, and where it leads. After a change here or in ARROWS the file has to be made again (how-picture.mjs). */
+/** The boxes, row by row. Of each: its name in the guide’s flowchart, the column it stands in, what it says, and where it leads. After a change here or in ARROWS the file has to be made again (how-picture.mjs). */
 export const BOXES = [
   [['a1', 0, 'Ad on site A', NOW], ['a3', 2, 'Older ad, now gone', OLDER]],
   [['home', 1, 'One home', `${STEP}s-one`]],

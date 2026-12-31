@@ -4,7 +4,7 @@ The daily search has five pieces. They can all be in one place, or each somewher
 
 **What was tried, on 29 December 2026.** [A workflow](../.github/workflows/linux.yml) took the steps of this page on new machines of GitHub's with Ubuntu 26.04, on x64 and on ARM. Each time that was the site with two made-up homes, a whole run in which a stand-in gave the judges' answers, a run that began at its hour, a restart, and the images built once more. The site ran on a Mac too, under Node 22.18 and 24.22, and gave the same answers to 694 requests as Cloudflare's own program did there. **Nobody has tried yet:** a certificate from outside, alerts on a phone, a run with Claude itself in a container, and the providers below.
 
-**What is not here yet.** There is no script for a machine without Docker. This page also does not say how to move a site that you have already to another place, or how to put a copy of its database back.
+**What is not here yet.** There is no script for a machine without Docker. This page does not say how to move a site between hosting providers. You can [try a restore](#restore-a-copy) on a fresh instance.
 
 ## The five pieces
 
@@ -111,6 +111,29 @@ With the two lines that the site wrote there, `HOUSE_SITE` and `HOUSE_TOKEN`, th
 **The copy lies on the same machine,** beside the database. When the machine or its disk is lost, the copy is lost too, and with it every home, answer and note. Most providers can keep a copy of the whole disk for you every day, for a little more a month. Have that done if you would miss them.
 
 **A newer version** may bring new tables. The site then first makes such a copy, and adds them. Code that is older than its database does not start. On Cloudflare, `house setup` reads the stored ads again after an update, for parking and extra costs. Nothing does that here yet: an ad gets it when a run reads it again. The VAT of a new build is read by the judge, so a home gets it the next time it is judged.
+
+## Restore a copy
+
+For the Node host, including Docker. Use a trusted SQLite backup made with `copy`. It contains private data. Keep it outside Git and keep another copy off the machine. The database does not include your site secrets, Claude credentials or reader configuration.
+
+**Check the backup first.** On a machine with Node 24, use a fresh directory. From the repository root, replace the path with your copy. These commands create a separate local site. They leave the original alone.
+
+```text
+export HOUSE_DATA="$(mktemp -d)"
+node site/host/serve.mjs new http://localhost:8791
+node site/host/serve.mjs restore /path/to/backup.sqlite
+node site/host/serve.mjs
+```
+
+Sign in with the new password at `http://localhost:8791`. Check a saved search and a known home. Stop the test with Ctrl-C and unset `HOUSE_DATA`. Keep the test directory private. The host checks database integrity and refuses a newer schema or an existing database.
+
+**Recover in Docker.** Use an empty volume on a fresh machine. In step 2 remove the final `&&` and the entire `docker compose up -d` line before running the first four lines. Keep the new password. Do not start the site yet. Mount the backup read-only from an absolute path that the container’s node user can read.
+
+```text
+docker compose run --rm --no-deps -v /path/to/backup.sqlite:/tmp/backup.sqlite:ro site restore /tmp/backup.sqlite
+```
+
+Only once the restore succeeds, start the site. Before turning on daily runs, repeat step 3 with a fresh `run.env` for the new site. Check access and notifications. Keep the old site and backup until you have verified the new one. The local restore is covered by the [host test](../site/host/serve.test.mjs).
 
 ## Taking it away
 
