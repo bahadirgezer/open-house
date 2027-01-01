@@ -38,6 +38,9 @@ MUST = [
     ("Must be bought together with the garage: €18,000.", 18000),
     ("Can only be sold with the garage, compulsory at €18,000.", 18000),
     ("Is verplicht aan te kopen: garage € 18.000.", 18000),
+    ("Is een verplichte aankoop: garage € 18.000.", 18000),
+    ("De aankoop van de garage is verplicht: € 18.000.", 18000),
+    ("L'achat du garage est obligatoire : 18.000 €.", 18000),
 ]
 MAY = [
     ("La plaza de garaje es opcional: 18.000 €.", 18000),
@@ -70,6 +73,8 @@ UNSAID = [
     ("Ask if you have to buy the garage for €19,000.", 19000),
     ("Ask whether buying the garage is mandatory: €18,000.", 18000),
     ("Is buying the garage mandatory? €18,000.", 18000),
+    ("Is de aankoop van de garage verplicht? € 18.000.", 18000),
+    ("L'achat du garage est-il obligatoire ? 18.000 €.", 18000),
     ("The buyer may have to buy a garage (€19,000).", 19000),
     ("The buyer might have to purchase a parking space for €19,000.", 19000),
     ("Asking price: €219,000 + locked garage at €30,000.", 30000), ("Kelder + ruime garage ±16 m² (€27.000)", 27000),
