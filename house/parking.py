@@ -178,8 +178,10 @@ _UNRELATED = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?
 
 _ASKS_DUTY = re.compile(
     r"^\W*(?:(?:do|does|did|would|will)\s+(?:you|we|(?:the\s+)?(?:buyers?|purchasers?))\b"
-    r"|is\s+(?:buying|purchasing)\b)"
+    r"|is\s+(?:buying|purchasing)\b"
+    r"|(?:is|moet|dient)\s+(?:de|het|een|u|je|men)\b)"
     r"|^\s*¿"
+    r"|\b(?:est|doit|faut)-(?:il|elle|t-il|t-elle|ce\s+qu[e']?)\b"
     r"|\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b"
     r"|\b(?:pregunt\w*|consult\w*|comprob\w*|confirm\w*|verific\w*|saber)\s+si\b",
     re.I,
