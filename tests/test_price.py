@@ -279,6 +279,8 @@ def test_nobody_can_make_the_reader_crawl():
     "Garage inbegrepen in de prijs, aankoop verplicht (€ 20.000).", "Garage compris dans le prix, achat obligatoire (20.000 €).",
     "Le garage obligatoire (20.000 €) est compris dans le prix, TVA en sus.", "De prijs is inclusief de verplichte staanplaats (€ 20.000), exclusief btw.",
     "The compulsory garage (€20,000), cellar and storage are included in the price.", "De verplichte garage (€ 20.000) en kelder zijn inbegrepen in de prijs.",
+    "The compulsory garage of €20,000 is included in the price, no extra costs.",
+    "The compulsory garage of €20,000 is included in the price, without extra costs.",
 ])
 def test_a_garage_in_the_price_adds_nothing_whatever_is_said_of_the_tax_or_the_purchase(text):
     assert sum(t["price"] for t in price.on_top(text, 300_000) if not t.get("held")) == 0

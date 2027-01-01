@@ -368,7 +368,7 @@ _DENIES = re.compile(rf"\b(?:not|niet|pas|non|{_SPANISH_NO}|sin|geen|nicht|excl\
 _TAX = r"(?:b\.?t\.?w|t\.?v\.?a|v\.?a\.?t)\b\.?"
 _OF_TAX = re.compile(rf"(?:\+|\b(?:plus|excl\w*|incl\w*|hors|zonder|without|y compris)\b\.?)\s*(?:\d{{1,2}}\s?%\s*(?:de\s+)?)?{_TAX}"
                      rf"|\b{_TAX}\s+(?:(?:is|est|not|niet|non|pas)\s+){{0,2}}(?:incl\w*|inbegrepen|compris\w*|excl\w*|en sus|en plus|extra|bovenop|on top)\b", re.I)
-_ON_TOP = re.compile(rf"\+\s*{_MONEY}?\s*\d|\bextra\b|\badditional\b|bovenop|on top\b|en plus\b|en sus\b|suppl[ée]ment|meerprijs|toeslag|zzgl|zusätzlich", re.I)
+_ON_TOP = re.compile(rf"\+\s*{_MONEY}?\s*\d|(?<!\bno )(?<!\bwithout )\bextra\b|\badditional\b|bovenop|on top\b|en plus\b|en sus\b|suppl[ée]ment|meerprijs|toeslag|zzgl|zusätzlich", re.I)
 # A list can continue after a comma. A separate sale has terms of its own.
 _NEXT = re.compile(r"(?:[,;]\s*(?:(?:and|but|while|en|maar|terwijl|et|mais|und|aber)\s+)?|\b(?:and|but|while|en|maar|terwijl|et|mais|und|aber)\s+)(?=(?:the|an?|de|het|een|le|la|les|une?|der|die|das)\s|l['’])", re.I)
 _BY_ITSELF = re.compile(
