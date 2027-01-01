@@ -82,6 +82,7 @@ def test_two_postcodes_that_differ_in_their_letters_are_two_places(codes, homes)
     "The mandatory garage costs between €19,000 and €25,000.",
     "Verplichte garage vanaf € 19.000.",
     "Le garage obligatoire coûte entre 19.000 € et 25.000 €.",
+    "Der Stellplatz muss ab 19.000 € mitgekauft werden.",
 ])
 def test_a_variable_price_has_no_fixed_total(text):
     from house.grade import to_pay

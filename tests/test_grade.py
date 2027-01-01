@@ -196,7 +196,16 @@ def test_wishes_in_another_language_are_answered_in_it():
     ({"price": "£342,000", "text": "The parking space must be bought with the flat for £19,000."}, (None, [])),
     ({"price": 342000, "currency": "USD", "text": "The parking space must be bought with the flat for €19,000."}, (None, [])),
     ({"price": 342000, "text": "The parking space must be bought with the flat for 19,000 USD, about €17,000."}, (None, [])),
-    ({"price": 342000, "text": "Der Stellplatz ist verplicht und muss mit der Wohnung für €19,000 gekauft werden."}, (None, [])),      # not a language that our patterns were made for
+    ({"price": 342000, "text": "Der Stellplatz ist verplicht und muss mit der Wohnung für €19,000 gekauft werden."}, (361000, ["the parking space for €19,000"])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig und hat einen Balkon. Der Stellplatz muss für 19.000 € mitgekauft werden."}, (361000, ["the parking space for €19,000"])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig und hat einen Balkon. Der Stellplatz muss für 19.000 € mitgekauft werden. Der Keller muss für 6.000 € gekauft werden."}, (367000, ["the parking space for €19,000", "the store room for €6,000"])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig und hat einen Balkon. Der Stellplatz ist optional für 19.000 € erhältlich."}, (342000, [])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig und hat einen Balkon. Der Stellplatz muss ab 19.000 € mitgekauft werden."}, (None, [])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig, ab 342.000 €. Der Stellplatz muss für 19.000 € mitgekauft werden."}, (None, [])),
+    ({"price": "Preis auf Anfrage", "description": "Die Wohnung ist hell und ruhig und hat einen Balkon. Der Stellplatz muss für 19.000 € mitgekauft werden."}, (None, [])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig, hat einen Balkon und Kabel. Der Stellplatz ist überdacht und muss für 19.000 € mitgekauft werden. Wir haben 19.000 € veranschlagt."}, (361000, ["the parking space for €19,000"])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig und wir haben 342.000 € angegeben. Der Stellplatz muss für 19.000 € mitgekauft werden."}, (361000, ["the parking space for €19,000"])),
+    ({"price": "342.000 €", "description": "Die Wohnung ist hell und ruhig. Pflichtstellplatz: abde 19.000 €."}, (361000, ["the parking space for €19,000"])),
     ({"price": "€ 300.000 - € 350.000", "text": "The parking space must be bought with the flat for €19,000."}, (None, [])),
     ({"price": "€ 389.000 k.k.", "text": "Mooi"}, (389000, [])),
     *(({"price": price, "text": "The parking space must be bought with the flat for €19,000."}, (None, [])) for price in (
