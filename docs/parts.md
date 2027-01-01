@@ -140,7 +140,7 @@ print(homes[3].answer)
 - Asked again, a home can get another score. I asked about these five four times: no verdict changed, one score moved by 10 points and the others by 6 at most.
 - The question is [the skill’s prompt](../plugins/open-house/skills/open-house/prompt.md), word for word. The [tests](tests.md) include 12 international examples using text and a separate set of 89 Belgian homes with photos. The command itself reads text only.
 - It adds [local notes](notes-sources.md) for Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. Where it has no notes, it goes by what the model knows. With `--notes FILE` every home gets your own notes in place of ours.
-- `to_pay` is worked out only for ads in Dutch, French or English whose price is one amount in euros. “From €350,000” gets no sum, and nor does a parking space at “€19,000 to €25,000”. The garage flat’s ad gives no price for the garage, so it isn’t in the sum.
+- `to_pay` is worked out only for ads in Dutch, French, German or English whose price is one amount in euros. “From €350,000” gets no sum, and nor does a parking space at “€19,000 to €25,000”. The garage flat’s ad gives no price for the garage, so it isn’t in the sum.
 - An ad can hold words that are meant for the AI. The model gets no tools, so it can’t do anything with them, but they could still change its verdict.
 - Your listings and wishes go to the company that runs the model.
 - I tried it on a Mac, with Claude Code 2.1.358.
