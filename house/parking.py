@@ -73,9 +73,9 @@ def _of_this_home(sentence: str) -> str:
     if not _SOLD.search(sentence):
         sentence = _NEAR_BY.sub(" ", sentence)
     return _NOT.sub(" ", sentence)
-_GARAGE = re.compile(r"\bgarage(?!deur|poort|weg)\w*|\bautobox\w*|\b(?:closed|locked|lock-?up|enclosed|gesloten|afgesloten) box|\b(?:auto)?box(?:en|es|ing)?\b(?=[^.]{0,40}(?:€|\d{2}[., ]?000|auto|wagen|voiture|\bcar\b|garage|ferm[ée]))|\bbox ferm[ée]\w*|\binpandige garage", re.I)
+_GARAGE = re.compile(r"\bgarage(?!deur|poort|weg)\w*|\bgaraje\w*|\bautobox\w*|\b(?:closed|locked|lock-?up|enclosed|gesloten|afgesloten) box|\b(?:auto)?box(?:en|es|ing)?\b(?=[^.]{0,40}(?:€|\d{2}[., ]?000|auto|wagen|voiture|\bcar\b|garage|ferm[ée]))|\bbox ferm[ée]\w*|\binpandige garage", re.I)
 _PLACE = re.compile(
-    r"\bcars?\b[^.;]{0,40}\bplace under the building\b|garage|\b(?:auto)?box(?:en|es|ing)?\b(?=[^.]{0,40}(?:€|\d{2}[., ]?000|auto|wagen|voiture|\bcar\b|ferm[ée]))|\b(?:closed|locked|lock-?up|enclosed|gesloten|afgesloten) box|\bbox ferm[ée]|\bautobox|parkeerruimte|(?:auto)?sta(?:an|nd)plaats|autostalplaats|stalplaats|parkeerplaats|parkeerplek|parkeerkelder|\bparking\b(?!\s+(?:kan|is|in)\s+(?:de\s+)?(?:straat|buurt))|\bparkings\b"
+    r"\bcars?\b[^.;]{0,40}\bplace under the building\b|garage|garaje|plazas?\s+de\s+aparcamiento|\b(?:auto)?box(?:en|es|ing)?\b(?=[^.]{0,40}(?:€|\d{2}[., ]?000|auto|wagen|voiture|\bcar\b|ferm[ée]))|\b(?:closed|locked|lock-?up|enclosed|gesloten|afgesloten) box|\bbox ferm[ée]|\bautobox|parkeerruimte|(?:auto)?sta(?:an|nd)plaats|autostalplaats|stalplaats|parkeerplaats|parkeerplek|parkeerkelder|\bparking\b(?!\s+(?:kan|is|in)\s+(?:de\s+)?(?:straat|buurt))|\bparkings\b"
     r"|emplacements?\s+(?:de\s+|pour\s+)?(?:parking|voiture|stationnement|garage)|emplacements?\s+(?:int[ée]rieur|ext[ée]rieur|couvert|ferm[ée])\w*|places?\s+de\s+(?:parking|stationnement|parc)"
     r"|\bstalls?\b|(?:tiefgaragen|außen|aussen|pkw[- ]?)?stellpl(?:atz|ätze?)\b|parking\s+(?:space|spot|place|bay|stall)s?|car\s?ports?|car\s?park\b|\boprit\b|\bdriveway\b|\ball[ée]e\s+(?:de\s+garage|carrossable|privative)|parkeergelegenheid|parkeermogelijkhe|parkingspace|autolift"
     r"|(?:plaats|ruimte)\s+(?:voor|om)\s+(?:\w+\s+){0,2}(?:auto|wagen)|plaats\s+voor\s+\d\s+wagens", re.I)
@@ -95,7 +95,7 @@ _NO = re.compile(
     r"|beschikt niet over (?:(?!maar|wel|doch)\w+ ){0,5}?(?:garage|parking|parkeerplaats|autostaanplaats|staanplaats)|\b(?:geen|has no|have no|no|without|zonder) (?:(?!but|maar|wel)\w+ ){1,3}?(?:or|of|noch|ni) (?:an? |een )?(?:private |eigen |own |priv[ée]\w* )?(?:garage|parking|parkeerplaats|autostaanplaats|staanplaats)"
     r"|niet bij (?:het|de|dit|deze) \w+ (?:be)?hoor\w*|(?:be)?hoort niet (?:bij|tot)|does not belong to (?:the|this)|(?:garage|parking|parkeerplaats|autostaanplaats|staanplaats)\w* (?:is |zijn )?niet (?:aanwezig|voorzien)|geen (?:vaste )?(?:parkeerplaats|staanplaats|autostaanplaats) (?:of|noch)|(?:garage|parking) ?: ?(?:neen|nee|geen|non|no|/|0)\b(?!\.? ?\d)|geen (?:on)?deel (?:uit )?van de verkoop\b", re.I)
 # The denial that comes after the thing: "een garage is er niet", "un garage, il n'y en a pas"; and places that are nobody's to buy: "aparte loten, en geen daarvan wordt verkocht".
-_A_THING = r"(?:stall|stellplatz|garage|\bbox|parking|parkeerplaats|staanplaats|plaats voor (?:de|een|uw|je) (?:auto|wagen)|emplacement|place de parking|parking (?:space|place|spot)|carport)"
+_A_THING = r"(?:stall|stellplatz|garage|garaje|\bbox|parking|parkeerplaats|staanplaats|plaats voor (?:de|een|uw|je) (?:auto|wagen)|emplacement|place de parking|parking (?:space|place|spot)|carport)"
 _NONE_AFTER = re.compile(
     rf"{_A_THING}\w*\s?[,:]?\s?(?:of (?:\w+\s){{1,2}})?(?:is|zijn|hoort|horen|zit|zitten) er (?:\w+\s){{0,3}}?niet(?: bij)?(?=\s*(?:[,.;!?()]|$|\b(?:en|maar|doch|wel)\b))|{_A_THING}\w*[^.;€]{{0,20}}?\s?\bontbre(?:ekt|ken)\b"
     rf"|{_A_THING}\w*\s?(?::|(?:is|zijn))\s?(?:\w+\s)?niet (?:aanwezig|voorzien|beschikbaar)\b"
@@ -115,11 +115,11 @@ _EXTRA = re.compile(
     r"|afzonderlijk|apart (?:te koop|verkrijgbaar|aan)|verkrijgbaar|aangeboden voor|beschikbaar (?:voor|aan|tegen|mits)|meerprijs|niet inbegrepen|niet in de prijs|bijkomend(?!e? (?:troef|troeven|pluspunt|voordeel|meerwaarde|comfort))|\bmits\b"
     r"|suppl[ée]ment|d['’]acqu[ée]rir|d['’]acheter|à acqu[ée]rir|à acheter|achat (?:d|possible)|acquisition|non compris|non inclus|pas compris|ne comprend pas|en sus|disponible (?:pour|à|au)|à vendre|possibilit[ée] (?:d|garage|parking)|hors prix"
     r"|(?:for|to) (?:purchase|buy)|be (?:purchased|bought|acquired)|for sale|available (?:for|at|as|separately)|in addition\b(?!,| to)|(?:is|are) also possible|additional (?:cost|fee|price|charge|€|\d)|(?:at )?extra (?:cost|charge)|not included|separately|sold apart|possibilit(?:y|ies) (?:of|to|garage|parking)"
-    r"|\brequired\b|verpflicht|pflichtstellplatz|verplicht|obligatorisch|obligatoire|obligation (?:d['’]achat|to (?:buy|purchase))|mandator(?:y|ily)|compulsor(?:y|ily)|must be (?:purchased|bought)"
+    r"|\brequired\b|verpflicht|pflichtstellplatz|verplicht|obligatorisch|obligatoire|obligatori[oa]s?|opcional(?:es)?|no (?:est[aá] )?incluid[oa]s?|obligation (?:d['’]achat|to (?:buy|purchase))|mandator(?:y|ily)|compulsor(?:y|ily)|must be (?:purchased|bought)"
     r"|\bte huur\b|\bhuren\b|\bverhuurd\b|\blouer\b|\ben location\b|\b(?:to|for) rent\b|\brent(?:ed|al)\b|\( ?\+|\+ ?€|\+ ?\d|\+/- ?\d\d ?\d{3}", re.I)
-_OF_ITS_OWN = re.compile(r"inbegrepen|inclusief(?!\s+(?:de\s+|alle\s+)?(?:gemeenschappelijke\s+)?(?:kosten|lasten|charges))|\bincl\b|\bincluded\b|\bcompris(?:es?)?\b|\binclus(?:es?)?\b|in de (?:vraag|verkoop|aankoop)?prijs|dans le prix|in the price|hoort bij|horen bij"
-                         r"|(?:price|prijs|prix|€)[^;]{0,24}\b(?:including|met inbegrip van|y compris|incluant)\b|(?:price|prijs|prix)\b[^.;€]{0,40}\b(?:includes?|omvat|bevat|inclut|comprend)\b", re.I)
-_NOT_INCLUDED = re.compile(r"nicht (?:im (?:kauf)?preis )?(?:enthalten|inbegriffen)|niet (?:\w+ )?inbegrepen|niet in de|not included|(?:non|pas) (?:compris|inclus)|exclusief|\bexcl\b", re.I)
+_OF_ITS_OWN = re.compile(r"inbegrepen|inclusief(?!\s+(?:de\s+|alle\s+)?(?:gemeenschappelijke\s+)?(?:kosten|lasten|charges))|\bincl\b|\bincluded\b|\bcompris(?:es?)?\b|\binclus(?:es?)?\b|\bincluid[oa]s?\b|in de (?:vraag|verkoop|aankoop)?prijs|dans le prix|in the price|en el precio|hoort bij|horen bij"
+                         r"|(?:price|prijs|prix|precio|€)[^;]{0,24}\b(?:including|met inbegrip van|y compris|incluant|incluyendo)\b|(?:price|prijs|prix|precio)\b[^.;€]{0,40}\b(?:includes?|omvat|bevat|inclut|comprend|incluye)\b", re.I)
+_NOT_INCLUDED = re.compile(r"nicht (?:im (?:kauf)?preis )?(?:enthalten|inbegriffen)|niet (?:\w+ )?inbegrepen|niet in de|not included|(?:non|pas) (?:compris|inclus)|no (?:est[aá] )?incluid[oa]s?|exclusief|\bexcl\b", re.I)
 # The home's own price, which says nothing of its garage: "woning met garage te koop aan € 312.000".
 _THE_HOME = re.compile(r"(?:te koop|à vendre|for sale|(?:vraag|richt|start)?prijs|price|prix)[^.;]{0,30}?€?\s?\d{3}[.,\s\u00a0]\d{3}(?!\d)\s?€?", re.I)
 _OTHER_MONEY = r"(?:[$£]|\b(?:USD|GBP|CAD|AUD|NZD|CHF)\b)"
@@ -146,14 +146,14 @@ _ON = r"(?:[^.;]|(?<=\d)\.(?=\d))"   # Stay in the sentence past an amount such 
 _NO_WORD = r"(?:nicht|niet|geen|geenszins|allerminst|nooit|not|no|never|without|zonder|non|pas|sans|aucune?|nullement|\w+n['’]t)"
 _NOT_MUST = re.compile(
     rf"\b{_NO_WORD} (?:also )?have to (?:also )?(?:buy|purchase)\b|"
-    rf"\b{_NO_WORD}[\s-]+(?!(?:\w+\s+)?(?:includ|inclus|inbegrepen|compris)|(?:de|het|the|les?|la)\s)(?:\w+\s+){{0,3}}?(?:verplicht\w*|\w*verplichting\w*|obligat\w*|mandatory|compulsory|required|verbindlich\w*|zwingend\w*)"
+    rf"\b{_NO_WORD}[\s-]+(?!(?:\w+\s+)?(?:includ|inclus|inclui|incluy|inbegrepen|compris)|(?:de|het|the|les?|la)\s)(?:\w+\s+){{0,3}}?(?:verplicht\w*|\w*verplichting\w*|obligat\w*|mandatory|compulsory|required|verbindlich\w*|zwingend\w*)"
     rf"|\b(?:dient|dienen|moet|moeten|hoeft|hoeven|doit|does|do|need|needs|muss|müssen)\s+(?:(?:\w+|€|[\d.,]+\d)\s+){{0,5}}?(?:niet|not|pas|nicht)\b{_ON}{{0,60}}?(?:aangekocht|gekocht|afgenomen|bijgekocht|gekauft|bought|purchased|acquired|taken|achet[ée]\w*|acquis\w*)"
     rf"|\b\w+n['’]t\b{_ON}{{0,60}}?(?:bought|purchased|acquired|taken)|\bniet\s+(?:\w+\s+){{0,2}}?(?:aangekocht|gekocht|afgenomen|bijgekocht) (?:moet|moeten|dient|dienen)\b"
     r"|verplicht\w*\s+(?:\w+\s+)?(?:asbest|attest|epc|keuring|certifica|verzeker|bijdrage|syndic|renovatie)\w*|(?:mandatory|compulsory)\s+(?:\w+\s+)?(?:insurance|inspection|certificate|service|contribution)\w*", re.I)
 _MUST = re.compile(
     r"\bacquisto del garage è obbligatorio\b|"
     r"\bcompra da garagem é obrigatória\b|"
-    rf"\bverplicht\w*|verpflicht\w*|pflichtstellplatz|aankoopverplichting|obligatoire\w*|obligator(?:y|ily|isch\w*)|\b(?:verbindlich|zwingend)\w*|\bm(?:uss|üssen)\b{_ON}{{0,60}}\b(?:mit)?gekauft werden|obligation (?:to (?:buy|purchase)|d['’]achat)|mandator(?:y|ily)|compulsor(?:y|ily)|\brequired\b|\brequires?\b[^.;]{{0,20}}\bpurchase"
+    rf"\bverplicht\w*|verpflicht\w*|pflichtstellplatz|aankoopverplichting|obligatoire\w*|obligator(?:y|ily|isch\w*|i[oa]s?)|\b(?:verbindlich|zwingend)\w*|\bm(?:uss|üssen)\b{_ON}{{0,60}}\b(?:mit)?gekauft werden|obligation (?:to (?:buy|purchase)|d['’]achat)|mandator(?:y|ily)|compulsor(?:y|ily)|\brequired\b|\brequires?\b[^.;]{{0,20}}\bpurchase"
     # Match a direct statement, leaving questions and "may have to buy" undecided.
     r"|(?:^|:\s*)(?:you (?:will )?have|(?:the )?(?:buyer|purchaser) (?:has|will have)|(?:the )?(?:buyers|purchasers) (?:will )?have) to (?:also )?(?:buy|purchase)\b"
     r"|(?:^|:\s*)(?:u moet (?:ook )?(?:de|een) (?:garage(?:box)?|staanplaats|parkeerplaats) (?:bij)?kopen|vous devez (?:aussi )?acheter (?:le|la|un|une) (?:garage|parking|place de parking))\b"
@@ -164,20 +164,24 @@ _NOT_OPTIONAL = (r"(?:not|isn['’]t|aren['’]t|non|no means|niet|pas|geenszins
                  r"(?:(?:at all|really|entirely|strictly|volledig|du tout|wirklich)\s+)?(?:optional\w*|optione\w*|optionnel\w*|facultati\w*|vrijblijvend|freiwillig)\b|pas en option\b")
 _NOT_MAY = re.compile(rf"\b(?:{_NOT_OPTIONAL})", re.I)
 _SOLD_WITH = re.compile(r"\bvendue?s? avec|\bverkocht met|\bsold (?:together )?with\b|\bsold together|samen (?:met (?:het|de) \w+ )?verkocht", re.I)
-_MAY = re.compile(r"\bacquisto del garage (?:è opzionale|non è obbligatorio)\b|\bcompra da garagem (?:é opcional|não é obrigatória)\b|optione\w*|\boption(?:al|nel)\w*|\bopti(?:on|e)s?\b|facultati\w*|freiwillig|auf wunsch|erhältlich|wahlweise|vrijblijvend|desgewenst|eventueel|mogelijkheid|\bmogelijk\b|possib\w*|\bkan\b|\bkunnen\b|\bkunt\b|\bcan\b|\bpeut\b|pouvez|available|beschikbaar"
+_MAY = re.compile(r"\bacquisto del garage (?:è opzionale|non è obbligatorio)\b|\bcompra da garagem (?:é opcional|não é obrigatória)\b|optione\w*|\boption(?:al|nel)\w*|\bopcional(?:es)?\b|\bopti(?:on|e)s?\b|facultati\w*|freiwillig|auf wunsch|erhältlich|wahlweise|vrijblijvend|desgewenst|eventueel|mogelijkheid|\bmogelijk\b|possib\w*|\bkan\b|\bkunnen\b|\bkunt\b|\bcan\b|\bpeut\b|pouvez|available|beschikbaar"
                   r"|verkrijgbaar|disponible|\bte koop\b|for sale|à vendre|aan te kopen|if (?:you )?(?:wish|desired)|si souhaité", re.I)
 
 
 # A viewing requirement says nothing about whether a parking space is sold with a home.
 _UNRELATED = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?|viewings?|registration|proof of funds) (?:(?:is|are) )?required\b"
                         r"|\brequired (?:references?|deposits?|appointments?|reservations?|viewings?|registration|proof of funds)\b"
-                        r"|\b(?:afspraak|bezichtiging|bezoek|reservatie) (?:is )?verplicht\b|\b(?:rendez-vous|visite|réservation) (?:est )?obligatoire\b", re.I)
+                        r"|\b(?:afspraak|bezichtiging|bezoek|reservatie) (?:is )?verplicht\b|\b(?:rendez-vous|visite|réservation) (?:est )?obligatoire\b"
+                        r"|\b(?:certificado|seguro|inspecci[oó]n|cita|visita|reserva|fianza|dep[oó]sito|registro|cuota|contribuci[oó]n)(?:\s+(?!garaje|plaza|aparcamiento|parking)\w+){0,3}\s+(?:es\s+)?obligatori[ao]s?\b"
+                        r"|\bobligatori[ao]s?\s+(?:(?:el|la|un|una)\s+)?(?:certificado|seguro|inspecci[oó]n|cita|visita|reserva|fianza|dep[oó]sito|registro|cuota|contribuci[oó]n)\b", re.I)
 
 
 _ASKS_DUTY = re.compile(
     r"^\W*(?:(?:do|does|did|would|will)\s+(?:you|we|(?:the\s+)?(?:buyers?|purchasers?))\b"
     r"|is\s+(?:buying|purchasing)\b)"
-    r"|\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b",
+    r"|^\s*¿"
+    r"|\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b"
+    r"|\b(?:pregunt\w*|consult\w*|comprob\w*|confirm\w*|verific\w*|saber)\s+si\b",
     re.I,
 )
 
@@ -345,20 +349,21 @@ def held(text: str, box: int | None, price: int) -> bool:
 
 
 # What the asking price includes though it has to be bought: "including the compulsory parking space of €19,000", "the compulsory garage is included".
-_DUTY = rf"(?:compulsory|mandatory|required|obligatory|must be (?:bought|purchased|taken)|verplicht\w*|obligatoires?|obligatorisch\w*|verpflicht\w*|pflichtstellplatz|verbindlich\w*|zwingend\w*|{_NOT_OPTIONAL})\b"
-_INCLUDED = r"(?:included|inbegrepen|compris(?:es?)?|inclus(?:es?)?|enthalten|inbegriffen)"
-_SO_FAR = rf"(?:(?!\b(?:not|niet|pas|non|geen|nicht|{_DUTY})\b|n['’]t\b|,\s*(?:(?:de|een|the|an?|la|une)\s+)?(?:{_STORE.pattern}|{_FURNITURE.pattern})\s+(?:(?:is|est)\s+)?{_INCLUDED})[^;])"
+_DUTY = rf"(?:compulsory|mandatory|required|obligatory|must be (?:bought|purchased|taken)|verplicht\w*|obligatoires?|obligatorisch\w*|obligatori[oa]s?|verpflicht\w*|pflichtstellplatz|verbindlich\w*|zwingend\w*|{_NOT_OPTIONAL})\b"
+_INCLUDED = r"(?:included|inbegrepen|compris(?:es?)?|inclus(?:es?)?|incluid[oa]s?|enthalten|inbegriffen)"
+_SPANISH_NO = r"no\s+(?:(?:est[aá]n?|se|es|son|as[ií]|el|la|los|las|un|una)\b|inclui\w+|incluy\w+|comprend\w+)"
+_SO_FAR = rf"(?:(?!\b(?:not|niet|pas|non|{_SPANISH_NO}|geen|nicht|{_DUTY})\b|n['’]t\b|,\s*(?:(?:de|een|the|an?|la|une)\s+)?(?:{_STORE.pattern}|{_FURNITURE.pattern})\s+(?:(?:is|est)\s+)?{_INCLUDED})[^;])"
 _HOLDS = re.compile(
     r"\bacquisto del garage è obbligatorio[^;]{0,40}?\binclus[oi] nel prezzo\b|"
-    r"(?<!not )(?<!n't )(?<!n’t )(?<!niet )(?<!non )\b(?:including|includes?|inclusief|incl\.?|met inbegrip van|omvat|bevat|y compris|incluant|inclut|comprend|enthält|inklusive)\s+(?!pas\b|niet\b|not\b|nicht\b)"
-    rf"(?:(?:an?|the|de|het|een|le|la|une?|der|die|den|das)\s+|l['’])?(?:(?:\w+\s+){{0,3}}?{_DUTY}|(?:\w+\s+){{0,2}}?(?:{_MONEY}\s?{_NUMBER}\s+)?{_A_THING}\w*{_SO_FAR}{{0,40}}?\b{_DUTY})"
-    rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:is|are|both|zijn|beide|est|sont|tous|toutes|ist|sind)\s+(?:(?!not|niet|pas|non|nicht)\w+\s+){{0,3}}?{_INCLUDED}\b"
-    rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:{_INCLUDED}|incl\.?|begrepen|already|al|déjà)\s+(?:in|dans)\s+(?:(?:the|de|het|le)\s+)?(?:(?:asking|sale)\s+|vraag|verkoop)?(?:price|prijs|prix)\b"
+    r"(?<!not )(?<!n't )(?<!n’t )(?<!niet )(?<!non )(?<!no )\b(?:including|includes?|inclusief|incl\.?|met inbegrip van|omvat|bevat|y compris|incluant|inclut|comprend|incluye|incluyendo|enthält|inklusive)\s+(?!pas\b|niet\b|not\b|nicht\b)"
+    rf"(?:(?:an?|the|de|het|een|le|la|el|une?|der|die|den|das)\s+|l['’])?(?:(?:\w+\s+){{0,3}}?{_DUTY}|(?:\w+\s+){{0,2}}?(?:{_MONEY}\s?{_NUMBER}\s+)?{_A_THING}\w*{_SO_FAR}{{0,40}}?\b{_DUTY})"
+    rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:is|are|both|zijn|beide|est|sont|tous|toutes|ist|sind|es|est[aá]n?|son)\s+(?:(?!not|niet|pas|non|no|nicht)\w+\s+){{0,3}}?{_INCLUDED}\b"
+    rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:{_INCLUDED}|incl\.?|begrepen|already|al|déjà|ya)\s+(?:in|dans|en)\s+(?:(?:the|de|het|le|el)\s+)?(?:(?:asking|sale)\s+|vraag|verkoop)?(?:price|prijs|prix|precio)\b"
     rf"|(?<!not )\bincluded\s+(?:in the (?:asking )?price\s+)?and (?:is |are )?{_DUTY}"
     rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\bim (?:kauf)?preis {_INCLUDED}\b"
     rf"|{_A_THING}\w*{_SO_FAR}{{0,40}}?\b{_INCLUDED}\b{_SO_FAR}{{0,30}}?\b(?:purchase|aankoop|achat)\s+(?:is\s+|est\s+)?{_DUTY}"
     rf"|\b(?:in the (?:asking )?price|in de (?:vraag|verkoop)?prijs|dans le prix|im (?:kauf)?preis)\b{_SO_FAR}{{0,60}}?\b{_DUTY}{_SO_FAR}{{0,60}}?\b{_INCLUDED}\b", re.I)
-_DENIES = re.compile(r"\b(?:not|niet|pas|non|geen|nicht|excl\w*|without|zonder|sans|ohne)\b", re.I)
+_DENIES = re.compile(rf"\b(?:not|niet|pas|non|{_SPANISH_NO}|sin|geen|nicht|excl\w*|without|zonder|sans|ohne)\b", re.I)
 # What is said of the tax says nothing of the garage: "+ 21% VAT", "TVA en sus", "(VAT is included)".
 _TAX = r"(?:b\.?t\.?w|t\.?v\.?a|v\.?a\.?t)\b\.?"
 _OF_TAX = re.compile(rf"(?:\+|\b(?:plus|excl\w*|incl\w*|hors|zonder|without|y compris)\b\.?)\s*(?:\d{{1,2}}\s?%\s*(?:de\s+)?)?{_TAX}"
