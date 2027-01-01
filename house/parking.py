@@ -24,7 +24,7 @@ def best(places: list[dict]) -> dict | None:
 # Split joined lines too, but keep amounts and abbreviations together.
 _SHORT = re.compile(r"\b(nr|n°|no|ca|incl|excl|max|min|env|opp|app|resp|bv|nrs|m)\.\s*", re.I)
 _FROM = re.compile(r"\bv\.\s?a\.(?=\s*(?:€|eur\b|\d))", re.I)          # "v.a. € 19.000" is "vanaf € 19.000"
-_SENTENCE = re.compile(r"(?<!\d)[.!?;](?!\d)|(?<=\d)[.!?;](?=\s+[A-ZÀ-Ý])|\n+|[•·▪✔✓●■]|\s[-–]\s(?=[A-ZÀ-Ý])|(?<=[a-zà-ÿ])(?=[A-ZÀ-Ý][a-zà-ÿ]{2})")
+_SENTENCE = re.compile(r"(?<!\d)[.!;](?!\d)|(?<=\d)[.!;](?=\s+[A-ZÀ-Ý])|(?<=[^\d]\?)(?!\d)|(?<=\d\?)(?=\s+[A-ZÀ-Ý])|\n+|[•·▪✔✓●■]|\s[-–]\s(?=[A-ZÀ-Ý])|(?<=[a-zà-ÿ])(?=[A-ZÀ-Ý][a-zà-ÿ]{2})")
 # What is no place for this home's car: one for bicycles, the street's, one near by, and roads.
 _NOT = re.compile(
     r"\b(?:shower|market|horse|bike|bicycle|visitor|guest) stalls?\b|"
@@ -174,30 +174,46 @@ _UNRELATED = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?
                         r"|\b(?:afspraak|bezichtiging|bezoek|reservatie) (?:is )?verplicht\b|\b(?:rendez-vous|visite|réservation) (?:est )?obligatoire\b"
                         r"|\b(?:certificado|seguro|inspecci[oó]n|cita|visita|reserva|fianza|dep[oó]sito|registro|cuota|contribuci[oó]n)(?:\s+(?!garaje|plaza|aparcamiento|parking)\w+){0,3}\s+(?:es\s+)?obligatori[ao]s?\b"
                         r"|\bobligatori[ao]s?\s+(?:(?:el|la|un|una)\s+)?(?:certificado|seguro|inspecci[oó]n|cita|visita|reserva|fianza|dep[oó]sito|registro|cuota|contribuci[oó]n)\b", re.I)
+# More of them, in a sentence that doesn't tie the space to the home: "sold only with the garage, 24 hours' notice required" keeps its duty.
+_UNRELATED_TOO = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?|bookings?|viewings?|registration|proof of funds|notice) (?:by appointment )?(?:(?:is|are) )?(?:required|mandatory|compulsory)\b|\bpermits? (?:is|are) (?:required|mandatory|compulsory)\b"
+                            r"|\b(?:if|where|when)\s+(?:(?:an?|the|any)\s+(?:\w+\s+){1,3}?(?:is\s+)?)?required\b", re.I)
+_TIED = re.compile(r"\bonly\b|\btogether\b|\bjoint(?:ly)?\b|\bcombined\b|\bpackage\b|\bbundled?\b|\b(?:one|single|same) (?:lot|sale|unit|deed|transaction|purchase)\b|\bcondition\w*|\bsubject to\b|\bcomes? with\b|\bsold with\b|\balong with\b|\bwithout the\b", re.I)
 
 
+def _about_the_space(sentence: str) -> str:
+    """The sentence without duties that have nothing to do with the space."""
+    sentence = _UNRELATED.sub(" ", sentence)
+    return sentence if _TIED.search(sentence) else _UNRELATED_TOO.sub(" ", sentence)
+
+
+# Only a question about the duty itself: "is de aankoop van de garage verplicht?", and not "is the garage, a compulsory purchase, heated?".
+# What the rest of the sentence says still counts: "the garage is mandatory, ask if financing is available".
 _ASKS_DUTY = re.compile(
-    r"^\W*(?:(?:do|does|did|would|will)\s+(?:you|we|(?:the\s+)?(?:buyers?|purchasers?))\b"
-    r"|is\s+(?:buying|purchasing)\b"
-    r"|(?:is\s+(?:de|het|u|je|men|een(?!\s+verplicht\w*))|(?:moet|dient)\s+(?:de|het|een|u|je|men))\b)"
-    r"|^\s*¿"
-    r"|\b(?:est|doit|faut)-(?:il|elle|t-il|t-elle|ce\s+qu[e']?)\b"
-    r"|\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b"
-    r"|\b(?:pregunt\w*|consult\w*|comprob\w*|confirm\w*|verific\w*|saber)\s+si\b",
+    r"(?:^|:\s)\W*(?:(?:do|does|did|would|will)\s+(?:you|we|(?:the\s+)?(?:buyers?|purchasers?))|is\s+(?:buying|purchasing))\b[^?]*\?"
+    r"|¿[^?]*\?"
+    r"|(?:^|:\s)\W*is\s+(?:(?:het|u|je|men)\s+verplicht\b[^?]*|[^?]*\bverplicht(?:e\s+aankoop|ing)?(?:\s+of\s+\w+)?\s*)\?"
+    r"|(?:^|:\s)\W*(?:moet|moeten|dient|dienen)\s[^?]*\b(?:aan|bij)?(?:kopen|gekocht)(?:\s+worden)?(?:\s+voor\b[^?]{0,20})?\s*\?"
+    r"|\best-(?:il|elle)\s+(?:\w+\s+)?obligatoire\b[^?]*\?|\best-ce\s+qu[e'’][^?]*\bobligatoire\s*\?"
+    r"|\b(?:faut|doit)-(?:il|elle|on)\s+(?:\w+\s+){0,2}?(?:acheter|acquérir)\b[^?]*\?"
+    r"|(?:\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b"
+    r"|\b(?:pregunt\w*|consult\w*|comprob\w*|confirm\w*|verific\w*|saber)\s+si\b)"
+    r"(?:(?!,\s*(?:the|an?|de|het|la|el|le)\b)[^;:])*",
     re.I,
 )
 
 
 def owed(sentence: str) -> bool:
     """Whether a sentence says in so many words that something must be bought."""
-    if _ASKS_DUTY.search(sentence):
-        return False
-    return bool(_NOT_MAY.search(sentence) or _MUST.search(_NOT_MUST.sub(" ", _UNRELATED.sub(" ", sentence))))
+    rest = _ASKS_DUTY.sub(" ", sentence)
+    if rest != sentence:            # Beside a question only the part that names the space counts: "photo ID is mandatory, let us know if you want to see the garage".
+        parts = (p for p in re.split(r"[,(](?!\d)|;|\s[-–]\s", rest) if _PLACE.search(p) or _STORE.search(p))
+        sentence = re.sub(r"\brequired\b(?!\s+(?:purchase|to\s+(?:be\s+)?(?:buy|purchase|bought)))", " ", ", ".join(parts), flags=re.I)
+    return bool(_NOT_MAY.search(sentence) or _MUST.search(_NOT_MUST.sub(" ", _about_the_space(sentence))))
 
 
 def must(sentence: str) -> bool | None:
     """Return True for compulsory, False for optional and None if unclear. What is called both is compulsory."""
-    sentence = _UNRELATED.sub(" ", sentence)
+    sentence = _about_the_space(sentence)
     may = bool(_NOT_MUST.search(sentence) or _MAY.search(sentence))
     if owed(sentence) or _SOLD_WITH.search(sentence) and not may:
         return True
@@ -205,7 +221,7 @@ def must(sentence: str) -> bool | None:
 
 
 # Separate purchases from rent, charges, funds, taxes and repairs.
-_STORE = re.compile(r"\w*berging\w*|\bkelder\w*|\bkeller\w*|\bcaves?\b|\bcellars?\b|\bstorage\b|\bstore ?rooms?\b|\bdébarras\b", re.I)
+_STORE = re.compile(r"\w*berging\w*|\bkelder\w*|\bkeller(?!sanierung|renovierung|abdichtung|dämmung|decke|wand|wände|treppe|arbeiten|trockenlegung|umbau)\w*|\bcaves?\b|\bcellars?\b|\bstorage\b|\bstore ?rooms?\b|\bdébarras\b", re.I)
 _FURNITURE = re.compile(r"\bmeubil\w*|\bmeubel\w*|\binboedel\b|\bfurniture\b|\bfurnishings\b|\bmobilier\b", re.I)
 _OTHER = re.compile(r"\bmotor\w*|\bmotos?\b|\bfiets\w*|\bbikes?\b|\bbicycles?\b|\bvélos?\b|\btuin\b|\bjardin\b|\bgarden\b|\bgrond\b|\bterrain\b|\bstudio\b|\batelier\b|\bworkshop\b|\bbureau\b|\boffice\b", re.I)
 _NO_SALE = re.compile(
@@ -356,7 +372,8 @@ _INCLUDED = r"(?:included|inbegrepen|compris(?:es?)?|inclus(?:es?)?|incluid[oa]s
 _SPANISH_NO = r"no\s+(?:(?:est[aá]n?|se|es|son|as[ií]|el|la|los|las|un|una)\b|inclui\w+|incluy\w+|comprend\w+)"
 _SO_FAR = rf"(?:(?!\b(?:not|niet|pas|non|{_SPANISH_NO}|geen|nicht|{_DUTY})\b|n['’]t\b|,\s*(?:(?:de|een|the|an?|la|une)\s+)?(?:{_STORE.pattern}|{_FURNITURE.pattern})\s+(?:(?:is|est)\s+)?{_INCLUDED})[^;])"
 _HOLDS = re.compile(
-    r"\bacquisto del garage è obbligatorio[^;]{0,40}?\binclus[oi] nel prezzo\b|"
+    r"\bacquisto del garage è obbligatorio[^;]{0,40}?(?<!\bnon )\binclus[oi] nel prezzo\b|"
+    r"\bcompra da garagem é obrigatória(?:[^;,(]{0,20}\d\s*(?:€|euros?)?)?\s*[,(]?\s*(?:e\s+)?(?:já\s+|está\s+)?inclu[ií]d[oa]s? no preço\b|"
     r"(?<!not )(?<!n't )(?<!n’t )(?<!niet )(?<!non )(?<!no )\b(?:including|includes?|inclusief|incl\.?|met inbegrip van|omvat|bevat|y compris|incluant|inclut|comprend|incluye|incluyendo|enthält|inklusive)\s+(?!pas\b|niet\b|not\b|nicht\b)"
     rf"(?:(?:an?|the|de|het|een|le|la|el|une?|der|die|den|das)\s+|l['’])?(?:(?:\w+\s+){{0,3}}?{_DUTY}|(?:\w+\s+){{0,2}}?(?:{_MONEY}\s?{_NUMBER}\s+)?{_A_THING}\w*{_SO_FAR}{{0,40}}?\b{_DUTY})"
     rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:is|are|both|zijn|beide|est|sont|tous|toutes|ist|sind|es|est[aá]n?|son)\s+(?:(?!not|niet|pas|non|no|nicht)\w+\s+){{0,3}}?{_INCLUDED}\b"
@@ -370,7 +387,8 @@ _DENIES = re.compile(rf"\b(?:not|niet|pas|non|{_SPANISH_NO}|sin|geen|nicht|excl\
 _TAX = r"(?:b\.?t\.?w|t\.?v\.?a|v\.?a\.?t)\b\.?"
 _OF_TAX = re.compile(rf"(?:\+|\b(?:plus|excl\w*|incl\w*|hors|zonder|without|y compris)\b\.?)\s*(?:\d{{1,2}}\s?%\s*(?:de\s+)?)?{_TAX}"
                      rf"|\b{_TAX}\s+(?:(?:is|est|not|niet|non|pas)\s+){{0,2}}(?:incl\w*|inbegrepen|compris\w*|excl\w*|en sus|en plus|extra|bovenop|on top)\b", re.I)
-_ON_TOP = re.compile(rf"\+\s*{_MONEY}?\s*\d|(?<!\bno )(?<!\bwithout )\bextra\b|\badditional\b|bovenop|on top\b|en plus\b|en sus\b|suppl[ée]ment|meerprijs|toeslag|zzgl|zusätzlich", re.I)
+_ON_TOP = re.compile(rf"\+\s*{_MONEY}?\s*\d|\bextra\b|\badditional\b|bovenop|on top\b|en plus\b|en sus\b|suppl[ée]ment|meerprijs|toeslag|zzgl|zusätzlich", re.I)
+_NO_EXTRA = re.compile(rf"(\b{_DUTY}\s+(?:\w+\s+)?{_A_THING}\w*(?:[^,;(]|,(?=\d)){{0,30}}\b(?:is|are) included in the price)[,;]?\s+(?:(?:at|with)\s+)?(?:no|without)\s+(?:any\s+)?extra\b", re.I)
 # A list can continue after a comma. A separate sale has terms of its own.
 _NEXT = re.compile(r"(?:[,;]\s*(?:(?:and|but|while|en|maar|terwijl|et|mais|und|aber)\s+)?|\b(?:and|but|while|en|maar|terwijl|et|mais|und|aber)\s+)(?=(?:the|an?|de|het|een|le|la|les|une?|der|die|das)\s|l['’])", re.I)
 _BY_ITSELF = re.compile(
@@ -388,7 +406,7 @@ def _included_part(s: str) -> str:
         s = "".join(part for part in parts if _HOLDS.search(part) or not (_BY_ITSELF.search(part) or _ON_TOP.search(part)))
         if not (m := _HOLDS.search(s)):
             return ""
-    if _ON_TOP.search(s):
+    if _ON_TOP.search(_NO_EXTRA.sub(r"\1 ", s)):
         return ""
     but = _DENIES.search(s, m.end())
     return s[:but.start()] if but else s
@@ -451,8 +469,8 @@ def _parts(sentence: str) -> list[str]:
 
 
 def sentences(text: str | None) -> list[str]:
-    """An ad's sentences, each on one line, with what the price leaves out said in one way."""
-    whole = (_LEFT_OUT.sub("not included:", " ".join(raw.split())) for raw in _SENTENCE.split(_SHORT.sub(r"\1 ", _FROM.sub("vanaf", (text or "")[:WHOLE]))))
+    """An ad's sentences, each on one line, with what the price leaves out said in one way. Only a question about a duty keeps its question mark."""
+    whole = (_LEFT_OUT.sub("not included:", " ".join((raw if _ASKS_DUTY.search(raw) else raw.rstrip().removesuffix("?")).split())) for raw in _SENTENCE.split(_SHORT.sub(r"\1 ", _FROM.sub("vanaf", (text or "")[:WHOLE]))))
     return [part for s in whole for part in _parts(s)]
 
 

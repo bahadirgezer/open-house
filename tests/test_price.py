@@ -12,6 +12,15 @@ from tests.homes import OWNERS, home, listing
 CASES = json.loads((Path(__file__).parent / "fixtures/on_top_cases.json").read_text(encoding="utf-8"))
 
 MUST = [
+    # A question beside the duty takes nothing away from it.
+    ("The garage is mandatory at €19,000, ask if financing is available.", 19000),
+    ("La plaza de garaje es obligatoria: 18.000 €, consultar si hay financiación.", 18000),
+    ("Is de garage achteraan (verplichte aankoop van € 25.000) voorzien van elektriciteit?", 25000),
+    ("Is de verplichte meerprijs van € 25.000 voor de garage een struikelblok voor u?", 25000),
+    ("Is het appartement iets voor jou, vergeet dan de verplichte staanplaats van € 19.000 niet.", 19000),
+    ("Is het appartement iets voor u, dan moet de garage voor € 18.000 worden bijgekocht.", 18000),
+    ("Please check if the date suits you, the garage is compulsory at €18,000.", 18000),
+    ("L'acquisto del garage è obbligatorio: 19.000 € non inclusi nel prezzo.", 19000),
     ("La plaza de garaje es obligatoria: 18.000 €.", 18000),
     ("L'acquisto del garage è obbligatorio: 18.000 €.", 18000),
     ("L’acquisto del garage è obbligatorio: 18.000 €.", 18000),
@@ -63,6 +72,11 @@ MAY = [
     ("De garage moet voor € 25.000 niet worden bijgekocht.", 25000), ("Stellplatz auf Wunsch für 15.000 € erhältlich.", 15000),
 ]
 UNSAID = [
+    ("Please check whether the garage, priced at €25,000, must be purchased with the flat.", 25000),
+    ("¿Es la compra del garaje, valorado en 20.000 €, obligatoria?", 20000),
+    ("Moet de garage verplicht worden aangekocht voor € 18.000?", 18000),
+    ("Is buying the garage, valued at €20,000, mandatory?", 20000),
+    ("description: Is buying the garage mandatory? €18,000.", 18000),
     ("Plaza de garaje: 18.000 €.", 18000),
     ("Certificado energético obligatorio, garaje 18.000 €.", 18000),
     ("¿Es obligatoria la compra del garaje? 18.000 €.", 18000),
@@ -285,6 +299,13 @@ def test_nobody_can_make_the_reader_crawl():
     "Le garage obligatoire (20.000 €) est compris dans le prix, TVA en sus.", "De prijs is inclusief de verplichte staanplaats (€ 20.000), exclusief btw.",
     "The compulsory garage (€20,000), cellar and storage are included in the price.", "De verplichte garage (€ 20.000) en kelder zijn inbegrepen in de prijs.",
     "The compulsory garage of €20,000 is included in the price, no extra costs.",
+    "A compra da garagem é obrigatória: 18.000 € já incluídos no preço.", "L'acquisto del garage è obbligatorio (28.000 € già inclusi nel prezzo).",
+    "L’acquisto del garage è obbligatorio (€ 18.000), importo già incluso nel prezzo.", "L'acquisto del garage è obbligatorio ma il relativo importo di € 21.000 è incluso nel prezzo.",
+    "L’acquisto del garage è obbligatorio (box doppio da 28.000 €) e incluso nel prezzo.", "L’acquisto del garage è obbligatorio (€ 19.000) ma incluso nel prezzo di vendita.",
+    "De verplichte kelder (€ 6.000) en garage (€ 29.000) zijn inbegrepen in de vraagprijs.",
+    "Vraagprijs inclusief garage (€ 24.000), garage moet verplicht mee aangekocht worden.",
+    "De verplichte staanplaats is inbegrepen, garage apart te koop voor € 30.000 indien gewenst.",
+    "L'acquisto del garage è obbligatorio a 20.000 €, non trattabili, incluso nel prezzo.",
     "The compulsory garage of €20,000 is included in the price, without extra costs.",
 ])
 def test_a_garage_in_the_price_adds_nothing_whatever_is_said_of_the_tax_or_the_purchase(text):
