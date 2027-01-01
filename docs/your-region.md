@@ -95,7 +95,7 @@ The skill and [`open-house rank`](parts.md#score-and-rank-your-listings) have [l
 
 ### Ads
 
-A reader takes the ads from one property site. [Four of them](../house/sources) show the shape, and [the property sites](sources.md) says how a reader has to behave. Read the terms of the site first. Many forbid automated reading, and then you copy the ads yourself.
+A reader takes the ads from one property site. [The included readers](../house/sources) show the shape, and [the property sites](sources.md) says how a reader has to behave. Read the terms of the site first. Many forbid automated reading, and then you copy the ads yourself.
 
 The daily search also needs the postcodes of the region with their outlines ([how Belgium's were made](../site/postcodes)), and its own bounds where the code now says that a place has to be in Belgium.
 

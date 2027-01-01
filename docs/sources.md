@@ -1,6 +1,6 @@
 # The property sites
 
-Open House has readers for four property sites. All four are off by default. Look and Run use none of them.
+The property readers below are off by default. Look and Run use none of them.
 
 ## Before you switch one on
 
@@ -8,7 +8,6 @@ Read the terms of each site. You decide whether they let you use the reader. Lea
 
 | Reader | Terms read on 28 December 2026 |
 |---|---|
-| `immoweb` | [Immoweb](https://www.immoweb.be/en/page/terms-of-use) forbids automated or systematic reading and copying. |
 | `immovlan` | [Immovlan](https://immovlan.be/fr/conditions-generales) limits use to personal consultation and forbids copying. |
 | `immoscoop` | [Immoscoop](https://www.immoscoop.be/juridische-info/algemene-voorwaarden) restricts copying. |
 | `notaris` | [Notaris](https://immo.notaris.be/fr/conditions-utilisation/) allows personal use and forbids commercial copying. |
@@ -45,5 +44,3 @@ Open House sends the ads, photos and your wishes to Claude to judge the homes.
 ## In the code
 
 Each reader is one file in `house/sources/`. Immovlan and Immoscoop make their search addresses from [OpenStreetMap names](../site/postcodes/SOURCE.md). Each reader lists its exceptions. Immoscoop searches by village. When the postcode map names only some of the villages, the reader also uses `house/sources/villages.json`. The names are © OpenStreetMap contributors, under ODbL 1.0. Immoscoop’s own search pages tell us which villages have a search.
-
-A fifth reader takes ads from one site's e-mail alerts. It uses the owner's mailbox, so this repository leaves it out.
