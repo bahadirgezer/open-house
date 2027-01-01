@@ -13,19 +13,17 @@ On a phone, or just to try it: [check a home on this page](https://open-house.bg
 
 ## Add it
 
-Copy this address
-
-```text
-https://mcp.open-house.bgezer.com/mcp
-```
-
 ### Claude
 
-1. On the web or desktop, open [Connectors](https://claude.ai/customize/connectors).
-2. Choose **+ Add**, then **Add custom connector**.
-3. Name it **Open House**, paste the address and choose **Add**.
+1. Open [Open House in Claude’s directory](https://claude.ai/directory/open-house) and choose **Add**. You don’t need an Open House account.
+2. In a new chat, write “Use Open House”, paste your listing, and say what you need and what you can pay. Add photos if you have them. Or [try a made-up listing](#try-a-made-up-listing).
+3. If Claude asks whether it may use Open House, choose **Allow once**.
 
-[Claude’s instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
+If Claude doesn’t use it, press **+** in the message box and look under **Connectors** or **Plugins**. Make sure Open House is on, then ask again.
+
+On a Team or Enterprise plan you may see **Request** instead of **Add**. Your organization then has to add it first.
+
+[Claude’s instructions](https://claude.com/docs/connectors/getting-started)
 
 ### ChatGPT
 
@@ -46,6 +44,14 @@ To use Open House in every project, run
 ### Codex
 
 `codex mcp add open-house --url https://mcp.open-house.bgezer.com/mcp`
+
+### Other apps that support MCP
+
+Enter this address. Open House needs no sign-in.
+
+```text
+https://mcp.open-house.bgezer.com/mcp
+```
 
 ## Try a made-up listing
 

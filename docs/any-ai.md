@@ -6,24 +6,26 @@
 
 Many apps also take it as a skill. The full skill includes [notes on buying and renting](notes-sources.md) in Belgium, the Netherlands, Germany, France, the United Kingdom and the United States. The browser prompt and `SKILL.md` on its own leave those files out. Find your app below, then see [how well each model does](#how-well-each-model-does).
 
-I tried Claude Code, Codex, OpenClaw's installer and Kimi's website. The other rows come from the apps' own pages, read on 29 December 2026, and I haven't clicked through them in an account.
+I tried Claude Code, Codex, OpenClaw's installer and Kimi's website. The other rows come from the apps' own pages, read between 29 December 2026 and 1 January 2027, and I haven't clicked through them in an account.
 
 ## Which version do I get?
 
 | Route | Local notes | Photos |
 |---|---|---|
 | [Browser prompt](https://open-house.bgezer.com/grade-a-home) | None. Add local details yourself. | Attach them in your chat |
-| [Claude’s directory](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) | Depends on the approved version. A fresh Claude Code install from this directory on 31 December 2026 gave 1.0.2 with Belgium alone. | Attach them in Claude |
+| [Open House connector in Claude](https://claude.ai/directory/open-house) | [Six countries](notes-sources.md) | Attach them in Claude |
 | [Skill from GitHub](../plugins/open-house/skills/open-house) or [MCP guide](../mcp/README.md) | [Six countries](notes-sources.md) | The chat reads them if its model supports images |
 | [Rank a file](parts.md#score-and-rank-your-listings) | Six countries when you supply the country | Text only |
 
-If you need the latest notes in Claude, [connect the MCP server](../mcp/README.md#claude) or use the [GitHub install command](#in-an-agent-on-your-computer) in Claude Code. The assistant grades the home. The server supplies the guide and can check the sums for a comparison card.
+Claude’s directory has two entries called Open House. Add the connector: its page says **No sign-in required** and lists two tools. The other is an older plugin, version 1.0.2, with notes for Belgium alone. If you prefer the skill in Claude Code, use the [GitHub install command](#in-an-agent-on-your-computer).
+
+The assistant grades the home. The server supplies the guide and can check the sums for a comparison card.
 
 ## In a chat
 
 | App | How | Does it read photos? | Does it train on your chats? |
 |---|---|---|---|
-| **[Claude](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)**, web and desktop, on every plan | Open [its page in Claude's directory](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory) and press **Add**. You can also [upload the skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude) as a [ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip) | [Yes](https://support.claude.com/en/articles/8241126-upload-files-to-claude) | [If you allow it](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training) |
+| **[Claude](https://claude.com/docs/connectors/getting-started)** | Open [its page in Claude’s directory](https://claude.ai/directory/open-house) and choose **Add**. [Then paste your listing in a chat](../mcp/README.md#claude). You can also [upload the skill](https://support.claude.com/en/articles/12512180-use-skills-in-claude) as a [ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip) | [Yes](https://support.claude.com/en/articles/8241126-upload-files-to-claude) | [If you allow it](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training) |
 | **[ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)** on the web | **Plugins**, the plus button, **Add custom MCP server**: the address is `https://mcp.open-house.bgezer.com/mcp`, without sign-in. Or **Upload plugin archive**, with [the plugin's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-plugin.zip). If your account offers neither, use the prompt | [Yes](https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq) | [On personal plans, unless you switch it off. Off by default for Business, Enterprise and Edu.](https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance) |
 | **[Gemini](https://support.google.com/gemini/answer/17094296)**, web, phone and Mac | **Skills > Create > Upload**, with [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip), or [SKILL.md](../plugins/open-house/skills/open-house/SKILL.md) alone. You have to be 18 and signed in | [Yes](https://support.google.com/gemini/answer/14903178) | [Unless you switch it off](https://support.google.com/gemini/answer/13594961). People read some of the chats |
 | **[Kimi](https://www.kimi.ai/features/skills)**, on the web | **Plugins > Skills > Customize > Create with Kimi > Create**. Attach [the skill's ZIP file](https://github.com/bahadirgezer/open-house/releases/latest/download/open-house-skill.zip), ask Kimi to add the skill exactly as it is, and press **Add to my skills** under its answer. That takes some of your credits | [Its models do](https://www.kimi.com/code/docs/en/) | Not checked |

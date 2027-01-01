@@ -147,7 +147,7 @@ const body = (repo) => `<p class="whose"><a href="/">Open House</a></p>
 <h2>How well does it work?</h2>
 <p>I tested it on made-up homes whose right answer was known. In a text-only test Claude got an accepted verdict for each of 12 homes in ten countries. Three homes allowed two answers. In a separate test with photos and no local notes, Claude was right on 67 of 89. <a href="${repo}/blob/main/docs/tests.md">How I tested it</a></p>
 <details><summary>See what is sent</summary><pre id="question">${esc(prompt)}</pre></details>
-<p>Do you have more homes to look at? <a href="https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory">Add Open House to Claude</a>, or <a href="${repo}/blob/main/docs/any-ai.md">to another app or agent</a>.</p>
+<p>Do you have more homes to look at? <a href="https://claude.ai/directory/open-house">Add Open House to Claude</a>, or <a href="${repo}/blob/main/docs/any-ai.md">to another app or agent</a>.</p>
 ${ways(repo, GRADE, HOW)}
 <footer>${maker(repo)}</footer>`;
 

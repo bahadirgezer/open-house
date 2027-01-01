@@ -53,9 +53,11 @@ The map uses building heights and the position of the sun. An AI can help identi
 
 The browser builds [the prompt](plugins/open-house/skills/open-house/prompt.md) without local notes. The GitHub skill, MCP server and ranking command include [notes on buying and renting](docs/notes-sources.md) for Belgium, France, Germany, the Netherlands, the UK and the US. Elsewhere they rely on the model.
 
-- **Claude** · [Add the plugin](https://claude.ai/customize/plugins/id/c086a01f-aea5-4627-a0df-d65b645634f3%40anthropic-plugin-directory?via=directory). [Check which country notes come with your version](docs/any-ai.md#which-version-do-i-get).
-- **ChatGPT and other MCP clients** · [Connect the server](mcp/README.md#add-it) at `https://mcp.open-house.bgezer.com/mcp`. A card compares up to three homes. [What the server receives](mcp/README.md#what-your-chat-shares)
+- **Claude** · Open [Open House in Claude’s directory](https://claude.ai/directory/open-house) and choose **Add**. No Open House account needed. [Then paste your first listing](mcp/README.md#claude).
+- **ChatGPT and other MCP clients** · [Connect the server](mcp/README.md#add-it) at `https://mcp.open-house.bgezer.com/mcp`.
 - **Other apps and local models** · [Choose your app](docs/any-ai.md).
+
+In Claude and ChatGPT, a card compares up to three homes. [What your chat shares with Open House](mcp/README.md#what-your-chat-shares)
 
 **Claude Code**
 
