@@ -1,7 +1,7 @@
 {
  "about": "The property sites this program has a reader for, in the order they are read and listed. `name` is the reader's file in house/sources/ and the first word of an ad's key; `label` is what a page calls the site. `by_mail`: its ads come by mail, and no search of it is made. `uncounted`: no run can say that it saw all of its ads, so one is gone only when its home's other ads are (house/gone.py). `gives`: a fact its pages state less often than others' for a reason, as so many of 100 ads: Health holds its newest ads to that. Which of them are read is said in config/my.toml. site/worker/lib/sources.ts is the same list; its test holds the two together.",
+ "photo_hosts": {"notaire.be": "notaris", "d3bxv7ictuaqp8.cloudfront.net": "immoscoop"},
  "sources": [
-  {"name": "immoweb", "label": "Immoweb", "gives": {"lat": 89, "build_year": 70}},
   {"name": "immovlan", "label": "Immovlan", "gives": {"lat": 80}},
   {"name": "immoscoop", "label": "Immoscoop", "gives": {"condition": 53, "floor": 78}},
   {"name": "notaris", "label": "Notaris", "uncounted": true}

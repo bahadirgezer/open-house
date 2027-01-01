@@ -5,13 +5,10 @@
 export interface Source { name: string; label: string; by_mail?: boolean; uncounted?: boolean; gives?: Record<string, number> }
 
 export const REGISTRY: Source[] = [
-  // Hiding the address also hides the pin. The build year may be missing or given as zero.
-  { name: 'immoweb', label: 'Immoweb', gives: { lat: 89, build_year: 70 } },
   { name: 'immovlan', label: 'Immovlan', gives: { lat: 80 } },
   // A page may omit the condition or floor. This site also prints zero for an unknown floor.
   { name: 'immoscoop', label: 'Immoscoop', gives: { condition: 53, floor: 78 } },
   { name: 'notaris', label: 'Notaris', uncounted: true },
-
 ];
 
 export const SOURCES: string[] = REGISTRY.map((s) => s.name);

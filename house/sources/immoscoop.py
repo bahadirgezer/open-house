@@ -169,7 +169,7 @@ def _read_page(body: str, kind: str, stubs: dict[str, Stub], projects: set[str])
             continue
         if "/project/" in item["url"]:
             # A new-build project: its page lists its units and holds no listing of its own,
-            # so reading it fails every run (Immovlan's projects and Immoweb's groups alike).
+            # so reading it fails every run.
             projects.add(str(item["identifier"]))
             continue
         home = item.get("mainEntity") or {}

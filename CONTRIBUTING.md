@@ -69,7 +69,7 @@ The hours of sun need open maps of a place: its addresses, the outlines of its b
 ## What else helps
 
 - **A home that it judged wrong.** [Tell me](https://github.com/bahadirgezer/open-house/issues/new?template=2-wrong-answer.yml) what the ad said, what the answer was and what it should have been. Change the names, the street and the numbers first.
-- **A reader for a property site that allows automated reading.** The four readers in [`house/sources/`](house/sources) show the shape. Link the site's terms.
+- **A reader for a property site that allows automated reading.** The readers in [`house/sources/`](house/sources) show the shape. Link the site's terms.
 - **Anything that is wrong or hard to follow,** in the code or in a text.
 
 ## How a change gets in

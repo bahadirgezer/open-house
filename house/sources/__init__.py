@@ -17,7 +17,9 @@ from house.settings import ConfigError
 
 _BESIDE = Path(__file__).with_name("sources.json")          # there where only the parts are installed (pyproject.toml), and no schema/ is
 _LIST = _BESIDE if _BESIDE.is_file() else Path(__file__).resolve().parents[2] / "schema" / "sources.json"
-REGISTRY: tuple[dict, ...] = tuple(json.loads(_LIST.read_text(encoding="utf-8"))["sources"])
+_DATA = json.loads(_LIST.read_text(encoding="utf-8"))
+REGISTRY: tuple[dict, ...] = tuple(_DATA["sources"])
+PHOTO_HOSTS: dict[str, str] = _DATA.get("photo_hosts", {})
 NAMES: tuple[str, ...] = tuple(s["name"] for s in REGISTRY)
 BY_MAIL: tuple[str, ...] = tuple(s["name"] for s in REGISTRY if s.get("by_mail"))
 UNCOUNTED: tuple[str, ...] = tuple(s["name"] for s in REGISTRY if s.get("uncounted"))

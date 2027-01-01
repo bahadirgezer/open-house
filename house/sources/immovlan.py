@@ -113,7 +113,7 @@ def _url(item: dict) -> str | None:
 def _stub(item: dict, kind: str, says: dict[str, str]) -> Stub | None:
     inner, url = item.get("item") or {}, _url(item)
     if not url or "/projectdetail/" in url:
-        return None   # a new-build project: its units, and no listing of its own (Immoweb's groups alike)
+        return None   # a new-build project: its units, and no listing of its own
     return Stub(NAME, url.rstrip("/").rsplit("/", 1)[-1].upper(), url, {
         "price": (inner.get("offers") or {}).get("price"),
         # The search's own type. The URL's word is a subtype (villa, herenhuis, …), and taking

@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 
 from house import config, fetch, photos, scope, settings, sources
-from house.sources import SOURCES, UNCOUNTED, immoscoop, immovlan, immoweb, notaris
+from house.sources import SOURCES, UNCOUNTED, immoscoop, immovlan, notaris
 from tests.test_sources import really_on
 
 FLATS = {"types": ["apartment"], "postcodes": ["1070", "2500", "2800"], "price_min": 175000, "price_max": 410000, "bedrooms_min": 2}
@@ -20,8 +20,6 @@ def rounds(*postcodes):
 
 def test_each_reader_asks_for_exactly_the_postcodes_of_the_search():
     cfg = scope.search(FLATS)
-    assert immoweb.search_url(cfg, 1) == ("https://www.immoweb.be/en/search-results/apartment/for-sale?countries=BE"
-                                          "&postalCodes=1070,2500,2800&page=1&orderBy=newest&minPrice=175000&maxPrice=410000&minBedroomCount=2")
     assert immovlan.search_urls(cfg) == [f"https://immovlan.be/nl/vastgoed/appartement/te-koop/{town}" for town in ("1070-anderlecht", "2500-lier", "2800-mechelen")]
     assert immoscoop.search_urls(cfg) == [
         f"https://www.immoscoop.be/zoeken/te-koop/{village}/appartement?price.max=410000&bedrooms.min=2"
@@ -86,8 +84,9 @@ def test_the_switch_example_names_the_notaries():
 def test_saved_photos_and_redirects_respect_the_switch(tmp_path, monkeypatch):
     monkeypatch.setattr(sources, "on", really_on)
     monkeypatch.setattr(settings, "FILE", tmp_path / "my.toml")
-    urls = ["https://immo.notaris.be/images/1", "https://images.immoscoop.be/1",
-            "https://api-image.immovlan.be/1", "https://media.immowebstatic.be/1", next(f"https://{h}/1" for h in fetch._HOSTS if "cloudfront" in h)]
+    urls = ["https://immo.notaris.be/images/1", "https://images.immoscoop.be/1", "https://api-image.immovlan.be/1",
+            *(f"https://{host}/1" for host in sources.PHOTO_HOSTS)]
+    assert set(sources.PHOTO_HOSTS.values()) <= set(sources.NAMES)
     asked = []
 
     def redirect(request):

@@ -81,7 +81,7 @@ def classify(status: int, headers: Mapping[str, str], body: str) -> tuple[str, s
 # A saved ad can still point at a site after its reader was switched off.
 # Check the host on every request, including redirects and photo downloads.
 _HOSTS = {f"{name}.be": name for name in sources.NAMES}
-_HOSTS.update({"immowebstatic.be": "immoweb", "notaire.be": "notaris", "d3bxv7ictuaqp8.cloudfront.net": "immoscoop"})
+_HOSTS.update(sources.PHOTO_HOSTS)
 
 
 def _check_reader(request: httpx.Request) -> None:
