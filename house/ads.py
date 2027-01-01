@@ -75,7 +75,7 @@ class Settled:
 NUMBER = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,'’ \u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(\s?k\b)?(?!\s?(?:m²|m2|sqm|kwh|km)\b)", re.I)
 MONEY = r"\s*(?:€|euros?\b|eur\b)"
 # What stands before an amount that isn't the only one, and what stands after it: "from €19,000", "€19,000–€25,000", "€19,000+", "€19,000 or more".
-BEGIN = r"from|starting(?: at| from)?|(?:offers |bids )?(?:over|above|in excess of)|at least|minimum|min\.?|vanaf|v\.a\.|minstens|minimaal|ten minste|à partir de|dès|au moins"
+BEGIN = r"from|starting(?: at| from)?|(?:offers |bids )?(?:over|above|in excess of)|at least|minimum|min\.?|vanaf|v\.a\.|minstens|minimaal|ten minste|à partir de|dès|au moins|ab\b"
 MORE = r"\+(?!\s*(?:€|eur)?\s*\d)|(?:or|of|ou)\s+(?:more|meer|plus)\b|and up\b|en hoger\b|et plus\b"
 BEGINS, AND_UP = re.compile(rf"(?:\b(?:{BEGIN})|[≥>])\s*(?:of|van|de)?\s*(?:€|euros?|eur)?\s*$", re.I), re.compile(rf"(?:{MONEY})?\s*(?:{MORE})", re.I)
 SPAN = re.compile(rf"(?:\d\s?k?\s*(?:€|euros?|eur)?\s*[-–—]|\b(?:{BEGIN}|between|tussen|entre)|[≥>~±])\s*(?:of|van|de)?\s*(?:€|euros?|eur)?\s*$", re.I)

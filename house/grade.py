@@ -308,7 +308,7 @@ def _euros(ads: list[Mapping], every: str) -> int | None:
 
 
 def to_pay(listing: Mapping) -> tuple[int | None, list[str]]:
-    """What a home costs with what has to be bought along with it, and what that is. None where one of the prices isn't one amount in euros, or the ad isn't in Dutch, French or English."""
+    """What a home costs with what has to be bought along with it, and what that is. None where one of the prices isn't one amount in euros, or the ad isn't in Dutch, French, German or English."""
     ads = _ads(listing)
     if ads[0] is not listing:
         ads.insert(0, {k: v for k, v in listing.items() if k != "ads"})
@@ -316,7 +316,7 @@ def to_pay(listing: Mapping) -> tuple[int | None, list[str]]:
     price = _euros(ads, " ".join(v for _, v in fields))
     words = "\n\n".join(f"{k}: {v}" for k, v in fields if re.search(r"[^\W\d_]", v))
     seen = Counter(re.findall(r"[^\W\d]+", words.lower()))
-    if price is None or max(READS, key=lambda language: sum(seen[w] for w in READS[language].split())) not in ("Dutch", "French", "English"):
+    if price is None or max(READS, key=lambda language: sum(seen[w] for w in READS[language].split())) not in ("Dutch", "French", "German", "English"):
         return None, []
     its = cost(price, words)
     if its.variable:
