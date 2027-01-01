@@ -174,7 +174,8 @@ _UNRELATED = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?
 
 
 _ASKS_DUTY = re.compile(
-    r"^\W*(?:is|are|was|were|must|should|do|does|did|will|would|can|could|may|might)\b"
+    r"^\W*(?:(?:do|does|did|would|will)\s+(?:you|we|(?:the\s+)?(?:buyers?|purchasers?))\b"
+    r"|is\s+(?:buying|purchasing)\b)"
     r"|\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b",
     re.I,
 )
