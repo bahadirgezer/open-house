@@ -1,5 +1,5 @@
 # Puts mcp/server.json into the official registry of MCP servers, https://registry.modelcontextprotocol.io. Nothing starts it but a person, once the server online is that version:
-#     gh workflow run registry.yml --ref v1.9.2
+#     gh workflow run registry.yml --ref v1.9.3
 # The registry takes each version once. It knows this project by what GitHub says of the workflow, so there is no key to keep.
 name: Registry
 
