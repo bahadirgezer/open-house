@@ -1,6 +1,6 @@
 [project]
 name = "open-house"
-version = "1.9.0"
+version = "1.9.1"
 description = "Score and rank property listings against your wishes with an AI model. Also the full price behind an ad, ads of the same home, and hours of sun."
 keywords = ["house-hunting", "apartment-hunting", "real-estate", "property-listings", "home-buying", "llm", "ranking", "sunlight", "3d-buildings", "entity-resolution"]
 classifiers = [
