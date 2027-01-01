@@ -47,7 +47,26 @@ def steps(page: str, heading: str) -> dict[str, list[str]]:
     return out
 
 
+def preview(page: str, host: str) -> str:
+    """Return step 2 of 'With containers' with the validated hostname substituted."""
+    name = site_name(host)
+    found = steps(page, "With containers")
+    blocks = next((b for title, b in found.items() if title.startswith("2.")), None)
+    if not blocks:
+        raise SystemExit(f"{PAGE.name}, With containers: there is no step 2.")
+    return "".join(blocks).replace("homes.example.org", name)
+
+
 def main(heading: str, *wanted: str) -> None:
+    if heading == "--preview":
+        if len(wanted) != 1:
+            raise SystemExit("usage: python3 deploy/steps.py --preview <hostname>")
+        try:
+            command = preview(PAGE.read_text(encoding="utf-8"), wanted[0])
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from None
+        print(command, end="")
+        return
     found = steps(PAGE.read_text(encoding="utf-8"), heading)
     for want in wanted or ("",):
         begins, _, nth = want.partition("#")

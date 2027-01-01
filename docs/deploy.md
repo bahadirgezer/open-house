@@ -70,6 +70,8 @@ docker compose run --rm site new https://homes.example.org &&
 docker compose up -d
 ```
 
+To print this command with your hostname filled in before running it, run `python3 deploy/steps.py --preview flat.example.org` from the repository root (without changing any files or calling Docker).
+
 Open your address, sign in, and say what you look for, as for [your own search](hunt.md#your-own-search). For alerts on your phone, go on with steps 7 and 8 of [Hunt, in the cloud](hunt.md#in-the-cloud). For the site alone, with the run somewhere else, that is all, and a machine with 1 GB of memory should do.
 
 Type everything that follows in this folder, `open-house/deploy`.
