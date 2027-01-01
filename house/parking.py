@@ -173,8 +173,18 @@ _UNRELATED = re.compile(r"\b(?:references?|deposits?|appointments?|reservations?
                         r"|\b(?:afspraak|bezichtiging|bezoek|reservatie) (?:is )?verplicht\b|\b(?:rendez-vous|visite|réservation) (?:est )?obligatoire\b", re.I)
 
 
+_ASKS_DUTY = re.compile(
+    r"^\W*(?:(?:do|does|did|would|will)\s+(?:you|we|(?:the\s+)?(?:buyers?|purchasers?))\b"
+    r"|is\s+(?:buying|purchasing)\b)"
+    r"|\b(?:ask|check|verify|confirm|find out|know|wonder(?:ing)?)\s+(?:if|whether)\b",
+    re.I,
+)
+
+
 def owed(sentence: str) -> bool:
     """Whether a sentence says in so many words that something must be bought."""
+    if _ASKS_DUTY.search(sentence):
+        return False
     return bool(_NOT_MAY.search(sentence) or _MUST.search(_NOT_MUST.sub(" ", _UNRELATED.sub(" ", sentence))))
 
 
