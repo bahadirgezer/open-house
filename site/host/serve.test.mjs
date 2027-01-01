@@ -24,17 +24,17 @@ function does(at, words, more = {}, node = []) {
 }
 
 /** The site as it runs, until `kill`. */
-async function start(at, more = {}, node = []) {
-  const p = spawn(process.execPath, [...node, PROGRAM], { env: environment(at, more), stdio: ['ignore', 'pipe', 'pipe'] }), its = { p, said: '' };
+async function start(at, more = {}, node = [], args = []) {
+  const p = spawn(process.execPath, [...node, PROGRAM, ...args], { env: environment(at, more), stdio: ['ignore', 'pipe', 'pipe'] }), its = { p, said: '' };
   running.add(p);
   its.ended = new Promise((done) => p.once('exit', (code, sign) => { running.delete(p); done([code, sign]); }));
   for (const from of [p.stdout, p.stderr]) from.on('data', (d) => { its.said += d; });
   await new Promise((done, fail) => { p.stdout.on('data', () => /To stop it/.test(its.said) && done()); p.once('exit', () => fail(new Error(its.said))); });
-  its.port = Number(/from http:\/\/127\.0\.0\.1:(\d+)/.exec(its.said)[1]);
+  its.port = Number(/(?:from http:\/\/127\.0\.0\.1|http:\/\/localhost):(\d+)/.exec(its.said)[1]);
   its.kill = (sign) => { p.kill(sign); return its.ended; };
   /** A request as the proxy brings it. `form`: what a page of the site sends. */
   its.ask = (path, { cookie, token, form, json } = {}) => new Promise((done, fail) => {
-    const headers = { host: 'homes.example.org', 'x-forwarded-for': '203.0.113.9', ...(cookie && { cookie }), ...(token && { authorization: `Bearer ${token}` }), ...(form && { 'content-type': 'application/x-www-form-urlencoded', 'sec-fetch-site': 'same-origin' }) };
+    const headers = { host: args[0] === 'local' ? `localhost:${its.port}` : 'homes.example.org', 'x-forwarded-for': '203.0.113.9', ...(cookie && { cookie }), ...(token && { authorization: `Bearer ${token}` }), ...(form && { 'content-type': 'application/x-www-form-urlencoded', 'sec-fetch-site': 'same-origin' }) };
     request({ host: '127.0.0.1', port: its.port, path, method: form || json ? 'POST' : 'GET', headers, agent: false }, (res) => { let body = ''; res.setEncoding('utf8').on('data', (d) => { body += d; }).on('end', () => done({ status: res.statusCode, headers: res.headers, body })).on('error', fail); })
       .on('error', fail).end(form ? String(new URLSearchParams(form)) : json && JSON.stringify(json));
   });
@@ -161,4 +161,52 @@ test('a saved search survives a backup and a restore to a fresh site, without re
   const [, fresh] = await recovered.signIn(target.secrets.SITE_PASSWORD);
   assert.match((await recovered.ask('/guidance', { cookie: fresh })).body, /Sun on the balcony/);
   await recovered.kill('SIGTERM');
+});
+
+test('local makes a loopback site once, keeps its data and ignores deployment variables', async () => {
+  const at = join(root, 'local'), portProbe = createServer();
+  await new Promise(done => portProbe.listen(0, '127.0.0.1', done));
+  const port = portProbe.address().port;
+  await new Promise(done => portProbe.close(done));
+  const first = await start(at, { HOUSE_LISTEN: '0.0.0.0:0', SITE_URL: ADDRESS }, [], ['local', String(port)]);
+  const env = readFileSync(join(at, 'site.env'), 'utf8'), { SITE_PASSWORD, INGEST_TOKEN, SITE_URL } = parseEnv(env);
+  assert.equal(SITE_URL, `http://localhost:${port}`);
+  assert.equal(first.port, port);
+  assert.ok(!first.said.includes(SITE_PASSWORD) && !first.said.includes(INGEST_TOKEN));
+  const [status, cookie] = await first.signIn(SITE_PASSWORD);
+  assert.equal(status, 303);
+  const base = /name="base" value="(\d+)"/.exec((await first.ask('/guidance', { cookie })).body)[1];
+  assert.equal((await first.ask('/guidance', { cookie, form: { text: 'Near the park.', base } })).status, 303);
+  await first.kill('SIGTERM');
+  assert.equal(does(at, ['local', port === 8798 ? '8799' : '8798']).status, 1);
+  const again = await start(at, {}, [], ['local']);
+  assert.equal(readFileSync(join(at, 'site.env'), 'utf8'), env);
+  assert.match((await again.ask('/guidance', { cookie })).body, /Near the park/);
+  await again.kill('SIGTERM');
+});
+
+test('local refuses an invalid port, a hosted site and a folder with existing files', () => {
+  const at = join(root, 'port');
+  for (const port of ['-1', '0', '65536', '8.5', 'hostname']) assert.equal(does(at, ['local', port]).status, 1);
+  const other = made('remote');
+  assert.match(does(other.at, ['local']).stderr, /different site/);
+  const mixed = join(root, 'mixed');
+  mkdirSync(mixed);
+  mkdirSync(join(mixed, 'copies'));
+  assert.match(does(mixed, ['local']).stderr, /Existing files were kept/);
+  assert.ok(!readdirSync(mixed).includes('site.env'));
+});
+
+test('a busy port leaves no password, token or database and a different port works', async () => {
+  const at = join(root, 'busy-local'), other = createServer();
+  await new Promise(done => other.listen(0, '127.0.0.1', done));
+  try {
+    const busy = does(at, ['local', String(other.address().port)]);
+    assert.equal(busy.status, 1);
+    assert.match(busy.stderr, /already in use/);
+    assert.deepEqual(readdirSync(at).filter(f => !f.startsWith('host.sqlite')), []);
+    const site = await start(at, {}, [], ['local']);
+    assert.equal((await site.ask('/login/')).status, 200);
+    await site.kill('SIGTERM');
+  } finally { other.close(); }
 });

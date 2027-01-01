@@ -69,10 +69,10 @@ def test_the_page_names_nothing_that_is_not_there():
     """The recovery drill uses the host command tested in site/host/serve.test.mjs."""
     program = (ROOT / "site/host/commands.mjs").read_text(encoding="utf-8")
     known = set(re.findall(r"what === '(\w+)'", program))
-    assert known == {"new", "check", "copy", "restore"} and set(re.findall(r"serve\.mjs (\w+)", PAGE)) <= known
+    assert known == {"new", "local", "check", "copy", "restore"} and set(re.findall(r"serve\.mjs (\w+)", PAGE)) <= known
     for path in re.findall(r"\]\(\.\./(deploy/[^)#]+)\)", PAGE):
         assert (ROOT / path).exists(), path
-    assert "There is no script for a machine without Docker." in PAGE and "does not say how to move a site" in PAGE and "site restore /tmp/backup.sqlite" in PAGE and "serve.mjs restore /path/to/backup.sqlite" in PAGE
+    assert "node site/host/serve.mjs local" in PAGE and "does not say how to move a site" in PAGE and "site restore /tmp/backup.sqlite" in PAGE and "serve.mjs restore /path/to/backup.sqlite" in PAGE
     assert "**The copy lies on the same machine,**" in PAGE
 
 
@@ -158,7 +158,7 @@ def test_a_run_is_started_with_the_rights_of_one_on_ones_own_computer(machine, o
     done, (words, env) = machine(on=on)
     assert ("It looks for no new ads" in done.stdout) is not bool(on)
     assert done.returncode == 0 and "The run has ended well. My hunt: judged 2. It took 1 min and $1.23 of models at list price." in done.stdout
-    assert words[1:] == [*here.session(collect=bool(on))[1:], "Read(data/**)", "Edit(data/**)"], "and the folder of the site is closed to it"
+    assert words[1:] == here.session(collect=bool(on))[1:] and {"Read(data/**)", "Edit(data/**)"} <= set(words), "and the folder of the site is closed to it"
     assert "--disallowedTools" in words[:-2] and words[-3] not in ("--disallowedTools", "Agent")
     assert env[run.SESSION] == "1" and env["HOUSE_TOKEN"] == "t" and env["ANTHROPIC_API_KEY"] == "k" and env["UV_NO_SYNC"] == "1"
     assert "SOMEBODYS_SECRET" not in env and "HOUSE_OUT" not in env

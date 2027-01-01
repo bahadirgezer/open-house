@@ -130,6 +130,8 @@ node look.mjs
 
 Open the address it prints. Changes disappear when you stop it with Ctrl-C. To see the saved result for two Portuguese ads, run `node look.mjs examples/elsewhere/porto`.
 
+**Want to keep your own settings?** Run `node site/host/serve.mjs local` in the clone. It keeps your settings on this computer. The site starts empty and neither collects nor grades listings on its own. No AI or Docker needed. [Local setup](docs/deploy.md#start-a-site-on-this-computer)
+
 ## Run
 
 From the clone, take one home through the analysis and open its page. Sign in to Claude Code first. The first command sends the ads, photos and wishes to Claude immediately. It uses your plan or costs $0.20–$0.75 at typical list prices. Add `--key` to the first command to bill `ANTHROPIC_API_KEY` instead. I haven’t tested a whole home that way.

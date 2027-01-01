@@ -1,5 +1,6 @@
 // The site on a machine of your own: Node, a file for the database, and no package (docs/deploy.md).
 //
+//   node site/host/serve.mjs local [PORT]                      set up and run a persistent site on this computer alone
 //   node site/host/serve.mjs new https://homes.example.org     makes the secrets of a new site, and shows the password
 //   node site/host/serve.mjs                                   the site, until Ctrl-C
 //   node site/host/serve.mjs check                             asks the site that runs whether it is well

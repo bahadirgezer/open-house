@@ -4,7 +4,17 @@ The daily search has five pieces. They can all be in one place, or each somewher
 
 **What was tried, on 29 December 2026.** [A workflow](../.github/workflows/linux.yml) took the steps of this page on new machines of GitHub's with Ubuntu 26.04, on x64 and on ARM. Each time that was the site with two made-up homes, a whole run in which a stand-in gave the judges' answers, a run that began at its hour, a restart, and the images built once more. The site ran on a Mac too, under Node 22.18 and 24.22, and gave the same answers to 694 requests as Cloudflare's own program did there. **Nobody has tried yet:** a certificate from outside, alerts on a phone, a run with Claude itself in a container, and the providers below.
 
-**What is not here yet.** There is no script for a machine without Docker. This page does not say how to move a site between hosting providers. You can [try a restore](#restore-a-copy) on a fresh instance.
+## Start a site on this computer
+
+For a personal site that keeps your changes, run `node site/host/serve.mjs local` in the repository with Node 24 or 22.18 and later on the 22 line. The first run creates a database and a password. Open the printed address, sign in and save a search. Press Ctrl-C to stop. Use the same command next time. Your search and password stay the same.
+
+The site listens on this computer only. It tries port 8787 on the first run, then a free port if necessary. To choose a port on first use, run `node site/host/serve.mjs local 8791`. The password is in `data/site/site.env`. Keep that folder private. To use another empty directory, run `HOUSE_DATA=/path/to/folder node site/host/serve.mjs local` on macOS or Linux. Always use that same directory to reopen it. If setup is interrupted, keep the old files and choose a new empty directory. No account, Docker, property reader or AI model is needed for the site.
+
+The site starts empty. It does not collect listings or ask a judge. For the fifteen saved homes use `node look.mjs`. For an example with a working daily run use [Hunt](hunt.md#on-your-own-computer) instead. These are separate sites with separate data. If a saved site’s port is busy, stop the other site first.
+
+## Put it on a server
+
+The container steps work wherever you have Docker Compose, a domain name and persistent storage. The same application runs on different hosts. This page does not say how to move a site between hosting providers. You can [try a restore](#restore-a-copy) on a fresh instance.
 
 ## The five pieces
 

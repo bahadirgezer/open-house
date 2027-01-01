@@ -19,3 +19,5 @@ worker-configuration.d.ts
 
 # A copy of the site's database holds every address in it. Never commit one.
 *.sqlite
+
+/deploy/.env

@@ -42,7 +42,7 @@ GRACE = 20                   # seconds Claude Code then has to end by itself, be
 WRITES = ("out/judge/**", "out/rooms/**")      # where the agents of a run put their answers
 # What its session may neither read nor write: the site's secrets, and those of one on Cloudflare. And the folders in out/ that the program alone writes. Each by its
 # name: a rule for out/* holds for all that is under it, so the answers' folders too.
-SECRET, ITS_OWN = ("out/local/**", "out/setup/**"), ("out/run/**", "out/photos/**", "out/eval/**", "out/eval-state/**", "out/try/**")
+SECRET, ITS_OWN = ("out/local/**", "out/setup/**", "data/**"), ("out/run/**", "out/photos/**", "out/eval/**", "out/eval-state/**", "out/try/**")
 TYPE = "uv run python -m house"
 NONE = f"there is no site on this computer yet. Make it:\n\n    {TYPE} setup --local --example\n\nThat is with two made-up homes, to see it work. For a search of your own leave out --example"
 

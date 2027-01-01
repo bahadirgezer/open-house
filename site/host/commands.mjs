@@ -1,8 +1,9 @@
 // What each command of serve.mjs does.
 
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copy, copyName, databaseIn, give, given, missing, open, restore, Stopped, take } from './data.mjs';
@@ -85,13 +86,60 @@ async function check(folder, environment) {
   console.log('The site answers, and so does its database.');
 }
 
+/** Local setup is entirely opt-in. Never publish a saved site using a shell's deployment settings. */
+async function local(folder, port) {
+  if (port !== undefined && (!/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535)) {
+    throw new Stopped('Give a port between 1 and 65535.');
+  }
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const held = take(folder);
+  try {
+    if (existsSync(join(folder, FILE))) {
+      const site = new URL(settings(folder, {}).SITE_URL);
+      if (site.protocol !== 'http:' || site.hostname !== 'localhost') {
+        throw new Stopped('That folder already belongs to a different site. Choose an empty HOUSE_DATA folder.');
+      }
+      if (port && Number(site.port || 80) !== Number(port)) {
+        throw new Stopped(`This site already uses ${site.origin}. Leave the port out or choose a fresh HOUSE_DATA folder.`);
+      }
+      return false;
+    }
+    if (readdirSync(folder).some(name => !['host.sqlite', 'host.sqlite-journal'].includes(name))) {
+      throw new Stopped('Local setup needs an empty folder or a site it already set up. Existing files were kept. Choose an empty HOUSE_DATA folder.');
+    }
+    // Reserve a free loopback port before writing either settings file. An
+    // existing local run often has 8787 already. Never choose a different
+    // port if the user requested a specific one.
+    const probe = createServer(socket => socket.destroy());
+    const bind = number => new Promise((resolve, reject) => {
+      probe.once('error', reject).listen(number, '127.0.0.1', resolve);
+    });
+    try {
+      try { await bind(Number(port || PORT)); } catch (err) {
+        if (err.code !== 'EADDRINUSE') throw err;
+        if (port) throw new Stopped(`Port ${port} is already in use. Try another port or leave it out.`);
+        await bind(0);
+      }
+      await fresh(folder, `http://localhost:${probe.address().port}`);
+    } finally {
+      if (probe.listening) await new Promise(done => probe.close(done));
+    }
+    return true;
+  } finally { held.free(); }
+}
+
 /** A command as it was typed. */
 export async function typed(words, environment = process.env) {
   const [what, name, ...more] = words, folder = folderOf(environment);
   if (more.length) throw new Stopped(`Too many words after ${what}.`);
-  if (what === undefined) {
+  if (what === undefined || what === 'local') {
+    const first = what === 'local' && await local(folder, name);
     process.on('unhandledRejection', (err) => console.error(err));      // as on Cloudflare: what goes wrong in one request, and nobody waited for, takes no other along
-    const up = await serve(folder, environment);
+    const up = await serve(folder, what === 'local' ? {} : environment);
+    if (what === 'local') {
+      if (first && process.stdout.isTTY) console.log(`Sign in with this password: ${settings(folder, {}).SITE_PASSWORD}`);
+      console.log(`The password is SITE_PASSWORD in ${join(folder, FILE)}. Keep that file private.`);
+    }
     console.log(`The site is at ${up.address}${up.address.startsWith('https') ? `. A proxy brings it there from http://${up.host}:${up.port}` : ''}. All that it keeps is in ${folder}. To stop it: Ctrl-C.`);
     let once = false;
     for (const sign of ['SIGINT', 'SIGTERM']) process.on(sign, () => { if (once) process.exit(1); once = true; up.stop().then(() => process.exit(0), (err) => { console.error(err); process.exit(1); }); });
@@ -106,5 +154,5 @@ export async function typed(words, environment = process.env) {
     await restore(resolve(name), folder);
     console.log('The database is restored. Check the site settings before starting it.');
   }
-  else throw new Stopped(`There is no command ${what}. Type ${HERE}, or one of these after it: new, check, copy, restore.`);
+  else throw new Stopped(`There is no command ${what}. Type ${HERE}, or one of these after it: local, new, check, copy, restore.`);
 }

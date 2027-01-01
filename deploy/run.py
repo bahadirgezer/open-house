@@ -34,7 +34,6 @@ from house.setup import Stopped  # noqa: E402
 PAYS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
 # What the session gets of the environment: what every agent here gets, the site, who pays, and how this machine has uv, git and Python. The rest stays out of it.
 GIVEN = re.compile(rf"{'|'.join((*agents.KEPT, *PAYS))}|HOUSE_SITE|HOUSE_TOKEN|DISABLE_AUTOUPDATER|TZ|SSL_CERT_FILE|(?:UV|PYTHON|GIT_CONFIG)_?\w+")
-NEVER = ("Read(data/**)", "Edit(data/**)")      # beside what house/here.py has: the folder of a site that is on this machine too
 
 
 def aloud(text: str) -> None:
@@ -60,7 +59,7 @@ def session(ctx: run.Ctx, collect: bool, say: Callable[[str], None]) -> dict:
     """Claude Code from its start to its end: what it said of itself."""
     env, began, told = {k: v for k, v in os.environ.items() if GIVEN.fullmatch(k)} | {run.SESSION: "1"}, time.monotonic(), None
     with tempfile.TemporaryFile("w+", encoding="utf-8") as answer:
-        p = subprocess.Popen([*here.session(collect), *NEVER], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=answer, env=env)
+        p = subprocess.Popen(here.session(collect), cwd=ROOT, stdin=subprocess.DEVNULL, stdout=answer, env=env)
         try:
             while p.poll() is None:
                 if time.monotonic() - began > here.LONGEST:

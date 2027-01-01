@@ -284,7 +284,7 @@ def test_its_rights_are_that_list_and_the_folders_of_the_answers():
     may, never = args[args.index("--allowedTools") + 1:args.index("--disallowedTools")], args[args.index("--disallowedTools") + 1:]
     assert [rule for rule in may if rule.startswith("Bash")] == [f"Bash({run.HOUSE} {typed})" for typed in run.TYPED]
     assert [rule for rule in may if rule.startswith("Edit")] == ["Edit(out/judge/**)", "Edit(out/rooms/**)"]
-    assert {f"{tool}({at})" for tool in ("Read", "Edit") for at in ("out/local/**", "out/setup/**")} <= set(never) and "Edit(out/run/**)" in never
+    assert {f"{tool}({at})" for tool in ("Read", "Edit") for at in ("out/local/**", "out/setup/**", "data/**")} <= set(never) and "Edit(out/run/**)" in never
     closed = [rule[rule.index("(") + 1:-1] for rule in never]
     assert all(at.endswith("/**") and not f"{answers}/".startswith(at.removesuffix("**")) for at in closed for answers in ("out/judge", "out/rooms")), "a rule for out/* would hold for the answers too"
 
