@@ -31,6 +31,7 @@ MUST = [
     ("Garage box with compulsory supplement (€37,000).", 37000), ("Obligation to buy the garage for €28.000", 28000),
     ("De staanplaats onder het gebouw maakt integraal deel uit van de koop, voor een bijkomend bedrag van € 25.000.", 25000), ("L'appartement est vendu avec son garage fermé, en supplément au prix de 21.000 €.", 21000),
     ("Le bien a un box garage au sous-sol. Obligation d'achat avec le bien au prix de 32.000 €.", 32000),
+    ("Buying the garage is mandatory: €18,000.", 18000),
 ]
 MAY = [
     ("A compra da garagem é opcional: 18.000 €.", 18000),
@@ -52,6 +53,8 @@ UNSAID = [
     ("Garagem: 18.000 €.", 18000),
     ("Do you have to buy the garage for €19,000?", 19000),
     ("Ask if you have to buy the garage for €19,000.", 19000),
+    ("Ask whether buying the garage is mandatory: €18,000.", 18000),
+    ("Is buying the garage mandatory? €18,000.", 18000),
     ("The buyer may have to buy a garage (€19,000).", 19000),
     ("The buyer might have to purchase a parking space for €19,000.", 19000),
     ("Asking price: €219,000 + locked garage at €30,000.", 30000), ("Kelder + ruime garage ±16 m² (€27.000)", 27000),
