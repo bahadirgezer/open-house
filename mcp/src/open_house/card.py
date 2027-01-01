@@ -129,7 +129,7 @@ def sums(bill: dict) -> list[str]:
             if n := row.get("payments"):
                 parts.append(f"{n} payment" + ("s" if n != 1 else ""))
             parts.append(f"{row['amount']:,}")
-        label = "before " + missing if missing else "total" if row["owed"] else "certain"
+        label = "before " + missing if missing else "total" if row["owed"] or len(rows) == 1 else "certain"
         parts.append(f"{row['total']:,} {label}")
         if (left := row.get("left")) is not None:
             if left < 0:
