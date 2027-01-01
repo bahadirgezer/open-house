@@ -83,6 +83,31 @@ def test_a_step_that_the_page_does_not_have_stops_the_workflow():
         steps.main("Somewhere", "1.")
 
 
+def test_preview_substitutes_validated_hostname_without_side_effects(capsys, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    steps.main("--preview", "Flat.Example.ORG")
+    out = capsys.readouterr()
+    assert out.err == ""
+    assert "ADDRESS=flat.example.org" in out.out
+    assert "https://flat.example.org" in out.out
+    assert "homes.example.org" not in out.out
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("bad_args", [
+    ("--preview",),
+    ("--preview", "flat.example.org", "extra"),
+    ("--preview", "localhost"),
+    ("--preview", "bad;id.example.org"),
+    ("--preview", "\u212aitchen.example.org"),
+])
+def test_preview_rejects_invalid_hostname_with_no_stdout(capsys, bad_args):
+    with pytest.raises(SystemExit) as exc:
+        steps.main(*bad_args)
+    assert exc.value.code != 0
+    assert capsys.readouterr().out == ""
+
+
 @pytest.mark.parametrize("raw, expected", [
     ("Homes.Example.org", "homes.example.org"),
     ("a.b", "a.b"),
