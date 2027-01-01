@@ -558,3 +558,88 @@ Federal exemption, occupied units and community discretion.
 Read on 29 December 2026. Check again on 31 March 2027.
 
 Gross rent, initial share cap and Moving to Work exceptions.
+
+## India
+
+### Buying a flat with a tenant
+
+- [Transfer of Property Act, 1882 (Section 109)](https://www.indiacode.nic.in/)
+- [Maharashtra Rent Control Act, 1999](https://www.indiacode.nic.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Transfer of landlord rights, continuation of tenancy and eviction for personal use.
+
+### Tenant's right to buy
+
+- [Transfer of Property Act, 1882](https://www.indiacode.nic.in/)
+- [Real Estate (Regulation and Development) Act, 2016](https://www.indiacode.nic.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Whether a tenant has a statutory right of first refusal on resale.
+
+### Society charges and special levies
+
+- [Maharashtra Apartment Ownership Act, 1970 (Sections 19–20)](https://www.indiacode.nic.in/)
+- [Real Estate (Regulation and Development) Act, 2016](https://www.indiacode.nic.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Unpaid common expenses, purchaser liability and special assessments on resale.
+
+### Broker fees
+
+- [Real Estate (Regulation and Development) Act, 2016 (Sections 9–10)](https://www.indiacode.nic.in/)
+- [Maharashtra Real Estate (Regulation and Development) Rules, 2017](https://maharera.maharashtra.gov.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Agent registration, brokerage agreements and responsibility for payment.
+
+### Area measurements
+
+- [Real Estate (Regulation and Development) Act, 2016 (Section 2(k))](https://www.indiacode.nic.in/)
+- [ICICI Bank – Carpet Area vs Built-up Area vs Super Built-up Area](https://www.icici.bank.in/personal-banking/blogs/loan/home-loan/all-about-carpet-area-built-up-area-and-super-built-up-area)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+RERA carpet-area definition, balcony exclusions and differences between advertised area measurements.
+
+### Rent breakdown
+
+- [Model Tenancy Act, 2021](https://mohua.gov.in/)
+- [Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017](https://www.indiacode.nic.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Base rent, maintenance, utilities and charges included in the rental agreement.
+
+### Maintenance and utility advances
+
+- [Model Tenancy Act, 2021](https://mohua.gov.in/)
+- [Electricity Act, 2003](https://www.indiacode.nic.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Fixed maintenance charges, metered utilities, advances and settlement arrangements.
+
+### Rental deposits
+
+- [Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017](https://www.indiacode.nic.in/)
+- [Model Tenancy Act, 2021](https://mohua.gov.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+State-specific deposit limits, refundable amounts and permitted deductions.
+
+### Energy performance certificates
+
+- [Bureau of Energy Efficiency (BEE)](https://beeindia.gov.in/)
+- [Energy Conservation Building Code (ECBC)](https://beeindia.gov.in/)
+- [GRIHA Council](https://www.grihaindia.org/)
+- [Indian Green Building Council (IGBC)](https://igbc.in/)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Building-level energy ratings, residential energy-efficiency standards, green-building certifications and actual household energy consumption.
