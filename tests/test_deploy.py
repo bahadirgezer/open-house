@@ -83,6 +83,60 @@ def test_a_step_that_the_page_does_not_have_stops_the_workflow():
         steps.main("Somewhere", "1.")
 
 
+@pytest.mark.parametrize("raw, expected", [
+    ("Homes.Example.org", "homes.example.org"),
+    ("a.b", "a.b"),
+    ("my-site-1.example.co.uk", "my-site-1.example.co.uk"),
+    ("a" * 63 + ".example.org", "a" * 63 + ".example.org"),
+])
+def test_site_name_accepts_and_lowercases_valid_hostnames(raw, expected):
+    assert steps.site_name(raw) == expected
+
+
+def test_site_name_accepts_253_chars_and_rejects_254():
+    valid = ".".join(["a" * 61] * 4 + ["ab123"])
+    assert len(valid) == 253
+    assert steps.site_name(valid) == valid
+    too_long = valid + "a"
+    assert len(too_long) == 254
+    with pytest.raises(ValueError):
+        steps.site_name(too_long)
+
+
+@pytest.mark.parametrize("raw", [
+    "",
+    "localhost",
+    "example",
+    "https://homes.example.org",
+    "http://homes.example.org",
+    "homes.example.org:443",
+    "homes.example.org/path",
+    "homes.example.org/",
+    "homes..example.org",
+    ".homes.example.org",
+    "homes.example.org.",
+    "-homes.example.org",
+    "homes-.example.org",
+    "homes.-example.org",
+    "homes.example-.org",
+    "homes.example .org",
+    "homes example.org",
+    " homes.example.org",
+    "homes.example.org\n",
+    "homes;rm.example.org",
+    "$(whoami).example.org",
+    "`id`.example.org",
+    "homes.example.org&&id",
+    "hömes.example.org",
+    "\u212aitchen.example.org",
+    "a" * 64 + ".example.org",
+    "homes." + "b" * 64 + ".org",
+])
+def test_site_name_rejects_invalid_hostnames(raw):
+    with pytest.raises(ValueError):
+        steps.site_name(raw)
+
+
 # ---------------------------------------------------------------- the files among themselves
 
 def test_the_site_is_not_given_what_pays_for_claude():

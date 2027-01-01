@@ -14,6 +14,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs/deploy.md"
+_DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+
+
+def site_name(value: str) -> str:
+    """Return a validated lower-case bare ASCII DNS hostname, or raise ValueError."""
+    if not isinstance(value, str):
+        raise ValueError(f"site name must be a string, got {type(value).__name__}")
+    if not value.isascii():
+        raise ValueError(f"invalid site name (expected ASCII characters only): {value!r}")
+    name = value.lower()
+    if len(name) > 253:
+        raise ValueError(f"site name must be at most 253 characters: {value!r}")
+    labels = name.split(".")
+    if len(labels) < 2 or not all(_DNS_LABEL.fullmatch(label) for label in labels):
+        raise ValueError(f"invalid site name (expected a bare ASCII DNS hostname): {value!r}")
+    return name
 
 
 def steps(page: str, heading: str) -> dict[str, list[str]]:
