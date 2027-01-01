@@ -1,6 +1,6 @@
 # Contributing
 
-I need examples of ads the program misreads and notes on buying or renting where you live.
+I need examples of ads the program misreads and notes on buying or renting where you live. [Where to start](https://github.com/bahadirgezer/open-house/issues/18) lists what is ready to take, from no programming at all to a bigger piece.
 
 ## A first change in half an hour
 
@@ -74,7 +74,7 @@ The hours of sun need open maps of a place: its addresses, the outlines of its b
 
 ## How a change gets in
 
-Open a pull request, or an issue if you would rather talk first. This repository is made from a private one, where my own search runs. I take a change over by hand, and it comes out here with the next release, with your name in the release notes. Your pull request is closed with a link to it.
+Open a pull request, or an issue if you would rather talk first. Once I approve the change and the tests pass, I merge it here as one commit with your name on it. I make the same change in the private repository that this one comes from, and name you in the notes of the next release.
 
 This is one person's project. I read everything that comes in, and an answer may take days.
 
@@ -97,4 +97,4 @@ Your change is published under the [MIT licence](LICENSE).
 
 ## The history
 
-I copied each file from my private repository as it stood on release day. A commit's date is not when its content was finished: for most files it is the day they were first written, and they hold what they held at the release. A commit in the middle is not expected to run; only a release is.
+I copied each file from my private repository as it stood on release day. A commit's date is not when its content was finished: for most files it is the day they were first written, and their contents are from release day. A commit in the middle is not expected to run; only a release is. A merged pull request is different: that commit is its author's own, with its own date.
