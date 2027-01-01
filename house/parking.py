@@ -188,7 +188,7 @@ def must(sentence: str) -> bool | None:
 
 
 # Separate purchases from rent, charges, funds, taxes and repairs.
-_STORE = re.compile(r"\w*berging\w*|\bkelder\w*|\bcaves?\b|\bcellars?\b|\bstorage\b|\bstore ?rooms?\b|\bdébarras\b", re.I)
+_STORE = re.compile(r"\w*berging\w*|\bkelder\w*|\bkeller\w*|\bcaves?\b|\bcellars?\b|\bstorage\b|\bstore ?rooms?\b|\bdébarras\b", re.I)
 _FURNITURE = re.compile(r"\bmeubil\w*|\bmeubel\w*|\binboedel\b|\bfurniture\b|\bfurnishings\b|\bmobilier\b", re.I)
 _OTHER = re.compile(r"\bmotor\w*|\bmotos?\b|\bfiets\w*|\bbikes?\b|\bbicycles?\b|\bvélos?\b|\btuin\b|\bjardin\b|\bgarden\b|\bgrond\b|\bterrain\b|\bstudio\b|\batelier\b|\bworkshop\b|\bbureau\b|\boffice\b", re.I)
 _NO_SALE = re.compile(
