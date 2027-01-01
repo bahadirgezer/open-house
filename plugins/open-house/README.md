@@ -14,9 +14,11 @@ If it doesn't know yet what you want, it asks once. If it can't open a link, pas
 
 ## An example
 
-A buyer can pay 2,700 dollars a month for a house in Florida, with the loan, the tax and the insurance, and has two ads for the same house. The new one calls it "high and dry". The older one names flood zone AE, and 4,380 dollars a year for flood insurance.
+Your budget is 400,000 dollars, for the home and any bill you take over with it. A two-bedroom condo in Chicago is for sale at 389,000. Its ad praises the lake view, the doorman and the roof deck. It also mentions that 21,400 dollars for facade repairs are still unpaid, and doesn't say who pays them.
 
-Going by the new ad, the month would cost about 2,515 dollars. With the flood insurance it comes to about 2,880, so the answer is *no*. The house is made up. Claude Sonnet 5.6 gave this answer.
+In one test, ChatGPT with Open House said *maybe*, 65 out of 100. If the seller pays that bill, you have 11,000 dollars left. If you pay it, the condo costs you 410,400, which is 10,400 over your budget. So there is one thing to ask the agent first: "Will the seller pay the outstanding facade assessment in full at closing?"
+
+The condo is made up.
 
 ## In which countries?
 
