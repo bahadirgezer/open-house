@@ -5,7 +5,7 @@ Paste a listing and say what you need. Open House checks the costs against your 
 This made-up Toronto condo costs $599,000. Your $610,000 limit leaves $11,000 for garage repairs. The older ad lists three payments of $6,200 and says the seller will pay all $18,600. The new ad says the buyer takes over any balance. You can cover one payment. Two would put you $1,400 over.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/toronto-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/bahadirgezer/open-house/raw/main/mcp/pictures/toronto-dark.png">
   <img src="pictures/toronto-light.png" width="680" alt="Toronto condo. Maybe. Only the older ad says the seller pays. With $11,000 left, you can cover one of three $6,200 payments. All three would bring the total to $617,600, or $7,600 over. Ask “How much of the garage repair bill would I owe after closing?”">
 </picture>
 

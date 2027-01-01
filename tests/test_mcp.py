@@ -422,7 +422,10 @@ def test_every_page_gives_the_one_address():
         assert set(re.findall(r"https://mcp\.[\w.-]+[^\s)`<]*", f.read_text(encoding="utf-8"))) <= {AT, *(ours + path for path in web.PAGES)}, f.name
     picture = readme.split("<picture>")[1].split("</picture>")[0]
     assert 'width="680"' in picture and 'prefers-color-scheme: dark' in picture
-    paths = re.findall(r'(?:srcset|src)="([^"]+)"', picture)
+    # A directory that copies the page makes `src` a full address and leaves `srcset` as it is, so the dark picture brings its own.
+    whole = "https://github.com/bahadirgezer/open-house/raw/main/mcp/"
+    assert all(x.startswith(whole) for x in re.findall(r'srcset="([^"]+)"', picture))
+    paths = [x.removeprefix(whole) for x in re.findall(r'(?:srcset|src)="([^"]+)"', picture)]
     assert len(set(paths)) == 2
     for path in paths:
         png = (MCP / path).read_bytes()

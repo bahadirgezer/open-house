@@ -161,9 +161,9 @@ In [one week of my own search](docs/how-it-works.md#one-real-week), 249 ads beca
 Yes. In three tries ChatGPT alone caught the $21,400 repair bill on this made-up condo every time. Open House gives you a consistent score, cost comparison and question for each home. The chat reads the dollar amounts in this example. The standalone Python price parser works in euros. This is [one actual ChatGPT answer](docs/tests.md#the-condo-in-the-picture) with the server connected.
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/pictures/repair-bill-tall-dark.png">
-  <source media="(max-width: 700px)" srcset="docs/pictures/repair-bill-tall-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/repair-bill-dark.png">
+  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="https://github.com/bahadirgezer/open-house/raw/main/docs/pictures/repair-bill-tall-dark.png">
+  <source media="(max-width: 700px)" srcset="https://github.com/bahadirgezer/open-house/raw/main/docs/pictures/repair-bill-tall-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/bahadirgezer/open-house/raw/main/docs/pictures/repair-bill-dark.png">
   <img src="docs/pictures/repair-bill-light.png" width="830" alt="Your limit is $400,000: I can pay $400,000 at most, for the home and for anything I'd have to take over with it. The ad for a condo in Chicago at $389,000 mentions a $21,400 repair bill: Special assessment for facade repairs, $21,400 remaining. If you have to pay it, you're $10,400 over. The card says: Maybe, 65 out of 100. Ask the agent: Will the seller pay the outstanding facade assessment in full at closing?">
 </picture>
 
@@ -177,7 +177,7 @@ Yes. In three tries ChatGPT alone caught the $21,400 repair bill on this made-up
 
 [Add a test for a sentence the code misreads](CONTRIBUTING.md#a-first-change-in-half-an-hour) or [add notes for your country](CONTRIBUTING.md#notes-on-buying-or-renting-where-you-live). For other questions, [open an issue](https://github.com/bahadirgezer/open-house/issues) without private details. [Report security or privacy problems privately](SECURITY.md).
 
-I bring changes into [the next release by hand](CONTRIBUTING.md#how-a-change-gets-in) and credit contributors there.
+I [merge your change here with your name on it](CONTRIBUTING.md#how-a-change-gets-in), and credit you in the next release.
 
 The commits here were replayed from a private repository, and only a release is expected to run. [Releases](https://github.com/bahadirgezer/open-house/releases) · [How the history was made](CONTRIBUTING.md#the-history)
 
