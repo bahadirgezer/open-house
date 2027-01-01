@@ -151,6 +151,7 @@ _NOT_MUST = re.compile(
     rf"|\b\w+n['’]t\b{_ON}{{0,60}}?(?:bought|purchased|acquired|taken)|\bniet\s+(?:\w+\s+){{0,2}}?(?:aangekocht|gekocht|afgenomen|bijgekocht) (?:moet|moeten|dient|dienen)\b"
     r"|verplicht\w*\s+(?:\w+\s+)?(?:asbest|attest|epc|keuring|certifica|verzeker|bijdrage|syndic|renovatie)\w*|(?:mandatory|compulsory)\s+(?:\w+\s+)?(?:insurance|inspection|certificate|service|contribution)\w*", re.I)
 _MUST = re.compile(
+    r"\bacquisto del garage è obbligatorio\b|"
     r"\bcompra da garagem é obrigatória\b|"
     rf"\bverplicht\w*|verpflicht\w*|pflichtstellplatz|aankoopverplichting|obligatoire\w*|obligator(?:y|ily|isch\w*)|\b(?:verbindlich|zwingend)\w*|\bm(?:uss|üssen)\b{_ON}{{0,60}}\b(?:mit)?gekauft werden|obligation (?:to (?:buy|purchase)|d['’]achat)|mandator(?:y|ily)|compulsor(?:y|ily)|\brequired\b|\brequires?\b[^.;]{{0,20}}\bpurchase"
     # Match a direct statement, leaving questions and "may have to buy" undecided.
@@ -163,7 +164,7 @@ _NOT_OPTIONAL = (r"(?:not|isn['’]t|aren['’]t|non|no means|niet|pas|geenszins
                  r"(?:(?:at all|really|entirely|strictly|volledig|du tout|wirklich)\s+)?(?:optional\w*|optione\w*|optionnel\w*|facultati\w*|vrijblijvend|freiwillig)\b|pas en option\b")
 _NOT_MAY = re.compile(rf"\b(?:{_NOT_OPTIONAL})", re.I)
 _SOLD_WITH = re.compile(r"\bvendue?s? avec|\bverkocht met|\bsold (?:together )?with\b|\bsold together|samen (?:met (?:het|de) \w+ )?verkocht", re.I)
-_MAY = re.compile(r"\bcompra da garagem (?:é opcional|não é obrigatória)\b|optione\w*|\boption(?:al|nel)\w*|\bopti(?:on|e)s?\b|facultati\w*|freiwillig|auf wunsch|erhältlich|wahlweise|vrijblijvend|desgewenst|eventueel|mogelijkheid|\bmogelijk\b|possib\w*|\bkan\b|\bkunnen\b|\bkunt\b|\bcan\b|\bpeut\b|pouvez|available|beschikbaar"
+_MAY = re.compile(r"\bacquisto del garage (?:è opzionale|non è obbligatorio)\b|\bcompra da garagem (?:é opcional|não é obrigatória)\b|optione\w*|\boption(?:al|nel)\w*|\bopti(?:on|e)s?\b|facultati\w*|freiwillig|auf wunsch|erhältlich|wahlweise|vrijblijvend|desgewenst|eventueel|mogelijkheid|\bmogelijk\b|possib\w*|\bkan\b|\bkunnen\b|\bkunt\b|\bcan\b|\bpeut\b|pouvez|available|beschikbaar"
                   r"|verkrijgbaar|disponible|\bte koop\b|for sale|à vendre|aan te kopen|if (?:you )?(?:wish|desired)|si souhaité", re.I)
 
 
@@ -348,6 +349,7 @@ _DUTY = rf"(?:compulsory|mandatory|required|obligatory|must be (?:bought|purchas
 _INCLUDED = r"(?:included|inbegrepen|compris(?:es?)?|inclus(?:es?)?|enthalten|inbegriffen)"
 _SO_FAR = rf"(?:(?!\b(?:not|niet|pas|non|geen|nicht|{_DUTY})\b|n['’]t\b|,\s*(?:(?:de|een|the|an?|la|une)\s+)?(?:{_STORE.pattern}|{_FURNITURE.pattern})\s+(?:(?:is|est)\s+)?{_INCLUDED})[^;])"
 _HOLDS = re.compile(
+    r"\bacquisto del garage è obbligatorio[^;]{0,40}?\binclus[oi] nel prezzo\b|"
     r"(?<!not )(?<!n't )(?<!n’t )(?<!niet )(?<!non )\b(?:including|includes?|inclusief|incl\.?|met inbegrip van|omvat|bevat|y compris|incluant|inclut|comprend|enthält|inklusive)\s+(?!pas\b|niet\b|not\b|nicht\b)"
     rf"(?:(?:an?|the|de|het|een|le|la|une?|der|die|den|das)\s+|l['’])?(?:(?:\w+\s+){{0,3}}?{_DUTY}|(?:\w+\s+){{0,2}}?(?:{_MONEY}\s?{_NUMBER}\s+)?{_A_THING}\w*{_SO_FAR}{{0,40}}?\b{_DUTY})"
     rf"|\b{_DUTY}{_SO_FAR}{{0,60}}?\b(?:is|are|both|zijn|beide|est|sont|tous|toutes|ist|sind)\s+(?:(?!not|niet|pas|non|nicht)\w+\s+){{0,3}}?{_INCLUDED}\b"

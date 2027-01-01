@@ -12,6 +12,8 @@ from tests.homes import OWNERS, home, listing
 CASES = json.loads((Path(__file__).parent / "fixtures/on_top_cases.json").read_text(encoding="utf-8"))
 
 MUST = [
+    ("L'acquisto del garage è obbligatorio: 18.000 €.", 18000),
+    ("L’acquisto del garage è obbligatorio: 18.000 €.", 18000),
     ("A compra da garagem é obrigatória: 18.000 €.", 18000),
     ("Note: you have to buy the garage for €19,000.", 19000),
     ("Buyers will have to purchase a garage (€19,000).", 19000),
@@ -37,6 +39,8 @@ MUST = [
     ("Is verplicht aan te kopen: garage € 18.000.", 18000),
 ]
 MAY = [
+    ("L'acquisto del garage è opzionale: 18.000 €.", 18000),
+    ("L'acquisto del garage non è obbligatorio: 18.000 €.", 18000),
     ("A compra da garagem é opcional: 18.000 €.", 18000),
     ("Optional parking space at €19,000, references required.", 19000),
     ("Optional garage at €19,000, deposit required.", 19000),
@@ -53,6 +57,8 @@ MAY = [
     ("De garage moet voor € 25.000 niet worden bijgekocht.", 25000), ("Stellplatz auf Wunsch für 15.000 € erhältlich.", 15000),
 ]
 UNSAID = [
+    ("Garage: 18.000 €.", 18000),
+    ("Garage: 18.000 €. Certificato obbligatorio.", 18000),
     ("Garagem: 18.000 €.", 18000),
     ("Do you have to buy the garage for €19,000?", 19000),
     ("Ask if you have to buy the garage for €19,000.", 19000),
@@ -148,6 +154,7 @@ def test_what_the_price_box_holds_already_is_not_added_a_second_time():
 
 
 @pytest.mark.parametrize("text", [
+    "L'acquisto del garage è obbligatorio: 19.000 € inclusi nel prezzo.",
     "The garage must be bought for €19,000 and is included in the price.", "The mandatory stall at $19,000 is included in the price, the cellar is extra.",
     "The price includes a $19,000 stall required by the association.", "The garage (€19,000) is included in the price and is compulsory.",
     "Two compulsory garages (€9,500 each), both included in the asking price.", "The price includes the compulsory garage (€11,000) and the compulsory parking space (€8,000).",
