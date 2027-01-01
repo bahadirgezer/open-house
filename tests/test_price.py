@@ -38,6 +38,7 @@ MUST = [
     ("Must be bought together with the garage: €18,000.", 18000),
     ("Can only be sold with the garage, compulsory at €18,000.", 18000),
     ("Is verplicht aan te kopen: garage € 18.000.", 18000),
+    ("Is een verplichte aankoop: garage € 18.000.", 18000),
     ("De aankoop van de garage is verplicht: € 18.000.", 18000),
     ("L'achat du garage est obligatoire : 18.000 €.", 18000),
 ]
