@@ -116,7 +116,7 @@ print(cost(342000, before).fixed_total)  # 342000
 print(cost(342000, after).fixed_total)   # 361000
 ```
 
-The [price parser](docs/parts.md#what-must-be-bought-with-the-home) reads euro prices in Dutch, French and English and some German parking terms. Use `fixed_total` when a range or starting price could matter. Check the original words for anything the parser missed. You can also [match duplicate listings](docs/parts.md#which-ads-are-of-one-home), [resolve conflicting facts](docs/parts.md#what-counts-when-ads-disagree) or [calculate sunlight](docs/parts.md#hours-of-sun) from building outlines and heights anywhere.
+The [price parser](docs/parts.md#what-must-be-bought-with-the-home) reads euro prices in Dutch, French and English, and some garage terms in German, Italian, Portuguese and Spanish. Use `fixed_total` when a range or starting price could matter. Check the original words for anything the parser missed. You can also [match duplicate listings](docs/parts.md#which-ads-are-of-one-home), [resolve conflicting facts](docs/parts.md#what-counts-when-ads-disagree) or [calculate sunlight](docs/parts.md#hours-of-sun) from building outlines and heights anywhere.
 
 ## Look
 

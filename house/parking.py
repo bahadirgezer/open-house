@@ -1,4 +1,4 @@
-"""Read parking terms in Dutch, French and English, plus some German wording.
+"""Read parking terms in Dutch, French and English, plus some in German, Italian, Portuguese and Spanish.
 A space can be included in the asking price or offered separately.
 """
 

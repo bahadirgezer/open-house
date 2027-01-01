@@ -178,7 +178,7 @@ Give it the ad’s text. It reads the first 10,000 characters. It looks for a pl
 
 **Its limits**
 
-- Use prices in euros. The total leaves out amounts such as “19,000 USD”. It reads English, Dutch and French ads and recognizes some German parking terms.
+- Use prices in euros. The total leaves out amounts such as “19,000 USD”. It reads English, Dutch and French ads, and some garage terms in German, Italian, Portuguese and Spanish.
 - It goes by patterns in the words, so it can miss a sentence. “You pay €19,000 for a place to park” gives nothing.
 - A cellar or furniture is only named when it must be bought.
 - It takes an amount from €4,000 to €90,000 as the price of a parking space, and nothing outside that.
