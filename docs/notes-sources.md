@@ -558,3 +558,97 @@ Federal exemption, occupied units and community discretion.
 Read on 29 December 2026. Check again on 31 March 2027.
 
 Gross rent, initial share cap and Moving to Work exceptions.
+
+## India
+
+### Buying a flat with a tenant
+
+- [Transfer of Property Act, 1882 (Section 109)](https://www.indiacode.nic.in/bitstream/123456789/2338/1/A1882-04.pdf)
+- [Maharashtra Rent Control Act, 1999](https://www.indiacode.nic.in/bitstream/123456789/15817/1/the_maharashtra_rent_control_act%2C_1999.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Transfer of landlord rights when property is sold, continuation of tenancy and state-specific grounds for recovery of possession.
+
+### Tenant's right to buy
+
+- [Transfer of Property Act, 1882](https://www.indiacode.nic.in/bitstream/123456789/2338/1/A1882-04.pdf)
+- [Real Estate (Regulation and Development) Act, 2016](https://www.indiacode.nic.in/bitstream/123456789/2158/3/A2016-16.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Transfer of ownership and real-estate regulation. These Acts do not establish a general nationwide tenant right of first refusal on resale.
+
+### Society charges and special levies
+
+- [Maharashtra Apartment Ownership Act, 1970 (Sections 19–20)](https://www.indiacode.nic.in/bitstream/123456789/15810/3/the_maharashtra_apartment_.pdf)
+- [Real Estate (Regulation and Development) Act, 2016](https://www.indiacode.nic.in/bitstream/123456789/2158/3/A2016-16.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Common expenses, recovery of unpaid assessments and purchaser liability under the applicable apartment ownership framework. The Maharashtra Act applies subject to its statutory scope and applicability.
+
+### Broker fees
+
+- [Real Estate (Regulation and Development) Act, 2016 (Sections 9–10)](https://www.indiacode.nic.in/bitstream/123456789/2158/3/A2016-16.pdf)
+- [MahaRERA Circular on registration of real estate agents](https://maharera.maharashtra.gov.in/sites/default/files/Orders_and_circulars/31.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Registration and functions of real estate agents in transactions covered by RERA. These sources do not establish a universal statutory brokerage percentage for all property transactions.
+
+### Area measurements
+
+- [Real Estate (Regulation and Development) Act, 2016 (Section 2(k))](https://www.indiacode.nic.in/bitstream/123456789/2158/3/A2016-16.pdf)
+- [ICICI Bank – Carpet Area vs Built-up Area vs Super Built-up Area](https://www.icici.bank.in/personal-banking/blogs/loan/home-loan/all-about-carpet-area-built-up-area-and-super-built-up-area)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+RERA's statutory definition of carpet area and explanations of built-up and super built-up area. The RERA definition is the relevant statutory measure for carpet area.
+
+### Rent breakdown
+
+- [Model Tenancy Act, 2021 (Ministry of Housing and Urban Affairs)](https://www.mohua.gov.in/upload/uploadfiles/files/Model-Tenancy-Act-English-02_06_2021.pdf)
+- [Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017](https://www.indiacode.nic.in/bitstream/123456789/21810/1/2017tn42.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Rent agreements, rent payable and other charges. The Model Tenancy Act is a model law and does not automatically apply in every state; check the legislation adopted in the relevant state.
+
+### Maintenance and utility advances
+
+- [Model Tenancy Act, 2021 (Ministry of Housing and Urban Affairs)](https://www.mohua.gov.in/upload/uploadfiles/files/Model-Tenancy-Act-English-02_06_2021.pdf)
+- [Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017](https://www.indiacode.nic.in/bitstream/123456789/21810/1/2017tn42.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Rent agreements, maintenance obligations, payment arrangements and settlement of charges. The applicable state tenancy law and written agreement determine the actual obligations.
+
+### Rental deposits
+
+- [Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017 (Section 11)](https://www.indiacode.nic.in/bitstream/123456789/21810/1/2017tn42.pdf)
+- [Model Tenancy Act, 2021 (Ministry of Housing and Urban Affairs)](https://www.mohua.gov.in/upload/uploadfiles/files/Model-Tenancy-Act-English-02_06_2021.pdf)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+State-specific security deposit provisions, including the Tamil Nadu limit and the possibility of an agreement to the contrary under Section 11. The Model Tenancy Act is a model law, not automatically applicable nationwide.
+
+### Energy performance certificates
+
+- [BEE – Energy Conservation and Sustainable Building Code for Residential Buildings](https://beeindia.gov.in/show_content.php?lang=1&level=2&lid=328&ls_id=202)
+- [BEE – Eco Niwas Samhita residential building programme](https://udit.beeindia.gov.in/eco-niwas-samhita/)
+- [GRIHA – GRIHA Rating](https://www.grihaindia.org/griha-rating)
+- [IGBC – Green Homes Rating System](https://igbc.in/igbcgreenhomes)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+Residential energy-efficiency standards, building-level energy performance and voluntary green-building certifications. These programmes should not be confused with a mandatory flat-level energy performance certificate for every ordinary resale or rental advertisement.
+
+### GST on under-construction homes
+
+- [GST Council – FAQ on the Real Estate Sector](https://www.gstcouncil.gov.in/sites/default/files/2024-02/faq-real-estate-sector.pdf)
+- [GST Council – FAQ on Real Estate Sector](https://gstcouncil.gov.in/node/41)
+
+Read on 1 January 2027. Check again on 31 March 2027.
+
+GST rates for under-construction residential apartments, including the 5% rate for non-affordable residential apartments and the 1% rate for qualifying affordable residential apartments, without input tax credit. Check the applicable conditions and whether the property is sold before or after completion.
